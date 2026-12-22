@@ -364,5 +364,5 @@ function pane(parent, part, host) {
     insert(s) { if (s === '\t') { if (!C.acceptCompletion(view)) view.dispatch(view.state.replaceSelection('    ')); } else if (s === 'undo') C.undo(view); else if (s === '?') C.startCompletion(view); else { const r = view.state.selection.main; if (/^\W/.test(s)) fixCase(view, r.from); const q = view.state.selection.main, close = { '(': ')', '[': ']', "'": "'" }[s]; if (view.state.sliceDoc(q.to, q.to + 1) === s && /[)\]']/.test(s)) view.dispatch({ selection: { anchor: q.to + 1 } }); else view.dispatch({ changes: { from: q.from, to: q.to, insert: s + (close || '') }, selection: { anchor: q.from + s.length }, userEvent: 'input.type' }); if (s === '.') C.startCompletion(view); } view.focus(); }
   };
 }
-return { split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, varsOf, bare, MARK };
+return { split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, bare, MARK };
 })();

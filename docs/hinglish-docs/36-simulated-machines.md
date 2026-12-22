@@ -251,4 +251,4 @@ Dono end sensors batate hain ki movement poora hua. Ye fixed time se zyada surak
 
 ---
 
-[← 35. References](35-references.md) | [Saare chapters](README.md)
+[← 35. References](35-references.md) | [Saare chapters](README.md) | [37. PLC Visualization (HMI) →](37-plc-visualization.md)

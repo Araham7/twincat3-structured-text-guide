@@ -251,4 +251,4 @@ The two end sensors tell the program when a movement is finished. That is safer 
 
 ---
 
-[← 35. References](35-references.md) | [All chapters](README.md)
+[← 35. References](35-references.md) | [All chapters](README.md) | [37. PLC visualization (HMI) →](37-plc-visualization.md)

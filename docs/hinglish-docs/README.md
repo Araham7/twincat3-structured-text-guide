@@ -60,6 +60,7 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 34. [Saare keywords ek jagah](34-keywords.md)
 35. [References](35-references.md)
 36. [Nakli machines: apne code se chalao](36-simulated-machines.md)
+37. [PLC Visualization (HMI)](37-plc-visualization.md)
 
 ---
 
