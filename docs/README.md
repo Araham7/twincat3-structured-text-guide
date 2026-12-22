@@ -295,6 +295,73 @@ END_VAR
 
 If you give no initial value, a variable starts as **0 / FALSE / an empty string**. You do not get garbage values as in C.
 
+### How to read a declaration
+
+```iecst
+VAR
+    fMotorSpeed : LREAL := 100.0;   // rpm
+END_VAR
+```
+
+| Part | Here | Meaning |
+|---|---|---|
+| Prefix | `f` | Tells you the data type (`f` = floating point) |
+| Name | `MotorSpeed` | Tells you what the variable is for |
+| `:` | `:` | Separates the name from the type |
+| Type | `LREAL` | Data type |
+| `:=` value | `100.0` | Initial value (optional) |
+| `;` | `;` | Ends the declaration (required) |
+| Comment | `// rpm` | Unit or purpose (optional, but useful) |
+
+### Why do names start with `b`, `n`, `f`...?
+
+You will see names like `bRunning`, `nCount` and `fSpeed` everywhere in TwinCAT code. The first letters are a **prefix that shows the data type**. Beckhoff recommends this style in its PLC programming conventions, and this guide follows it too.
+
+**It is a convention, not a rule of the language.** The compiler also accepts `Running` or `speed`. The prefix is there to help people:
+
+```iecst
+IF bStart AND (nCount > 10) THEN    // you can see at once: BOOL, integer
+    fSpeed := 50.0;                 // floating point
+END_IF
+```
+
+| Prefix | Type | Example |
+|---|---|---|
+| `b` | BOOL | `bRunning : BOOL;` |
+| `n` | Integers | `nCount : DINT;` |
+| `f` | REAL, LREAL | `fSpeed : LREAL;` |
+| `s` | STRING | `sName : STRING;` |
+| `t` | TIME, LTIME | `tDelay : TIME;` |
+| `a` | ARRAY | `aTemp : ARRAY[0..9] OF REAL;` |
+| `st` | STRUCT instance | `stMotor : ST_Motor;` |
+| `e` | ENUM instance | `eState : E_State;` |
+| `fb` | FUNCTION_BLOCK instance | `fbTimer : TON;` |
+| `c` | Constant | `cMaxSpeed : LREAL := 1500.0;` |
+
+The full list is in [Section 28](#28-naming-and-coding-style).
+
+**How to build a name:**
+
+1. Write the prefix in lowercase: `f`
+2. Start each word after it with a capital letter: `MotorSpeed`
+3. Put them together: `fMotorSpeed`
+
+> **Do not mix these up:** `ST_Motor` (capital prefix with an underscore) is a **type**. `stMotor` (lowercase prefix) is a **variable** of that type. The same goes for `FB_Motor` and `fbMotor`, and for `E_State` and `eState`.
+
+You will also see other styles, for example `iCount` or `xStart`, in older projects and on other PLC brands. When you work in an existing project, follow the style it already uses.
+
+### Rules the compiler does enforce
+
+| Rule | Wrong | Correct |
+|---|---|---|
+| Only letters, digits and `_` | `motor-speed` | `fMotorSpeed` |
+| No digit at the start | `2ndMotor` | `bMotor2` |
+| No spaces | `motor speed` | `fMotorSpeed` |
+| No keywords as names | `INT`, `IF` | `nValue` |
+
+- Upper and lower case do not matter: `nCount` and `NCOUNT` are the same variable.
+- Avoid `__` (double underscore) in names, because TwinCAT uses it internally.
+
 ### Integer types
 
 | ST type | C equivalent | Size | Range |
@@ -2446,6 +2513,7 @@ This guide uses the following convention:
 | `n` | Integer | `nCount` |
 | `f` | REAL / LREAL | `fSpeed` |
 | `s` | STRING | `sName` |
+| `ws` | WSTRING | `wsText` |
 | `t` | TIME | `tDelay` |
 | `a` | Array | `aData` |
 | `p` | Pointer | `pBuffer` |
@@ -2453,9 +2521,13 @@ This guide uses the following convention:
 | `fb` | FB instance | `fbPump` |
 | `st` | Struct instance | `stConfig` |
 | `e` | Enum instance | `eState` |
+| `u` | Union instance | `uData` |
+| `ip` | Interface variable | `ipItem` |
 | `c` | Constant | `cMaxSpeed` |
 | `_` | Private variable of an FB | `_bOpen` |
 | `FB_` `F_` `ST_` `E_` `I_` `U_` | Types | `FB_Motor`, `F_Scale` |
+
+In this guide, `BYTE` and `WORD` variables that hold raw bits use `by` and `w` (`wStatus`), so that they stand out from numbers. Beckhoff's own convention uses `n` for these too.
 
 ### Good habits
 
@@ -3004,6 +3076,8 @@ Beckhoff Infosys (official documentation):
 - [ST expressions and operator precedence](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528237963.html)
 - [ST comments](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528329355.html)
 - [Keyboard shortcuts](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/8116040203.html)
+- [Naming conventions](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/12073947403.html)
+- [Identifier rules](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529913227.html)
 - [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
 - [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
 - [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)
