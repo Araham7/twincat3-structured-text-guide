@@ -105,12 +105,19 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .body blockquote.warn{background:var(--warn);border-color:var(--warnline)}
 .body blockquote>:last-child{margin-bottom:0}
 .body blockquote code{background:rgba(127,140,140,.18)}
-.body pre{position:relative;margin:0 0 .9em;padding:.6em .8em;background:var(--code);border-top:2px solid var(--accent);font:calc(var(--fs)*var(--cs))/1.5 Plex,Consolas,monospace;tab-size:4}
-.body pre code{all:unset;display:block}
+.body pre{position:relative;margin:0 0 .9em;background:var(--code);border-top:2px solid var(--accent);font:calc(var(--fs)*var(--cs))/1.5 Plex,Consolas,monospace;tab-size:4}
+.body pre code{all:unset;display:block;padding:.6em .8em}
+/* declaration and implementation, each with its own bar */
+.body pre:not(.st) .ln:first-child{padding-right:64px}
+.body pre.st{border:1px solid var(--soft);border-top:2px solid var(--accent)}
+.cl{position:sticky;top:0;z-index:1;height:36px;display:flex;align-items:center;background:var(--chrome);border-bottom:1px solid var(--line);padding:0 .8em;font:600 15px Barlow,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden}
+.cl::before{content:attr(data-l);overflow:hidden;text-overflow:ellipsis}.cl:first-child{padding-right:80px}.rn .cl:first-child{padding-right:145px}
+code+.cl{border-top:4px solid var(--soft);height:40px}
+.slide{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;touch-action:pan-y}
+.slide.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),rgba(0,0,0,.25));mask:linear-gradient(#000 calc(100% - 34px),rgba(0,0,0,.25))}
+.sol>:last-child{margin-bottom:.4em}
 .ln{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:var(--in,2ch);text-indent:calc(var(--in,2ch)*-1);min-height:1.5em}
-.body .cb{border-bottom:1px dashed var(--soft);margin-bottom:0}
-.body pre.ct{border-top:1px dashed var(--soft)}
-.copy{position:absolute;top:5px;right:5px;font:600 14px Barlow,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:3px 9px;opacity:.9}
+.copy{position:absolute;z-index:2;top:4px;right:5px;font:600 14px Barlow,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:3px 9px;opacity:.9}
 .copy:hover{border-color:var(--accent)}
 .k{color:var(--kw);font-weight:600}.t{color:var(--ty)}.s{color:var(--st)}.c{color:var(--cm)}.n{color:var(--nu)}
 .body table{border-collapse:collapse;width:100%;margin:0 0 .95em;font-size:.9em;line-height:1.38}
@@ -248,10 +255,9 @@ body.side.wide #mini{display:none}
 .tight .g{display:none}
 .phone .cv .go{margin-top:14px}
 /* ---- code runner ---- */
-.run{position:absolute;top:5px;right:68px;font:600 14px Barlow,sans-serif;background:var(--accent);color:var(--paper);border-radius:4px;padding:4px 10px;display:flex;align-items:center;gap:5px}
+.run{position:absolute;z-index:2;top:4px;right:68px;font:600 14px Barlow,sans-serif;background:var(--accent);color:var(--paper);border-radius:4px;padding:4px 10px;display:flex;align-items:center;gap:5px}
 .run svg{width:12px;height:12px;fill:currentColor}
 .run:hover{filter:brightness(1.12)}
-.body pre.rn .ln:first-child{padding-right:135px}
 .spw{display:flex;flex-wrap:wrap;gap:.6em;margin:0 0 .7em}.spw .spb{margin:0}
 .spb.try{background:var(--accent);color:var(--paper)}
 #run{position:fixed;inset:0;height:100svh;z-index:70;background:var(--chrome);color:var(--ink);display:flex;flex-direction:column;--mono:15px}
@@ -292,7 +298,8 @@ body.side.wide #mini{display:none}
 .bar::after{content:"";width:46px;height:3px;border-radius:2px;background:var(--soft)}.bar:hover,.bar:focus-visible{background:var(--signal)}
 .ed.only .bar,.ed.only .pi{display:none}.ed.only .pd{flex:1}
 .pb .cm-editor{height:100%;background:var(--paper);color:var(--ink);font-size:calc(var(--mono)*var(--z,1))}
-.cm-editor .cm-scroller{touch-action:pan-x pan-y}
+.ed,.cm-editor .cm-scroller{touch-action:pan-x pan-y}
+.cm-editor .cm-gutters{font-size:inherit}
 .ph .ur button[aria-pressed=true]{background:var(--accent);color:var(--paper)}.ph .zm{padding:3px 7px;min-height:28px;border:1px solid var(--soft)}.ph .zm[hidden]{display:none}
 .pb .cm-editor.cm-focused{outline:0;box-shadow:inset 3px 0 var(--accent)}
 .cm-editor .cm-scroller{font-family:Plex,Consolas,monospace;line-height:1.5;overflow:auto;overscroll-behavior:contain}

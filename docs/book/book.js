@@ -144,6 +144,12 @@ async function openLang(l) {
   S.push({ id: 'end', kind: 'end' });
   return { S, P };
 }
+/* The parts of a piece of code, as in TwinCAT: [label, text] */
+function sections(src) {
+  if (!PART.test(src) && !/^VAR_GLOBAL\b/m.test(src)) { const m = src.match(/^([\s\S]*^END_VAR\b[^\n]*)\n([\s\S]*\S[\s\S]*)$/m); return m && /^VAR/m.test(m[1]) ? [['Declaration', m[1]], ['Implementation', m[2].replace(/^\s*\/\/ -{4,} Implementation -{4,}\s*\n/, '').replace(/^\n+/, '')]] : [['', src]]; }
+  const U = window.STEdit.split(src), out = []; for (const u of U) { const n = S_name(u), a = U.length > 1 ? n + ': ' : ''; out.push([a + 'Declaration', u.decl]); u.impl.forEach((t, k) => { if (t) out.push([a + (u.kind === 'PROPERTY' ? k ? 'Set' : 'Get' : 'Implementation'), t]); }); } return out;
+}
+const S_name = u => (/^(METHOD|PROPERTY)$/.test(u.kind) && u.owner ? u.owner + '.' : '') + window.STEdit.nameOf(u.decl);
 function parse(c, l) {
   const key = l + c.id; if (reads[key]) return reads[key];
   let md = texts[DIR[l] + c.file].replace(/\r/g, '');
@@ -170,12 +176,12 @@ function parse(c, l) {
       pre.replaceWith(f); return;
     }
     pre.innerHTML = ''; pre.dataset.src = src; if (lg === 'iecst') pre.dataset.st = 1;
-    const inner = el('code');
-    paint(src, lg).split('\n').forEach((x, i) => {
-      const ind = (src.split('\n')[i].match(/^ */)[0].length + 2);
-      const s = el('span', 'ln', x || ' '); s.style.setProperty('--in', Math.min(ind, 14) + 'ch'); inner.append(s);
-    });
-    pre.append(inner);
+    const box = el('div', 'sc'), secs = lg === 'iecst' ? sections(src) : [['', src]];
+    for (const [label, text] of secs) {
+      if (label) { const h = el('div', 'cl'); h.dataset.l = label; box.append(h); pre.classList.add('st'); } const inner = el('code'), L = text.split('\n');
+      paint(text, lg).split('\n').forEach((x, i) => { const s = el('span', 'ln', x || ' '); s.style.setProperty('--in', Math.min(L[i].match(/^ */)[0].length + 2, 14) + 'ch'); inner.append(s); }); box.append(inner);
+    }
+    pre.append(box);
   });
   root.querySelectorAll('table').forEach(t => {
     const th = [...t.querySelectorAll('th')].map(x => x.textContent.trim());
@@ -201,6 +207,11 @@ function parse(c, l) {
       all.forEach(p => { const s = p.dataset.src; if (!UNIT.test(s) || NORUN.test(s)) return; const k = c.id + '-' + hash(s); p.dataset.run = k; runs[l + k] = { code: s, alt, title: p.dataset.h, key: k }; });
     };
     blocks.forEach(b => { if (b.tagName === 'H2') { flush(); title = b.textContent; } else if (/^H\d/.test(b.tagName)) title = b.textContent; else if (b.dataset.st && !b.dataset.g) { b.dataset.h = title; sec.push(b); } }); flush();
+  }
+  if (blocks.filter(b => b.className === 'spw').length > 20) {   // the exercise chapter: heading, text, buttons and solution belong together
+    let n = 0, from = -1; blocks.forEach((b, i) => {
+      if (b.tagName === 'H2') from = i; if (b.tagName === 'H3' && /^\d+\. /.test(b.textContent)) { n++; if (from >= 0) for (let k = from; k < i; k++) blocks[k].dataset.ex = n; from = -1; b.dataset.ex = n; } else if (n && b.tagName !== 'H2' && from < 0) b.dataset.ex = n;
+    });
   }
   blocks.forEach((b, i) => b.dataset.b = i);
   const idx = []; let h = '';
@@ -261,10 +272,9 @@ function layout(ci) {
   };
   if (c.kind === 'ch') { start(); body.append(opener(c, R)); const o = body.firstChild; const u = o.querySelector('ul'); if (u && u.scrollHeight > u.clientHeight + 2 || o.scrollHeight > o.clientHeight + 2) { o.classList.add('dense'); while (u && (u.scrollHeight > u.clientHeight + 2 || u.scrollWidth > u.clientWidth + 2) && u.lastChild) u.lastChild.remove(); } }
   start();
-  const kidsOf = n => n.tagName === 'PRE' ? [...n.querySelectorAll('.ln')] : n.tagName === 'TABLE' ? [...n.tBodies[0]?.rows || []] : /^(UL|OL|BLOCKQUOTE)$/.test(n.tagName) ? [...n.children] : null;
+  const kidsOf = n => n.tagName === 'TABLE' ? [...n.tBodies[0]?.rows || []] : /^(UL|OL|BLOCKQUOTE)$/.test(n.tagName) ? [...n.children] : null;
   function shell(n, first) {
     const s = n.cloneNode(false); let into = s;
-    if (n.tagName === 'PRE') { into = el('code'); s.append(into); if (first) { const b = el('button', 'copy', esc(T.copy)); s.append(b); if (n.dataset.run) { s.classList.add('rn'); s.append(runBtn(n.dataset.run)); } } else s.classList.add('ct'); }
     if (n.tagName === 'TABLE') { if (n.tHead) s.append(n.tHead.cloneNode(true)); into = el('tbody'); s.append(into); }
     return [s, into];
   }
@@ -277,16 +287,31 @@ function layout(ci) {
     }
     return null;
   }
+  const tools = n => { if (n.querySelector('.copy')) return; n.append(el('button', 'copy', esc(T.copy))); if (n.dataset.run) { n.classList.add('rn'); n.append(runBtn(n.dataset.run)); } };
+  const bottom = () => body.getBoundingClientRect().bottom;
+  /* Code always stays together on one page. If it is longer than the page, it slides inside its frame. */
+  function code(n) {
+    tools(n); body.append(n); if (!over()) return; const all = n.offsetHeight, room = bottom() - n.getBoundingClientRect().top; n.remove();
+    if (body.children.length && (all <= body.clientHeight || room < H * .5)) breakPage(); body.append(n); if (!over()) return;
+    const b = n.querySelector('.sc'); b.style.maxHeight = Math.max(110, bottom() - b.getBoundingClientRect().top - 4) + 'px'; b.classList.add('slide'); if (over()) body.classList.add('tall', 'slide');
+  }
+  /* One question at a time: one page, or two pages side by side with the solution on the right. */
+  function exercise(g) {
+    if (body.children.length) start(); if (two && pages.length % 2 === 0) start();
+    const ask = g.filter(b => !b.dataset.g), sol = el('div', 'sol'), answer = g.filter(b => b.dataset.g); ask.forEach(b => { if (b.tagName === 'PRE') tools(b); body.append(b); }); answer.forEach(b => { if (b.tagName === 'PRE') tools(b); sol.append(b); });
+    if (over()) body.classList.add('tall', 'slide'); if (two) start(); body.append(sol); if (!over()) return;
+    const room = bottom() - sol.getBoundingClientRect().top; if (two || room > Math.max(170, H * .3)) { sol.style.height = room + 'px'; sol.classList.add('slide'); } else body.classList.add('tall', 'slide');
+  }
   function place(n) {
     const kids = kidsOf(n);
     if (n.tagName === 'TABLE') {
       body.append(n); if (n.scrollWidth > body.clientWidth + 1 || n.offsetWidth > body.clientWidth + 1 || (W < 480 && (n.tHead?.rows[0].cells.length || 0) >= 4)) n.classList.add('stack'); n.remove();
     }
-    if (n.tagName === 'PRE' && !n.querySelector('.copy')) { n.append(el('button', 'copy', esc(T.copy))); if (n.dataset.run) { n.classList.add('rn'); n.append(runBtn(n.dataset.run)); } }
+    if (n.tagName === 'PRE') return code(n);
     body.append(n); if (!over()) return;
     const fill = n.offsetHeight; n.remove();
     const canSplit = kids && kids.length > 1, room = body.getBoundingClientRect().bottom - (body.lastElementChild?.getBoundingClientRect().bottom || body.getBoundingClientRect().top);
-    if (body.children.length && (!canSplit || (fill < H * .3 && room < H * .25) || kids.length < 5 && n.tagName === 'PRE')) { breakPage(); body.append(n); if (!over()) return; n.remove(); if (body.children.length && body.lastElementChild.tagName !== 'P' && !/^H\d/.test(body.lastElementChild.tagName)) start(); }
+    if (body.children.length && (!canSplit || (fill < H * .3 && room < H * .25))) { breakPage(); body.append(n); if (!over()) return; n.remove(); if (body.children.length && body.lastElementChild.tagName !== 'P' && !/^H\d/.test(body.lastElementChild.tagName)) start(); }
     if (!canSplit) {
       if (n.tagName === 'P') { const r = words(n); if (r) { start(); place(r); } return; }
       if (kids && kids.length === 1 && n.tagName === 'BLOCKQUOTE' && kids[0].tagName === 'P') { const q = n.cloneNode(false), keep = body; q.append(kids[0]); keep.append(q); body = q; const ob = q.getBoundingClientRect; q.getBoundingClientRect = () => { const b = keep.getBoundingClientRect(); return { bottom: b.bottom - 12, top: b.top }; }; kids[0].remove(); const r = words(kids[0]); delete q.getBoundingClientRect; body = keep; if (r) { start(); const q2 = n.cloneNode(false); q2.append(r); place(q2); } return; }
@@ -297,19 +322,19 @@ function layout(ci) {
       const [s, into] = shell(n, first), i0 = i; if (num) s.setAttribute('start', num + i);
       body.append(s);
       while (i < kids.length) { into.append(kids[i]); if (over()) { kids[i].remove(); break; } i++; }
-      const got = i - i0, left = kids.length - i, min = n.tagName === 'PRE' ? 3 : 1;
+      const got = i - i0, left = kids.length - i, min = 1;
       if (left && got < min && body.children.length > 1) { s.remove(); i = i0; breakPage(); if (body.children.length > 2) { body.classList.add('force'); }
         if (body.dataset.try) { start(); } body.dataset.try = 1; continue; }
       if (!got) { into.append(kids[i++]); body.classList.add('tall'); }
-      else if (left === 1 && got > 4 && n.tagName === 'PRE') { i--; kids[i].remove(); }
-      if (n.tagName === 'PRE' && i < kids.length) s.classList.add('cb');
       first = false; if (i < kids.length) start();
     }
   }
-  R.blocks.forEach(b => place(b.cloneNode(true)));
+  for (let i = 0, was = 0; i < R.blocks.length;) {
+    const x = R.blocks[i].dataset.ex; if (x) { const g = []; while (i < R.blocks.length && R.blocks[i].dataset.ex === x) g.push(R.blocks[i++].cloneNode(true)); exercise(g); was = 1; } else { if (was) { start(); was = 0; } place(R.blocks[i++].cloneNode(true)); }
+  }
   if (two && pages.length % 2) { const p = blankPage(); p.append(el('div', 'rh'), el('div', 'body'), el('div', 'rf')); pages.push(p); }
   pages.forEach((p, i) => {
-    p.remove(); p.dataset.b0 = p.querySelector('.body>[data-b]')?.dataset.b ?? (i ? R.blocks.length : -1);
+    p.remove(); p.dataset.b0 = p.querySelector('.body [data-b]')?.dataset.b ?? (i ? R.blocks.length : -1);
     p.querySelectorAll('[data-b]').forEach(x => { blockPage[x.dataset.b] ??= i; });
     p.querySelectorAll('[data-slug]').forEach(x => { slugPage[x.dataset.slug] ??= i; });
     p.querySelectorAll('input[data-tick]').forEach(x => { x.checked = x.hasAttribute('checked'); });
@@ -366,7 +391,7 @@ function frame() {   // board, page edges and thumb tabs behind the pages
 }
 const shift = c => two ? (seq[c].kind === 'cover' ? -W / 2 : seq[c].kind === 'end' ? W / 2 : 0) : 0;
 function show() {
-  fold = null; book.replaceChildren(...frame(), ...pair(cur).filter(Boolean)); book.style.transform = `translateX(${shift(cur.c)}px)`;
+  fold = null; put(...frame(), ...pair(cur).filter(Boolean)); book.style.transform = `translateX(${shift(cur.c)}px)`;
   const c = seq[cur.c], no = globalNo(cur.c, cur.i);
   $('#where').textContent = c.kind === 'ch' ? `${c.n}. ${c.title}` : c.kind === 'toc' ? T.contents : 'Structured Text for TwinCAT 3';
   document.title = (c.kind === 'ch' ? `${c.n}. ${c.title} | ` : '') + 'Structured Text for TwinCAT 3';
@@ -380,6 +405,9 @@ function show() {
   if (dev === 'phone') { const k = cur.c + ':' + cur.i; if (!c.file) bars(true); else if (k !== shown && !keep) { bars(false); if (!store.get('hint', false)) { store.set('hint', true); toast(T.hint, 4500); } } shown = k; }
   [cur.c + 1, cur.c - 1].forEach(i => { if (seq[i]) ready(i).catch(() => {}); });
 }
+function put(...n) { const at = [...book.querySelectorAll('.slide')].map(x => [x, x.scrollTop]).filter(x => x[1]); book.replaceChildren(...n); for (const [x, t] of at) if (x.isConnected) x.scrollTop = t; book.querySelectorAll('.slide').forEach(more); }
+const more = x => x.classList.toggle('more', x.scrollHeight - x.clientHeight - x.scrollTop > 6);
+book.addEventListener('scroll', e => { if (e.target.classList?.contains('slide')) more(e.target); }, true);
 let shown = '', keep = false;   // keep: leave the bars up while the slider is used
 const bars = on => document.body.classList.toggle('bars', on);
 /* Place in the text: block number, and ".n" when the page starts n pages into that block (long code). */
@@ -422,7 +450,7 @@ function begin(dir, to, top) {
   f.s1 = mk(2); f.s2 = mk(5);
   Object.assign(f.s1.style, { left: (two ? (f.m > 0 ? W : 0) : 0) + 'px', top: 0, width: W + 'px', height: H + 'px' });
   Object.assign(f.s2.style, { left: (two ? 0 : -W) + 'px', top: 0, width: 2 * W + 'px', height: H + 'px', overflow: 'visible' });
-  book.replaceChildren(...fr, ...under.filter(Boolean), f.s1, ...[sheet, flap].filter(Boolean), f.s2);
+  put(...fr, ...under.filter(Boolean), f.s1, ...[sheet, flap].filter(Boolean), f.s2);
   fold = f; return f;
 }
 function bend(x, y) {
@@ -485,10 +513,10 @@ const loc = e => { const r = book.getBoundingClientRect(); return [e.clientX - r
 const edgeDir = (x, y) => { if (y < -10 || y > H + 10) return 0; const z = dev === 'phone' ? W * .17 : Math.min(58, W * .1); if (two) return x > W - z && x < W + 12 ? 1 : x < -W + z && x > -W - 12 ? -1 : 0; return x > W - z ? 1 : x < z ? -1 : 0; };
 const canFold = () => flipOn && !calm.matches;
 stage.addEventListener('pointerdown', e => {
-  if (e.button || e.target.closest('button,a,input') || (fold && fold.closing)) return;
+  const link = !!e.target.closest('button,a,input'); if (e.button || (link && e.pointerType === 'mouse') || (fold && fold.closing)) return;
   const [x, y] = loc(e), dir = edgeDir(x, y); if (e.pointerType === 'mouse' && !dir && dev !== 'phone') return;
   if (e.pointerType === 'mouse' && dir) e.preventDefault();
-  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t: performance.now(), dir, on: false, touch: e.pointerType !== 'mouse', top: y < H * .4 };
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t: performance.now(), dir, on: false, link, touch: e.pointerType !== 'mouse', top: y < H * .4 };
 });
 addEventListener('pointermove', e => {
   if (!drag) { if (e.pointerType === 'mouse') peek(e); return; }
@@ -506,7 +534,7 @@ addEventListener('pointermove', e => {
   bend(x, y); drag.v = e.movementX;
 }, { passive: true });
 const drop = e => {
-  if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null;
+  if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if (g.link && !g.on) return;
   if (g.on && g.swipe) return void turn(g.swipe);
   if (g.on && fold) { const dx = e.clientX - g.x0, fast = performance.now() - g.t < 320 && Math.abs(dx) > 28, right = Math.sign(dx) === -fold.dir; const x = fold.P[0]; finish(e.type !== 'pointercancel' && right && (fast || (rev(fold) ? x > -W * .55 : x < W * .55))); return; }
   if (!g.on && !g.dir && dev === 'phone' && e.type === 'pointerup' && performance.now() - g.t < 450 && !String(getSelection()) && $('#set').hidden && seq[cur.c].file && !e.target.closest?.('.spoil:not(.open)')) { bars(!document.body.classList.contains('bars')); return; }
@@ -519,9 +547,11 @@ function peek(e) {   // lift the corner a little when the mouse is near the edge
   if (fold) { if (fold.closing) return; if (dir !== fold.dir) { finish(false, 180); return; } bend(Math.min(W - 26, x * fold.m - 22), fold.cy + (fold.cy ? -34 : 34)); return; }
   if (dir && !(e.target.closest && e.target.closest('button,a'))) { const to = near(dir); if (to) { begin(dir, to, y < H * .4); glide(W - 40, fold.cy + (fold.cy ? -34 : 34), 160, 0, () => {}); } }
 }
-let wh = 0, wt = 0;
+let wh = 0, wt = 0, slid = 0;
 stage.addEventListener('wheel', e => {
-  if (e.ctrlKey || e.target.closest('.tall')) return; const n = performance.now(); if (n - wt < 650) { wh = 0; return; }
+  if (e.ctrlKey) return; const n = performance.now(); let sl = e.target.closest('.slide'); while (sl && sl.scrollHeight <= sl.clientHeight + 2) sl = sl.parentElement.closest('.slide');
+  if (sl && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { if (e.deltaY > 0 ? sl.scrollTop < sl.scrollHeight - sl.clientHeight - 2 : sl.scrollTop > 1) { slid = n; wh = 0; return; } if (n - slid < 700) { slid = n; wh = 0; return; } }
+  if (n - wt < 650) { wh = 0; return; }
   wh += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; clearTimeout(wheelT); wheelT = setTimeout(() => wh = 0, 200);
   if (Math.abs(wh) > 70) { const d = wh > 0 ? 1 : -1; wh = 0; wt = n; turn(d); }
 }, { passive: true });
@@ -613,6 +643,7 @@ async function jump(i, close) {
   for (let p = pg; p < L.pages.length; p++) { const n = L.pages[p]?.querySelector(`[data-b="${h.b}"]`); if (!n) { if (p > pg) break; continue; } const m = (plain(n).match(hitRe) || []).length; if (h.k < k + m) { pg = p; break; } k += m; }
   const far = h.c !== cur.c || norm(pg) !== cur.i; const g = L.pages[pg]?.querySelector(`[data-b="${h.b}"].spoil:not(.open)`)?.dataset.g;
   if (far) await go(h.c, { page: pg }); else paintHits(); if (g) { reveal(g, true); }
+  const nb = L.pages[pg]?.querySelector(`[data-b="${h.b}"]`), sl = nb && (nb.querySelector('.slide') || nb.closest('.slide')); if (sl) { const { s: tx, map } = plain(nb, true), m = [...tx.matchAll(hitRe)][h.k]; let q = m && m.index; while (m && q < map.length && !map[q]) q++; if (m && map[q]) { const rg = new Range(); rg.setStart(...map[q]); rg.collapse(true); const y = rg.getBoundingClientRect().top, bx = sl.getBoundingClientRect(); if (y < bx.top + 44 || y > bx.bottom - 40) sl.scrollTop += y - bx.top - bx.height * .4; } }
 }
 function paintHits() {
   if (!window.Highlight || !CSS.highlights) return; CSS.highlights.delete('hit'); if (!hitRe || !hits?.length || !laid[cur.c]) return; const rs = [];

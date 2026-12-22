@@ -54,12 +54,36 @@ function build() {
   $('.sp').onchange = e => { speed = +e.target.value; };
   $('.add').onchange = e => { const k = e.target.value; e.target.selectedIndex = 0; if (k) addObject(k); };
   box.querySelectorAll('.ur,.zm').forEach(r => { r.addEventListener('pointerdown', e => e.preventDefault()); r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled || !E) return; const [p, k] = b.dataset.h.split('.'); E[p][k](); }); });
+  gestures($('.ed'));
   const keys = $('.keys'); keys.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); }); let act_ = 1;
   keys.addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) E[act_].insert(k === 'tab' ? '\t' : k); }); box.addEventListener('focusin', e => { if (e.target.closest('.pd')) act_ = 0; else if (e.target.closest('.pi')) act_ = 1; });
   const bar = $('.bar'), ed = $('.ed'), setSp = v => { v = Math.max(12, Math.min(85, v)); ed.style.setProperty('--sp', v + '%'); bar.setAttribute('aria-valuenow', Math.round(v)); save.set('split', String(v)); }; setSp(+save.get('split') || 42);
   bar.addEventListener('pointerdown', e => { e.preventDefault(); bar.setPointerCapture(e.pointerId); const mv = m => { const r = ed.getBoundingClientRect(), y = $('.objs').offsetHeight; setSp((m.clientY - r.top - y) / (r.height - y) * 100); }, up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); }; bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); });
   bar.addEventListener('keydown', e => { const d = { ArrowUp: -4, ArrowDown: 4 }[e.key]; if (d) { e.preventDefault(); setSp(+bar.getAttribute('aria-valuenow') + d); } });
   window.visualViewport?.addEventListener('resize', () => { if (!box.hidden) box.style.height = innerWidth <= 800 ? visualViewport.height + 'px' : ''; });
+}
+/* Zoom with two fingers, a touch pad, or Ctrl and the mouse wheel. Everything that arrives before the next picture
+   is drawn is put together, so the text follows the fingers without delay. */
+function gestures(ed) {
+  const pane = y => $('.pi').offsetParent && y >= $('.bar').getBoundingClientRect().top ? 1 : 0; let raf = 0, job = null; const next = f => { job = f; raf = raf || requestAnimationFrame(() => { raf = 0; const j = job; job = null; j(); }); };
+  let w = null, wt = 0;
+  ed.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (!E) return; const p = pane(e.clientY), x = e.clientX, y = e.clientY;
+    if (!w || w.p !== p || Math.hypot(w.x - x, w.y - y) > 4) w = { p, x, y, z: E[p].zoom(), at: E[p].hold(x, y) }; clearTimeout(wt); wt = setTimeout(() => { w = null; }, 220);
+    const d = e.deltaMode ? Math.sign(e.deltaY) * 10 : e.deltaY; w.z = Math.max(.6, Math.min(3, w.z * Math.exp(-Math.max(-.1, Math.min(.1, d * .01))))); const g = w; next(() => E[p].setZoom(Math.abs(g.z - 1) < .02 ? 1 : g.z, g.at));
+  }, { passive: false });
+  /* Lines are drawn again while zooming, so a finger can lose the line it started on: listen on that line itself. */
+  const F = new Map(), known = new WeakSet(); let g = null;
+  const two = () => { const [a, b] = [...F.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  const sync = e => { const on = new Map([...e.touches].map(t => [t.identifier, t])); for (const k of [...F.keys()]) { const t = on.get(k); if (t) F.set(k, { x: t.clientX, y: t.clientY }); else F.delete(k); } };
+  const end = e => { sync(e); if (F.size < 2 && g) { E[g.p].view.scrollDOM.style.overflow = ''; g = null; } };
+  const move = e => { sync(e); if (!g || F.size < 2) return; if (e.cancelable) e.preventDefault(); const t = two(), q = g; next(() => E[q.p].setZoom(q.z * t.d / q.d, q.at, t.x, t.y)); };
+  ed.addEventListener('touchstart', e => {
+    if (!E || e.target.closest('.bar,.keys,.objs')) return; if (!known.has(e.target)) { known.add(e.target); e.target.addEventListener('touchmove', move, { passive: false }); e.target.addEventListener('touchend', end); e.target.addEventListener('touchcancel', end); }
+    for (const t of e.changedTouches) F.set(t.identifier, { x: t.clientX, y: t.clientY }); sync(e);
+    if (F.size >= 2) { if (e.cancelable) e.preventDefault(); const t = two(), p = g ? g.p : pane(t.y); E[p].view.scrollDOM.style.overflow = 'hidden'; g = { p, d: t.d, z: E[p].zoom(), at: E[p].hold(t.x, t.y) }; }
+  }, { passive: false });
+  for (const n of ['gesturestart', 'gesturechange']) ed.addEventListener(n, e => e.preventDefault());
 }
 function editors() {
   if (E) return; const host = {
@@ -204,10 +228,11 @@ function tap(i, el) {
 /* ---------- open and close ---------- */
 async function open(o) {
   T = TX[o.lang] || TX.en; if (!box) build(); cur = o; back = document.activeElement; pause(); labels(); $('h2').textContent = o.title; dirty = true; obj = 0; rows = []; tree.innerHTML = ''; cycles = 0; warned = ''; showCycle(); tab(0); box.classList.remove('typing'); box.style.height = '';
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
   box.hidden = false; document.body.classList.add('running'); if (!E) say(T.load);
   try { await S.load(); } catch { say(T.fail, 'err'); return; } if (cur !== o || box.hidden) return;
   editors(); put_(save.get(o.key) ?? o.code); say(T.hint); if (o.auto) act('run'); else if (matchMedia('(pointer:fine)').matches) E[1].view.focus(); engine().catch(() => {});
 }
 function close() { clearTimeout(check); pause(); box.hidden = true; document.body.classList.remove('running'); back?.isConnected && back.focus({ preventScroll: true }); }
-return { open, close, get: () => code(), set: t => { put_(t); edited(); } };
+return { open, close, get: () => code(), panes: () => E, set: t => { put_(t); edited(); } };
 })();
