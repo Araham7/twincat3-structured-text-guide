@@ -21,8 +21,8 @@
 
 **How to practise:**
 
-1. Read the task and write the code yourself in TwinCAT. Give yourself at least 10 minutes.
-2. Test it: change the inputs online and watch the outputs.
+1. Read the task and write the code yourself in TwinCAT, or in the [digital book](https://araham7.github.io/twincat3-structured-text-guide/#en/31-practice-exercises) with the **Write it yourself** button. Give yourself at least 10 minutes.
+2. Test it: press Run, change the inputs and watch the outputs.
 3. Only then open the solution and compare. Your solution may look different and still be right.
 
 Two or three exercises a day are enough. After about six weeks you have done all of them.

@@ -16,7 +16,7 @@ const UI = {
     find: 'Find in the book', ph: 'Word, keyword or sentence', word: 'Whole word', kase: 'Match case', menu: 'Contents and find', contents: 'Contents', bm: 'Bookmarks', mark: 'Bookmark this page', marked: 'Bookmark added', unmarked: 'Bookmark removed',
     set: 'Reading settings', full: 'Full screen', prev: 'Previous', next: 'Next', size: 'Text size', flip: 'Page turn effect', sound: 'Page turn sound', keys: 'Keys: left and right arrows turn the page, Ctrl+F finds text.',
     none: q => `Nothing found for “${q}”. Check the spelling, or turn off “Whole word”.`, of: (a, b) => `${a} of ${b}`, places: n => `${n} ${n === 1 ? 'place' : 'places'}`, more: n => `Showing the first ${n}. Type more letters to narrow it down.`,
-    open: 'Open the book', cont: 'Continue reading', other: 'Hinglish me padho', chapter: 'Chapter', copy: 'Copy', copied: 'Copied', sol: 'Show solution', hide: 'Hide solution', loading: 'Opening the book…', page: 'Page', close: 'Close', slider: 'Go to page',
+    open: 'Open the book', cont: 'Continue reading', other: 'Hinglish me padho', chapter: 'Chapter', copy: 'Copy', copied: 'Copied', sol: 'Show solution', run: 'Run', tryit: 'Write it yourself', play: 'Open the code runner', blank: 'Code runner', hide: 'Hide solution', loading: 'Opening the book…', page: 'Page', close: 'Close', slider: 'Go to page',
     fail: 'This chapter could not be loaded. Check your internet connection and reload the page.',
     sub: 'From basics to advanced, for people who already know C', small: 'Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.',
     end: `<p>You have reached the last page. The best next step is to open TwinCAT and build something.</p><p>Found a mistake? <a href="${REPO}/issues" target="_blank" rel="noopener">Report it on GitHub</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT and Beckhoff are trademarks of Beckhoff Automation GmbH.', again: 'Back to the contents' },
@@ -24,7 +24,7 @@ const UI = {
     find: 'Book me dhundho', ph: 'Word, keyword ya sentence', word: 'Poora word', kase: 'Capital/small same ho', menu: 'Topics aur find', contents: 'Topics', bm: 'Bookmarks', mark: 'Is page par bookmark lagao', marked: 'Bookmark lag gaya', unmarked: 'Bookmark hat gaya',
     set: 'Padhne ki settings', full: 'Full screen', prev: 'Pichla', next: 'Agla', size: 'Akshar ka size', flip: 'Page palatne ka effect', sound: 'Page palatne ki awaaz', keys: 'Keys: left aur right arrow se page palto, Ctrl+F se dhundho.',
     none: q => `“${q}” nahi mila. Spelling dekho, ya “Poora word” hata kar dekho.`, of: (a, b) => `${b} me se ${a}`, places: n => `${n} jagah`, more: n => `Pehle ${n} dikh rahe hain. Aur letters likho to list chhoti hogi.`,
-    open: 'Book kholo', cont: 'Wahin se padho', other: 'Read in English', chapter: 'Chapter', copy: 'Copy', copied: 'Copy ho gaya', sol: 'Solution dikhao', hide: 'Solution chhupao', loading: 'Book khul rahi hai…', page: 'Page', close: 'Band karo', slider: 'Is page par jao',
+    open: 'Book kholo', cont: 'Wahin se padho', other: 'Read in English', chapter: 'Chapter', copy: 'Copy', copied: 'Copy ho gaya', sol: 'Solution dikhao', run: 'Run', tryit: 'Khud likho', play: 'Code runner kholo', blank: 'Code runner', hide: 'Solution chhupao', loading: 'Book khul rahi hai…', page: 'Page', close: 'Band karo', slider: 'Is page par jao',
     fail: 'Ye chapter load nahi hua. Internet check karke page reload karo.',
     sub: 'Basics se advanced tak, unke liye jinhe C aati hai', small: 'Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.',
     end: `<p>Ye aakhri page hai. Ab sabse achha kaam ye hai ki TwinCAT kholo aur kuch banao.</p><p>Koi galti mili? <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub par batao</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT aur Beckhoff, Beckhoff Automation GmbH ke trademarks hain.', again: 'Topics par wapas jao' }
@@ -117,6 +117,14 @@ function plain(root, wantMap) {
   return wantMap ? { s, map } : s;
 }
 
+/* ---------- Code that can be run ---------- */
+const runs = {}, UNIT = /^(PROGRAM|FUNCTION_BLOCK|FUNCTION)\b/m, PART = /^(PROGRAM|FUNCTION_BLOCK|FUNCTION|METHOD|PROPERTY|INTERFACE|TYPE)\b/m;
+/* Things the simulator does not know: no Run button there. */
+const NORUN = /FUNCTION_BLOCK ABSTRACT|ARRAY\[\*\]|REFERENCE TO|\b__\w|\bMC_|AXIS_REF|FB_(LocalSystemTime|FormatString|WritePersistentData|SortingStation|ActuatorBase|DolMotor)|I_Actuator|GETCURTASKINDEXEX|P_(CounterDemo|Pointers|TimeMath)\b/;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>';
+const START = 'PROGRAM P_Test\nVAR\n    bStart : BOOL;\nEND_VAR\n// ---------- Implementation ----------\n\n';
+const runBtn = id => { const b = el('button', 'run', PLAY + esc(T.run)); b.dataset.run = id; return b; };
+
 /* ---------- Loading and parsing ---------- */
 let seq = [], parts = [], dims = {}, texts = {};   // seq: [{id,file,n,title,part}]
 async function getText(p) {
@@ -161,7 +169,7 @@ function parse(c, l) {
       else { f.dataset.mermaid = src; }
       pre.replaceWith(f); return;
     }
-    pre.innerHTML = ''; pre.dataset.src = src;
+    pre.innerHTML = ''; pre.dataset.src = src; if (lg === 'iecst') pre.dataset.st = 1;
     const inner = el('code');
     paint(src, lg).split('\n').forEach((x, i) => {
       const ind = (src.split('\n')[i].match(/^ */)[0].length + 2);
@@ -178,11 +186,22 @@ function parse(c, l) {
   root.querySelectorAll('li>input,li>p>input').forEach((x, i) => { const k = c.id + ':' + i; x.disabled = false; x.dataset.tick = k; if (done[k]) x.setAttribute('checked', ''); x.setAttribute('aria-label', x.parentNode.textContent.trim()); });
   (function flat(p, spoil) {
     [...p.children].forEach(n => {
-      if (n.tagName === 'DETAILS') { const id = c.id + '-' + ++g, b = el('div', 'spw'); const bt = el('button', 'spb', esc(UI[l].sol)); bt.dataset.g = id; b.append(bt); blocks.push(b); n.querySelector('summary')?.remove(); flat(n, id); return; }
+      if (n.tagName === 'DETAILS') { const id = c.id + '-' + ++g, b = el('div', 'spw'); const bt = el('button', 'spb', esc(UI[l].sol)); bt.dataset.g = id; b.append(bt);
+        const code = [...n.querySelectorAll('pre[data-st]')]; let hd = n.previousElementSibling; while (hd && !/^H\d/.test(hd.tagName)) hd = hd.previousElementSibling;
+        if (code.length) { const all = code.map(x => x.dataset.src).join('\n\n'), title = hd ? hd.textContent : '', k = 'ex-' + (title.match(/^\d+/) || [id])[0]; code[0].dataset.run = k; runs[l + k] = { code: all, title, key: k }; const tr = el('button', 'spb try', esc(UI[l].tryit)); tr.dataset.try = k; b.prepend(tr); runs[l + 'try-' + k] = { code: START, title, key: 'try-' + k }; }
+        blocks.push(b); n.querySelector('summary')?.remove(); flat(n, id); return; }
       if (spoil) { n.classList.add('spoil'); n.dataset.g = spoil; }
       blocks.push(n);
     });
   })(root, null);
+  if (c.kind === 'ch') {   // examples in the text; other parts of the same section are used if one block is not enough
+    let sec = [], title = c.title;
+    const flush = () => {
+      const all = sec.filter(p => PART.test(p.dataset.src)), alt = all.map(x => x.dataset.src).join('\n\n'); sec = [];
+      all.forEach(p => { const s = p.dataset.src; if (!UNIT.test(s) || NORUN.test(s)) return; const k = c.id + '-' + hash(s); p.dataset.run = k; runs[l + k] = { code: s, alt, title: p.dataset.h, key: k }; });
+    };
+    blocks.forEach(b => { if (b.tagName === 'H2') { flush(); title = b.textContent; } else if (/^H\d/.test(b.tagName)) title = b.textContent; else if (b.dataset.st && !b.dataset.g) { b.dataset.h = title; sec.push(b); } }); flush();
+  }
   blocks.forEach((b, i) => b.dataset.b = i);
   const idx = []; let h = '';
   blocks.forEach((b, i) => { if (/^H\d/.test(b.tagName)) h = b.textContent; idx.push({ b: i, h, t: plain(b).trim() }); });
@@ -245,7 +264,7 @@ function layout(ci) {
   const kidsOf = n => n.tagName === 'PRE' ? [...n.querySelectorAll('.ln')] : n.tagName === 'TABLE' ? [...n.tBodies[0]?.rows || []] : /^(UL|OL|BLOCKQUOTE)$/.test(n.tagName) ? [...n.children] : null;
   function shell(n, first) {
     const s = n.cloneNode(false); let into = s;
-    if (n.tagName === 'PRE') { into = el('code'); s.append(into); if (first) { const b = el('button', 'copy', esc(T.copy)); s.append(b); } else s.classList.add('ct'); }
+    if (n.tagName === 'PRE') { into = el('code'); s.append(into); if (first) { const b = el('button', 'copy', esc(T.copy)); s.append(b); if (n.dataset.run) { s.classList.add('rn'); s.append(runBtn(n.dataset.run)); } } else s.classList.add('ct'); }
     if (n.tagName === 'TABLE') { if (n.tHead) s.append(n.tHead.cloneNode(true)); into = el('tbody'); s.append(into); }
     return [s, into];
   }
@@ -263,7 +282,7 @@ function layout(ci) {
     if (n.tagName === 'TABLE') {
       body.append(n); if (n.scrollWidth > body.clientWidth + 1 || n.offsetWidth > body.clientWidth + 1 || (W < 480 && (n.tHead?.rows[0].cells.length || 0) >= 4)) n.classList.add('stack'); n.remove();
     }
-    if (n.tagName === 'PRE' && !n.querySelector('.copy')) n.append(el('button', 'copy', esc(T.copy)));
+    if (n.tagName === 'PRE' && !n.querySelector('.copy')) { n.append(el('button', 'copy', esc(T.copy))); if (n.dataset.run) { n.classList.add('rn'); n.append(runBtn(n.dataset.run)); } }
     body.append(n); if (!over()) return;
     const fill = n.offsetHeight; n.remove();
     const canSplit = kids && kids.length > 1, room = body.getBoundingClientRect().bottom - (body.lastElementChild?.getBoundingClientRect().bottom || body.getBoundingClientRect().top);
@@ -439,6 +458,7 @@ function finish(yes, ms) {
 }
 function turnTo(dir, to) { begin(dir, to); fold.P = [rev(fold) ? -W + 2 : W, H]; bend(...fold.P); return finish(true); }
 let wait = false;
+function pauseFold() { if (fold && !fold.closing) { cancelAnimationFrame(raf); show(); } }
 async function turn(dir) {
   if (wait) return; if (fold) { if (fold.closing) { cancelAnimationFrame(raf); cur = fold.to; show(); } else if (fold.dir === dir) return finish(true); else show(); }
   let to = near(dir); if (to === false) return;
@@ -502,6 +522,7 @@ stage.addEventListener('wheel', e => {
 }, { passive: true });
 let wheelT;
 addEventListener('keydown', e => {
+  if (document.body.classList.contains('running')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && document.activeElement !== $('#q')) { e.preventDefault(); openFind(); return; }
   if (e.key === 'Tab' && dev === 'phone') bars(true);
   if (e.key === 'Escape') { if (!$('#set').hidden) toggleSet(false); else if (document.body.classList.contains('side') && drawer()) setSide(false); return; }
@@ -545,13 +566,14 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); if (drawer()) setSide(false); route(a.getAttribute('href'), true); return; }
   const t = e.target;
   if (t.closest('.copy')) { const b = t.closest('.copy'), done = () => { b.textContent = T.copied; setTimeout(() => b.textContent = T.copy, 1500); }; const src = b.closest('pre').dataset.src; (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).catch(() => { const x = el('textarea'); x.value = src; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }).then(done); return; }
+  const rb = t.closest('.run,[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); window.STRun.open({ ...o, lang, auto: !!rb.dataset.run }); } return; }
   const g = t.closest('.spb')?.dataset.g || t.closest('.spoil:not(.open)')?.dataset.g; if (g) return reveal(g);
   const act = t.closest('[data-act]')?.dataset.act; if (act) { const p = store.get('pos.' + lang, null); if (act === 'cont' && p) go(Math.max(1, seq.findIndex(c => c.id === p.id)), { b: p.b }); else if (act === 'other') setLang(lang === 'en' ? 'hi' : 'en'); else if (act === 'toc') go(1); else turn(1); return; }
   const tb = t.closest('[data-go]'); if (tb) go(+tb.dataset.go);
   if (!$('#set').hidden && !t.closest('#set,#bSet,#bTheme')) toggleSet(false);
 });
 function reveal(g, on) {
-  laid[cur.c].pages.forEach(p => p?.querySelectorAll(`[data-g="${g}"]`).forEach(x => { if (x.className === 'spb') { x.textContent = (on ?? !x.dataset.o) ? T.hide : T.sol; (on ?? !x.dataset.o) ? x.dataset.o = 1 : delete x.dataset.o; } else x.classList.toggle('open', on)}));
+  laid[cur.c].pages.forEach(p => p?.querySelectorAll(`[data-g="${g}"]`).forEach(x => { if (x.classList.contains('spb')) { x.textContent = (on ?? !x.dataset.o) ? T.hide : T.sol; (on ?? !x.dataset.o) ? x.dataset.o = 1 : delete x.dataset.o; } else x.classList.toggle('open', on)}));
 }
 document.addEventListener('change', e => { const k = e.target.dataset?.tick; if (k) { const d = store.get('ticks', {}); e.target.checked ? d[k] = 1 : delete d[k]; store.set('ticks', d); Object.keys(reads).forEach(r => reads[r].blocks.forEach(b => b.querySelectorAll?.(`[data-tick="${k}"]`).forEach(x => x.toggleAttribute('checked', e.target.checked)))); } });
 
@@ -606,6 +628,7 @@ function setSide(on) {
 }
 $('#bMenu').onclick = () => setSide(!document.body.classList.contains('side'));
 $('#bClose').onclick = $('#scrim').onclick = () => setSide(false);
+$('#bRun').onclick = () => window.STRun.open({ code: START, title: T.blank, key: 'blank', lang });
 $('#bFind').onclick = openFind; $('#bPrev').onclick = () => turn(-1); $('#bNext').onclick = () => turn(1);
 if (document.documentElement.requestFullscreen) $('#bFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); else $('#bFull').hidden = true;
 const findMark = () => { const c = seq[cur.c], L = laid[cur.c]; return c.file && store.get('marks', []).find(m => m.l === lang && m.id === c.id && norm(L.blockPage[Math.max(0, m.b)] ?? 0) === (m.b < 0 ? norm(0) : cur.i) && (m.b >= 0 || cur.i === 0)); };
@@ -647,7 +670,7 @@ $('#range').addEventListener('change', e => { $('#tip').classList.remove('on'); 
 function locate(n) { let c = 1; for (let k = 1; k < seq.length - 1; k++) if (starts[k] <= n) c = k; return [c, n - starts[c]]; }
 function labels() {
   document.documentElement.lang = lang === 'en' ? 'en' : 'hi-Latn'; $('#qLabel').textContent = T.find; $('#q').placeholder = T.ph; $('#qWord').nextSibling.textContent = T.word; $('#qCase').nextSibling.textContent = T.kase;
-  const L = { bMenu: T.menu, bFind: T.find, bMark: T.mark, bSet: T.set, bTheme: T.themes, bFull: T.full, bClose: T.close, mClose: T.close }; for (const k in L) { $('#' + k).setAttribute('aria-label', L[k]); $('#' + k).title = L[k]; }
+  const L = { bMenu: T.menu, bFind: T.find, bMark: T.mark, bSet: T.set, bTheme: T.themes, bRun: T.play, bFull: T.full, bClose: T.close, mClose: T.close }; for (const k in L) { $('#' + k).setAttribute('aria-label', L[k]); $('#' + k).title = L[k]; }
   const S = { bMenu: T.topics, bFind: T.findS, bMark: T.markS, bTheme: T.themes, bSet: T.text }; for (const k in S) $('#' + k).dataset.lb = S[k];
   $$('.qPrev').forEach(b => b.setAttribute('aria-label', T.prev)); $$('.qNext').forEach(b => b.setAttribute('aria-label', T.next)); $('#range').setAttribute('aria-label', T.slider);
   $('#bPrev span').textContent = T.prev; $('#bNext span').textContent = T.next; $('#bPrev').setAttribute('aria-label', T.prev); $('#bNext').setAttribute('aria-label', T.next);
@@ -693,9 +716,9 @@ let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt);
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     // Save what this first visit already loaded, plus all chapters and diagrams, so the book opens offline.
     const c = await caches.open('st-book-2'), base = new URL('./', location.href).href;
-    const u = new Set([base, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
+    const u = new Set([base, base + 'book/st.wasm', ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
     for (const x of u) if (!await c.match(x)) await c.add(x).catch(() => {});
   }).catch(() => {});
 })();
-window.__book = { themes: THEMES, theme, state: () => ({ dev, cur, total, two, W, H, starts, lang, fold: !!fold }), laid: () => laid, seq: () => seq, parse, go, turn, size, bendAt: (d, x, y) => { begin(d, near(d)); bend(x, y); } };
+window.__book = { paint, runs, themes: THEMES, theme, state: () => ({ dev, cur, total, two, W, H, starts, lang, fold: !!fold }), laid: () => laid, seq: () => seq, parse, go, turn, size, bendAt: (d, x, y) => { begin(d, near(d)); bend(x, y); } };
 })();
