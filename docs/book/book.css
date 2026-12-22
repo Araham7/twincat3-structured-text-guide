@@ -286,6 +286,7 @@ body.side.wide #mini{display:none}
 .pd{flex:0 0 var(--sp,42%)}.pi{flex:1 1 0}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;padding:0 6px 0 14px;background:var(--chrome);font-size:15px;color:var(--soft);border-bottom:1px solid var(--line)}
 .ph b{font-weight:600}.ph button{font-weight:600;font-size:14px;padding:4px 11px;border-radius:5px;color:var(--accent)}.ph button:hover{background:rgba(127,150,150,.25)}
+.ph b{margin-right:auto}.ph .ur{display:flex}.ph .ur button{width:40px;height:31px;padding:0;display:grid;place-items:center}.ur svg{width:21px;height:21px}.ph .ur button:disabled{color:var(--soft);opacity:.4;background:none;cursor:default}
 .pb{flex:1;min-height:0;position:relative}
 .bar{flex:0 0 11px;background:var(--desk2);cursor:row-resize;touch-action:none;display:grid;place-items:center}
 .bar::after{content:"";width:46px;height:3px;border-radius:2px;background:var(--soft)}.bar:hover,.bar:focus-visible{background:var(--signal)}
