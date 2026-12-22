@@ -374,7 +374,7 @@ function show() {
   if (total) { $('#range').value = c.kind === 'end' ? total : no || 1; }
   $('#bPrev').disabled = cur.c === 0 && cur.i === 0; $('#bNext').disabled = cur.c === seq.length - 1;
   const b = here(); if (c.file) store.set('pos.' + lang, { id: c.id, b });
-  history.replaceState(null, '', c.kind === 'cover' ? `#${lang}` : `#${lang}/${c.id}${b > 0 ? '/' + b : ''}`);
+  history.replaceState(null, '', c.kind === 'cover' ? `#${lang}` : `#${lang}/${c.id}${cur.i > 0 ? '/' + b : ''}`);
   $('#bMark').disabled = !c.file; $('#bMark').setAttribute('aria-pressed', !!findMark());
   spy(); paintHits();
   if (dev === 'phone') { const k = cur.c + ':' + cur.i; if (!c.file) bars(true); else if (k !== shown && !keep) { bars(false); if (!store.get('hint', false)) { store.set('hint', true); toast(T.hint, 4500); } } shown = k; }
@@ -382,14 +382,19 @@ function show() {
 }
 let shown = '', keep = false;   // keep: leave the bars up while the slider is used
 const bars = on => document.body.classList.toggle('bars', on);
-const here = () => { const p = laid[cur.c].pages[cur.i]; return p && p.dataset.b0 != null ? +p.dataset.b0 : 0; };
+/* Place in the text: block number, and ".n" when the page starts n pages into that block (long code). */
+const here = () => { const L = laid[cur.c], p = L.pages[cur.i]; if (!p || p.dataset.b0 == null) return 0; const b = +p.dataset.b0, n = cur.i - (L.blockPage[b] ?? cur.i); return n > 0 ? `${b}.${n}` : b; };
+function pageOf(L, at) {
+  const [b, n] = String(at).split('.').map(Number); let k = b; while (k > 0 && L.blockPage[k] == null) k--;
+  let i = L.blockPage[k] ?? 0; for (let q = 0; q < (n || 0) && L.pages[i + 1]?.querySelector(`[data-b="${k}"]`); q++) i++; return i;
+}
 async function go(c, where = {}, push = true) {
   let L; const busy = setTimeout(() => load(T.loading), 250);
   try { L = await ready(c); } catch { clearTimeout(busy); if (laid[cur.c]) { load(); toast(T.fail); } else load(T.fail); return false; }
   clearTimeout(busy); load(); if (!L) return false;
   let i = 0; if (where.slug) aim = where.slug;
   if (where.page != null) i = where.page; else if (where.slug) i = L.slugPage[where.slug] ?? 0;
-  else if (where.b != null && where.b >= 0) { i = L.blockPage[where.b] ?? L.pages.length - 1; for (let k = where.b; L.blockPage[where.b] == null && k >= 0; k--) if (L.blockPage[k] != null) { i = L.blockPage[k]; break; } }
+  else if (where.b != null && where.b >= 0) i = pageOf(L, where.b);
   if (push && laid[cur.c]) history.pushState(null, '', location.href);
   const to = { c, i: norm(Math.min(i, L.pages.length - 1)) };
   if (fold) { cancelAnimationFrame(raf); fold = null; }
@@ -631,11 +636,11 @@ $('#bClose').onclick = $('#scrim').onclick = () => setSide(false);
 $('#bRun').onclick = () => window.STRun.open({ code: START, title: T.blank, key: 'blank', lang });
 $('#bFind').onclick = openFind; $('#bPrev').onclick = () => turn(-1); $('#bNext').onclick = () => turn(1);
 if (document.documentElement.requestFullscreen) $('#bFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); else $('#bFull').hidden = true;
-const findMark = () => { const c = seq[cur.c], L = laid[cur.c]; return c.file && store.get('marks', []).find(m => m.l === lang && m.id === c.id && norm(L.blockPage[Math.max(0, m.b)] ?? 0) === (m.b < 0 ? norm(0) : cur.i) && (m.b >= 0 || cur.i === 0)); };
+const findMark = () => { const c = seq[cur.c], L = laid[cur.c]; return c.file && store.get('marks', []).find(m => m.l === lang && m.id === c.id && norm(m.b < 0 ? 0 : pageOf(L, m.b)) === cur.i); };
 $('#bMark').onclick = () => {
   const c = seq[cur.c]; let m = store.get('marks', []); const f = findMark();
   if (f) m = m.filter(x => !(x.l === f.l && x.id === f.id && x.b === f.b));
-  else { const b = here(), x = parse(c, lang).idx[Math.max(0, b)]; m.push({ l: lang, id: c.id, b, t: c.n ? `${c.n}. ${c.title}` : c.title, h: b < 0 ? '' : x?.h || '' }); }
+  else { const b = here(), x = parse(c, lang).idx[Math.max(0, Math.floor(b))]; m.push({ l: lang, id: c.id, b, t: c.n ? `${c.n}. ${c.title}` : c.title, h: b < 0 ? '' : x?.h || '' }); }
   store.set('marks', m); $('#bMark').setAttribute('aria-pressed', !f); toast(f ? T.unmarked : T.marked); if (!hits) drawList();
 };
 let tt; function toast(m, ms = 2200) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
@@ -700,7 +705,7 @@ async function background() {   // lay out the rest of the book quietly, which g
 async function route(h, push) {
   const m = decodeURIComponent(h).match(/^#(en|hi)(?:\/([\w-]+))?(?:\/(~)?(.+))?$/); if (!m) return go(0, {}, push);
   if (m[1] !== lang) { await useLang(m[1]); background(); } const i = Math.max(0, seq.findIndex(c => c.id === m[2]));
-  return go(i, m[3] ? { slug: m[4] } : m[4] ? { b: +m[4] } : {}, push);
+  return go(i, m[3] ? { slug: m[4] } : m[4] ? { b: m[4] } : {}, push);
 }
 addEventListener('popstate', () => route(location.hash, false));
 let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (document.activeElement === $('#q') && innerWidth === lastW) return; lastW = innerWidth; relayout(); }, 160); });
