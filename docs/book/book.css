@@ -291,7 +291,9 @@ body.side.wide #mini{display:none}
 .bar{flex:0 0 11px;background:var(--desk2);cursor:row-resize;touch-action:none;display:grid;place-items:center}
 .bar::after{content:"";width:46px;height:3px;border-radius:2px;background:var(--soft)}.bar:hover,.bar:focus-visible{background:var(--signal)}
 .ed.only .bar,.ed.only .pi{display:none}.ed.only .pd{flex:1}
-.pb .cm-editor{height:100%;background:var(--paper);color:var(--ink);font-size:var(--mono)}
+.pb .cm-editor{height:100%;background:var(--paper);color:var(--ink);font-size:calc(var(--mono)*var(--z,1))}
+.cm-editor .cm-scroller{touch-action:pan-x pan-y}
+.ph .ur button[aria-pressed=true]{background:var(--accent);color:var(--paper)}.ph .zm{padding:3px 7px;min-height:28px;border:1px solid var(--soft)}.ph .zm[hidden]{display:none}
 .pb .cm-editor.cm-focused{outline:0;box-shadow:inset 3px 0 var(--accent)}
 .cm-editor .cm-scroller{font-family:Plex,Consolas,monospace;line-height:1.5;overflow:auto;overscroll-behavior:contain}
 .cm-editor .cm-content{caret-color:var(--ink);padding:8px 0 24px}.cm-editor .cm-cursor{border-left:2px solid var(--ink)}
