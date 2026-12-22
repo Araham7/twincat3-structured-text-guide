@@ -640,59 +640,288 @@ END_VAR
 
 **Kab use karein:** Jab ek hi variable me bahut saare flags chahiye.
 
+### Time aur date types: poori picture
+
+TwinCAT me kai time types hain aur shuru me sab mix ho jate hain. Isliye pehle ek sawaal poocho:
+
+- **Kitni der?** (duration, jaise stopwatch): `TIME`, `LTIME`
+- **Kab?** (calendar ya deewar ki ghadi): `DATE`, `TOD`, `DT`
+
+```mermaid
+flowchart TD
+    Q[Kya store karna hai?] --> A[Kitni der?]
+    Q --> B[Kab?]
+    A --> A1[TIME<br/>1 ms ke step]
+    A --> A2[LTIME<br/>1 ns ke step]
+    B --> B1[DATE<br/>sirf tareekh]
+    B --> B2[TOD<br/>sirf ghadi ka time]
+    B --> B3[DT<br/>tareekh + ghadi]
+```
+
+| Type | Kya rakhta hai | Prefix | Example | Sabse chhota step | Size |
+|---|---|---|---|---|---|
+| `TIME` | Kitni der | `T#` | `T#5S` | 1 ms | 32 bit |
+| `LTIME` | Bahut precise duration | `LTIME#` | `LTIME#250US` | 1 ns | 64 bit |
+| `DATE` | Tareekh | `D#` | `D#2026-12-22` | 1 din | 32 bit |
+| `TOD` | Kitne baje | `TOD#` | `TOD#08:30:00` | 1 ms | 32 bit |
+| `DT` | Tareekh + kitne baje | `DT#` | `DT#2026-12-22-09:30:00` | 1 s | 32 bit |
+
 ### TIME
 
-| Size | Range | C me |
-|---|---|---|
-| 32 bit | T#0ms to T#49d17h2m47s295ms | - |
+**Ye kya hai?** **Kitni der**, jaise "5 second". Ye ghadi ka time nahi hai.
 
-**Ye kya hai?** **Kitni der**, jaise 5 second. Sabse chhota step 1 ms hai. Ye ghadi ka time nahi hai.
+**Kaise likhein:** `T#` (ya `TIME#`), phir number aur unit.
+
+| Unit | Matlab | Example |
+|---|---|---|
+| `d` | din | `T#2D` |
+| `h` | ghante | `T#5H` |
+| `m` | minute | `T#10M` |
+| `s` | seconds | `T#5S` |
+| `ms` | milliseconds | `T#250MS` |
+
+> **Dhyan do:** `M` matlab minute aur `MS` matlab millisecond. `T#5M` 5 minute hai, 5 millisecond nahi.
+
+**Sahi examples:**
 
 ```iecst
 VAR
-    tDelay : TIME := T#5S;
-    tShort : TIME := T#250MS;
-    tMixed : TIME := T#1H30M;
+    tZero     : TIME := T#0MS;                  // sabse chhoti value
+    tFive     : TIME := T#5S;                   // 5 second
+    tOneHalf  : TIME := T#1S500MS;              // 1.5 second
+    tMovie    : TIME := T#1H30M;                // 1 ghanta 30 minute
+    tAllUnits : TIME := T#2D4H15M30S100MS;      // saari units ek saath
+    tLongForm : TIME := TIME#5S;                // lamba prefix
+    tSmall    : TIME := t#5s;                   // small letters bhi chalte hain
+    tHundred  : TIME := T#100S;                 // 1 minute 40 second
+    tNinety   : TIME := T#90M;                  // 1 ghanta 30 minute
+    tMaximum  : TIME := T#49D17H2M47S295MS;     // sabse badi value
 END_VAR
 ```
 
-**Kab use karein:** Timers (`TON`, `TOF`, `TP`), delay aur timeout.
+**Galat examples:**
+
+| Galat | Kyun | Sahi |
+|---|---|---|
+| `T#5M68S` | Chhoti unit apni limit se upar hai (second 59 tak hi) | `T#6M8S` |
+| `T#30M1H` | Order ulta hai | `T#1H30M` |
+| `T#-5S` | Duration negative nahi hoti | `T#5S` |
+| `5S` | `T#` bhool gaye | `T#5S` |
+
+**Do rules yaad rakho:**
+
+1. Order hamesha `d` → `h` → `m` → `s` → `ms` hota hai. Beech ki unit chhod sakte ho.
+2. Sirf **sabse pehli (badi) unit** apni limit se upar ja sakti hai. Isiliye `T#100S` sahi hai, par `T#5M68S` galat.
+
+**Kab use karein:** Timers (`TON`, `TOF`, `TP`), delay aur timeout. Sabse zyada yahi type use hoga.
+
+**Example: 5 second baad motor chalu**
+
+```iecst
+PROGRAM P_TimeDelay
+VAR
+    bStart     : BOOL;
+    bMotor     : BOOL;
+    fbDelay    : TON;
+    tDelay     : TIME := T#5S;
+    tRemaining : TIME;
+END_VAR
+// ---------- Implementation ----------
+fbDelay(IN := bStart, PT := tDelay);
+bMotor     := fbDelay.Q;                // bStart 5 s TRUE rahe, tab ON
+tRemaining := tDelay - fbDelay.ET;      // kitna time bacha, HMI ke liye
+```
+
+> **Dhyan do:** Timer tabhi check hota hai jab program chalta hai. Task 10 ms ka hai to `T#15MS` agle cycle me, yaani lagbhag 20 ms par pata chalega.
 
 ### LTIME
 
-| Size | Range | C me |
-|---|---|---|
-| 64 bit | 0 to about 584 years | - |
+**Ye kya hai?** Ye bhi duration hai, par bahut zyada precise. Isme do extra units milti hain:
 
-**Ye kya hai?** Ye bhi duration hai, par 1 ns ke step me.
+| Unit | Matlab | Kitna chhota? |
+|---|---|---|
+| `us` | microsecond | 1 ms = 1000 us |
+| `ns` | nanosecond | 1 us = 1000 ns |
 
 ```iecst
 VAR
-    tPrecise : LTIME := LTIME#1MS500US;
+    tPulse    : LTIME := LTIME#500NS;
+    tShort    : LTIME := LTIME#250US;
+    tPrecise  : LTIME := LTIME#1MS500US;            // 1.5 ms
+    tMixed    : LTIME := LTIME#1S2MS3US4NS;
+    tAllUnits : LTIME := LTIME#1D2H3M4S5MS6US7NS;
+    tMaximum  : LTIME := LTIME#213503D23H34M33S709MS551US615NS;     // lagbhag 584 saal
 END_VAR
 ```
 
-**Kab use karein:** Bahut fast process aur exact time measurement.
+Order aur limit ke rules `TIME` jaise hi hain.
 
-### DATE, TIME_OF_DAY, DATE_AND_TIME
+**Kab use karein:** Exact time measurement aur bahut fast process. Iske timers `LTON`, `LTOF` aur `LTP` hain. Normal delay ke liye `TIME` hi kaafi hai.
 
-| Size | Range | C me |
-|---|---|---|
-| 32 bit | DATE, DT: from 1970 | - |
+### DATE
 
-**Ye kya hai?** **Calendar aur ghadi** wali values. `TIME_OF_DAY` ko `TOD` aur `DATE_AND_TIME` ko `DT` bhi likh sakte ho.
+**Ye kya hai?** Sirf calendar ki tareekh, ghadi ka time nahi.
+
+**Kaise likhein:** `D#SAAL-MAHINA-DIN` ya `DATE#...`
 
 ```iecst
 VAR
-    dInstalled  : DATE := D#2026-12-22;
-    tdShiftFrom : TOD  := TOD#08:30:00;
-    dtLastError : DT   := DT#2026-12-22-09:30:00;
+    dEarliest  : DATE := D#1970-01-01;          // sabse purani tareekh
+    dInstalled : DATE := D#2026-12-22;
+    dLongForm  : DATE := DATE#2026-12-22;       // lamba prefix
+    dLatest    : DATE := D#2106-02-07;          // aakhri tareekh
 END_VAR
 ```
 
-**Kab use karein:** Logging, shift ka time, maintenance ki date.
+> **Dhyan do:** `D#22-12-2026` galat hai. Saal pehle aata hai.
 
-> **Dhyan do:** `TIME` = kitni der. `TOD` = kitne baje.
+**Kab use karein:** Installation ki date, agli maintenance ki date.
+
+### TIME_OF_DAY (TOD)
+
+**Ye kya hai?** Ghadi me kitne baje hain, bina tareekh ke.
+
+**Kaise likhein:** `TOD#GHANTA:MINUTE:SECOND`, 24 ghante wali ghadi me
+
+```iecst
+VAR
+    tdMidnight : TOD := TOD#00:00:00;           // raat 12 baje
+    tdMorning  : TOD := TOD#08:30:00;           // subah 8:30
+    tdEvening  : TOD := TOD#20:30:00;           // raat 8:30
+    tdExact    : TOD := TOD#15:36:30.123;       // milliseconds ke saath
+    tdLast     : TOD := TOD#23:59:59.999;       // din ka aakhri pal
+    tdLongForm : TIME_OF_DAY := TIME_OF_DAY#08:30:00;
+END_VAR
+```
+
+| Galat | Kyun | Sahi |
+|---|---|---|
+| `TOD#24:00:00` | Ghante 0 se 23 tak hi hote hain | `TOD#00:00:00` |
+| `TOD#08:30PM` | AM/PM nahi hota | `TOD#20:30:00` |
+
+**Kab use karein:** Shift ka time, kisi fixed time par light jalana.
+
+> **Inme confuse mat hona:** `T#8H30M` = saadhe aath ghante **tak**. `TOD#08:30:00` = saadhe aath **baje**.
+
+### DATE_AND_TIME (DT)
+
+**Ye kya hai?** Tareekh aur ghadi ka time ek saath, jaise timestamp.
+
+**Kaise likhein:** `DT#SAAL-MAHINA-DIN-GHANTA:MINUTE:SECOND`
+
+```iecst
+VAR
+    dtEarliest  : DT := DT#1970-01-01-00:00:00;     // sabse purani value
+    dtLastError : DT := DT#2026-12-22-09:30:00;
+    dtLongForm  : DATE_AND_TIME := DATE_AND_TIME#2026-12-22-21:45:10;
+    dtLatest    : DT := DT#2106-02-07-06:28:15;     // aakhri value
+END_VAR
+```
+
+> **Dhyan do:** Tareekh aur time ke beech `-` aata hai, space nahi. `DT` poore seconds me ginta hai, milliseconds store nahi karta.
+
+**Kab use karein:** Logging: error kab aaya, part kab bana.
+
+### LDATE, LTOD, LDT
+
+Ye `DATE`, `TOD` aur `DT` ke 64-bit version hain. Ye nanoseconds me ginte hain aur inke liye **TwinCAT 3.1 Build 4026** ya naya chahiye. Shuruaat me inki zaroorat nahi padegi.
+
+| 32 bit | 64 bit | Example |
+|---|---|---|
+| `DATE` | `LDATE` | `LDATE#2026-12-22` |
+| `TOD` | `LTOD` | `LTOD#08:30:00.123456789` |
+| `DT` | `LDT` | `LDT#2026-12-22-09:30:00.5` |
+
+### Time ke saath calculation
+
+| Calculation | Result | Matlab |
+|---|---|---|
+| `TIME + TIME` | `TIME` | 5 s + 2 s = 7 s |
+| `TIME - TIME` | `TIME` | Kitna bacha |
+| `TOD - TOD` | `TIME` | Do time ke beech kitni der |
+| `DT - DT` | `TIME` | Do timestamp ke beech kitni der |
+| `DT + TIME` | `DT` | Kuch der baad ka moment |
+
+```iecst
+PROGRAM P_TimeMath
+VAR
+    tTotal   : TIME;
+    tShift   : TIME;
+    dtStart  : DT := DT#2026-12-22-09:30:00;
+    dtFinish : DT;
+    nMs      : UDINT;
+    tFromHmi : TIME;
+    nSeconds : UDINT := 8;
+    dDay     : DATE;
+    tdClock  : TOD;
+END_VAR
+// ---------- Implementation ----------
+tTotal   := T#5S + T#1S500MS;                   // T#6S500MS
+tShift   := TOD#17:00:00 - TOD#08:30:00;        // T#8H30M
+dtFinish := dtStart + T#2H;                     // DT#2026-12-22-11:30:00
+
+nMs      := TIME_TO_UDINT(T#1S500MS);           // 1500, hamesha milliseconds me
+tFromHmi := UDINT_TO_TIME(nSeconds * 1000);     // T#8S
+
+dDay     := DT_TO_DATE(dtStart);                // D#2026-12-22
+tdClock  := DT_TO_TOD(dtStart);                 // TOD#09:30:00
+```
+
+> **Dhyan do:** `T#2S - T#5S` ka jawab -3 s nahi hota. `TIME` negative nahi hota, isliye wrap hokar lagbhag 49 din ban jata hai. Pehle compare karo: `IF tA >= tB THEN`. Isi wajah se 49 din se zyada ka `DT - DT` bhi `TIME` me nahi aata.
+
+### Asli ghadi ka time padhna
+
+`DT#2026-12-22-09:30:00` sirf ek **fixed value** hai. Ye chalti hui ghadi nahi hai. PC ka abhi ka time chahiye to `Tc2_Utilities` library ka `FB_LocalSystemTime` use karo:
+
+```iecst
+PROGRAM P_RealClock
+VAR
+    fbClock     : FB_LocalSystemTime;
+    dtNow       : DT;
+    dToday      : DATE;
+    tdNow       : TOD;
+    bDayShift   : BOOL;
+    bNightShift : BOOL;
+END_VAR
+// ---------- Implementation ----------
+fbClock(bEnable := TRUE, dwCycle := 5);         // har cycle call karo, har 5 s me sync hota hai
+
+IF fbClock.bValid THEN                          // pehla sync hone me thoda time lagta hai
+    dtNow  := SYSTEMTIME_TO_DT(fbClock.systemTime);
+    dToday := DT_TO_DATE(dtNow);
+    tdNow  := DT_TO_TOD(dtNow);
+
+    bDayShift   := (tdNow >= TOD#08:30:00) AND (tdNow < TOD#17:00:00);
+    bNightShift := (tdNow >= TOD#22:00:00) OR (tdNow < TOD#06:00:00);
+END_IF
+```
+
+**Night shift me `OR` kyun?** Kyunki ye aadhi raat paar karti hai. Koi bhi time ek saath 22:00 ke baad **aur** 06:00 se pehle nahi ho sakta, isliye `AND` lagate to kabhi TRUE nahi hota.
+
+> **Dhyan do:** Machine ke delay asli ghadi se mat napo, kyunki Windows time theek karta hai to ghadi jump kar sakti hai. Uske liye `TON` use karo.
+
+### Practice: time types
+
+1. 90 second ko `TIME` me do tareeke se likho.
+2. `T#2M75S` sahi hai?
+3. "Lunch 13:00 baje shuru hota hai" ke liye kaunsa type?
+4. "Lunch 45 minute chalta hai" ke liye kaunsa type?
+5. 15 August 2027 ko `DATE` me likho.
+6. Kya aayega: `TIME_TO_UDINT(T#2S)`?
+
+<details>
+<summary>Solution</summary>
+
+| # | Jawab | Kyun |
+|---|---|---|
+| 1 | `T#90S`, `T#1M30S` | Pehli unit limit se upar ja sakti hai |
+| 2 | Nahi, `T#3M15S` likho | Chhoti unit me 75 nahi chalta |
+| 3 | `TOD#13:00:00` | **Kab?** |
+| 4 | `T#45M` | **Kitni der?** |
+| 5 | `D#2027-08-15` | Saal, mahina, din |
+| 6 | `2000` | `TIME` milliseconds me ginta hai |
+
+</details>
 
 ### STRING
 
@@ -3833,6 +4062,9 @@ Beckhoff Infosys (official documentation):
 - [Keyboard shortcuts](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/8116040203.html)
 - [Naming conventions](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/12073947403.html)
 - [Identifier rules](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529913227.html)
+- [TIME and LTIME constants](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529294987.html)
+- [Date and time data types](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529415819.html)
+- [FB_LocalSystemTime](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35008651.html)
 - [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
 - [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
 - [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)

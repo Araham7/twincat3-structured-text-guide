@@ -640,59 +640,288 @@ END_VAR
 
 **When to use it:** When you need many flags in one variable.
 
+### Time and date types: the big picture
+
+TwinCAT has several time types. Beginners mix them up, so ask one question first:
+
+- **How long?** (a duration, like a stopwatch): `TIME`, `LTIME`
+- **When?** (a calendar or a clock on the wall): `DATE`, `TOD`, `DT`
+
+```mermaid
+flowchart TD
+    Q[What do I want to store?] --> A[How long?]
+    Q --> B[When?]
+    A --> A1[TIME<br/>steps of 1 ms]
+    A --> A2[LTIME<br/>steps of 1 ns]
+    B --> B1[DATE<br/>only the date]
+    B --> B2[TOD<br/>only the clock time]
+    B --> B3[DT<br/>date and clock time]
+```
+
+| Type | Stores | Prefix | Example | Smallest step | Size |
+|---|---|---|---|---|---|
+| `TIME` | Duration | `T#` | `T#5S` | 1 ms | 32 bit |
+| `LTIME` | Very precise duration | `LTIME#` | `LTIME#250US` | 1 ns | 64 bit |
+| `DATE` | Date | `D#` | `D#2026-12-22` | 1 day | 32 bit |
+| `TOD` | Time of day | `TOD#` | `TOD#08:30:00` | 1 ms | 32 bit |
+| `DT` | Date and time of day | `DT#` | `DT#2026-12-22-09:30:00` | 1 s | 32 bit |
+
 ### TIME
 
-| Size | Range | In C |
-|---|---|---|
-| 32 bit | T#0ms to T#49d17h2m47s295ms | - |
+**What is it?** A **duration**, for example "5 seconds". It is not the time on the clock.
 
-**What is it?** A **duration**, for example 5 seconds. The smallest step is 1 ms. It is not the time on the clock.
+**How to write it:** `T#` (or `TIME#`), then a number and a unit.
+
+| Unit | Meaning | Example |
+|---|---|---|
+| `d` | days | `T#2D` |
+| `h` | hours | `T#5H` |
+| `m` | minutes | `T#10M` |
+| `s` | seconds | `T#5S` |
+| `ms` | milliseconds | `T#250MS` |
+
+> **Careful:** `M` means minutes and `MS` means milliseconds. `T#5M` is 5 minutes, not 5 milliseconds.
+
+**Correct examples:**
 
 ```iecst
 VAR
-    tDelay : TIME := T#5S;
-    tShort : TIME := T#250MS;
-    tMixed : TIME := T#1H30M;
+    tZero     : TIME := T#0MS;                  // the smallest value
+    tFive     : TIME := T#5S;                   // 5 seconds
+    tOneHalf  : TIME := T#1S500MS;              // 1.5 seconds
+    tMovie    : TIME := T#1H30M;                // 1 hour 30 minutes
+    tAllUnits : TIME := T#2D4H15M30S100MS;      // all units together
+    tLongForm : TIME := TIME#5S;                // the long prefix
+    tSmall    : TIME := t#5s;                   // lowercase also works
+    tHundred  : TIME := T#100S;                 // 1 minute 40 seconds
+    tNinety   : TIME := T#90M;                  // 1 hour 30 minutes
+    tMaximum  : TIME := T#49D17H2M47S295MS;     // the largest value
 END_VAR
 ```
 
-**When to use it:** Timers (`TON`, `TOF`, `TP`), delays and timeouts.
+**Wrong examples:**
+
+| Wrong | Why | Correct |
+|---|---|---|
+| `T#5M68S` | A smaller unit is over its limit (seconds only go to 59) | `T#6M8S` |
+| `T#30M1H` | Wrong order | `T#1H30M` |
+| `T#-5S` | A duration cannot be negative | `T#5S` |
+| `5S` | `T#` is missing | `T#5S` |
+
+**Two rules to remember:**
+
+1. The order is always `d` → `h` → `m` → `s` → `ms`. You may leave units out.
+2. Only the **first (largest) unit you write** may go over its limit. That is why `T#100S` is fine but `T#5M68S` is not.
+
+**When to use it:** Timers (`TON`, `TOF`, `TP`), delays and timeouts. This is the time type you will use most.
+
+**Example: start a motor after 5 seconds**
+
+```iecst
+PROGRAM P_TimeDelay
+VAR
+    bStart     : BOOL;
+    bMotor     : BOOL;
+    fbDelay    : TON;
+    tDelay     : TIME := T#5S;
+    tRemaining : TIME;
+END_VAR
+// ---------- Implementation ----------
+fbDelay(IN := bStart, PT := tDelay);
+bMotor     := fbDelay.Q;                // ON once bStart has been TRUE for 5 s
+tRemaining := tDelay - fbDelay.ET;      // time left, useful for an HMI
+```
+
+> **Careful:** A timer is only checked when your program runs. With a 10 ms task, `T#15MS` is noticed only at the next cycle, after about 20 ms.
 
 ### LTIME
 
-| Size | Range | In C |
-|---|---|---|
-| 64 bit | 0 to about 584 years | - |
+**What is it?** Also a duration, but far more precise. It has two extra units:
 
-**What is it?** Also a duration, but with steps of 1 ns.
+| Unit | Meaning | How small is it? |
+|---|---|---|
+| `us` | microsecond | 1 ms = 1000 us |
+| `ns` | nanosecond | 1 us = 1000 ns |
 
 ```iecst
 VAR
-    tPrecise : LTIME := LTIME#1MS500US;
+    tPulse    : LTIME := LTIME#500NS;
+    tShort    : LTIME := LTIME#250US;
+    tPrecise  : LTIME := LTIME#1MS500US;            // 1.5 ms
+    tMixed    : LTIME := LTIME#1S2MS3US4NS;
+    tAllUnits : LTIME := LTIME#1D2H3M4S5MS6US7NS;
+    tMaximum  : LTIME := LTIME#213503D23H34M33S709MS551US615NS;     // about 584 years
 END_VAR
 ```
 
-**When to use it:** Very fast processes and exact time measurement.
+The order and limit rules are the same as for `TIME`.
 
-### DATE, TIME_OF_DAY, DATE_AND_TIME
+**When to use it:** Exact time measurement and very fast processes. The matching timers are `LTON`, `LTOF` and `LTP`. For normal delays, `TIME` is enough.
 
-| Size | Range | In C |
-|---|---|---|
-| 32 bit | DATE, DT: from 1970 | - |
+### DATE
 
-**What is it?** **Calendar and clock** values. `TIME_OF_DAY` can be shortened to `TOD`, and `DATE_AND_TIME` to `DT`.
+**What is it?** Only a calendar date, without a clock time.
+
+**How to write it:** `D#YEAR-MONTH-DAY` or `DATE#...`
 
 ```iecst
 VAR
-    dInstalled  : DATE := D#2026-12-22;
-    tdShiftFrom : TOD  := TOD#08:30:00;
-    dtLastError : DT   := DT#2026-12-22-09:30:00;
+    dEarliest  : DATE := D#1970-01-01;          // the earliest date
+    dInstalled : DATE := D#2026-12-22;
+    dLongForm  : DATE := DATE#2026-12-22;       // the long prefix
+    dLatest    : DATE := D#2106-02-07;          // the last possible date
 END_VAR
 ```
 
-**When to use it:** Logging, shift times, maintenance dates.
+> **Careful:** `D#22-12-2026` is wrong. The year comes first.
 
-> **Careful:** `TIME` = how long. `TOD` = what time it is.
+**When to use it:** Installation date, next maintenance date.
+
+### TIME_OF_DAY (TOD)
+
+**What is it?** The time on the clock, without a date.
+
+**How to write it:** `TOD#HOUR:MINUTE:SECOND`, on a 24-hour clock
+
+```iecst
+VAR
+    tdMidnight : TOD := TOD#00:00:00;           // 12 at night
+    tdMorning  : TOD := TOD#08:30:00;           // 8:30 in the morning
+    tdEvening  : TOD := TOD#20:30:00;           // 8:30 in the evening
+    tdExact    : TOD := TOD#15:36:30.123;       // with milliseconds
+    tdLast     : TOD := TOD#23:59:59.999;       // the last moment of the day
+    tdLongForm : TIME_OF_DAY := TIME_OF_DAY#08:30:00;
+END_VAR
+```
+
+| Wrong | Why | Correct |
+|---|---|---|
+| `TOD#24:00:00` | Hours only go from 0 to 23 | `TOD#00:00:00` |
+| `TOD#08:30PM` | There is no AM/PM | `TOD#20:30:00` |
+
+**When to use it:** Shift times, switching a light on at a fixed time.
+
+> **Do not confuse them:** `T#8H30M` = **for** 8 and a half hours. `TOD#08:30:00` = **at** half past eight.
+
+### DATE_AND_TIME (DT)
+
+**What is it?** Date and clock time together, like a timestamp.
+
+**How to write it:** `DT#YEAR-MONTH-DAY-HOUR:MINUTE:SECOND`
+
+```iecst
+VAR
+    dtEarliest  : DT := DT#1970-01-01-00:00:00;     // the earliest value
+    dtLastError : DT := DT#2026-12-22-09:30:00;
+    dtLongForm  : DATE_AND_TIME := DATE_AND_TIME#2026-12-22-21:45:10;
+    dtLatest    : DT := DT#2106-02-07-06:28:15;     // the last possible value
+END_VAR
+```
+
+> **Careful:** Between the date and the time there is a `-`, not a space. `DT` counts in whole seconds, so it does not store milliseconds.
+
+**When to use it:** Logging: when did the error happen, when was the part made.
+
+### LDATE, LTOD, LDT
+
+These are the 64-bit versions of `DATE`, `TOD` and `DT`. They count in nanoseconds and need **TwinCAT 3.1 Build 4026** or newer. You will not need them in the beginning.
+
+| 32 bit | 64 bit | Example |
+|---|---|---|
+| `DATE` | `LDATE` | `LDATE#2026-12-22` |
+| `TOD` | `LTOD` | `LTOD#08:30:00.123456789` |
+| `DT` | `LDT` | `LDT#2026-12-22-09:30:00.5` |
+
+### Calculating with time
+
+| Calculation | Result | Meaning |
+|---|---|---|
+| `TIME + TIME` | `TIME` | 5 s + 2 s = 7 s |
+| `TIME - TIME` | `TIME` | How much is left |
+| `TOD - TOD` | `TIME` | How long between two clock times |
+| `DT - DT` | `TIME` | How long between two timestamps |
+| `DT + TIME` | `DT` | A moment later than the first one |
+
+```iecst
+PROGRAM P_TimeMath
+VAR
+    tTotal   : TIME;
+    tShift   : TIME;
+    dtStart  : DT := DT#2026-12-22-09:30:00;
+    dtFinish : DT;
+    nMs      : UDINT;
+    tFromHmi : TIME;
+    nSeconds : UDINT := 8;
+    dDay     : DATE;
+    tdClock  : TOD;
+END_VAR
+// ---------- Implementation ----------
+tTotal   := T#5S + T#1S500MS;                   // T#6S500MS
+tShift   := TOD#17:00:00 - TOD#08:30:00;        // T#8H30M
+dtFinish := dtStart + T#2H;                     // DT#2026-12-22-11:30:00
+
+nMs      := TIME_TO_UDINT(T#1S500MS);           // 1500, always in milliseconds
+tFromHmi := UDINT_TO_TIME(nSeconds * 1000);     // T#8S
+
+dDay     := DT_TO_DATE(dtStart);                // D#2026-12-22
+tdClock  := DT_TO_TOD(dtStart);                 // TOD#09:30:00
+```
+
+> **Careful:** `T#2S - T#5S` does not give -3 s. `TIME` has no negative values, so it wraps around to about 49 days. Compare first: `IF tA >= tB THEN`. For the same reason, a `DT - DT` difference of more than 49 days does not fit into `TIME`.
+
+### Reading the real clock
+
+`DT#2026-12-22-09:30:00` is only a **fixed value**. It does not tick. To get the current time of the PC, use `FB_LocalSystemTime` from the `Tc2_Utilities` library:
+
+```iecst
+PROGRAM P_RealClock
+VAR
+    fbClock     : FB_LocalSystemTime;
+    dtNow       : DT;
+    dToday      : DATE;
+    tdNow       : TOD;
+    bDayShift   : BOOL;
+    bNightShift : BOOL;
+END_VAR
+// ---------- Implementation ----------
+fbClock(bEnable := TRUE, dwCycle := 5);         // call it every cycle, it syncs every 5 s
+
+IF fbClock.bValid THEN                          // the first sync takes a moment
+    dtNow  := SYSTEMTIME_TO_DT(fbClock.systemTime);
+    dToday := DT_TO_DATE(dtNow);
+    tdNow  := DT_TO_TOD(dtNow);
+
+    bDayShift   := (tdNow >= TOD#08:30:00) AND (tdNow < TOD#17:00:00);
+    bNightShift := (tdNow >= TOD#22:00:00) OR (tdNow < TOD#06:00:00);
+END_IF
+```
+
+**Why `OR` for the night shift?** It goes past midnight. No clock time is after 22:00 **and** before 06:00 at once, so with `AND` it would never be TRUE.
+
+> **Careful:** Do not measure machine delays with the real clock, because it can jump when Windows corrects its time. Use a `TON` for that.
+
+### Practice: time types
+
+1. Write 90 seconds as `TIME` in two ways.
+2. Is `T#2M75S` correct?
+3. Which type for "the lunch break starts at 13:00"?
+4. Which type for "the lunch break lasts 45 minutes"?
+5. Write 15 August 2027 as `DATE`.
+6. What is `TIME_TO_UDINT(T#2S)`?
+
+<details>
+<summary>Solution</summary>
+
+| # | Answer | Why |
+|---|---|---|
+| 1 | `T#90S`, `T#1M30S` | The first unit may go over its limit |
+| 2 | No, write `T#3M15S` | 75 is too much for a smaller unit |
+| 3 | `TOD#13:00:00` | **When?** |
+| 4 | `T#45M` | **How long?** |
+| 5 | `D#2027-08-15` | Year, month, day |
+| 6 | `2000` | `TIME` counts in milliseconds |
+
+</details>
 
 ### STRING
 
@@ -3833,6 +4062,9 @@ Beckhoff Infosys (official documentation):
 - [Keyboard shortcuts](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/8116040203.html)
 - [Naming conventions](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/12073947403.html)
 - [Identifier rules](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529913227.html)
+- [TIME and LTIME constants](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529294987.html)
+- [Date and time data types](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529415819.html)
+- [FB_LocalSystemTime](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35008651.html)
 - [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
 - [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
 - [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)
