@@ -1,0 +1,620 @@
+/* Digital book reader. Reads the chapter files in ../english-docs and ../hinglish-docs directly,
+   so editing a .md file updates the book. Code licensed under MIT (see LICENSE-CODE). */
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const REPO = 'https://github.com/Araham7/twincat3-structured-text-guide';
+const DIR = { en: 'english-docs/', hi: 'hinglish-docs/' };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stbook.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('stbook.' + k, JSON.stringify(v)); } catch { /* private mode */ } }
+};
+const UI = {
+  en: { find: 'Find in the book', ph: 'Word, keyword or sentence', word: 'Whole word', kase: 'Match case', menu: 'Contents and find', contents: 'Contents', bm: 'Bookmarks', mark: 'Bookmark this page', marked: 'Bookmark added', unmarked: 'Bookmark removed',
+    set: 'Reading settings', full: 'Full screen', prev: 'Previous', next: 'Next', size: 'Text size', theme: 'Page colour', paper: 'White', sepia: 'Sepia', night: 'Night', flip: 'Page turn effect', sound: 'Page turn sound', keys: 'Keys: left and right arrows turn the page, Ctrl+F finds text.',
+    none: q => `Nothing found for “${q}”. Check the spelling, or turn off “Whole word”.`, of: (a, b) => `${a} of ${b}`, places: n => `${n} ${n === 1 ? 'place' : 'places'}`, more: n => `Showing the first ${n}. Type more letters to narrow it down.`,
+    open: 'Open the book', cont: 'Continue reading', other: 'Hinglish me padho', chapter: 'Chapter', copy: 'Copy', copied: 'Copied', sol: 'Show solution', hide: 'Hide solution', loading: 'Opening the book…', page: 'Page', close: 'Close', slider: 'Go to page',
+    fail: 'This chapter could not be loaded. Check your internet connection and reload the page.',
+    sub: 'From basics to advanced, for people who already know C', small: 'Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.',
+    end: `<p>You have reached the last page. The best next step is to open TwinCAT and build something.</p><p>Found a mistake? <a href="${REPO}/issues" target="_blank" rel="noopener">Report it on GitHub</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT and Beckhoff are trademarks of Beckhoff Automation GmbH.', again: 'Back to the contents' },
+  hi: { find: 'Book me dhundho', ph: 'Word, keyword ya sentence', word: 'Poora word', kase: 'Capital/small same ho', menu: 'Topics aur find', contents: 'Topics', bm: 'Bookmarks', mark: 'Is page par bookmark lagao', marked: 'Bookmark lag gaya', unmarked: 'Bookmark hat gaya',
+    set: 'Padhne ki settings', full: 'Full screen', prev: 'Pichla', next: 'Agla', size: 'Akshar ka size', theme: 'Page ka rang', paper: 'White', sepia: 'Sepia', night: 'Night', flip: 'Page palatne ka effect', sound: 'Page palatne ki awaaz', keys: 'Keys: left aur right arrow se page palto, Ctrl+F se dhundho.',
+    none: q => `“${q}” nahi mila. Spelling dekho, ya “Poora word” hata kar dekho.`, of: (a, b) => `${b} me se ${a}`, places: n => `${n} jagah`, more: n => `Pehle ${n} dikh rahe hain. Aur letters likho to list chhoti hogi.`,
+    open: 'Book kholo', cont: 'Wahin se padho', other: 'Read in English', chapter: 'Chapter', copy: 'Copy', copied: 'Copy ho gaya', sol: 'Solution dikhao', hide: 'Solution chhupao', loading: 'Book khul rahi hai…', page: 'Page', close: 'Band karo', slider: 'Is page par jao',
+    fail: 'Ye chapter load nahi hua. Internet check karke page reload karo.',
+    sub: 'Basics se advanced tak, unke liye jinhe C aati hai', small: 'Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.',
+    end: `<p>Ye aakhri page hai. Ab sabse achha kaam ye hai ki TwinCAT kholo aur kuch banao.</p><p>Koi galti mili? <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub par batao</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT aur Beckhoff, Beckhoff Automation GmbH ke trademarks hain.', again: 'Topics par wapas jao' }
+};
+let lang = store.get('lang', 'en'), T = UI[lang];
+let zoom = store.get('zoom', 0), flipOn = store.get('flip', true), sound = store.get('sound', false);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const stage = $('#stage'), book = $('#book'), side = $('#side'), list = $('#list');
+
+/* ---------- Text helpers ---------- */
+const KW = new Set(('IF THEN ELSIF ELSE END_IF CASE OF END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY INTERFACE IMPLEMENTS EXTENDS END_PROGRAM END_FUNCTION END_FUNCTION_BLOCK END_METHOD END_PROPERTY END_INTERFACE TYPE END_TYPE STRUCT END_STRUCT UNION END_UNION VAR VAR_INPUT VAR_OUTPUT VAR_IN_OUT VAR_GLOBAL VAR_TEMP VAR_STAT VAR_INST VAR_EXTERNAL VAR_CONFIG END_VAR CONSTANT PERSISTENT RETAIN AT AND OR XOR NOT MOD AND_THEN OR_ELSE PUBLIC PRIVATE PROTECTED INTERNAL FINAL ABSTRACT THIS SUPER __TRY __CATCH __FINALLY __ENDTRY __NEW __DELETE __ISVALIDREF __QUERYINTERFACE __QUERYPOINTER').split(' '));
+const TY = new Set('BOOL BIT BYTE WORD DWORD LWORD SINT USINT INT UINT DINT UDINT LINT ULINT REAL LREAL STRING WSTRING TIME LTIME DATE TOD DT LDATE LTOD LDT TIME_OF_DAY DATE_AND_TIME ARRAY POINTER REFERENCE ANY PVOID TON TOF TP R_TRIG F_TRIG CTU CTD CTUD SR RS'.split(' '));
+const CK = new Set('if else for while do switch case break continue return struct union enum typedef static const volatile void int char float double long short unsigned signed class public private protected virtual override new delete bool true false include define sizeof interface nullptr this'.split(' '));
+function paint(code, l) {
+  if (l === 'text' || !l) return esc(code);
+  const st = l === 'iecst';
+  const re = st ? /(\/\/[^\n]*|\(\*[\s\S]*?\*\)|\{[^}\n]*\})|('(?:\$.|[^'\n])*'|"(?:\$.|[^"\n])*")|(\b(?:L?TIME|LT|T|L?DATE|D|L?TOD|L?DT|TIME_OF_DAY|DATE_AND_TIME)#[\w.:-]+|\b(?:\w+#)[\w.]+|%[IQM][\w.*]+|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g
+    : /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\n])*'|"(?:\\.|[^"\n])*")|(\b\d[\w.]*\b)|([A-Za-z_]\w*)/g;
+  let o = '', p = 0;
+  for (const m of code.matchAll(re)) {
+    o += esc(code.slice(p, m.index)); p = m.index + m[0].length;
+    const w = m[4];
+    const c = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : st ? (KW.has(w) ? 'k' : TY.has(w) ? 't' : /^(TRUE|FALSE)$/.test(w) ? 'n' : '') : CK.has(w) ? 'k' : '';
+    o += c ? m[0].split('\n').map(x => `<span class="${c}">${esc(x)}</span>`).join('\n') : esc(m[0]);
+  }
+  return (o + esc(code.slice(p))).replace(/(\S {2})( +)(?=<span class="c">\/\/)/g, '$1<span class="g">$2</span>');   // extra gap before a comment, hidden on narrow pages
+}
+const slugify = s => s.toLowerCase().replace(/[^\p{L}\p{N}\p{M}_\- ]/gu, '').trim().replace(/ /g, '-');
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16).padStart(8, '0'); };
+const BLK = new Set('P LI TR TD TH DIV H1 H2 H3 H4 H5 BLOCKQUOTE PRE TABLE UL OL'.split(' '));
+/* Plain text of an element, with one space between lines and cells. map gives the DOM position of each character. */
+function plain(root, wantMap) {
+  let s = '', map = []; let sp = true;
+  const put = (c, n, i) => { if (/\s/.test(c)) { if (sp) return; c = ' '; sp = true; } else sp = false; s += c; if (wantMap) map.push([n, i]); };
+  (function walk(n) {
+    if (n.nodeType === 3) { for (let i = 0; i < n.data.length; i++) put(n.data[i], n, i); return; }
+    if (n.nodeType !== 1 || n.tagName === 'BUTTON' || n.tagName === 'svg') return;
+    const b = BLK.has(n.tagName) || n.className === 'ln' || n.tagName === 'BR';
+    if (b && !sp) { s += ' '; sp = true; if (wantMap) map.push(null); }
+    n.childNodes.forEach(walk);
+    if (b && !sp) { s += ' '; sp = true; if (wantMap) map.push(null); }
+  })(root);
+  return wantMap ? { s, map } : s;
+}
+
+/* ---------- Loading and parsing ---------- */
+let seq = [], parts = [], dims = {}, texts = {};   // seq: [{id,file,n,title,part}]
+async function getText(p) {
+  if (texts[p]) return texts[p];
+  const r = await fetch(p); if (!r.ok) throw new Error(p + ' ' + r.status);
+  return texts[p] = await r.text();
+}
+const reads = {};
+async function openLang(l) {
+  const md = await getText(DIR[l] + 'README.md');
+  const S = [{ id: 'cover', kind: 'cover' }, { id: 'README', kind: 'toc', file: 'README.md', title: UI[l].contents }], P = [];
+  for (const line of md.split('\n')) {
+    let m;
+    if ((m = line.match(/^## ((?:Part|Bhaag)\s*\d+: .*)/))) P.push({ title: m[1], first: S.length });
+    else if ((m = line.match(/^(\d+)\. \[(.+?)\]\((\d\d-[\w-]+)\.md\)/)) && P.length) S.push({ id: m[3], kind: 'ch', file: m[3] + '.md', n: +m[1], title: m[2], part: P.length - 1 });
+  }
+  S.push({ id: 'end', kind: 'end' });
+  return { S, P };
+}
+function parse(c, l) {
+  const key = l + c.id; if (reads[key]) return reads[key];
+  let md = texts[DIR[l] + c.file].replace(/\r/g, '');
+  md = md.replace(/^# .*\n/, '').replace(/^\s*\*\*🌐[^\n]*\n/, '');
+  if (c.kind === 'ch') md = md.replace(/^\s*\*\*(?:On this page|Is chapter me):\*\*\n[\s\S]*?\n---\n/, '').replace(/\n---\n+\[←[^\n]*\s*$|\n---\n+\[[^\n]*README\.md\)[^\n]*\s*$/, '');
+  const root = el('div', '', marked.parse(md, { gfm: true }));
+  const heads = [], seen = {}, blocks = []; let g = 0;
+  root.querySelectorAll('h1,h2,h3,h4,h5').forEach(h => {
+    let s = slugify(h.textContent); if (s in seen) s += '-' + ++seen[s]; else seen[s] = 0;
+    h.dataset.slug = s; if (/H[23]/.test(h.tagName)) heads.push({ s, t: h.textContent, l: +h.tagName[1] });
+  });
+  root.querySelectorAll('a[href]').forEach(a => {
+    const h = a.getAttribute('href'); let m;
+    if (h[0] === '#') a.setAttribute('href', `#${l}/${c.id}/~${h.slice(1)}`);
+    else if ((m = h.match(/^(?:\.\.\/(english|hinglish)-docs\/)?((?:\d\d-[\w-]+)|README)\.md(?:#(.*))?$/))) a.setAttribute('href', `#${m[1] ? (m[1] === 'english' ? 'en' : 'hi') : l}/${m[2]}${m[3] ? '/~' + m[3] : ''}`);
+    else { if (h.startsWith('../../')) a.setAttribute('href', REPO + '/blob/main/' + h.slice(6)); a.target = '_blank'; a.rel = 'noopener'; }
+  });
+  root.querySelectorAll('pre>code').forEach(co => {
+    const lg = (co.className.match(/language-(\w+)/) || [])[1], src = co.textContent.replace(/\n$/, ''), pre = co.parentNode;
+    if (lg === 'mermaid') {
+      const h = hash(src.trim()), f = el('div', 'fig'), d = dims[h];
+      if (d) f.innerHTML = `<img src="book/diagrams/${h}.svg" width="${d[0]}" height="${d[1]}" alt="${esc(src.replace(/<br\/?>/g, ' ').match(/[[{("|]([^\][{}()"|]{3,})[\]})"|]/g)?.map(x => x.slice(1, -1)).join('; ') || 'Diagram')}">`;
+      else { f.dataset.mermaid = src; }
+      pre.replaceWith(f); return;
+    }
+    pre.innerHTML = ''; pre.dataset.src = src;
+    const inner = el('code');
+    paint(src, lg).split('\n').forEach((x, i) => {
+      const ind = (src.split('\n')[i].match(/^ */)[0].length + 2);
+      const s = el('span', 'ln', x || ' '); s.style.setProperty('--in', Math.min(ind, 14) + 'ch'); inner.append(s);
+    });
+    pre.append(inner);
+  });
+  root.querySelectorAll('table').forEach(t => {
+    const th = [...t.querySelectorAll('th')].map(x => x.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(r => [...r.children].forEach((d, i) => { d.dataset.l = th[i] || ''; const s = el('span'); s.append(...d.childNodes); d.append(s); }));
+  });
+  root.querySelectorAll('blockquote').forEach(b => { if (/^\s*(Careful|Dhyan do|Warning|Safety|Important|Danger|Khatra)/i.test(b.textContent)) b.classList.add('warn'); });
+  const done = store.get('ticks', {});
+  root.querySelectorAll('li>input,li>p>input').forEach((x, i) => { const k = c.id + ':' + i; x.disabled = false; x.dataset.tick = k; if (done[k]) x.setAttribute('checked', ''); x.setAttribute('aria-label', x.parentNode.textContent.trim()); });
+  (function flat(p, spoil) {
+    [...p.children].forEach(n => {
+      if (n.tagName === 'DETAILS') { const id = c.id + '-' + ++g, b = el('div', 'spw'); const bt = el('button', 'spb', esc(UI[l].sol)); bt.dataset.g = id; b.append(bt); blocks.push(b); n.querySelector('summary')?.remove(); flat(n, id); return; }
+      if (spoil) { n.classList.add('spoil'); n.dataset.g = spoil; }
+      blocks.push(n);
+    });
+  })(root, null);
+  blocks.forEach((b, i) => b.dataset.b = i);
+  const idx = []; let h = '';
+  blocks.forEach((b, i) => { if (/^H\d/.test(b.tagName)) h = b.textContent; idx.push({ b: i, h, t: plain(b).trim() }); });
+  return reads[key] = { blocks, heads, idx };
+}
+let mmd;
+async function drawMissing(blocks) {
+  const f = blocks.filter(b => b.dataset.mermaid && !b.firstChild); if (!f.length) return;
+  try {
+    mmd = mmd || import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(m => { m.default.initialize({ startOnLoad: false, theme: 'neutral' }); return m.default; });
+    const m = await mmd; for (const b of f) b.innerHTML = (await m.render('m' + hash(b.dataset.mermaid), b.dataset.mermaid)).svg;
+  } catch { f.forEach(b => { b.append(el('pre', '', esc(b.dataset.mermaid))); }); }
+}
+
+/* ---------- Page layout ---------- */
+let W = 0, H = 0, two = false, ver = 0;
+let laid = {};   // chapter index -> {pages, blockPage, slugPage}
+const measure = el('div'); measure.id = 'measure'; document.body.append(measure);
+function size() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  two = w >= 880 && w / h > 1.12;
+  if (two) { H = Math.min(h - 38, 940); W = Math.floor(Math.min((w - 110) / 2, H * .86, 680)); H = Math.floor(Math.min(H, W * 1.5)); }
+  else if (w < 700) { W = w; H = h; }
+  else if (h < 560) { W = Math.min(w - 20, 760); H = h - 8; }
+  else { H = h - 30; W = Math.floor(Math.min(w - 50, H * .85, 700)); }
+  const fs = (W < 480 ? 16.2 : Math.max(15.5, Math.min(18, W / 34))) * (1 + zoom * .1), r = document.documentElement.style;
+  const small = W < 480 || H < 480; document.body.classList.toggle('tight', W < 580);
+  const px = W < 480 ? 20 : Math.round(W * .085);
+  for (const [k, v] of Object.entries({ '--fs': fs + 'px', '--px': px + 'px', '--pt': (small ? 42 : 58) + 'px', '--pb': (small ? 36 : 54) + 'px', '--pw': W + 'px', '--ph': H + 'px', '--cs': W < 480 ? .79 : .82 })) r.setProperty(k, v);
+  document.body.classList.toggle('wide', innerWidth >= 1100);
+  Object.assign(book.style, { width: (two ? 2 * W : W) + 'px', height: H + 'px', left: Math.round((w - (two ? 2 * W : W)) / 2) + 'px', top: Math.round((h - H) / 2) + 'px' });
+}
+function blankPage(cls) { const p = el('div', 'page ' + (cls || '')); p.style.width = W + 'px'; p.style.height = H + 'px'; return p; }
+function layout(ci) {
+  const c = seq[ci]; if (laid[ci]) return laid[ci];
+  if (c.kind === 'cover' || c.kind === 'end') { const p = c.kind === 'cover' ? cover() : endCover(); return laid[ci] = { pages: two ? (c.kind === 'cover' ? [null, p] : [p, null]) : [p], blockPage: [0], slugPage: {} }; }
+  const R = parse(c, lang), pages = [], blockPage = [], slugPage = {}; let body;
+  const start = () => { const p = blankPage(); body = el('div', 'body'); p.append(el('div', 'rh'), body, el('div', 'rf')); measure.append(p); pages.push(p); };
+  const over = () => { const l = body.lastElementChild; return l && l.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom + .5; };
+  const breakPage = () => {   // headings and "...:" lines move along with what they introduce
+    const old = body, carry = [];
+    let l; while ((l = old.lastElementChild) && old.children.length > 1 && carry.length < 4 && (/^H\d/.test(l.tagName) || l.className === 'spw' || (l.tagName === 'P' && /:\s*$/.test(l.textContent) && l.textContent.length < 260))) { carry.unshift(l); l.remove(); }
+    start(); body.append(...carry);
+  };
+  if (c.kind === 'ch') { start(); body.append(opener(c, R)); const o = body.firstChild; const u = o.querySelector('ul'); if (u && u.scrollHeight > u.clientHeight + 2 || o.scrollHeight > o.clientHeight + 2) { o.classList.add('dense'); while (u && (u.scrollHeight > u.clientHeight + 2 || u.scrollWidth > u.clientWidth + 2) && u.lastChild) u.lastChild.remove(); } }
+  start();
+  const kidsOf = n => n.tagName === 'PRE' ? [...n.querySelectorAll('.ln')] : n.tagName === 'TABLE' ? [...n.tBodies[0]?.rows || []] : /^(UL|OL|BLOCKQUOTE)$/.test(n.tagName) ? [...n.children] : null;
+  function shell(n, first) {
+    const s = n.cloneNode(false); let into = s;
+    if (n.tagName === 'PRE') { into = el('code'); s.append(into); if (first) { const b = el('button', 'copy', esc(T.copy)); s.append(b); } else s.classList.add('ct'); }
+    if (n.tagName === 'TABLE') { if (n.tHead) s.append(n.tHead.cloneNode(true)); into = el('tbody'); s.append(into); }
+    return [s, into];
+  }
+  function words(n) {  // a paragraph longer than a page
+    const all = [...n.childNodes], a = n.cloneNode(false); body.append(a);
+    for (const x of all) {
+      if (x.nodeType !== 3) { a.append(x); if (over() && a.childNodes.length > 1) { x.remove(); const r = n.cloneNode(false); r.append(x, ...all.slice(all.indexOf(x) + 1)); return r; } continue; }
+      const ws = x.data.split(/(?<= )/), t = document.createTextNode(''); a.append(t);
+      for (let i = 0; i < ws.length; i++) { const was = t.data; t.data += ws[i]; if (over()) { t.data = was; const r = n.cloneNode(false); r.append(ws.slice(i).join(''), ...all.slice(all.indexOf(x) + 1)); return r; } }
+    }
+    return null;
+  }
+  function place(n) {
+    const kids = kidsOf(n);
+    if (n.tagName === 'TABLE') {
+      body.append(n); if (n.scrollWidth > body.clientWidth + 1 || n.offsetWidth > body.clientWidth + 1 || (W < 480 && (n.tHead?.rows[0].cells.length || 0) >= 4)) n.classList.add('stack'); n.remove();
+    }
+    if (n.tagName === 'PRE' && !n.querySelector('.copy')) n.append(el('button', 'copy', esc(T.copy)));
+    body.append(n); if (!over()) return;
+    const fill = n.offsetHeight; n.remove();
+    const canSplit = kids && kids.length > 1, room = body.getBoundingClientRect().bottom - (body.lastElementChild?.getBoundingClientRect().bottom || body.getBoundingClientRect().top);
+    if (body.children.length && (!canSplit || (fill < H * .3 && room < H * .25) || kids.length < 5 && n.tagName === 'PRE')) { breakPage(); body.append(n); if (!over()) return; n.remove(); if (body.children.length && body.lastElementChild.tagName !== 'P' && !/^H\d/.test(body.lastElementChild.tagName)) start(); }
+    if (!canSplit) {
+      if (n.tagName === 'P') { const r = words(n); if (r) { start(); place(r); } return; }
+      if (kids && kids.length === 1 && n.tagName === 'BLOCKQUOTE' && kids[0].tagName === 'P') { const q = n.cloneNode(false), keep = body; q.append(kids[0]); keep.append(q); body = q; const ob = q.getBoundingClientRect; q.getBoundingClientRect = () => { const b = keep.getBoundingClientRect(); return { bottom: b.bottom - 12, top: b.top }; }; kids[0].remove(); const r = words(kids[0]); delete q.getBoundingClientRect; body = keep; if (r) { start(); const q2 = n.cloneNode(false); q2.append(r); place(q2); } return; }
+      body.append(n); const im = n.querySelector?.('img'); if (im) { im.style.maxHeight = body.clientHeight - 30 + 'px'; im.style.width = 'auto'; im.style.height = im.style.maxHeight; im.style.objectFit = 'contain'; } if (over()) body.classList.add('tall'); return;
+    }
+    let i = 0, first = true, num = n.tagName === 'OL' ? (+n.getAttribute('start') || 1) : 0;
+    while (i < kids.length) {
+      const [s, into] = shell(n, first), i0 = i; if (num) s.setAttribute('start', num + i);
+      body.append(s);
+      while (i < kids.length) { into.append(kids[i]); if (over()) { kids[i].remove(); break; } i++; }
+      const got = i - i0, left = kids.length - i, min = n.tagName === 'PRE' ? 3 : 1;
+      if (left && got < min && body.children.length > 1) { s.remove(); i = i0; breakPage(); if (body.children.length > 2) { body.classList.add('force'); }
+        if (body.dataset.try) { start(); } body.dataset.try = 1; continue; }
+      if (!got) { into.append(kids[i++]); body.classList.add('tall'); }
+      else if (left === 1 && got > 4 && n.tagName === 'PRE') { i--; kids[i].remove(); }
+      if (n.tagName === 'PRE' && i < kids.length) s.classList.add('cb');
+      first = false; if (i < kids.length) start();
+    }
+  }
+  R.blocks.forEach(b => place(b.cloneNode(true)));
+  if (two && pages.length % 2) { const p = blankPage(); p.append(el('div', 'rh'), el('div', 'body'), el('div', 'rf')); pages.push(p); }
+  pages.forEach((p, i) => {
+    p.remove(); p.dataset.b0 = p.querySelector('.body>[data-b]')?.dataset.b ?? (i ? R.blocks.length : -1);
+    p.querySelectorAll('[data-b]').forEach(x => { blockPage[x.dataset.b] ??= i; });
+    p.querySelectorAll('[data-slug]').forEach(x => { slugPage[x.dataset.slug] ??= i; });
+    p.querySelectorAll('input[data-tick]').forEach(x => { x.checked = x.hasAttribute('checked'); });
+  });
+  return laid[ci] = { pages, blockPage, slugPage };
+}
+function opener(c, R) {
+  const h2 = R.heads.filter(h => h.l === 2);
+  return el('div', 'op', `<div class="big">${c.n}</div><h1>${esc(c.title)}</h1><p class="part">${esc(parts[c.part].title)}</p>${h2.length ? `<ul>${h2.map(h => `<li><a href="#${lang}/${c.id}/~${h.s}">${esc(h.t)}</a></li>`).join('')}</ul>` : ''}`);
+}
+const ART = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#3C6A73" stroke-width="1" stroke-dasharray="3 5"><path d="M90 6V190M210 6V190M300 6V190"/></g><text x="0" y="42">IN</text><text x="0" y="104">Q</text><text x="0" y="176">ET</text><path stroke="#fff" stroke-width="3.5" d="M40 46H90V14H300V46H400"/><path stroke="#F4B400" stroke-width="3.5" d="M40 108H210V76H300V108H400"/><path stroke="#7FC4CB" stroke-width="3.5" d="M40 182H90L210 138H300V182H400"/><text x="138" y="198">PT</text></svg>`;
+function cover() {
+  const p = blankPage('cover'), pos = store.get('pos.' + lang, null);
+  p.append(el('div', 'cv', `<h1>Structured Text for TwinCAT 3</h1><p class="sub">${T.sub}</p>${ART}<div class="go"><button data-act="${pos ? 'cont' : 'open'}">${pos ? T.cont : T.open}</button><button data-act="other">${T.other}</button></div><p class="by">Araham Abeddin</p><small>${T.small}</small>`));
+  return p;
+}
+function endCover() { const p = blankPage('cover end'); p.append(el('div', 'cv', `${T.end}${ART}<div class="go"><button data-act="toc">${T.again}</button></div><p class="by">Araham Abeddin</p><small>${T.lic}</small>`)); return p; }
+
+/* ---------- Showing pages ---------- */
+let cur = { c: 0, i: 0 }, starts = [], total = 0;
+async function ready(ci) {
+  if (laid[ci]) return laid[ci]; const v = ver, l = lang, c = seq[ci];
+  if (c.file) { await getText(DIR[l] + c.file); if (l !== lang || v !== ver) return null; await drawMissing(parse(c, l).blocks); }
+  return v === ver && l === lang ? layout(ci) : null;
+}
+const step = () => two ? 2 : 1;
+const norm = i => two ? i - i % 2 : i;
+function near(dir, at = cur) {   // next/previous position, or null when it is not laid out yet
+  const L = laid[at.c]; let i = at.i + dir * step();
+  if (i >= 0 && i < L.pages.length) return { c: at.c, i };
+  const c = at.c + dir; if (c < 0 || c >= seq.length) return false;
+  if (!laid[c]) return null;
+  return { c, i: dir > 0 ? 0 : norm(laid[c].pages.length - 1) };
+}
+function globalNo(c, i) { return starts[c] == null || !seq[c].file ? null : starts[c] + i; }
+function dress(p, at, k) {
+  if (!p) return; const c = seq[at.c];
+  p.classList.remove('L', 'R', 'S', 'sheet', 'flap'); p.classList.add(two ? (k ? 'R' : 'L') : 'S');
+  p.style.cssText = `width:${W}px;height:${H}px;left:${two && k ? W : 0}px`;
+  const rh = p.querySelector('.rh'); if (!rh) return;
+  const op = !!p.querySelector('.op'); rh.innerHTML = op || c.kind !== 'ch' ? '' : `<span>${two && !k ? `${T.chapter} ${c.n}` : esc(c.title)}</span>`;
+  p.querySelector('.rf').innerHTML = `<span>${globalNo(at.c, at.i + k) ?? ''}</span>`;
+}
+const pair = at => { const P = laid[at.c].pages; const r = two ? [P[at.i], P[at.i + 1]] : [P[at.i]]; r.forEach((p, k) => dress(p, at, k)); return r; };
+function frame() {   // board, page edges and thumb tabs behind the pages
+  const f = []; if (!two) return f;
+  const k = seq[cur.c].kind, shut = k === 'cover' || k === 'end', g = total ? ((globalNo(cur.c, cur.i) || 1) / total) : .5;
+  if (!shut) {
+    f.push(el('div', 'board')); const a = el('div', 'edge l'), b = el('div', 'edge r'); a.style.width = 1 + g * 7 + 'px'; b.style.width = 1 + (1 - g) * 7 + 'px'; f.push(a, b);
+    const t = el('div'); t.id = 'tabs'; t.style.marginLeft = '11px';
+    parts.forEach((p, i) => { const b = el('button', seq[cur.c].part === i ? 'on' : '', esc(p.title.split(':')[0])); b.title = p.title; b.dataset.go = p.first; t.append(b); }); f.push(t);
+  }
+  return f;
+}
+const shift = c => two ? (seq[c].kind === 'cover' ? -W / 2 : seq[c].kind === 'end' ? W / 2 : 0) : 0;
+function show() {
+  fold = null; book.replaceChildren(...frame(), ...pair(cur).filter(Boolean)); book.style.transform = `translateX(${shift(cur.c)}px)`;
+  const c = seq[cur.c], no = globalNo(cur.c, cur.i);
+  $('#where').textContent = c.kind === 'ch' ? `${c.n}. ${c.title}` : c.kind === 'toc' ? T.contents : 'Structured Text for TwinCAT 3';
+  document.title = (c.kind === 'ch' ? `${c.n}. ${c.title} | ` : '') + 'Structured Text for TwinCAT 3';
+  $('#num').textContent = no ? `${two ? no + '-' + (no + 1) : no} / ${total || '…'}` : '';
+  if (total) { $('#range').value = c.kind === 'end' ? total : no || 1; }
+  $('#bPrev').disabled = cur.c === 0 && cur.i === 0; $('#bNext').disabled = cur.c === seq.length - 1;
+  const b = here(); if (c.file) store.set('pos.' + lang, { id: c.id, b });
+  history.replaceState(null, '', c.kind === 'cover' ? `#${lang}` : `#${lang}/${c.id}${b > 0 ? '/' + b : ''}`);
+  $('#bMark').disabled = !c.file; $('#bMark').setAttribute('aria-pressed', !!findMark());
+  spy(); paintHits();
+  [cur.c + 1, cur.c - 1].forEach(i => { if (seq[i]) ready(i).catch(() => {}); });
+}
+const here = () => { const p = laid[cur.c].pages[cur.i]; return p && p.dataset.b0 != null ? +p.dataset.b0 : 0; };
+async function go(c, where = {}, push = true) {
+  let L; const busy = setTimeout(() => load(T.loading), 250);
+  try { L = await ready(c); } catch { clearTimeout(busy); if (laid[cur.c]) { load(); toast(T.fail); } else load(T.fail); return false; }
+  clearTimeout(busy); load(); if (!L) return false;
+  let i = 0; if (where.slug) aim = where.slug;
+  if (where.page != null) i = where.page; else if (where.slug) i = L.slugPage[where.slug] ?? 0;
+  else if (where.b != null && where.b >= 0) { i = L.blockPage[where.b] ?? L.pages.length - 1; for (let k = where.b; L.blockPage[where.b] == null && k >= 0; k--) if (L.blockPage[k] != null) { i = L.blockPage[k]; break; } }
+  if (push && laid[cur.c]) history.pushState(null, '', location.href);
+  const to = { c, i: norm(Math.min(i, L.pages.length - 1)) };
+  if (fold) { cancelAnimationFrame(raf); fold = null; }
+  if (to.c === cur.c && to.i === cur.i && book.firstChild) { show(); return true; }
+  const dir = to.c > cur.c || (to.c === cur.c && to.i > cur.i) ? 1 : -1;
+  if (where.quiet || !laid[cur.c] || !book.firstChild || !flipOn || calm.matches) { cur = to; show(); } else await turnTo(dir, to);
+  return true;
+}
+const load = m => { $('#load').textContent = m || ''; $('#load').classList.toggle('on', !!m); };
+
+/* ---------- Page curl ----------
+   The sheet is folded along the line halfway between its corner C and the point P where that corner is held.
+   The part beyond the line is mirrored, which is a plain rotation for the page printed on the back. */
+let fold = null, raf = 0;
+function begin(dir, to, top) {
+  const now = pair(cur), then = pair(to), f = { dir, to, cy: top ? 0 : H, P: null };
+  const fx = el('div'); fx.id = 'fx'; fx.style.left = (two ? W : 0) + 'px';
+  let under = [], sheet, flap;
+  if (two) { [sheet, flap] = dir > 0 ? [now[1], then[0]] : [now[0], then[1]]; under = dir > 0 ? [now[0], then[1]] : [then[0], now[1]]; f.m = dir > 0 ? 1 : -1; }
+  else { [sheet, under] = dir > 0 ? [now[0], [then[0]]] : [then[0], [now[0]]]; flap = blankPage('blank'); f.m = 1; }
+  f.sheet = sheet; f.flap = flap;
+  const at = cur; cur = to; const fr = frame(); cur = at;
+  sheet?.classList.add('sheet'); if (flap) { flap.classList.add('flap'); flap.style.left = (two ? W : 0) + 'px'; }
+  const mk = z => { const b = el('div', 'shb'); b.style.zIndex = z; b.append(el('i')); return b; };
+  f.s1 = mk(2); f.s2 = mk(5);
+  Object.assign(f.s1.style, { left: (two ? (f.m > 0 ? W : 0) : 0) + 'px', top: 0, width: W + 'px', height: H + 'px' });
+  Object.assign(f.s2.style, { left: (two ? 0 : -W) + 'px', top: 0, width: 2 * W + 'px', height: H + 'px', overflow: 'visible' });
+  book.replaceChildren(...fr, ...under.filter(Boolean), f.s1, ...[sheet, flap].filter(Boolean), f.s2);
+  fold = f; return f;
+}
+function bend(x, y) {
+  const f = fold, cy = f.cy, lim = (ox, oy, r) => { const d = Math.hypot(x - ox, y - oy); if (d > r) { x = ox + (x - ox) * r / d; y = oy + (y - oy) * r / d; } };
+  lim(0, cy, W); lim(0, H - cy, Math.hypot(W, H)); lim(0, cy, W);
+  if (W - x < 1) x = W - 1; f.P = [x, y];
+  let a = W - x, b = cy - y; const n = Math.hypot(a, b); a /= n; b /= n;
+  const mx = (W + x) / 2, my = (cy + y) / 2, d = a * mx + b * my;
+  const cut = s => { const R = [[0, 0], [W, 0], [W, H], [0, H]], o = []; for (let i = 0; i < 4; i++) { const p = R[i], q = R[(i + 1) % 4], u = s * (a * p[0] + b * p[1] - d), v = s * (a * q[0] + b * q[1] - d); if (u >= 0) o.push(p); if (u * v < 0) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
+  const poly = (pts, fn) => pts.length ? `polygon(${pts.map(p => { const q = fn(p); return q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join(',')})` : 'polygon(0 0,0 0,0 0)';
+  const keep = cut(-1), lift = cut(1), m = f.m, A = 1 - 2 * a * a, B = 2 * a * b, D = 1 - 2 * b * b;
+  if (f.sheet) f.sheet.style.clipPath = poly(keep, m > 0 ? p => p : p => [W - p[0], p[1]]);
+  if (f.flap) {
+    f.flap.style.clipPath = poly(lift, m > 0 ? p => [W - p[0], p[1]] : p => p);
+    f.flap.style.transform = m > 0 ? `matrix(${-A},${B},${-B},${D},${A * W + 2 * d * a},${-B * W + 2 * d * b})` : `matrix(${-A},${-B},${B},${D},${-2 * d * a},${2 * d * b})`;
+  }
+  const ang = Math.atan2(b, a * m), len = 3 * H, k = Math.min(1, n / (W * .5)), open = Math.min(1, (x + W) / (W * .4)), s = 'rgba(0,18,22,';
+  const strip = (box, ox, w, an, bg) => { const i = box.firstChild; Object.assign(i.style, { left: ox + mx * m + 'px', top: my - len / 2 + 'px', width: w + 'px', height: len + 'px', transform: `rotate(${an}rad)`, background: bg }); };
+  strip(f.s1, two ? (m > 0 ? 0 : W) : 0, 14 + 60 * k, ang, `linear-gradient(90deg,${s}${.42 * open}),${s}${.14 * open}) 35%,transparent)`);
+  const refl = p => { const t = 2 * (a * p[0] + b * p[1] - d); return [m * (p[0] - t * a) + W, p[1] - t * b]; };
+  f.s2.style.clipPath = poly(lift, refl);
+  strip(f.s2, W, 20 + 110 * k, ang + Math.PI, `linear-gradient(90deg,${s}${.25 * open}),rgba(255,255,255,${.22 * open}) 14%,${s}${.13 * open}) 42%,transparent)`);
+}
+function glide(tx, ty, ms, arc, done) {
+  const [x0, y0] = fold.P || [W, fold.cy], t0 = performance.now(), f = fold; cancelAnimationFrame(raf);
+  (function tick(t) {
+    if (fold !== f) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+    bend(x0 + (tx - x0) * e, y0 + (ty - y0) * e + (f.cy ? -1 : 1) * Math.sin(Math.PI * e) * arc);
+    if (k < 1) raf = requestAnimationFrame(tick); else done();
+  })(t0);
+}
+/* In one-page view, going back lets the previous sheet unroll from the left. */
+const rev = f => !two && f.dir < 0;
+function finish(yes, ms) {
+  const f = fold, target = (yes !== rev(f)) ? -W : W, dist = Math.abs(target - (f.P ? f.P[0] : W)) / (2 * W);
+  f.closing = true; if (yes) { swish(); if (two) book.style.transform = `translateX(${shift(f.to.c)}px)`; }
+  return new Promise(r => glide(target, f.cy, ms || 220 + 480 * dist, H * .11 * dist, () => { if (yes) cur = f.to; show(); r(); }));
+}
+function turnTo(dir, to) { begin(dir, to); fold.P = [rev(fold) ? -W + 2 : W, H]; bend(...fold.P); return finish(true); }
+let wait = false;
+async function turn(dir) {
+  if (wait) return; if (fold) { if (fold.closing) { cancelAnimationFrame(raf); cur = fold.to; show(); } else if (fold.dir === dir) return finish(true); else show(); }
+  let to = near(dir); if (to === false) return;
+  if (to === null) { wait = true; const b = setTimeout(() => load(T.loading), 300); try { await ready(cur.c + dir); } catch { toast(T.fail); } clearTimeout(b); load(); wait = false; to = near(dir); if (!to) return; }
+  if (!flipOn || calm.matches) { cur = to; show(); } else await turnTo(dir, to);
+}
+let ac;
+function swish() {
+  if (!sound) return; try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const n = ac.sampleRate * .38, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) { const t = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.pow(t, .6)), 3) * (.5 + .5 * Math.random()); }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(1400, ac.currentTime); f.frequency.linearRampToValueAtTime(3600, ac.currentTime + .3); f.Q.value = .7; g.gain.value = .16; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start();
+  } catch { /* no audio */ }
+}
+
+/* ---------- Mouse, touch, keyboard ---------- */
+let drag = null;
+const loc = e => { const r = book.getBoundingClientRect(); return [e.clientX - r.left - (two ? W : 0), e.clientY - r.top]; };
+const edgeDir = (x, y) => { if (y < -10 || y > H + 10) return 0; const z = Math.min(58, W * .1); if (two) return x > W - z && x < W + 12 ? 1 : x < -W + z && x > -W - 12 ? -1 : 0; return x > W - z ? 1 : x < z ? -1 : 0; };
+const canFold = () => flipOn && !calm.matches;
+stage.addEventListener('pointerdown', e => {
+  if (e.button || e.target.closest('button,a,input') || (fold && fold.closing)) return;
+  const [x, y] = loc(e), dir = edgeDir(x, y); if (e.pointerType === 'mouse' && !dir) return;
+  if (e.pointerType === 'mouse') e.preventDefault();
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t: performance.now(), dir, on: false, touch: e.pointerType !== 'mouse', top: y < H * .4 };
+});
+addEventListener('pointermove', e => {
+  if (!drag) { if (e.pointerType === 'mouse') peek(e); return; }
+  if (e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.on) {
+    if (Math.hypot(dx, dy) < 9) return; if (drag.touch && (Math.abs(dy) > Math.abs(dx) || String(getSelection()))) { drag = null; return; }
+    const dir = dx < 0 ? 1 : -1, to = near(dir); drag.dir = dir;
+    if (!to || !canFold()) { drag.swipe = dir; drag.on = true; return; }
+    if (!fold || fold.dir !== dir) begin(dir, to, drag.top);
+    drag.on = true; drag.gx = rev(fold) ? -W - (dx) : 0;
+  }
+  if (!fold) return; let [x, y] = loc(e); x *= fold.m;
+  if (drag.touch) { const p = Math.max(-1, Math.min(1, dx / (W * .8))) ; x = rev(fold) ? -W + 2 * W * Math.max(0, p) : W - 2 * W * Math.max(0, -p * fold.dir); if (two && fold.dir < 0) x = W - 2 * W * Math.max(0, p); y = fold.cy + dy * .6 + (fold.cy ? -1 : 1) * 24; }
+  bend(x, y); drag.v = e.movementX;
+}, { passive: true });
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null;
+  if (g.on && g.swipe) return void turn(g.swipe);
+  if (g.on && fold) { const dx = e.clientX - g.x0, fast = performance.now() - g.t < 320 && Math.abs(dx) > 28, right = Math.sign(dx) === -fold.dir; const x = fold.P[0]; finish(e.type !== 'pointercancel' && right && (fast || (rev(fold) ? x > -W * .55 : x < W * .55))); return; }
+  if (!g.on && g.dir && e.type === 'pointerup' && !String(getSelection())) { if (fold && !fold.closing && fold.dir === g.dir) finish(true); else turn(g.dir); }
+};
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+function peek(e) {   // lift the corner a little when the mouse is near the edge
+  if (!canFold() || !two) return; const inside = e.target instanceof Node && stage.contains(e.target); const [x, y] = loc(e), dir = inside ? edgeDir(x, y) : 0;
+  stage.style.cursor = dir && near(dir) !== false ? 'pointer' : '';
+  if (fold) { if (fold.closing) return; if (dir !== fold.dir) { finish(false, 180); return; } bend(Math.min(W - 26, x * fold.m - 22), fold.cy + (fold.cy ? -34 : 34)); return; }
+  if (dir && !(e.target.closest && e.target.closest('button,a'))) { const to = near(dir); if (to) { begin(dir, to, y < H * .4); glide(W - 40, fold.cy + (fold.cy ? -34 : 34), 160, 0, () => {}); } }
+}
+let wh = 0, wt = 0;
+stage.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.target.closest('.tall')) return; const n = performance.now(); if (n - wt < 650) { wh = 0; return; }
+  wh += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; clearTimeout(wheelT); wheelT = setTimeout(() => wh = 0, 200);
+  if (Math.abs(wh) > 70) { const d = wh > 0 ? 1 : -1; wh = 0; wt = n; turn(d); }
+}, { passive: true });
+let wheelT;
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && document.activeElement !== $('#q')) { e.preventDefault(); openFind(); return; }
+  if (e.key === 'Escape') { if (!$('#set').hidden) toggleSet(false); else if (document.body.classList.contains('side') && innerWidth < 1100) setSide(false); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input')) return;
+  const k = e.key; if (k === ' ' && e.target.closest('button,a')) return;
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { e.preventDefault(); turn(1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === ' ') { e.preventDefault(); turn(-1); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(seq.length - 1); else if (k === '/') { e.preventDefault(); openFind(); }
+});
+
+/* ---------- Topic list ---------- */
+const openCh = new Set();
+const CHEV = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+function drawList() {
+  if (hits) return drawHits(); let h = ''; const bm = store.get('marks', []).filter(m => m.l === lang);
+  if (bm.length) h += `<h2>${T.bm}</h2>` + bm.map(m => `<div class="bm"><a href="#${m.l}/${m.id}/${m.b}">${esc(m.t)}<small>${esc(m.h || '')}</small></a></div>`).join('');
+  h += `<h2>${T.contents}</h2>`;
+  seq.forEach((c, i) => {
+    if (c.kind !== 'ch') return; const p = parts[c.part]; if (p.first === i) h += `<h2>${esc(p.title)}</h2>`;
+    const hd = texts[DIR[lang] + c.file] ? parse(c, lang).heads : [], op = openCh.has(c.id);
+    h += `<div class="ch" data-c="${i}"><a href="#${lang}/${c.id}"><b>${c.n}</b><span>${esc(c.title)}</span></a>${hd.length ? `<button data-x="${c.id}" aria-expanded="${op}" aria-label="${esc(c.title)}">${CHEV}</button>` : ''}</div>`;
+    if (op && hd.length) h += `<ul class="sec" data-c="${i}">${hd.map(x => `<li class="l${x.l}"><a href="#${lang}/${c.id}/~${x.s}" data-s="${esc(x.s)}">${esc(x.t)}</a></li>`).join('')}</ul>`;
+  });
+  list.innerHTML = h; mark();
+}
+let spied = -1, aim = null;   // aim: the topic that was clicked
+function mark() {   // highlight where the reader is
+  if (hits) return; $$('#list .on').forEach(x => x.classList.remove('on')); const L = laid[cur.c]; if (!L) return;
+  const r = list.querySelector(`.ch[data-c="${cur.c}"]`); if (!r) return; r.classList.add('on'); let last = r;
+  let s = null; for (const [k, v] of Object.entries(L.slugPage)) if (v <= cur.i + (two ? 1 : 0) && list.querySelector(`.sec[data-c="${cur.c}"] a[data-s="${CSS.escape(k)}"]`)) { if (s === null || v <= cur.i || L.slugPage[s] < cur.i) s = k; }
+  if (aim && L.slugPage[aim] >= cur.i && L.slugPage[aim] < cur.i + step() && list.querySelector(`.sec[data-c="${cur.c}"] a[data-s="${CSS.escape(aim)}"]`)) s = aim;
+  if (s !== null) { const a = list.querySelector(`.sec[data-c="${cur.c}"] a[data-s="${CSS.escape(s)}"]`); a.classList.add('on'); last = a; }
+  const a = last.getBoundingClientRect(), b = list.getBoundingClientRect(); if (a.top < b.top + 10 || a.bottom > b.bottom - 10) list.scrollTop += a.top - b.top - b.height * .35;
+}
+function spy() { if (cur.c !== spied) { spied = cur.c; if (seq[cur.c].kind === 'ch') { openCh.clear(); openCh.add(seq[cur.c].id); } if (!hits) drawList(); } else mark(); }
+list.addEventListener('click', e => {
+  const x = e.target.closest('[data-x]'); if (x) { const k = x.dataset.x; openCh.has(k) ? openCh.delete(k) : openCh.add(k); const y = list.scrollTop; drawList(); list.scrollTop = y; list.querySelector(`[data-x="${k}"]`)?.focus(); return; }
+  const r = e.target.closest('.res'); if (r) jump(+r.dataset.i, true);
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); if (innerWidth < 1100) setSide(false); route(a.getAttribute('href'), true); return; }
+  const t = e.target;
+  if (t.closest('.copy')) { const b = t.closest('.copy'), done = () => { b.textContent = T.copied; setTimeout(() => b.textContent = T.copy, 1500); }; const src = b.closest('pre').dataset.src; (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).catch(() => { const x = el('textarea'); x.value = src; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }).then(done); return; }
+  const g = t.closest('.spb')?.dataset.g || t.closest('.spoil:not(.open)')?.dataset.g; if (g) return reveal(g);
+  const act = t.closest('[data-act]')?.dataset.act; if (act) { const p = store.get('pos.' + lang, null); if (act === 'cont' && p) go(Math.max(1, seq.findIndex(c => c.id === p.id)), { b: p.b }); else if (act === 'other') setLang(lang === 'en' ? 'hi' : 'en'); else if (act === 'toc') go(1); else turn(1); return; }
+  const tb = t.closest('[data-go]'); if (tb) go(+tb.dataset.go);
+  if (!$('#set').hidden && !t.closest('#set,#bSet')) toggleSet(false);
+});
+function reveal(g, on) {
+  laid[cur.c].pages.forEach(p => p?.querySelectorAll(`[data-g="${g}"]`).forEach(x => { if (x.className === 'spb') { x.textContent = (on ?? !x.dataset.o) ? T.hide : T.sol; (on ?? !x.dataset.o) ? x.dataset.o = 1 : delete x.dataset.o; } else x.classList.toggle('open', on)}));
+}
+document.addEventListener('change', e => { const k = e.target.dataset?.tick; if (k) { const d = store.get('ticks', {}); e.target.checked ? d[k] = 1 : delete d[k]; store.set('ticks', d); Object.keys(reads).forEach(r => reads[r].blocks.forEach(b => b.querySelectorAll?.(`[data-tick="${k}"]`).forEach(x => x.toggleAttribute('checked', e.target.checked)))); } });
+
+/* ---------- Find ---------- */
+let hits = null, hi = -1, hitRe = null; const CAP = 400;
+function runFind() {
+  const q = $('#q').value.replace(/\s+/g, ' ').trim(); hi = -1;
+  if (!q || (q.length < 2 && !$('#qWord').checked)) { hits = null; hitRe = null; $('.qnav').hidden = true; $('#mini').hidden = true; drawList(); paintHits(); return; }
+  const s = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), w = $('#qWord').checked;
+  hitRe = new RegExp(w ? `(?<![\\p{L}\\p{N}_])${s}(?![\\p{L}\\p{N}_])` : s, 'gu' + ($('#qCase').checked ? '' : 'i'));
+  hits = []; hits.n = 0;
+  seq.forEach((c, ci) => { if (c.kind !== 'ch' || !texts[DIR[lang] + c.file]) return; for (const x of parse(c, lang).idx) { const m = x.t.match(hitRe); if (m) { hits.n += m.length; m.forEach((_, k) => hits.push({ c: ci, b: x.b, h: x.h, t: x.t, k })); } } });
+  $('.qnav').hidden = !hits.length; drawHits(); paintHits();
+}
+function snip(h) {
+  let k = 0, at = null; for (const m of h.t.matchAll(hitRe)) if (k++ === h.k) { at = m; break; } if (!at) return '';
+  const a = Math.max(0, at.index - 34), b = at.index + at[0].length; return (a ? '…' : '') + esc(h.t.slice(a, at.index)) + '<mark>' + esc(at[0]) + '</mark>' + esc(h.t.slice(b, b + 70)) + (h.t.length > b + 70 ? '…' : '');
+}
+function count() { const t = hits ? (hi >= 0 ? T.of(hi + 1, hits.length) : T.places(hits.length)) : ''; $('#qCount').textContent = t; $('#mCount').textContent = t; }
+function drawHits() {
+  if (!hits.length) { list.innerHTML = `<p class="empty">${esc(T.none($('#q').value.trim()))}</p>`; $('#mini').hidden = true; return; }
+  let last = -1, o = ''; hits.slice(0, CAP).forEach((h, i) => { const c = seq[h.c]; if (h.c !== last) { o += `<h2>${c.n}. ${esc(c.title)}</h2>`; last = h.c; } o += `<button class="res${i === hi ? ' on' : ''}" data-i="${i}">${h.h ? `<strong>${esc(h.h)}</strong>` : ''}${snip(h)}</button>`; });
+  if (hits.length > CAP) o += `<p class="empty">${T.more(CAP)}</p>`; list.innerHTML = o; list.scrollTop = 0; count();
+}
+async function jump(i, close) {
+  if (!hits?.length) return; hi = (i + hits.length) % hits.length; const h = hits[hi]; count(); $('#mini').hidden = false;
+  $$('.res.on').forEach(x => x.classList.remove('on')); const r = list.querySelector(`.res[data-i="${hi}"]`); if (r) { r.classList.add('on'); r.scrollIntoView({ block: 'nearest' }); }
+  if (close && innerWidth < 1100) setSide(false);
+  const L = await ready(h.c).catch(() => null); if (!L) return;
+  // A long block can run over several pages: count matches until the right one.
+  let k = 0, pg = L.blockPage[h.b] ?? 0;
+  for (let p = pg; p < L.pages.length; p++) { const n = L.pages[p]?.querySelector(`[data-b="${h.b}"]`); if (!n) { if (p > pg) break; continue; } const m = (plain(n).match(hitRe) || []).length; if (h.k < k + m) { pg = p; break; } k += m; }
+  const far = h.c !== cur.c || norm(pg) !== cur.i; const g = L.pages[pg]?.querySelector(`[data-b="${h.b}"].spoil:not(.open)`)?.dataset.g;
+  if (far) await go(h.c, { page: pg }); else paintHits(); if (g) { reveal(g, true); }
+}
+function paintHits() {
+  if (!window.Highlight || !CSS.highlights) return; CSS.highlights.delete('hit'); if (!hitRe || !hits?.length || !laid[cur.c]) return; const rs = [];
+  book.querySelectorAll('.page .body').forEach(b => { const { s, map } = plain(b, true); for (const m of s.matchAll(hitRe)) { let a = m.index, z = a + m[0].length - 1; while (a < z && !map[a]) a++; while (z > a && !map[z]) z--; if (!map[a] || !map[z]) continue; const r = new Range(); r.setStart(...map[a]); r.setEnd(map[z][0], map[z][1] + 1); rs.push(r); } });
+  if (rs.length) CSS.highlights.set('hit', new Highlight(...rs));
+}
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(runFind, 160); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); if (!hits) runFind(); if (hits?.length) { jump(hi + (e.shiftKey ? -1 : 1), true); if (innerWidth < 1100) e.target.blur(); } } });
+['qWord', 'qCase'].forEach(i => $('#' + i).addEventListener('change', runFind));
+$$('.qNext').forEach(b => b.onclick = () => jump(hi + 1)); $$('.qPrev').forEach(b => b.onclick = () => jump(hi < 0 ? hits.length - 1 : hi - 1));
+$('#mClose').onclick = () => { $('#q').value = ''; runFind(); };
+function openFind() { setSide(true); setTimeout(() => { $('#q').focus(); $('#q').select(); }, 60); }
+
+/* ---------- Bars, bookmarks, settings ---------- */
+function setSide(on) {
+  const was = document.body.classList.contains('side'); document.body.classList.toggle('side', on); side.inert = !on; $('#bMenu').setAttribute('aria-expanded', on);
+  if (innerWidth >= 1100) { store.set('side', on); if (was !== on) { relayout(); } }
+}
+$('#bMenu').onclick = () => setSide(!document.body.classList.contains('side'));
+$('#bClose').onclick = $('#scrim').onclick = () => setSide(false);
+$('#bFind').onclick = openFind; $('#bPrev').onclick = () => turn(-1); $('#bNext').onclick = () => turn(1);
+if (document.documentElement.requestFullscreen) $('#bFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); else $('#bFull').hidden = true;
+const findMark = () => { const c = seq[cur.c], L = laid[cur.c]; return c.file && store.get('marks', []).find(m => m.l === lang && m.id === c.id && norm(L.blockPage[Math.max(0, m.b)] ?? 0) === (m.b < 0 ? norm(0) : cur.i) && (m.b >= 0 || cur.i === 0)); };
+$('#bMark').onclick = () => {
+  const c = seq[cur.c]; let m = store.get('marks', []); const f = findMark();
+  if (f) m = m.filter(x => !(x.l === f.l && x.id === f.id && x.b === f.b));
+  else { const b = here(), x = parse(c, lang).idx[Math.max(0, b)]; m.push({ l: lang, id: c.id, b, t: c.n ? `${c.n}. ${c.title}` : c.title, h: b < 0 ? '' : x?.h || '' }); }
+  store.set('marks', m); $('#bMark').setAttribute('aria-pressed', !f); toast(f ? T.unmarked : T.marked); if (!hits) drawList();
+};
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+function toggleSet(on) { $('#set').hidden = !on; $('#bSet').setAttribute('aria-expanded', on); }
+$('#bSet').onclick = () => toggleSet($('#set').hidden);
+function drawSet() {
+  const th = document.documentElement.dataset.theme;
+  $('#set').innerHTML = `<div class="r"><span>${T.size}</span><div class="seg"><button data-z="-1" aria-label="${T.size} -">A−</button><button data-z="1" aria-label="${T.size} +">A+</button></div></div><div class="r"><span>${T.theme}</span><div class="seg">${['paper', 'sepia', 'night'].map(x => `<button data-t="${x}" aria-pressed="${th === x}">${T[x]}</button>`).join('')}</div></div><label class="r"><span>${T.flip}</span><input type="checkbox" id="sFlip" ${flipOn ? 'checked' : ''}></label><label class="r"><span>${T.sound}</span><input type="checkbox" id="sSound" ${sound ? 'checked' : ''}></label><small>${T.keys}</small>`;
+}
+$('#set').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+  if (b.dataset.z) { const z = Math.max(-2, Math.min(5, zoom + +b.dataset.z)); if (z !== zoom) { zoom = z; store.set('zoom', z); relayout(true); } }
+  if (b.dataset.t) { theme(b.dataset.t); drawSet(); }
+});
+$('#set').addEventListener('change', e => { if (e.target.id === 'sFlip') store.set('flip', flipOn = e.target.checked); if (e.target.id === 'sSound') { store.set('sound', sound = e.target.checked); swish(); } });
+function theme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); }
+$('#range').addEventListener('input', e => { const [c, i] = locate(+e.target.value), t = $('#tip'); t.textContent = `${T.page} ${e.target.value}: ${seq[c].title}`; t.style.left = Math.min(92, Math.max(8, 100 * e.target.value / total)) + '%'; t.classList.add('on'); });
+$('#range').addEventListener('change', e => { $('#tip').classList.remove('on'); const [c, i] = locate(+e.target.value); go(c, { page: i }); });
+['blur', 'pointerup'].forEach(x => $('#range').addEventListener(x, () => $('#tip').classList.remove('on')));
+function locate(n) { let c = 1; for (let k = 1; k < seq.length - 1; k++) if (starts[k] <= n) c = k; return [c, n - starts[c]]; }
+function labels() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'hi-Latn'; $('#qLabel').textContent = T.find; $('#q').placeholder = T.ph; $('#qWord').nextSibling.textContent = T.word; $('#qCase').nextSibling.textContent = T.kase;
+  const L = { bMenu: T.menu, bFind: T.find, bMark: T.mark, bSet: T.set, bFull: T.full, bClose: T.close, mClose: T.close }; for (const k in L) { $('#' + k).setAttribute('aria-label', L[k]); $('#' + k).title = L[k]; }
+  $$('.qPrev').forEach(b => b.setAttribute('aria-label', T.prev)); $$('.qNext').forEach(b => b.setAttribute('aria-label', T.next)); $('#range').setAttribute('aria-label', T.slider);
+  $('#bPrev span').textContent = T.prev; $('#bNext span').textContent = T.next; $('#bPrev').setAttribute('aria-label', T.prev); $('#bNext').setAttribute('aria-label', T.next);
+  $$('.lang button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.lang === lang); b.onclick = () => setLang(b.dataset.lang); }); drawSet();
+}
+
+/* ---------- Start, language, resizing ---------- */
+async function setLang(l) { if (l === lang) return; const c = seq[cur.c], b = c.file ? here() : null; await useLang(l); const i = Math.max(0, seq.findIndex(x => x.id === c.id)); await go(i, { b, quiet: true }, false); background(); }
+async function useLang(l) {
+  let r; try { r = await openLang(l); } catch { toast(T.fail); throw 0; }
+  lang = l; T = UI[l]; store.set('lang', l); ver++; laid = {}; starts = []; total = 0; spied = -1; seq = r.S; parts = r.P; $('#range').disabled = true; $('#q').value = ''; hits = null; hitRe = null; $('.qnav').hidden = true; $('#mini').hidden = true; labels();
+}
+function relayout(force) {
+  const w = W, h = H, t = two; size(); if (!force && w === W && h === H && t === two) return; if (!laid[cur.c]) return;
+  const c = cur.c, b = seq[c].file ? here() : null; cancelAnimationFrame(raf); fold = null; drag = null; ver++; laid = {}; starts = []; total = 0; $('#range').disabled = true;
+  book.classList.add('inst'); layout(c); go(c, { b, quiet: true }, false).then(() => requestAnimationFrame(() => book.classList.remove('inst'))); background();
+}
+let bg = 0;
+async function background() {   // lay out the rest of the book quietly, which gives the page numbers
+  const me = ++bg, v = ver; const pause = () => new Promise(r => setTimeout(r, fold ? 120 : 6));
+  try { await Promise.all(seq.filter(c => c.file).map(c => getText(DIR[lang] + c.file))); } catch { return; }
+  if (me !== bg || v !== ver) return; if (!hits) drawList();
+  for (let i = 0; i < seq.length; i++) { do await pause(); while (fold); if (me !== bg || v !== ver) return; try { await ready(i); } catch { return; } }
+  let n = 1; const s = []; seq.forEach((c, i) => { s[i] = n; if (c.file) n += laid[i].pages.length; }); starts = s; total = n - 1;
+  $('#range').max = total; $('#range').disabled = false; while (fold) await pause(); if (me === bg && v === ver) show(); document.body.dataset.ready = total;
+}
+async function route(h, push) {
+  const m = decodeURIComponent(h).match(/^#(en|hi)(?:\/([\w-]+))?(?:\/(~)?(.+))?$/); if (!m) return go(0, {}, push);
+  if (m[1] !== lang) { await useLang(m[1]); background(); } const i = Math.max(0, seq.findIndex(c => c.id === m[2]));
+  return go(i, m[3] ? { slug: m[4] } : m[4] ? { b: +m[4] } : {}, push);
+}
+addEventListener('popstate', () => route(location.hash, false));
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (document.activeElement === $('#q') && stage.clientWidth === W) return; relayout(); }, 160); });
+(async () => {
+  theme(store.get('theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'night' : 'paper')); labels(); load(T.loading);
+  const h = location.hash.match(/^#(en|hi)\b/); if (h) { lang = h[1]; T = UI[lang]; }
+  if (innerWidth >= 1100 && store.get('side', true)) { document.body.classList.add('side'); side.inert = false; $('#bMenu').setAttribute('aria-expanded', true); }
+  try {
+    const [d] = await Promise.all([fetch('book/diagrams/index.json').then(r => r.json()).catch(() => ({})), ...['400 16px Serif4', '600 16px Serif4', '700 16px Serif4', 'italic 16px Serif4', '400 16px Barlow', '600 16px Barlow', '700 16px Barlow', '400 16px Plex', '600 16px Plex'].map(f => document.fonts.load(f).catch(() => {}))]);
+    dims = d; await useLang(lang);
+  } catch { load(T.fail); return; }
+  size(); await route(location.hash || '#' + lang, false); background();
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
+    // Save what this first visit already loaded, plus all chapters and diagrams, so the book opens offline.
+    const c = await caches.open('st-book'), base = new URL('./', location.href).href;
+    const u = new Set([base, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
+    for (const x of u) if (!await c.match(x)) await c.add(x).catch(() => {});
+  }).catch(() => {});
+})();
+window.__book = { state: () => ({ cur, total, two, W, H, starts, lang, fold: !!fold }), laid: () => laid, seq: () => seq, parse, go, turn, size, bendAt: (d, x, y) => { begin(d, near(d)); bend(x, y); } };
+})();

@@ -2,6 +2,12 @@
 
 A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 35 chapters with examples, diagrams, exercises and a final project.
 
+## 📖 Read it as a digital book
+
+**[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks and night mode. It works on phones and computers, in English and Hinglish.
+
+[![Cover of the digital book](docs/book/cover.png)](https://araham7.github.io/twincat3-structured-text-guide/)
+
 ## 🌐 Choose your language
 
 | Language | Start here | All chapters |
