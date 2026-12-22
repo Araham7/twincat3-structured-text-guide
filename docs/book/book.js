@@ -121,7 +121,7 @@ function plain(root, wantMap) {
 let seq = [], parts = [], dims = {}, texts = {};   // seq: [{id,file,n,title,part}]
 async function getText(p) {
   if (texts[p]) return texts[p];
-  const r = await fetch(p); if (!r.ok) throw new Error(p + ' ' + r.status);
+  const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status);
   return texts[p] = await r.text();
 }
 const reads = {};
@@ -692,7 +692,7 @@ let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt);
   size(); await route(location.hash || '#' + lang, false); background();
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     // Save what this first visit already loaded, plus all chapters and diagrams, so the book opens offline.
-    const c = await caches.open('st-book'), base = new URL('./', location.href).href;
+    const c = await caches.open('st-book-2'), base = new URL('./', location.href).href;
     const u = new Set([base, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
     for (const x of u) if (!await c.match(x)) await c.add(x).catch(() => {});
   }).catch(() => {});
