@@ -15,47 +15,48 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 2. [TwinCAT 3 setup aur pehla program](#2-twincat-3-setup-aur-pehla-program)
 3. [C vs ST cheat sheet](#3-c-vs-st-cheat-sheet)
 4. [Comments](#4-comments)
-5. [Variables aur data types](#5-variables-aur-data-types)
-6. [Operators](#6-operators)
-7. [Type conversion](#7-type-conversion)
+5. [Variables](#5-variables)
+6. [Data types: ek-ek karke](#6-data-types-ek-ek-karke)
+7. [Operators: ek-ek karke](#7-operators-ek-ek-karke)
+8. [Type conversion](#8-type-conversion)
 
 **Part 2: Core Language**
 
-8. [IF aur CASE](#8-if-aur-case)
-9. [Loops](#9-loops)
-10. [Arrays](#10-arrays)
-11. [STRUCT, ENUM, UNION, ALIAS](#11-struct-enum-union-alias)
-12. [Strings](#12-strings)
+9. [IF aur CASE](#9-if-aur-case)
+10. [Loops](#10-loops)
+11. [Arrays](#11-arrays)
+12. [STRUCT, ENUM, UNION, ALIAS](#12-struct-enum-union-alias)
+13. [Strings](#13-strings)
 
 **Part 3: PLC Programming**
 
-13. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#13-program-function-function_block)
-14. [Variable scopes: VAR ke saare types](#14-variable-scopes-var-ke-saare-types)
-15. [Timers, counters, edge detection](#15-timers-counters-edge-detection)
-16. [I/O mapping](#16-io-mapping)
-17. [State machine: sabse important pattern](#17-state-machine-sabse-important-pattern)
-18. [Analog scaling, filter aur PID](#18-analog-scaling-filter-aur-pid)
+14. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#14-program-function-function_block)
+15. [Variable scopes: VAR ke saare types](#15-variable-scopes-var-ke-saare-types)
+16. [Timers, counters, edge detection](#16-timers-counters-edge-detection)
+17. [I/O mapping](#17-io-mapping)
+18. [State machine: sabse important pattern](#18-state-machine-sabse-important-pattern)
+19. [Analog scaling, filter aur PID](#19-analog-scaling-filter-aur-pid)
 
 **Part 4: Advanced**
 
-19. [Pointers aur references](#19-pointers-aur-references)
-20. [Object-Oriented Programming](#20-object-oriented-programming)
-21. [FB_init, FB_exit aur Online Change](#21-fb_init-fb_exit-aur-online-change)
-22. [Memory alignment](#22-memory-alignment)
-23. [Persistent data](#23-persistent-data)
-24. [Multi-tasking](#24-multi-tasking)
-25. [Error handling](#25-error-handling)
-26. [Motion control basics](#26-motion-control-basics)
+20. [Pointers aur references](#20-pointers-aur-references)
+21. [Object-Oriented Programming](#21-object-oriented-programming)
+22. [FB_init, FB_exit aur Online Change](#22-fb_init-fb_exit-aur-online-change)
+23. [Memory alignment](#23-memory-alignment)
+24. [Persistent data](#24-persistent-data)
+25. [Multi-tasking](#25-multi-tasking)
+26. [Error handling](#26-error-handling)
+27. [Motion control basics](#27-motion-control-basics)
 
 **Part 5: Professional Banna**
 
-27. [Debugging](#27-debugging)
-28. [Naming aur coding style](#28-naming-aur-coding-style)
-29. [Top 15 galtiyan jo C programmers karte hain](#29-top-15-galtiyan-jo-c-programmers-karte-hain)
-30. [Practice exercises with solutions](#30-practice-exercises-with-solutions)
-31. [Final project: Conveyor Sorting Station](#31-final-project-conveyor-sorting-station)
-32. [8-week learning plan](#32-8-week-learning-plan)
-33. [References](#33-references)
+28. [Debugging](#28-debugging)
+29. [Naming aur coding style](#29-naming-aur-coding-style)
+30. [Top 15 galtiyan jo C programmers karte hain](#30-top-15-galtiyan-jo-c-programmers-karte-hain)
+31. [Practice exercises with solutions](#31-practice-exercises-with-solutions)
+32. [Final project: Conveyor Sorting Station](#32-final-project-conveyor-sorting-station)
+33. [8-week learning plan](#33-8-week-learning-plan)
+34. [References](#34-references)
 
 ---
 
@@ -281,7 +282,7 @@ nCount := 0;
 
 ---
 
-## 5. Variables aur data types
+## 5. Variables
 
 C me `int x = 5;`, ST me **naam pehle, type baad me**:
 
@@ -338,7 +339,7 @@ END_IF
 | `fb` | FUNCTION_BLOCK instance | `fbTimer : TON;` |
 | `c` | Constant | `cMaxSpeed : LREAL := 1500.0;` |
 
-Poori list [Section 28](#28-naming-aur-coding-style) me hai.
+Poori list [Section 29](#29-naming-aur-coding-style) me hai.
 
 **Naam kaise banayein:**
 
@@ -362,68 +363,6 @@ Purane projects aur doosre PLC brands me `iCount` ya `xStart` jaise style bhi di
 - Capital aur small letter se fark nahi padta: `nCount` aur `NCOUNT` ek hi variable hain.
 - Naam me `__` (double underscore) mat use karo, TwinCAT ise andar se use karta hai.
 
-### Integer types
-
-| ST type | C equivalent | Size | Range |
-|---|---|---|---|
-| `SINT` | `int8_t` | 8 bit | -128 to 127 |
-| `USINT` | `uint8_t` | 8 bit | 0 to 255 |
-| `INT` | `int16_t` | 16 bit | -32768 to 32767 |
-| `UINT` | `uint16_t` | 16 bit | 0 to 65535 |
-| `DINT` | `int32_t` | 32 bit | -2147483648 to 2147483647 |
-| `UDINT` | `uint32_t` | 32 bit | 0 to 4294967295 |
-| `LINT` | `int64_t` | 64 bit | -2^63 to 2^63 - 1 |
-| `ULINT` | `uint64_t` | 64 bit | 0 to 2^64 - 1 |
-
-> **Sabse common jhatka:** ST ka `INT` **16-bit** hai, 32-bit nahi. C ke `int` ki jagah `DINT` use karo.
-
-### Bit-string types
-
-| ST type | Size | Kab use karein |
-|---|---|---|
-| `BOOL` | 8 bit memory leta hai | TRUE / FALSE |
-| `BYTE` | 8 bit | Raw data, flags |
-| `WORD` | 16 bit | Status word, control word |
-| `DWORD` | 32 bit | Bit masks |
-| `LWORD` | 64 bit | Bit masks |
-
-Math karna ho to `UINT`, bits dekhne ho to `WORD`. Size same hai, niyat alag hai.
-
-### Floating point
-
-| ST type | C | Size |
-|---|---|---|
-| `REAL` | `float` | 32 bit |
-| `LREAL` | `double` | 64 bit |
-
-Motion control me `LREAL` hi use hota hai.
-
-### Time types
-
-```iecst
-VAR
-    tDelay   : TIME  := T#2S500MS;           // 32 bit, resolution 1 ms
-    tLong    : TIME  := T#1H30M;
-    tPrecise : LTIME := LTIME#1MS500US;      // 64 bit, resolution 1 ns
-    dToday   : DATE  := D#2026-12-22;
-    dtStamp  : DT    := DT#2026-12-22-09:30:00;
-END_VAR
-```
-
-`TIME` maximum lagbhag 49 din tak ja sakta hai (32-bit milliseconds).
-
-### Literals
-
-```iecst
-VAR
-    wHex   : WORD  := 16#A0FF;
-    wBin   : WORD  := 2#1010_0000_1111_0000;  // underscore readability ke liye
-    nBig   : DINT  := 1_000_000;
-    fSci   : LREAL := 1.5E-3;
-    nTyped : INT   := INT#100;                // type force karna
-END_VAR
-```
-
 ### Constants
 
 ```iecst
@@ -438,114 +377,930 @@ END_VAR
 
 ---
 
-## 6. Operators
+## 6. Data types: ek-ek karke
 
-### Arithmetic
+Data type TwinCAT ko do baatein batata hai: variable me **kis tarah ki value** aayegi, aur uske liye **kitni memory** chahiye. Is chapter me har type alag se samjhaya hai.
+
+### Sabse pehle: bit aur byte kya hote hain?
+
+- **Bit** memory ka sabse chhota tukda hai. Wo ya to `0` hota hai ya `1`.
+- **8 bits = 1 byte.**
+- Jitne zyada bits, utna bada number aa sakta hai. `n` bits me `2^n` alag values aati hain: 8 bits me 256, 16 bits me 65536.
+
+Har bit ka apna wajan (weight) hota hai. 8 bits me number 13 aisa dikhta hai:
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| Weight | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+| Value | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 1 |
+
+`8 + 4 + 1 = 13`, isliye binary me 13 = `2#0000_1101`.
+
+### Signed aur unsigned
+
+- **Signed** types me negative aur positive dono aate hain: `SINT`, `INT`, `DINT`, `LINT`.
+- **Unsigned** types 0 se shuru hote hain, negative nahi ho sakte: `USINT`, `UINT`, `UDINT`, `ULINT`. `U` ka matlab *unsigned*.
+
+Dono memory same lete hain. Unsigned me aadhi values negative numbers par kharch nahi hoti, isliye uska maximum lagbhag double hota hai.
+
+**Naam kaise padhein:** `S` = short (8 bit), koi letter nahi = 16 bit, `D` = double (32 bit), `L` = long (64 bit). Aage `U` = unsigned.
+
+### BOOL
+
+| Size | Range | C me |
+|---|---|---|
+| 8 bit | TRUE / FALSE | `bool` |
+
+**Ye kya hai?** Sirf do values: `TRUE` (on, haan, 1) ya `FALSE` (off, nahi, 0). Ghar ke light switch jaisa.
 
 ```iecst
-PROGRAM P_Arithmetic
+PROGRAM P_TypeBool
 VAR
-    nA, nB, nR : INT;
-    fR         : LREAL;
+    bButton : BOOL;
+    bLamp   : BOOL := FALSE;
 END_VAR
 // ---------- Implementation ----------
-nA := 7;
-nB := 2;
-
-nR := nA / nB;                          // 3, C jaisa integer division
-nR := nA MOD nB;                        // 1
-fR := INT_TO_LREAL(nA) / 2.0;           // 3.5
-fR := EXPT(2.0, 3.0);                   // 8.0
-fR := SQRT(16.0);                       // 4.0
-nR := ABS(-5);                          // 5
-fR := SIN(3.14159265 / 2.0);            // radians me, C jaisa
+bLamp := bButton;
 ```
 
-### Logical aur bitwise dono ke liye same operator
+**Kab use karein:** Button, sensor, relay, lamp, aur har haan/nahi wala sawaal.
 
-`BOOL` par `AND` logical hai, `WORD` par bitwise:
+> **Dhyan do:** BOOL ko sirf ek bit chahiye, phir bhi memory me poora 1 byte leta hai.
+
+### SINT
+
+| Size | Range | C me |
+|---|---|---|
+| 8 bit | -128 to 127 | `int8_t` |
+
+**Ye kya hai?** Bahut chhota poora number, negative bhi ho sakta hai. *Short integer.*
 
 ```iecst
-PROGRAM P_Bits
 VAR
-    bA, bB, bC : BOOL;
-    wStatus    : WORD := 16#1234;
-    wMasked    : WORD;
-    bBit3      : BOOL;
+    nOutdoorTemp : SINT := -15;
+END_VAR
+```
+
+**Kab use karein:** Chhoti signed values, zyadatar tab jab koi device exactly 8 bit data bhejta hai.
+
+### USINT
+
+| Size | Range | C me |
+|---|---|---|
+| 8 bit | 0 to 255 | `uint8_t` |
+
+**Ye kya hai?** Bahut chhota poora number jo kabhi negative nahi hota.
+
+```iecst
+VAR
+    nPercent : USINT := 75;
+END_VAR
+```
+
+**Kab use karein:** Percentage, station number, chhote counter.
+
+> **Dhyan do:** 255 + 1 karoge to wapas 0 ho jayega.
+
+### INT
+
+| Size | Range | C me |
+|---|---|---|
+| 16 bit | -32768 to 32767 | `int16_t` |
+
+**Ye kya hai?** PLC ka normal chhota poora number.
+
+```iecst
+VAR
+    nAnalogRaw : INT;
+    nOffset    : INT := -250;
+END_VAR
+```
+
+**Kab use karein:** Analog terminal ki raw value, loop counter, chhoti quantity.
+
+> **Dhyan do:** PC par C ka `int` aam taur par 32-bit hota hai. Yahan `INT` sirf 16-bit hai, isliye 40000 isme nahi aayega.
+
+### UINT
+
+| Size | Range | C me |
+|---|---|---|
+| 16 bit | 0 to 65535 | `uint16_t` |
+
+**Ye kya hai?** Size `INT` jitna hi, par kabhi negative nahi.
+
+```iecst
+VAR
+    nPortNumber : UINT := 48898;
+END_VAR
+```
+
+**Kab use karein:** Port number, ID, fieldbus device ke register.
+
+### DINT
+
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | -2147483648 to 2147483647 | `int32_t` |
+
+**Ye kya hai?** Bada poora number, negative bhi. *Double integer.* C ke `int` ke sabse kareeb yahi hai.
+
+```iecst
+VAR
+    nEncoderPos : DINT := -1250000;
+END_VAR
+```
+
+**Kab use karein:** Encoder position, calculations, aur jab samajh na aaye ki kaunsa integer lein.
+
+### UDINT
+
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | 0 to 4294967295 | `uint32_t` |
+
+**Ye kya hai?** Bada poora number jo kabhi negative nahi hota.
+
+```iecst
+VAR
+    nTotalParts : UDINT;
+    nErrorId    : UDINT := 16#745;
+END_VAR
+```
+
+**Kab use karein:** Production counter aur error code.
+
+> **Dhyan do:** 0 - 1 karne par -1 nahi aata, 4294967295 aa jata hai.
+
+### LINT / ULINT
+
+| Size | Range | C me |
+|---|---|---|
+| 64 bit | LINT: -2^63 to 2^63 - 1<br/>ULINT: 0 to 2^64 - 1 | `int64_t` / `uint64_t` |
+
+**Ye kya hai?** Bahut hi bade poore number.
+
+```iecst
+VAR
+    nTimestampNs : ULINT;
+    nEnergyTotal : LINT;
+END_VAR
+```
+
+**Kab use karein:** Nanosecond timestamp, bahut bade total.
+
+### REAL
+
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | ±3.4E38 | `float` |
+
+**Ye kya hai?** Decimal point wala number. Lagbhag 7 digits tak sahi hota hai.
+
+```iecst
+VAR
+    fTemperature : REAL := 25.5;
+END_VAR
+```
+
+**Kab use karein:** Temperature, pressure aur baaki sensor values.
+
+> **Dhyan do:** `25` ki jagah `25.0` likho, taaki dekhte hi pata chale ki decimal number hai.
+
+### LREAL
+
+| Size | Range | C me |
+|---|---|---|
+| 64 bit | ±1.8E308 | `double` |
+
+**Ye kya hai?** `REAL` jaisa hi, par lagbhag 15 digits tak sahi.
+
+```iecst
+VAR
+    fPosition : LREAL := 1234.56789;
+END_VAR
+```
+
+**Kab use karein:** Motion control, axis position, exact calculation.
+
+> **Dhyan do:** Decimal numbers ko kabhi `=` se compare mat karo. Rounding ki wajah se `0.1 + 0.2` exactly `0.3` nahi hota. Iski jagah `ABS(fA - fB) < 0.001` likho.
+
+### BYTE
+
+| Size | Range | C me |
+|---|---|---|
+| 8 bit | 16#00 to 16#FF | `uint8_t` |
+
+**Ye kya hai?** 8 bits ka group. Yahan number nahi, **ek-ek bit** important hai. Socho 8 switches wala ek panel.
+
+```iecst
+VAR
+    byLamps : BYTE := 2#0000_0101;
+END_VAR
+```
+
+**Kab use karein:** Ek saath 8 lamp ya valve, serial communication ka raw data.
+
+> **Dhyan do:** `2#0000_0101` ka matlab bit 0 aur bit 2 ON hain, baaki OFF. Ginti right side se, 0 se shuru hoti hai.
+
+### WORD
+
+| Size | Range | C me |
+|---|---|---|
+| 16 bit | 16#0000 to 16#FFFF | `uint16_t` |
+
+**Ye kya hai?** 16 bits ka group.
+
+```iecst
+PROGRAM P_TypeWord
+VAR
+    wStatus : WORD;
+    bReady  : BOOL;
+    bFault  : BOOL;
 END_VAR
 // ---------- Implementation ----------
-bC := bA AND NOT bB;                    // logical
-
-wMasked := wStatus AND 16#00FF;         // bitwise mask
-wMasked := SHL(wStatus, 4);             // wStatus << 4
-wMasked := SHR(wStatus, 4);             // wStatus >> 4
-wMasked := ROL(wStatus, 1);             // rotate left
-
-// ST ka bonus: direct bit access
-bBit3      := wStatus.3;                // (wStatus >> 3) & 1
-wStatus.5  := TRUE;                     // wStatus |= (1 << 5)
-wStatus.5  := FALSE;                    // wStatus &= ~(1 << 5)
+bReady := wStatus.0;
+bFault := wStatus.3;
 ```
 
-`wStatus.3` wala bit access drive ke status word ke saath bahut kaam aata hai.
+**Kab use karein:** Drive ka status word aur control word. Har bit ka apna matlab hota hai, jo drive ke manual me milta hai.
 
-### Short-circuit: C programmers ka hidden bug
+### DWORD / LWORD
 
-C me `&&` pehla part false hote hi ruk jata hai. **ST ka `AND` hamesha dono side evaluate karta hai.**
+| Size | Range | C me |
+|---|---|---|
+| 32 bit / 64 bit | 16#0 to 16#FFFF_FFFF<br/>16#0 to 16#FFFF_FFFF_FFFF_FFFF | `uint32_t` / `uint64_t` |
+
+**Ye kya hai?** 32 aur 64 bits ke group. *Double word* aur *long word.*
 
 ```iecst
-// KHATARNAK: pData = 0 hone par bhi pData^ padha jayega, PLC crash
-IF (pData <> 0) AND (pData^ > 10) THEN
-    bOk := TRUE;
+VAR
+    dwAlarmBits : DWORD := 16#0000_0001;
+END_VAR
+```
+
+**Kab use karein:** Jab ek hi variable me bahut saare flags chahiye.
+
+### TIME
+
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | T#0ms to T#49d17h2m47s295ms | - |
+
+**Ye kya hai?** **Kitni der**, jaise 5 second. Sabse chhota step 1 ms hai. Ye ghadi ka time nahi hai.
+
+```iecst
+VAR
+    tDelay : TIME := T#5S;
+    tShort : TIME := T#250MS;
+    tMixed : TIME := T#1H30M;
+END_VAR
+```
+
+**Kab use karein:** Timers (`TON`, `TOF`, `TP`), delay aur timeout.
+
+### LTIME
+
+| Size | Range | C me |
+|---|---|---|
+| 64 bit | 0 to about 584 years | - |
+
+**Ye kya hai?** Ye bhi duration hai, par 1 ns ke step me.
+
+```iecst
+VAR
+    tPrecise : LTIME := LTIME#1MS500US;
+END_VAR
+```
+
+**Kab use karein:** Bahut fast process aur exact time measurement.
+
+### DATE, TIME_OF_DAY, DATE_AND_TIME
+
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | DATE, DT: from 1970 | - |
+
+**Ye kya hai?** **Calendar aur ghadi** wali values. `TIME_OF_DAY` ko `TOD` aur `DATE_AND_TIME` ko `DT` bhi likh sakte ho.
+
+```iecst
+VAR
+    dInstalled  : DATE := D#2026-12-22;
+    tdShiftFrom : TOD  := TOD#08:30:00;
+    dtLastError : DT   := DT#2026-12-22-09:30:00;
+END_VAR
+```
+
+**Kab use karein:** Logging, shift ka time, maintenance ki date.
+
+> **Dhyan do:** `TIME` = kitni der. `TOD` = kitne baje.
+
+### STRING
+
+| Size | Range | C me |
+|---|---|---|
+| length + 1 byte | default 80 characters | `char[]` |
+
+**Ye kya hai?** Text, jo **single quotes** me likhte hain.
+
+```iecst
+VAR
+    sMachine : STRING     := 'Conveyor 1';
+    sShort   : STRING(20) := 'Ready';
+END_VAR
+```
+
+**Kab use karein:** Message, naam, HMI par dikhne wala text.
+
+> **Dhyan do:** Declare ki hui length se lamba text kat jata hai.
+
+### WSTRING
+
+| Size | Range | C me |
+|---|---|---|
+| 2 bytes har character | default 80 characters | `wchar_t[]` |
+
+**Ye kya hai?** Unicode text, jo **double quotes** me likhte hain. Hindi ya Chinese jaisi script ke liye.
+
+```iecst
+VAR
+    wsText : WSTRING := "Unicode text";
+END_VAR
+```
+
+**Kab use karein:** Kai languages wala HMI text.
+
+### `UINT` ya `WORD`? `USINT` ya `BYTE`?
+
+Size same hai. Fark is baat ka hai ki tum karna kya chahte ho:
+
+| Sawaal | Use karo |
+|---|---|
+| Isse **calculation** karni hai? (jodna, compare karna) | `USINT`, `UINT`, `UDINT` |
+| Iske **ek-ek bit** dekhne hain? | `BYTE`, `WORD`, `DWORD` |
+
+### Kaunsa type choose karun?
+
+```mermaid
+flowchart TD
+    Q[Kya store karna hai?] --> A[Haan ya nahi] --> A1[BOOL]
+    Q --> B[Poora number] --> B1[DINT<br/>UDINT agar negative nahi]
+    Q --> C[Decimal number] --> C1[REAL sensor ke liye<br/>LREAL motion ke liye]
+    Q --> D[Ek-ek bit] --> D1[BYTE, WORD, DWORD]
+    Q --> E[Text] --> E1[STRING]
+    Q --> F[Kitni der] --> F1[TIME]
+```
+
+`ARRAY`, `STRUCT`, `ENUM` aur pointer inhi basic types se bante hain. Unke alag chapters aage hain.
+
+### Literals
+
+```iecst
+VAR
+    wHex   : WORD  := 16#A0FF;
+    wBin   : WORD  := 2#1010_0000_1111_0000;  // underscore readability ke liye
+    nBig   : DINT  := 1_000_000;
+    fSci   : LREAL := 1.5E-3;
+    nTyped : INT   := INT#100;                // type force karna
+END_VAR
+```
+
+---
+
+## 7. Operators: ek-ek karke
+
+**Operator** wo symbol ya word hai jo values ke saath kuch karta hai. `nA + nB` me operator `+` hai, aur `nA`, `nB` **operands** hain.
+
+| Group | Operators | Kis sawaal ka jawab |
+|---|---|---|
+| Assignment | `:=` `S=` `R=` | Variable me kaunsi value jayegi? |
+| Arithmetic | `+` `-` `*` `/` `MOD` `EXPT` | Calculation ka result kya hai? |
+| Comparison | `=` `<>` `<` `>` `<=` `>=` | Ye baat sach hai ya nahi? |
+| Logic | `NOT` `AND` `OR` `XOR` `AND_THEN` `OR_ELSE` | Kai conditions ko kaise jodein? |
+| Bit | `AND` `OR` `XOR` `NOT` `SHL` `SHR` `ROL` `ROR` | Ek-ek bit ka kya hoga? |
+| Selection | `SEL` `MUX` `MIN` `MAX` `LIMIT` | Inme se kaunsi value lun? |
+
+### 1. Assignment operators
+
+#### `:=` (assign)
+
+**C me:** `=`
+
+**Right** side ki value leta hai aur **left** wale variable me daal deta hai.
+
+`nCount := nCount + 1` ko aise padho: purani value (5) lo, 1 jodo, aur result (6) wapas `nCount` me daal do.
+
+```iecst
+nCount := 5;
+nCount := nCount + 1;       // 6
+```
+
+#### `S=` (set)
+
+*Set karke pakde rakho.* Right side TRUE hua to variable TRUE ho jata hai aur TRUE hi **rehta** hai, chahe right side wapas FALSE ho jaye.
+
+```iecst
+bAlarm S= bFault;
+```
+
+**Real example:** Fault sirf ek pal ke liye aaya, par alarm lamp tab tak jalna chahiye jab tak koi reset na kare.
+
+#### `R=` (reset)
+
+`S=` ka ulta. Right side TRUE hua to variable FALSE ho jata hai. FALSE hai to kuch nahi badalta.
+
+| Step | `bFault` | `bResetButton` | `bAlarm` |
+|---|---|---|---|
+| Shuru me | FALSE | FALSE | FALSE |
+| Fault aaya | TRUE | FALSE | **TRUE** |
+| Fault chala gaya | FALSE | FALSE | **TRUE** (pakda hua) |
+| Reset dabaya | FALSE | TRUE | FALSE |
+
+```iecst
+bAlarm S= bFault;
+bAlarm R= bResetButton;
+```
+
+### 2. Arithmetic operators
+
+Neeche ke sab examples me `nA` = 17 aur `nB` = 5 hai.
+
+#### `+` (add)
+
+**C me:** `+`
+
+Do values ko jodta hai.
+
+```iecst
+nR := nA + nB;              // 22
+```
+
+#### `-` (subtract)
+
+**C me:** `-`
+
+Left value me se right value ghatata hai. Akeli value ke aage lagao to sign ulta ho jata hai.
+
+```iecst
+nR := nA - nB;              // 12
+nR := -nA;                  // -17
+```
+
+#### `*` (multiply)
+
+**C me:** `*`
+
+Do values ko guna karta hai.
+
+```iecst
+nR := nA * nB;              // 85
+```
+
+#### `/` (divide)
+
+**C me:** `/`
+
+Bhaag deta hai. **Dono values integer hain to decimal wala hissa hat jata hai.** `REAL` ya `LREAL` hain to decimal bachta hai.
+
+> **Dhyan do:** Integer ko 0 se divide karoge to PLC program ruk jayega. Pehle check karo: `IF nB <> 0 THEN`
+
+```iecst
+nR := nA / nB;              // 3
+fR := 17.0 / 5.0;           // 3.4
+```
+
+#### `MOD` (remainder)
+
+**C me:** `%`
+
+Divide karne ke baad jo **bacha**, wo deta hai. 17 ko 5 se divide kiya: 3 baar gaya, 2 bacha.
+
+```iecst
+nR := nA MOD nB;            // 2
+```
+
+**Real example:** Har 10ve part par kuch karna: `IF nParts MOD 10 = 0 THEN`. Even/odd: `nA MOD 2 = 0` matlab even.
+
+#### `EXPT` (power)
+
+**C me:** `pow()`
+
+Pehli value ki power nikalta hai.
+
+```iecst
+fR := EXPT(2.0, 3.0);       // 8.0
+```
+
+#### `ABS`, `SQRT`
+
+**C me:** `abs()`, `sqrt()`
+
+`ABS` minus sign hata deta hai. `SQRT` square root deta hai.
+
+```iecst
+nR := ABS(-17);             // 17
+fR := SQRT(16.0);           // 4.0
+```
+
+### 3. Comparison operators
+
+Ye do values ko compare karte hain. **Jawab hamesha BOOL hota hai**: TRUE ya FALSE. Examples me `nTemp` = 80 hai.
+
+| Operator | Matlab | Example | Result |
+|---|---|---|---|
+| `=` | barabar hai | `nTemp = 80` | TRUE |
+| `<>` | barabar **nahi** hai | `nTemp <> 80` | FALSE |
+| `<` | chhota hai | `nTemp < 80` | FALSE |
+| `>` | bada hai | `nTemp > 50` | TRUE |
+| `<=` | chhota **ya barabar** hai | `nTemp <= 80` | TRUE |
+| `>=` | bada **ya barabar** hai | `nTemp >= 100` | FALSE |
+
+Jawab ko `IF` me use kar sakte ho ya seedha variable me rakh sakte ho:
+
+```iecst
+bTooHot := nTemp > 75;      // TRUE
+
+IF nTemp >= 100 THEN
+    bHeater := FALSE;
 END_IF
+```
 
-// SAHI: C ke && jaisa
+> **Inme confuse mat hona:** `:=` value **daalta** hai. `=` **poochta** hai ki dono barabar hain kya. C me yahi `=` aur `==` hain.
+
+**Range check karni ho** to do comparison likho. `10 < nTemp < 90` nahi chalega:
+
+```iecst
+bInRange := (nTemp > 10) AND (nTemp < 90);
+```
+
+### 4. Logic operators
+
+Ye BOOL values ko jodte hain. Neeche wali tables ko **truth table** kehte hain: har possible input aur uska result.
+
+#### `NOT` (opposite)
+
+**C me:** `!`
+
+Value ko ulta kar deta hai: TRUE ka FALSE, FALSE ka TRUE.
+
+| A | NOT A |
+|---|---|
+| FALSE | **TRUE** |
+| TRUE | FALSE |
+
+```iecst
+bMotorOff := NOT bMotorOn;
+```
+
+**Real example:** "Agar door band **nahi** hai to machine roko": `IF NOT bDoorClosed THEN`
+
+#### `AND` (all of them)
+
+**C me:** `&&`
+
+Tabhi TRUE jab **dono** taraf TRUE ho. Ek bhi FALSE hua to result FALSE.
+
+| A | B | A AND B |
+|---|---|---|
+| FALSE | FALSE | FALSE |
+| FALSE | TRUE | FALSE |
+| TRUE | FALSE | FALSE |
+| TRUE | TRUE | **TRUE** |
+
+```iecst
+bMotor := bStart AND bDoorClosed;
+```
+
+**Real example:** Machine tabhi chale jab start dabaya ho **aur** door band ho. Electrical me socho: do switch **series** me.
+
+#### `OR` (at least one)
+
+**C me:** `||`
+
+**Kam se kam ek** TRUE ho to TRUE. FALSE tabhi jab dono FALSE hon.
+
+| A | B | A OR B |
+|---|---|---|
+| FALSE | FALSE | FALSE |
+| FALSE | TRUE | **TRUE** |
+| TRUE | FALSE | **TRUE** |
+| TRUE | TRUE | **TRUE** |
+
+```iecst
+bBell := bFrontButton OR bBackButton;
+```
+
+**Real example:** Aage wala button dabao **ya** peeche wala, ghanti bajegi. Electrical me socho: do switch **parallel** me.
+
+#### `XOR` (exactly one)
+
+**C me:** do bool par `!=`
+
+*Exclusive OR.* Tab TRUE jab dono **alag** hon. Dono same hue to FALSE.
+
+| A | B | A XOR B |
+|---|---|---|
+| FALSE | FALSE | FALSE |
+| FALSE | TRUE | **TRUE** |
+| TRUE | FALSE | **TRUE** |
+| TRUE | TRUE | FALSE |
+
+```iecst
+bStairLamp := bSwitchDown XOR bSwitchUp;
+```
+
+**Real example:** Seedhi ki light, jisme ek switch neeche aur ek upar hota hai. Koi bhi switch badlo, light badal jati hai.
+
+**`OR` aur `XOR` me fark** sirf aakhri row ka hai. Dono TRUE hon to `OR` TRUE deta hai, `XOR` FALSE.
+
+#### `AND_THEN` (AND that stops early)
+
+**C me:** `&&`
+
+Truth table `AND` wali hi hai. Fark ye hai: left side FALSE hua to right side ko **dekha hi nahi jata**. ST ka normal `AND` hamesha dono side evaluate karta hai, C ke `&&` jaisa nahi.
+
+```iecst
 IF (pData <> 0) AND_THEN (pData^ > 10) THEN
     bOk := TRUE;
 END_IF
 ```
 
-`OR` ke liye C jaisa version `OR_ELSE` hai.
+**Real example:** Pointer ko use karne se pehle check karna. Normal `AND` me pointer 0 hone par bhi `pData^` padha jata aur PLC program crash ho jata.
 
-### Selection functions
+#### `OR_ELSE` (OR that stops early)
 
-```iecst
-fOut := LIMIT(0.0, fIn, 100.0);         // clamp: LIMIT(min, value, max)
-fOut := MAX(fA, fB);
-fOut := MIN(fA, fB);
-fOut := SEL(bCond, fFalseVal, fTrueVal);  // dhyan: pehle FALSE wali value
-nOut := MUX(nIndex, 10, 20, 30);        // nIndex=0 -> 10, 1 -> 20, 2 -> 30
-```
+**C me:** `||`
 
-### Set / Reset assignment (TwinCAT extension)
+Truth table `OR` wali hi hai. Left side TRUE hua to right side nahi dekha jata.
 
 ```iecst
-bAlarm S= bFault;     // bFault TRUE hua to bAlarm latch ho jayega
-bAlarm R= bReset;     // bReset TRUE hua to bAlarm clear
+IF (pData = 0) OR_ELSE (pData^ = 0) THEN
+    bNoValue := TRUE;
+END_IF
 ```
 
-`S=` ka matlab `IF bFault THEN bAlarm := TRUE; END_IF`. `bFault` wapas FALSE ho jaye tab bhi `bAlarm` TRUE rahega.
+#### Sab ek saath: start/stop with self-holding
 
-### Precedence (strong se weak)
+Ye PLC programming ki sabse mashhoor line hai:
 
-| Rank | Operator |
+```iecst
+bMotor := (bStart OR bMotor) AND NOT bStop;
+```
+
+Ise tod kar dekho:
+
+1. `bStart OR bMotor`: start dabaya hai, **ya** motor pehle se chal rahi hai
+2. `NOT bStop`: stop dabaya **nahi** hai
+3. `AND`: dono baatein sach honi chahiye
+
+| Step | `bStart` | `bStop` | `bMotor` pehle | `bMotor` baad me |
+|---|---|---|---|---|
+| Kuch nahi dabaya | FALSE | FALSE | FALSE | FALSE |
+| Start dabaya | TRUE | FALSE | FALSE | **TRUE** |
+| Start chhoda | FALSE | FALSE | TRUE | **TRUE** (khud ko pakde hue) |
+| Stop dabaya | FALSE | TRUE | TRUE | FALSE |
+| Dono dabaye | TRUE | TRUE | FALSE | FALSE (stop jeeta) |
+
+Yahan `bStop` button dabane par TRUE hota hai. Real stop button aam taur par ulta wired hota hai (NC contact), taaki wire tootne par bhi motor ruk jaye.
+
+### 5. Bit operators
+
+`BYTE`, `WORD` aur `DWORD` par yahi `AND`, `OR`, `XOR`, `NOT` **har bit par alag-alag** kaam karte hain. TRUE matlab 1, FALSE matlab 0. Examples me `byA` = `2#1100_1010` aur `byB` = `2#0000_1111`.
+
+#### `AND` bits par: kuch bits rakhna
+
+**C me:** `&`
+
+Result bit tabhi 1 jab **dono** me 1 ho. Mask (`byB`) me jahan 0 hai, wahan result 0.
+
+```text
+byA      1100 1010
+byB      0000 1111
+         ---------
+AND      0000 1010
+```
+
+```iecst
+byR := byA AND byB;         // 2#0000_1010
+```
+
+**Real example:** *Masking:* sirf neeche ke 4 bits padhna, baaki ignore karna.
+
+#### `OR` bits par: bits ON karna
+
+**C me:** `|`
+
+Result bit 1 jahan **kam se kam ek** me 1 ho.
+
+```text
+byA      1100 1010
+byB      0000 1111
+         ---------
+OR       1100 1111
+```
+
+```iecst
+byR := byA OR byB;          // 2#1100_1111
+```
+
+**Real example:** Neeche ke 4 lamp ON karna, baaki ko chhede bina.
+
+#### `XOR` bits par: bits palatna
+
+**C me:** `^`
+
+Mask me jahan 1 hai wahan bit ulta ho jata hai. Jahan 0 hai wahan same rehta hai.
+
+```text
+byA      1100 1010
+byB      0000 1111
+         ---------
+XOR      1100 0101
+```
+
+```iecst
+byR := byA XOR byB;         // 2#1100_0101
+```
+
+**Real example:** Lamp toggle karna: ON ka OFF, OFF ka ON.
+
+#### `NOT` bits par: sab palatna
+
+**C me:** `~`
+
+Har bit ko ulta kar deta hai.
+
+```text
+byA      1100 1010
+         ---------
+NOT      0011 0101
+```
+
+```iecst
+byR := NOT byA;             // 2#0011_0101
+```
+
+#### `SHL` (shift left)
+
+**C me:** `<<`
+
+Saare bits ko **left** khiskata hai. Left se nikle bits kho jate hain, right se 0 aate hain. 1 se shift karna matlab 2 se guna, jab tak koi 1 bahar na gire.
+
+```iecst
+byR := 2#0000_0101;         // 5
+byR := SHL(byR, 1);         // 2#0000_1010 = 10
+```
+
+#### `SHR` (shift right)
+
+**C me:** `>>`
+
+Saare bits ko **right** khiskata hai, left se 0 aate hain. 1 se shift karna matlab 2 se bhaag.
+
+```iecst
+byR := 2#0000_1010;         // 10
+byR := SHR(byR, 1);         // 2#0000_0101 = 5
+```
+
+#### `ROL`, `ROR` (rotate)
+
+`SHL` aur `SHR` jaisa hi, par kuch khota nahi: ek side se nikla bit doosri side se wapas aa jata hai.
+
+```iecst
+byR := 2#1000_0001;
+byR := ROL(byR, 1);         // 2#0000_0011
+
+byR := 2#1000_0001;
+byR := ROR(byR, 1);         // 2#1100_0000
+```
+
+**Real example:** Running light: ek lamp line me aage badhta hai aur phir shuru se.
+
+#### `.0`, `.1`, `.2` ... (sirf ek bit)
+
+**C me:** `(w >> 3) & 1`
+
+Variable ke baad dot aur bit number likho, to **ek** bit padh ya likh sakte ho. Ginti right side se, 0 se shuru.
+
+```iecst
+bFault     := wStatus.3;
+wControl.0 := TRUE;
+```
+
+**Real example:** Drive ka fault bit padhna. Ye masking se zyada aasaan hai.
+
+### 6. Selection operators
+
+Ye kai values me se ek chunte hain.
+
+#### `SEL` (choose 1 of 2)
+
+**C me:** `c ? x : y`
+
+`SEL(condition, FALSE wali value, TRUE wali value)`. **FALSE wali value pehle** aati hai, C se ulta.
+
+```iecst
+fSpeed := SEL(bFast, 10.0, 50.0);   // bFast = TRUE: 50.0
+```
+
+#### `MUX` (choose 1 of many)
+
+Pehli value number hai jo batata hai kaunsi value leni hai. Ginti 0 se.
+
+```iecst
+nR := MUX(nRecipe, 100, 200, 300);  // nRecipe = 1: 200
+```
+
+#### `MIN`, `MAX`
+
+`MIN` chhoti value deta hai, `MAX` badi.
+
+```iecst
+nR := MIN(17, 5);           // 5
+nR := MAX(17, 5);           // 17
+```
+
+#### `LIMIT` (keep within limits)
+
+`LIMIT(minimum, value, maximum)`. Value zyada chhoti hui to minimum milega, zyada badi hui to maximum.
+
+```iecst
+fR := LIMIT(0.0, 120.0, 100.0);     // 100.0
+fR := LIMIT(0.0, -5.0, 100.0);      // 0.0
+fR := LIMIT(0.0, 60.0, 100.0);      // 60.0
+```
+
+**Real example:** Operator ne HMI par speed 9999 daal di, par motor 1500 se upar nahi jani chahiye.
+
+### 7. Precedence: pehle kaun calculate hota hai?
+
+Ek line me kai operators hon to TwinCAT ek fixed order follow karta hai. Maths ki tarah guna pehle, jodna baad me.
+
+| Order | Operator |
 |---|---|
 | 1 | `( )` |
 | 2 | Function call |
 | 3 | `EXPT` |
-| 4 | `-` (negation), `NOT` |
+| 4 | `-` (minus sign), `NOT` |
 | 5 | `*` `/` `MOD` |
 | 6 | `+` `-` |
 | 7 | `<` `>` `<=` `>=` |
 | 8 | `=` `<>` |
-| 9 | `AND`, `AND_THEN` |
-| 10 | `XOR`, `OR`, `OR_ELSE` |
+| 9 | `AND` `AND_THEN` |
+| 10 | `XOR` `OR` `OR_ELSE` |
 
-Rule simple rakho: **doubt ho to bracket lagao.**
+Same level wale operators left se right calculate hote hain.
+
+**Example 1:** `2 + 3 * 4`
+
+1. `3 * 4 = 12`
+2. `2 + 12 = 14`, 20 nahi
+
+**Example 2:** `bA OR bB AND bC`
+
+`AND` pehle hota hai, `OR` baad me. Isliye matlab hai `bA OR (bB AND bC)`.
+
+**Example 3:** `NOT bA AND bB`
+
+`NOT` sabse pehle, aur sirf `bA` par lagta hai. Isliye matlab hai `(NOT bA) AND bB`.
+
+> **Simple rule:** doubt ho to bracket laga do. Isme kuch jata nahi, aur line sabko samajh aati hai.
+
+### 8. Practice
+
+Pehle khud jawab nikalo, phir solution kholo. `nA` = 10, `nB` = 3, `bX` = TRUE, `bY` = FALSE.
+
+1. `nA / nB`
+2. `nA MOD nB`
+3. `nA + nB * 2`
+4. `bX AND bY`
+5. `bX OR bY`
+6. `bX XOR bX`
+7. `NOT bX OR bY`
+8. `(nA > 5) AND (nB <> 3)`
+9. `SEL(bX, 1, 2)`
+10. `LIMIT(0, nA, 8)`
+
+<details>
+<summary>Solution</summary>
+
+| # | Jawab | Kyun |
+|---|---|---|
+| 1 | `3` | decimal hissa hat gaya |
+| 2 | `1` | 10 = 3 * 3 + 1 |
+| 3 | `16` | guna pehle |
+| 4 | `FALSE` | dono TRUE hone chahiye |
+| 5 | `TRUE` | ek hi kaafi hai |
+| 6 | `FALSE` | dono same hain |
+| 7 | `FALSE` | (FALSE) OR FALSE |
+| 8 | `FALSE` | TRUE AND FALSE |
+| 9 | `2` | condition TRUE hai, isliye doosri value |
+| 10 | `8` | 10 maximum se upar hai |
+
+</details>
 
 ---
 
-## 7. Type conversion
+## 8. Type conversion
 
 Chhote se bade type me automatic hota hai (`INT` se `DINT`). Bade se chhote me explicitly likho, warna compiler warning ya error dega.
 
@@ -586,7 +1341,7 @@ nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, target platform par depen
 
 # Part 2: Core Language
 
-## 8. IF aur CASE
+## 9. IF aur CASE
 
 ### IF
 
@@ -640,7 +1395,7 @@ END_CASE
 
 ---
 
-## 9. Loops
+## 10. Loops
 
 ### FOR
 
@@ -707,7 +1462,7 @@ Loop sirf data process karne ke liye hai (array, buffer, search), wait karne ke 
 
 ---
 
-## 10. Arrays
+## 11. Arrays
 
 ```iecst
 VAR
@@ -761,7 +1516,7 @@ F_Average := fSum / DINT_TO_LREAL(UPPER_BOUND(aData, 1) - LOWER_BOUND(aData, 1) 
 
 ---
 
-## 11. STRUCT, ENUM, UNION, ALIAS
+## 12. STRUCT, ENUM, UNION, ALIAS
 
 Ye sab **DUT** hain: DUTs folder par right click, **Add > DUT**.
 
@@ -848,7 +1603,7 @@ TYPE T_Position : LREAL; END_TYPE       // typedef double T_Position;
 
 ---
 
-## 12. Strings
+## 13. Strings
 
 ```iecst
 VAR
@@ -909,7 +1664,7 @@ fbFormat(
 
 # Part 3: PLC Programming
 
-## 13. PROGRAM, FUNCTION, FUNCTION_BLOCK
+## 14. PROGRAM, FUNCTION, FUNCTION_BLOCK
 
 ```mermaid
 flowchart TD
@@ -1033,7 +1788,7 @@ fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
 
 ---
 
-## 14. Variable scopes: VAR ke saare types
+## 15. Variable scopes: VAR ke saare types
 
 | Keyword | Kahan | Matlab |
 |---|---|---|
@@ -1084,7 +1839,7 @@ Use: `GVL.bEmergencyOk`. Globals kam rakho, FB ke inputs/outputs se data pass ka
 
 ---
 
-## 15. Timers, counters, edge detection
+## 16. Timers, counters, edge detection
 
 Ye sab `Tc2_Standard` library me hain, jo standard PLC project me pehle se hoti hai.
 
@@ -1170,7 +1925,7 @@ nParts   := fbCount.CV;
 
 ---
 
-## 16. I/O mapping
+## 17. I/O mapping
 
 ```iecst
 {attribute 'qualified_only'}
@@ -1209,7 +1964,7 @@ flowchart TD
 
 ---
 
-## 17. State machine: sabse important pattern
+## 18. State machine: sabse important pattern
 
 Real machines ka zyadatar code state machine hota hai. C me jo kaam `delay()` ke saath line-by-line hota, wo yahan `CASE` se hota hai.
 
@@ -1301,7 +2056,7 @@ bYellow := eState = E_Light.Yellow;
 
 ---
 
-## 18. Analog scaling, filter aur PID
+## 19. Analog scaling, filter aur PID
 
 ### Raw value se engineering value
 
@@ -1405,7 +2160,7 @@ bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
 
 # Part 4: Advanced
 
-## 19. Pointers aur references
+## 20. Pointers aur references
 
 ### Pointer: C jaisa
 
@@ -1482,7 +2237,7 @@ PLC me iski zaroorat bahut kam padti hai. Fixed size arrays use karo. `__NEW` ko
 
 ---
 
-## 20. Object-Oriented Programming
+## 21. Object-Oriented Programming
 
 FUNCTION_BLOCK hi TwinCAT ki **class** hai. C++ dekha ho to mapping ye hai:
 
@@ -2139,7 +2894,7 @@ fbGroup.Cyclic();                   // har cycle zaroori
 
 ---
 
-## 21. FB_init, FB_exit aur Online Change
+## 22. FB_init, FB_exit aur Online Change
 
 ### Constructor
 
@@ -2186,7 +2941,7 @@ Inhe khud se call mat karo, TwinCAT automatically karta hai.
 
 ---
 
-## 22. Memory alignment
+## 23. Memory alignment
 
 TwinCAT 3 me **8-byte alignment** hai, matlab C jaisi padding hoti hai:
 
@@ -2227,7 +2982,7 @@ END_TYPE
 
 ---
 
-## 23. Persistent data
+## 24. Persistent data
 
 Production count, calibration offset jaisi values restart ke baad bhi chahiye:
 
@@ -2264,7 +3019,7 @@ Har cycle save mat karo, flash/SSD ki life kam hoti hai.
 
 ---
 
-## 24. Multi-tasking
+## 25. Multi-tasking
 
 Ek project me kai tasks ho sakte hain:
 
@@ -2303,7 +3058,7 @@ END_IF
 
 ---
 
-## 25. Error handling
+## 26. Error handling
 
 ### PLC ko crash karne wali cheezein
 
@@ -2384,7 +3139,7 @@ Version dhyan se: 32-bit runtime ke liye **Build 4024** se, 64-bit runtime ke li
 
 ---
 
-## 26. Motion control basics
+## 27. Motion control basics
 
 Library `Tc2_MC2` add karo. Ye PLCopen standard par bani hai.
 
@@ -2477,7 +3232,7 @@ fbMove(Axis := Axis, Position := fTarget, Velocity := 50.0);
 
 # Part 5: Professional Banna
 
-## 27. Debugging
+## 28. Debugging
 
 | Tool | Kab use karein |
 |---|---|
@@ -2503,7 +3258,7 @@ Automated unit testing ke liye open-source framework **TcUnit** dekho.
 
 ---
 
-## 28. Naming aur coding style
+## 29. Naming aur coding style
 
 Is guide me yahi convention use hua hai:
 
@@ -2548,7 +3303,7 @@ flowchart TD
 
 ---
 
-## 29. Top 15 galtiyan jo C programmers karte hain
+## 30. Top 15 galtiyan jo C programmers karte hain
 
 | # | Galti | Sahi |
 |---|---|---|
@@ -2570,7 +3325,7 @@ flowchart TD
 
 ---
 
-## 30. Practice exercises with solutions
+## 31. Practice exercises with solutions
 
 Pehle khud try karo, phir solution kholo.
 
@@ -2834,7 +3589,7 @@ bOk := fbFifo.Pop(nValue => nReceived);
 
 ---
 
-## 31. Final project: Conveyor Sorting Station
+## 32. Final project: Conveyor Sorting Station
 
 Ab tak ka sab ek project me. Bina hardware ke chal jayega, inputs ko online view se write karke test karo.
 
@@ -3034,24 +3789,24 @@ fbStation(
 
 1. PLC Visualization me HMI banao: start/stop buttons, counts, state text.
 2. `nGood` aur `nReject` ko persistent banao.
-3. Pusher ko alag `FB_Cylinder` se chalao (Section 25 wala).
+3. Pusher ko alag `FB_Cylinder` se chalao (Section 26 wala).
 4. `I_Pusher` interface banao, ek real aur ek simulation implementation ke saath.
 5. Conveyor ko `Tc2_MC2` ke simulation axis se chalao.
 
 ---
 
-## 32. 8-week learning plan
+## 33. 8-week learning plan
 
 | Week | Sections | Is week ka target |
 |---|---|---|
-| 1 | 1 to 7 | Blink program, data types ke saath khelna |
-| 2 | 8 to 12 | Exercise 1 aur 2 |
-| 3 | 13 to 15 | Apna `FB_Motor` bina dekhe likhna |
-| 4 | 16, 17 | Traffic light, Exercise 5 |
-| 5 | 18 | Exercise 3 aur 4, PID ko simulated tank par |
-| 6 | 19, 20 | Exercise 6, OOP mini project (Multi-Motor System) |
-| 7 | 21 to 26 | Simulation axis ko 0 se 100 ke beech chalana |
-| 8 | 27 to 31 | Final project + HMI |
+| 1 | 1 to 8 | Blink program, data types ke saath khelna |
+| 2 | 9 to 13 | Exercise 1 aur 2 |
+| 3 | 14 to 16 | Apna `FB_Motor` bina dekhe likhna |
+| 4 | 17, 18 | Traffic light, Exercise 5 |
+| 5 | 19 | Exercise 3 aur 4, PID ko simulated tank par |
+| 6 | 20, 21 | Exercise 6, OOP mini project (Multi-Motor System) |
+| 7 | 22 to 27 | Simulation axis ko 0 se 100 ke beech chalana |
+| 8 | 28 to 32 | Final project + HMI |
 
 Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 
@@ -3068,7 +3823,7 @@ Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 
 ---
 
-## 33. References
+## 34. References
 
 Beckhoff Infosys (official documentation):
 

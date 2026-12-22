@@ -15,47 +15,48 @@ This guide is for people who **already know C** and now want to learn **Structur
 2. [TwinCAT 3 setup and your first program](#2-twincat-3-setup-and-your-first-program)
 3. [C vs ST cheat sheet](#3-c-vs-st-cheat-sheet)
 4. [Comments](#4-comments)
-5. [Variables and data types](#5-variables-and-data-types)
-6. [Operators](#6-operators)
-7. [Type conversion](#7-type-conversion)
+5. [Variables](#5-variables)
+6. [Data types, one by one](#6-data-types-one-by-one)
+7. [Operators, one by one](#7-operators-one-by-one)
+8. [Type conversion](#8-type-conversion)
 
 **Part 2: Core Language**
 
-8. [IF and CASE](#8-if-and-case)
-9. [Loops](#9-loops)
-10. [Arrays](#10-arrays)
-11. [STRUCT, ENUM, UNION, ALIAS](#11-struct-enum-union-alias)
-12. [Strings](#12-strings)
+9. [IF and CASE](#9-if-and-case)
+10. [Loops](#10-loops)
+11. [Arrays](#11-arrays)
+12. [STRUCT, ENUM, UNION, ALIAS](#12-struct-enum-union-alias)
+13. [Strings](#13-strings)
 
 **Part 3: PLC Programming**
 
-13. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#13-program-function-function_block)
-14. [Variable scopes: all the VAR types](#14-variable-scopes-all-the-var-types)
-15. [Timers, counters, edge detection](#15-timers-counters-edge-detection)
-16. [I/O mapping](#16-io-mapping)
-17. [State machines: the most important pattern](#17-state-machines-the-most-important-pattern)
-18. [Analog scaling, filtering and PID](#18-analog-scaling-filtering-and-pid)
+14. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#14-program-function-function_block)
+15. [Variable scopes: all the VAR types](#15-variable-scopes-all-the-var-types)
+16. [Timers, counters, edge detection](#16-timers-counters-edge-detection)
+17. [I/O mapping](#17-io-mapping)
+18. [State machines: the most important pattern](#18-state-machines-the-most-important-pattern)
+19. [Analog scaling, filtering and PID](#19-analog-scaling-filtering-and-pid)
 
 **Part 4: Advanced**
 
-19. [Pointers and references](#19-pointers-and-references)
-20. [Object-Oriented Programming](#20-object-oriented-programming)
-21. [FB_init, FB_exit and Online Change](#21-fb_init-fb_exit-and-online-change)
-22. [Memory alignment](#22-memory-alignment)
-23. [Persistent data](#23-persistent-data)
-24. [Multi-tasking](#24-multi-tasking)
-25. [Error handling](#25-error-handling)
-26. [Motion control basics](#26-motion-control-basics)
+20. [Pointers and references](#20-pointers-and-references)
+21. [Object-Oriented Programming](#21-object-oriented-programming)
+22. [FB_init, FB_exit and Online Change](#22-fb_init-fb_exit-and-online-change)
+23. [Memory alignment](#23-memory-alignment)
+24. [Persistent data](#24-persistent-data)
+25. [Multi-tasking](#25-multi-tasking)
+26. [Error handling](#26-error-handling)
+27. [Motion control basics](#27-motion-control-basics)
 
 **Part 5: Becoming a Professional**
 
-27. [Debugging](#27-debugging)
-28. [Naming and coding style](#28-naming-and-coding-style)
-29. [Top 15 mistakes C programmers make](#29-top-15-mistakes-c-programmers-make)
-30. [Practice exercises with solutions](#30-practice-exercises-with-solutions)
-31. [Final project: Conveyor Sorting Station](#31-final-project-conveyor-sorting-station)
-32. [8-week learning plan](#32-8-week-learning-plan)
-33. [References](#33-references)
+28. [Debugging](#28-debugging)
+29. [Naming and coding style](#29-naming-and-coding-style)
+30. [Top 15 mistakes C programmers make](#30-top-15-mistakes-c-programmers-make)
+31. [Practice exercises with solutions](#31-practice-exercises-with-solutions)
+32. [Final project: Conveyor Sorting Station](#32-final-project-conveyor-sorting-station)
+33. [8-week learning plan](#33-8-week-learning-plan)
+34. [References](#34-references)
 
 ---
 
@@ -281,7 +282,7 @@ nCount := 0;
 
 ---
 
-## 5. Variables and data types
+## 5. Variables
 
 In C you write `int x = 5;`. In ST **the name comes first and the type after it**:
 
@@ -338,7 +339,7 @@ END_IF
 | `fb` | FUNCTION_BLOCK instance | `fbTimer : TON;` |
 | `c` | Constant | `cMaxSpeed : LREAL := 1500.0;` |
 
-The full list is in [Section 28](#28-naming-and-coding-style).
+The full list is in [Section 29](#29-naming-and-coding-style).
 
 **How to build a name:**
 
@@ -362,68 +363,6 @@ You will also see other styles, for example `iCount` or `xStart`, in older proje
 - Upper and lower case do not matter: `nCount` and `NCOUNT` are the same variable.
 - Avoid `__` (double underscore) in names, because TwinCAT uses it internally.
 
-### Integer types
-
-| ST type | C equivalent | Size | Range |
-|---|---|---|---|
-| `SINT` | `int8_t` | 8 bit | -128 to 127 |
-| `USINT` | `uint8_t` | 8 bit | 0 to 255 |
-| `INT` | `int16_t` | 16 bit | -32768 to 32767 |
-| `UINT` | `uint16_t` | 16 bit | 0 to 65535 |
-| `DINT` | `int32_t` | 32 bit | -2147483648 to 2147483647 |
-| `UDINT` | `uint32_t` | 32 bit | 0 to 4294967295 |
-| `LINT` | `int64_t` | 64 bit | -2^63 to 2^63 - 1 |
-| `ULINT` | `uint64_t` | 64 bit | 0 to 2^64 - 1 |
-
-> **The most common surprise:** `INT` in ST is **16-bit**, not 32-bit. Use `DINT` where you would use `int` in C.
-
-### Bit-string types
-
-| ST type | Size | When to use it |
-|---|---|---|
-| `BOOL` | Takes 8 bits of memory | TRUE / FALSE |
-| `BYTE` | 8 bit | Raw data, flags |
-| `WORD` | 16 bit | Status word, control word |
-| `DWORD` | 32 bit | Bit masks |
-| `LWORD` | 64 bit | Bit masks |
-
-Use `UINT` for math and `WORD` for looking at bits. The size is the same, the intent is different.
-
-### Floating point
-
-| ST type | C | Size |
-|---|---|---|
-| `REAL` | `float` | 32 bit |
-| `LREAL` | `double` | 64 bit |
-
-Motion control always uses `LREAL`.
-
-### Time types
-
-```iecst
-VAR
-    tDelay   : TIME  := T#2S500MS;           // 32 bit, resolution 1 ms
-    tLong    : TIME  := T#1H30M;
-    tPrecise : LTIME := LTIME#1MS500US;      // 64 bit, resolution 1 ns
-    dToday   : DATE  := D#2026-12-22;
-    dtStamp  : DT    := DT#2026-12-22-09:30:00;
-END_VAR
-```
-
-`TIME` can go up to about 49 days (32-bit milliseconds).
-
-### Literals
-
-```iecst
-VAR
-    wHex   : WORD  := 16#A0FF;
-    wBin   : WORD  := 2#1010_0000_1111_0000;  // underscores for readability
-    nBig   : DINT  := 1_000_000;
-    fSci   : LREAL := 1.5E-3;
-    nTyped : INT   := INT#100;                // force the type
-END_VAR
-```
-
 ### Constants
 
 ```iecst
@@ -438,114 +377,930 @@ END_VAR
 
 ---
 
-## 6. Operators
+## 6. Data types, one by one
 
-### Arithmetic
+A data type tells TwinCAT two things: **what kind of value** a variable holds, and **how much memory** it needs. This chapter explains every type on its own.
+
+### First: what are bits and bytes?
+
+- A **bit** is the smallest piece of memory. It is either `0` or `1`.
+- **8 bits = 1 byte.**
+- With more bits you can store bigger numbers. With `n` bits you can store `2^n` different values: 8 bits give 256 values, 16 bits give 65536.
+
+Each bit has a weight. Here is the number 13 in 8 bits:
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| Weight | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+| Value | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 1 |
+
+`8 + 4 + 1 = 13`, so in binary 13 is `2#0000_1101`.
+
+### Signed and unsigned
+
+- **Signed** types can be negative or positive: `SINT`, `INT`, `DINT`, `LINT`.
+- **Unsigned** types start at 0 and cannot be negative: `USINT`, `UINT`, `UDINT`, `ULINT`. The `U` stands for *unsigned*.
+
+Both use the same memory. An unsigned type does not spend half its values on negative numbers, so its maximum is about twice as high.
+
+**How to read the names:** `S` = short (8 bit), no letter = 16 bit, `D` = double (32 bit), `L` = long (64 bit). `U` in front = unsigned.
+
+### BOOL
+
+| Size | Range | In C |
+|---|---|---|
+| 8 bit | TRUE / FALSE | `bool` |
+
+**What is it?** Only two values: `TRUE` (on, yes, 1) or `FALSE` (off, no, 0). Think of a light switch.
 
 ```iecst
-PROGRAM P_Arithmetic
+PROGRAM P_TypeBool
 VAR
-    nA, nB, nR : INT;
-    fR         : LREAL;
+    bButton : BOOL;
+    bLamp   : BOOL := FALSE;
 END_VAR
 // ---------- Implementation ----------
-nA := 7;
-nB := 2;
-
-nR := nA / nB;                          // 3, integer division as in C
-nR := nA MOD nB;                        // 1
-fR := INT_TO_LREAL(nA) / 2.0;           // 3.5
-fR := EXPT(2.0, 3.0);                   // 8.0
-fR := SQRT(16.0);                       // 4.0
-nR := ABS(-5);                          // 5
-fR := SIN(3.14159265 / 2.0);            // in radians, as in C
+bLamp := bButton;
 ```
 
-### The same operators work for logic and bits
+**When to use it:** Buttons, sensors, relays, lamps, and any yes/no question.
 
-`AND` is logical on `BOOL` and bitwise on `WORD`:
+> **Careful:** A BOOL needs only one bit of information, but it occupies a full byte in memory.
+
+### SINT
+
+| Size | Range | In C |
+|---|---|---|
+| 8 bit | -128 to 127 | `int8_t` |
+
+**What is it?** A very small whole number that can be negative. *Short integer.*
 
 ```iecst
-PROGRAM P_Bits
 VAR
-    bA, bB, bC : BOOL;
-    wStatus    : WORD := 16#1234;
-    wMasked    : WORD;
-    bBit3      : BOOL;
+    nOutdoorTemp : SINT := -15;
+END_VAR
+```
+
+**When to use it:** Small values with a sign, mostly when a device sends exactly 8 bits.
+
+### USINT
+
+| Size | Range | In C |
+|---|---|---|
+| 8 bit | 0 to 255 | `uint8_t` |
+
+**What is it?** A very small whole number that is never negative.
+
+```iecst
+VAR
+    nPercent : USINT := 75;
+END_VAR
+```
+
+**When to use it:** Percentages, station numbers, small counters.
+
+> **Careful:** 255 + 1 wraps around to 0.
+
+### INT
+
+| Size | Range | In C |
+|---|---|---|
+| 16 bit | -32768 to 32767 | `int16_t` |
+
+**What is it?** The normal small whole number in a PLC.
+
+```iecst
+VAR
+    nAnalogRaw : INT;
+    nOffset    : INT := -250;
+END_VAR
+```
+
+**When to use it:** Raw values from analog terminals, loop counters, small quantities.
+
+> **Careful:** In C on a PC, `int` is normally 32-bit. Here `INT` is only 16-bit, so 40000 does not fit.
+
+### UINT
+
+| Size | Range | In C |
+|---|---|---|
+| 16 bit | 0 to 65535 | `uint16_t` |
+
+**What is it?** Same size as `INT`, but never negative.
+
+```iecst
+VAR
+    nPortNumber : UINT := 48898;
+END_VAR
+```
+
+**When to use it:** Port numbers, IDs, register values from fieldbus devices.
+
+### DINT
+
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | -2147483648 to 2147483647 | `int32_t` |
+
+**What is it?** A large whole number with a sign. *Double integer.* This is the closest match to `int` in C.
+
+```iecst
+VAR
+    nEncoderPos : DINT := -1250000;
+END_VAR
+```
+
+**When to use it:** Encoder positions, calculations, and whenever you are not sure which integer to pick.
+
+### UDINT
+
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | 0 to 4294967295 | `uint32_t` |
+
+**What is it?** A large whole number that is never negative.
+
+```iecst
+VAR
+    nTotalParts : UDINT;
+    nErrorId    : UDINT := 16#745;
+END_VAR
+```
+
+**When to use it:** Production counters and error codes.
+
+> **Careful:** 0 - 1 does not give -1. It wraps to 4294967295.
+
+### LINT / ULINT
+
+| Size | Range | In C |
+|---|---|---|
+| 64 bit | LINT: -2^63 to 2^63 - 1<br/>ULINT: 0 to 2^64 - 1 | `int64_t` / `uint64_t` |
+
+**What is it?** Extremely large whole numbers.
+
+```iecst
+VAR
+    nTimestampNs : ULINT;
+    nEnergyTotal : LINT;
+END_VAR
+```
+
+**When to use it:** Timestamps in nanoseconds, very large totals.
+
+### REAL
+
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | ±3.4E38 | `float` |
+
+**What is it?** A number with a decimal point. It is accurate to about 7 digits.
+
+```iecst
+VAR
+    fTemperature : REAL := 25.5;
+END_VAR
+```
+
+**When to use it:** Temperatures, pressures and other sensor values.
+
+> **Careful:** Write `25.0`, not just `25`, so that everyone can see it is a decimal number.
+
+### LREAL
+
+| Size | Range | In C |
+|---|---|---|
+| 64 bit | ±1.8E308 | `double` |
+
+**What is it?** Like `REAL`, but accurate to about 15 digits.
+
+```iecst
+VAR
+    fPosition : LREAL := 1234.56789;
+END_VAR
+```
+
+**When to use it:** Motion control, axis positions, exact calculations.
+
+> **Careful:** Never compare decimals with `=`. Because of rounding, `0.1 + 0.2` is not exactly `0.3`. Use `ABS(fA - fB) < 0.001` instead.
+
+### BYTE
+
+| Size | Range | In C |
+|---|---|---|
+| 8 bit | 16#00 to 16#FF | `uint8_t` |
+
+**What is it?** A group of 8 bits. Here you care about the **individual bits**, not about a number. Think of a panel with 8 switches.
+
+```iecst
+VAR
+    byLamps : BYTE := 2#0000_0101;
+END_VAR
+```
+
+**When to use it:** 8 lamps or valves at once, raw data from serial communication.
+
+> **Careful:** `2#0000_0101` means that bit 0 and bit 2 are on and the rest are off. Count from the right, starting at 0.
+
+### WORD
+
+| Size | Range | In C |
+|---|---|---|
+| 16 bit | 16#0000 to 16#FFFF | `uint16_t` |
+
+**What is it?** A group of 16 bits.
+
+```iecst
+PROGRAM P_TypeWord
+VAR
+    wStatus : WORD;
+    bReady  : BOOL;
+    bFault  : BOOL;
 END_VAR
 // ---------- Implementation ----------
-bC := bA AND NOT bB;                    // logical
-
-wMasked := wStatus AND 16#00FF;         // bitwise mask
-wMasked := SHL(wStatus, 4);             // wStatus << 4
-wMasked := SHR(wStatus, 4);             // wStatus >> 4
-wMasked := ROL(wStatus, 1);             // rotate left
-
-// ST bonus: direct bit access
-bBit3      := wStatus.3;                // (wStatus >> 3) & 1
-wStatus.5  := TRUE;                     // wStatus |= (1 << 5)
-wStatus.5  := FALSE;                    // wStatus &= ~(1 << 5)
+bReady := wStatus.0;
+bFault := wStatus.3;
 ```
 
-Bit access such as `wStatus.3` is very handy for drive status words.
+**When to use it:** Status word and control word of a drive. Each bit has its own meaning, which you find in the drive manual.
 
-### Short-circuit evaluation: a hidden bug for C programmers
+### DWORD / LWORD
 
-In C, `&&` stops as soon as the first part is false. **`AND` in ST always evaluates both sides.**
+| Size | Range | In C |
+|---|---|---|
+| 32 bit / 64 bit | 16#0 to 16#FFFF_FFFF<br/>16#0 to 16#FFFF_FFFF_FFFF_FFFF | `uint32_t` / `uint64_t` |
+
+**What is it?** Groups of 32 and 64 bits. *Double word* and *long word.*
 
 ```iecst
-// DANGEROUS: pData^ is read even when pData = 0, which crashes the PLC
-IF (pData <> 0) AND (pData^ > 10) THEN
-    bOk := TRUE;
+VAR
+    dwAlarmBits : DWORD := 16#0000_0001;
+END_VAR
+```
+
+**When to use it:** When you need many flags in one variable.
+
+### TIME
+
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | T#0ms to T#49d17h2m47s295ms | - |
+
+**What is it?** A **duration**, for example 5 seconds. The smallest step is 1 ms. It is not the time on the clock.
+
+```iecst
+VAR
+    tDelay : TIME := T#5S;
+    tShort : TIME := T#250MS;
+    tMixed : TIME := T#1H30M;
+END_VAR
+```
+
+**When to use it:** Timers (`TON`, `TOF`, `TP`), delays and timeouts.
+
+### LTIME
+
+| Size | Range | In C |
+|---|---|---|
+| 64 bit | 0 to about 584 years | - |
+
+**What is it?** Also a duration, but with steps of 1 ns.
+
+```iecst
+VAR
+    tPrecise : LTIME := LTIME#1MS500US;
+END_VAR
+```
+
+**When to use it:** Very fast processes and exact time measurement.
+
+### DATE, TIME_OF_DAY, DATE_AND_TIME
+
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | DATE, DT: from 1970 | - |
+
+**What is it?** **Calendar and clock** values. `TIME_OF_DAY` can be shortened to `TOD`, and `DATE_AND_TIME` to `DT`.
+
+```iecst
+VAR
+    dInstalled  : DATE := D#2026-12-22;
+    tdShiftFrom : TOD  := TOD#08:30:00;
+    dtLastError : DT   := DT#2026-12-22-09:30:00;
+END_VAR
+```
+
+**When to use it:** Logging, shift times, maintenance dates.
+
+> **Careful:** `TIME` = how long. `TOD` = what time it is.
+
+### STRING
+
+| Size | Range | In C |
+|---|---|---|
+| length + 1 byte | 80 characters by default | `char[]` |
+
+**What is it?** Text, written in **single quotes**.
+
+```iecst
+VAR
+    sMachine : STRING     := 'Conveyor 1';
+    sShort   : STRING(20) := 'Ready';
+END_VAR
+```
+
+**When to use it:** Messages, names, text for the HMI.
+
+> **Careful:** Text that is longer than the declared length is cut off.
+
+### WSTRING
+
+| Size | Range | In C |
+|---|---|---|
+| 2 bytes per character | 80 characters by default | `wchar_t[]` |
+
+**What is it?** Text in Unicode, written in **double quotes**. Use it for scripts such as Hindi or Chinese.
+
+```iecst
+VAR
+    wsText : WSTRING := "Unicode text";
+END_VAR
+```
+
+**When to use it:** HMI text in several languages.
+
+### `UINT` or `WORD`? `USINT` or `BYTE`?
+
+The size is the same. The difference is what you want to do with it:
+
+| Question | Use |
+|---|---|
+| Do I want to **calculate** with it? (add, compare) | `USINT`, `UINT`, `UDINT` |
+| Do I want to look at **individual bits**? | `BYTE`, `WORD`, `DWORD` |
+
+### Which type should I choose?
+
+```mermaid
+flowchart TD
+    Q[What do I want to store?] --> A[Yes or no] --> A1[BOOL]
+    Q --> B[Whole number] --> B1[DINT<br/>UDINT if never negative]
+    Q --> C[Decimal number] --> C1[REAL for sensors<br/>LREAL for motion]
+    Q --> D[Individual bits] --> D1[BYTE, WORD, DWORD]
+    Q --> E[Text] --> E1[STRING]
+    Q --> F[A duration] --> F1[TIME]
+```
+
+`ARRAY`, `STRUCT`, `ENUM` and pointers are built from these basic types. They have their own chapters later in this guide.
+
+### Literals
+
+```iecst
+VAR
+    wHex   : WORD  := 16#A0FF;
+    wBin   : WORD  := 2#1010_0000_1111_0000;  // underscores for readability
+    nBig   : DINT  := 1_000_000;
+    fSci   : LREAL := 1.5E-3;
+    nTyped : INT   := INT#100;                // force the type
+END_VAR
+```
+
+---
+
+## 7. Operators, one by one
+
+An **operator** is a symbol or word that does something with values. In `nA + nB`, the operator is `+`, and `nA` and `nB` are the **operands**.
+
+| Group | Operators | Question it answers |
+|---|---|---|
+| Assignment | `:=` `S=` `R=` | Which value goes into the variable? |
+| Arithmetic | `+` `-` `*` `/` `MOD` `EXPT` | What is the result of the calculation? |
+| Comparison | `=` `<>` `<` `>` `<=` `>=` | Is it true or not? |
+| Logic | `NOT` `AND` `OR` `XOR` `AND_THEN` `OR_ELSE` | How do several conditions combine? |
+| Bit | `AND` `OR` `XOR` `NOT` `SHL` `SHR` `ROL` `ROR` | What happens to the individual bits? |
+| Selection | `SEL` `MUX` `MIN` `MAX` `LIMIT` | Which of these values do I take? |
+
+### 1. Assignment operators
+
+#### `:=` (assign)
+
+**In C:** `=`
+
+Takes the value on the **right** and stores it in the variable on the **left**.
+
+Read `nCount := nCount + 1` like this: take the old value (5), add 1, and store the result (6) back in `nCount`.
+
+```iecst
+nCount := 5;
+nCount := nCount + 1;       // 6
+```
+
+#### `S=` (set)
+
+*Set and hold.* If the right side is TRUE, the variable becomes TRUE and **stays** TRUE, even when the right side goes back to FALSE.
+
+```iecst
+bAlarm S= bFault;
+```
+
+**Real example:** A fault lasts only a moment, but the alarm lamp must stay on until someone resets it.
+
+#### `R=` (reset)
+
+The opposite of `S=`. If the right side is TRUE, the variable becomes FALSE. If it is FALSE, nothing changes.
+
+| Step | `bFault` | `bResetButton` | `bAlarm` |
+|---|---|---|---|
+| Start | FALSE | FALSE | FALSE |
+| Fault appears | TRUE | FALSE | **TRUE** |
+| Fault is gone | FALSE | FALSE | **TRUE** (held) |
+| Reset pressed | FALSE | TRUE | FALSE |
+
+```iecst
+bAlarm S= bFault;
+bAlarm R= bResetButton;
+```
+
+### 2. Arithmetic operators
+
+In all examples below, `nA` is 17 and `nB` is 5.
+
+#### `+` (add)
+
+**In C:** `+`
+
+Adds two values.
+
+```iecst
+nR := nA + nB;              // 22
+```
+
+#### `-` (subtract)
+
+**In C:** `-`
+
+Subtracts the right value from the left one. In front of a single value it changes the sign.
+
+```iecst
+nR := nA - nB;              // 12
+nR := -nA;                  // -17
+```
+
+#### `*` (multiply)
+
+**In C:** `*`
+
+Multiplies two values.
+
+```iecst
+nR := nA * nB;              // 85
+```
+
+#### `/` (divide)
+
+**In C:** `/`
+
+Divides. **If both values are integers, the decimal part is thrown away.** If they are `REAL` or `LREAL`, you keep it.
+
+> **Careful:** Dividing an integer by 0 stops the PLC program. Always check first: `IF nB <> 0 THEN`
+
+```iecst
+nR := nA / nB;              // 3
+fR := 17.0 / 5.0;           // 3.4
+```
+
+#### `MOD` (remainder)
+
+**In C:** `%`
+
+Gives what is **left over** after a division. 17 divided by 5 is 3, and 2 is left over.
+
+```iecst
+nR := nA MOD nB;            // 2
+```
+
+**Real example:** Do something on every 10th part: `IF nParts MOD 10 = 0 THEN`. Even or odd: `nA MOD 2 = 0` means even.
+
+#### `EXPT` (power)
+
+**In C:** `pow()`
+
+Raises the first value to the power of the second.
+
+```iecst
+fR := EXPT(2.0, 3.0);       // 8.0
+```
+
+#### `ABS`, `SQRT`
+
+**In C:** `abs()`, `sqrt()`
+
+`ABS` removes the minus sign. `SQRT` gives the square root.
+
+```iecst
+nR := ABS(-17);             // 17
+fR := SQRT(16.0);           // 4.0
+```
+
+### 3. Comparison operators
+
+They compare two values. **The answer is always a BOOL**: TRUE or FALSE. In the examples, `nTemp` is 80.
+
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `=` | is equal to | `nTemp = 80` | TRUE |
+| `<>` | is **not** equal to | `nTemp <> 80` | FALSE |
+| `<` | is less than | `nTemp < 80` | FALSE |
+| `>` | is greater than | `nTemp > 50` | TRUE |
+| `<=` | is less than **or equal to** | `nTemp <= 80` | TRUE |
+| `>=` | is greater than **or equal to** | `nTemp >= 100` | FALSE |
+
+You can use the answer in an `IF` or store it directly:
+
+```iecst
+bTooHot := nTemp > 75;      // TRUE
+
+IF nTemp >= 100 THEN
+    bHeater := FALSE;
 END_IF
+```
 
-// CORRECT: behaves like && in C
+> **Do not confuse them:** `:=` **puts** a value in. `=` **asks** whether two values are equal. In C these are `=` and `==`.
+
+**To check a range**, write two comparisons. `10 < nTemp < 90` does not work:
+
+```iecst
+bInRange := (nTemp > 10) AND (nTemp < 90);
+```
+
+### 4. Logic operators
+
+They combine BOOL values. The tables below are called **truth tables**: they list every possible input and the result.
+
+#### `NOT` (opposite)
+
+**In C:** `!`
+
+Turns the value around: TRUE becomes FALSE, FALSE becomes TRUE.
+
+| A | NOT A |
+|---|---|
+| FALSE | **TRUE** |
+| TRUE | FALSE |
+
+```iecst
+bMotorOff := NOT bMotorOn;
+```
+
+**Real example:** "If the door is **not** closed, stop the machine": `IF NOT bDoorClosed THEN`
+
+#### `AND` (all of them)
+
+**In C:** `&&`
+
+TRUE only when **both** sides are TRUE. If even one is FALSE, the result is FALSE.
+
+| A | B | A AND B |
+|---|---|---|
+| FALSE | FALSE | FALSE |
+| FALSE | TRUE | FALSE |
+| TRUE | FALSE | FALSE |
+| TRUE | TRUE | **TRUE** |
+
+```iecst
+bMotor := bStart AND bDoorClosed;
+```
+
+**Real example:** The machine runs only if the start button is pressed **and** the door is closed. In electrical terms: two switches in **series**.
+
+#### `OR` (at least one)
+
+**In C:** `||`
+
+TRUE when **at least one** side is TRUE. It is FALSE only when both are FALSE.
+
+| A | B | A OR B |
+|---|---|---|
+| FALSE | FALSE | FALSE |
+| FALSE | TRUE | **TRUE** |
+| TRUE | FALSE | **TRUE** |
+| TRUE | TRUE | **TRUE** |
+
+```iecst
+bBell := bFrontButton OR bBackButton;
+```
+
+**Real example:** The bell rings if someone presses the front button **or** the back button. In electrical terms: two switches in **parallel**.
+
+#### `XOR` (exactly one)
+
+**In C:** `!=` on two bools
+
+*Exclusive OR.* TRUE when the two sides are **different**. If both are the same, the result is FALSE.
+
+| A | B | A XOR B |
+|---|---|---|
+| FALSE | FALSE | FALSE |
+| FALSE | TRUE | **TRUE** |
+| TRUE | FALSE | **TRUE** |
+| TRUE | TRUE | FALSE |
+
+```iecst
+bStairLamp := bSwitchDown XOR bSwitchUp;
+```
+
+**Real example:** The lamp on a staircase with a switch at the bottom and one at the top. Flipping either switch changes the lamp.
+
+**The only difference between `OR` and `XOR`** is the last row. When both are TRUE, `OR` gives TRUE and `XOR` gives FALSE.
+
+#### `AND_THEN` (AND that stops early)
+
+**In C:** `&&`
+
+Same truth table as `AND`. The difference: if the left side is FALSE, the right side is **not evaluated at all**. The normal `AND` in ST always evaluates both sides, unlike `&&` in C.
+
+```iecst
 IF (pData <> 0) AND_THEN (pData^ > 10) THEN
     bOk := TRUE;
 END_IF
 ```
 
-The C-like version of `OR` is `OR_ELSE`.
+**Real example:** Check a pointer before you use it. With a normal `AND`, `pData^` would be read even when the pointer is 0, and the PLC program would crash.
 
-### Selection functions
+#### `OR_ELSE` (OR that stops early)
 
-```iecst
-fOut := LIMIT(0.0, fIn, 100.0);         // clamp: LIMIT(min, value, max)
-fOut := MAX(fA, fB);
-fOut := MIN(fA, fB);
-fOut := SEL(bCond, fFalseVal, fTrueVal);  // note: the FALSE value comes first
-nOut := MUX(nIndex, 10, 20, 30);        // nIndex=0 -> 10, 1 -> 20, 2 -> 30
-```
+**In C:** `||`
 
-### Set / Reset assignment (TwinCAT extension)
+Same truth table as `OR`. If the left side is TRUE, the right side is not evaluated.
 
 ```iecst
-bAlarm S= bFault;     // bAlarm latches when bFault is TRUE
-bAlarm R= bReset;     // bAlarm clears when bReset is TRUE
+IF (pData = 0) OR_ELSE (pData^ = 0) THEN
+    bNoValue := TRUE;
+END_IF
 ```
 
-`S=` means `IF bFault THEN bAlarm := TRUE; END_IF`. `bAlarm` stays TRUE even after `bFault` goes back to FALSE.
+#### All together: start/stop with self-holding
 
-### Precedence (strongest to weakest)
+This is the most famous line in PLC programming:
 
-| Rank | Operator |
+```iecst
+bMotor := (bStart OR bMotor) AND NOT bStop;
+```
+
+Take it apart:
+
+1. `bStart OR bMotor`: start is pressed, **or** the motor is already running
+2. `NOT bStop`: stop is **not** pressed
+3. `AND`: both must be true
+
+| Step | `bStart` | `bStop` | `bMotor` before | `bMotor` after |
+|---|---|---|---|---|
+| Nothing pressed | FALSE | FALSE | FALSE | FALSE |
+| Start pressed | TRUE | FALSE | FALSE | **TRUE** |
+| Start released | FALSE | FALSE | TRUE | **TRUE** (holds itself) |
+| Stop pressed | FALSE | TRUE | TRUE | FALSE |
+| Both pressed | TRUE | TRUE | FALSE | FALSE (stop wins) |
+
+Here `bStop` is TRUE while the button is pressed. Real stop buttons are usually wired the other way round (NC contact), so that a broken wire also stops the motor.
+
+### 5. Bit operators
+
+On `BYTE`, `WORD` and `DWORD`, the same words `AND`, `OR`, `XOR` and `NOT` work on **every bit separately**. TRUE is 1 and FALSE is 0. In the examples, `byA` is `2#1100_1010` and `byB` is `2#0000_1111`.
+
+#### `AND` on bits: keep some bits
+
+**In C:** `&`
+
+A result bit is 1 only where **both** have a 1. Where the mask (`byB`) has a 0, the result is 0.
+
+```text
+byA      1100 1010
+byB      0000 1111
+         ---------
+AND      0000 1010
+```
+
+```iecst
+byR := byA AND byB;         // 2#0000_1010
+```
+
+**Real example:** *Masking:* read only the lower 4 bits and ignore the rest.
+
+#### `OR` on bits: switch bits on
+
+**In C:** `|`
+
+A result bit is 1 where **at least one** has a 1.
+
+```text
+byA      1100 1010
+byB      0000 1111
+         ---------
+OR       1100 1111
+```
+
+```iecst
+byR := byA OR byB;          // 2#1100_1111
+```
+
+**Real example:** Switch on the lower 4 lamps without touching the others.
+
+#### `XOR` on bits: flip bits
+
+**In C:** `^`
+
+Where the mask has a 1, the bit is flipped. Where it has a 0, the bit stays the same.
+
+```text
+byA      1100 1010
+byB      0000 1111
+         ---------
+XOR      1100 0101
+```
+
+```iecst
+byR := byA XOR byB;         // 2#1100_0101
+```
+
+**Real example:** Toggle a lamp: on becomes off, off becomes on.
+
+#### `NOT` on bits: flip all
+
+**In C:** `~`
+
+Flips every bit.
+
+```text
+byA      1100 1010
+         ---------
+NOT      0011 0101
+```
+
+```iecst
+byR := NOT byA;             // 2#0011_0101
+```
+
+#### `SHL` (shift left)
+
+**In C:** `<<`
+
+Moves all bits to the **left**. Bits that fall out on the left are lost, and zeros come in on the right. Shifting by 1 is the same as multiplying by 2, as long as no 1 falls out.
+
+```iecst
+byR := 2#0000_0101;         // 5
+byR := SHL(byR, 1);         // 2#0000_1010 = 10
+```
+
+#### `SHR` (shift right)
+
+**In C:** `>>`
+
+Moves all bits to the **right**, and zeros come in on the left. Shifting by 1 is the same as dividing by 2.
+
+```iecst
+byR := 2#0000_1010;         // 10
+byR := SHR(byR, 1);         // 2#0000_0101 = 5
+```
+
+#### `ROL`, `ROR` (rotate)
+
+Like `SHL` and `SHR`, but nothing is lost: a bit that falls out on one side comes back in on the other.
+
+```iecst
+byR := 2#1000_0001;
+byR := ROL(byR, 1);         // 2#0000_0011
+
+byR := 2#1000_0001;
+byR := ROR(byR, 1);         // 2#1100_0000
+```
+
+**Real example:** A running light: one lamp moves along a row and starts again.
+
+#### `.0`, `.1`, `.2` ... (one single bit)
+
+**In C:** `(w >> 3) & 1`
+
+Put a dot and the bit number after the variable to read or write **one** bit. Counting starts at 0, from the right.
+
+```iecst
+bFault     := wStatus.3;
+wControl.0 := TRUE;
+```
+
+**Real example:** Read the fault bit of a drive. This is usually easier to read than masking.
+
+### 6. Selection operators
+
+They choose one value out of several.
+
+#### `SEL` (choose 1 of 2)
+
+**In C:** `c ? x : y`
+
+`SEL(condition, value if FALSE, value if TRUE)`. **The FALSE value comes first**, which is the opposite order to C.
+
+```iecst
+fSpeed := SEL(bFast, 10.0, 50.0);   // bFast = TRUE: 50.0
+```
+
+#### `MUX` (choose 1 of many)
+
+The first value is a number that says which one to take. Counting starts at 0.
+
+```iecst
+nR := MUX(nRecipe, 100, 200, 300);  // nRecipe = 1: 200
+```
+
+#### `MIN`, `MAX`
+
+`MIN` gives the smaller value, `MAX` the larger one.
+
+```iecst
+nR := MIN(17, 5);           // 5
+nR := MAX(17, 5);           // 17
+```
+
+#### `LIMIT` (keep within limits)
+
+`LIMIT(lowest, value, highest)`. If the value is too small you get the lowest, if it is too large you get the highest.
+
+```iecst
+fR := LIMIT(0.0, 120.0, 100.0);     // 100.0
+fR := LIMIT(0.0, -5.0, 100.0);      // 0.0
+fR := LIMIT(0.0, 60.0, 100.0);      // 60.0
+```
+
+**Real example:** The operator types a speed of 9999 on the HMI, but the motor must never go above 1500.
+
+### 7. Precedence: which one is calculated first?
+
+When a line has several operators, TwinCAT follows a fixed order. As in maths, multiplication comes before addition.
+
+| Order | Operator |
 |---|---|
 | 1 | `( )` |
 | 2 | Function call |
 | 3 | `EXPT` |
-| 4 | `-` (negation), `NOT` |
+| 4 | `-` (minus sign), `NOT` |
 | 5 | `*` `/` `MOD` |
 | 6 | `+` `-` |
 | 7 | `<` `>` `<=` `>=` |
 | 8 | `=` `<>` |
-| 9 | `AND`, `AND_THEN` |
-| 10 | `XOR`, `OR`, `OR_ELSE` |
+| 9 | `AND` `AND_THEN` |
+| 10 | `XOR` `OR` `OR_ELSE` |
 
-Keep the rule simple: **when in doubt, use parentheses.**
+Operators on the same level are calculated from left to right.
+
+**Example 1:** `2 + 3 * 4`
+
+1. `3 * 4 = 12`
+2. `2 + 12 = 14`, not 20
+
+**Example 2:** `bA OR bB AND bC`
+
+`AND` comes before `OR`, so this means `bA OR (bB AND bC)`.
+
+**Example 3:** `NOT bA AND bB`
+
+`NOT` comes first and applies only to `bA`, so this means `(NOT bA) AND bB`.
+
+> **The simple rule:** when in doubt, use brackets. They cost nothing and everyone can read the line.
+
+### 8. Practice
+
+Work out the answers first, then open the solution. `nA` = 10, `nB` = 3, `bX` = TRUE, `bY` = FALSE.
+
+1. `nA / nB`
+2. `nA MOD nB`
+3. `nA + nB * 2`
+4. `bX AND bY`
+5. `bX OR bY`
+6. `bX XOR bX`
+7. `NOT bX OR bY`
+8. `(nA > 5) AND (nB <> 3)`
+9. `SEL(bX, 1, 2)`
+10. `LIMIT(0, nA, 8)`
+
+<details>
+<summary>Solution</summary>
+
+| # | Answer | Why |
+|---|---|---|
+| 1 | `3` | the decimal part is dropped |
+| 2 | `1` | 10 = 3 * 3 + 1 |
+| 3 | `16` | multiplication first |
+| 4 | `FALSE` | both must be TRUE |
+| 5 | `TRUE` | one is enough |
+| 6 | `FALSE` | both are the same |
+| 7 | `FALSE` | (FALSE) OR FALSE |
+| 8 | `FALSE` | TRUE AND FALSE |
+| 9 | `2` | condition is TRUE, so the second value |
+| 10 | `8` | 10 is above the maximum |
+
+</details>
 
 ---
 
-## 7. Type conversion
+## 8. Type conversion
 
 Converting from a smaller to a larger type happens automatically (`INT` to `DINT`). From larger to smaller, convert explicitly, otherwise the compiler gives a warning or an error.
 
@@ -586,7 +1341,7 @@ nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, does not depend on the ta
 
 # Part 2: Core Language
 
-## 8. IF and CASE
+## 9. IF and CASE
 
 ### IF
 
@@ -640,7 +1395,7 @@ END_CASE
 
 ---
 
-## 9. Loops
+## 10. Loops
 
 ### FOR
 
@@ -707,7 +1462,7 @@ Loops are only for processing data (arrays, buffers, searches), never for waitin
 
 ---
 
-## 10. Arrays
+## 11. Arrays
 
 ```iecst
 VAR
@@ -761,7 +1516,7 @@ F_Average := fSum / DINT_TO_LREAL(UPPER_BOUND(aData, 1) - LOWER_BOUND(aData, 1) 
 
 ---
 
-## 11. STRUCT, ENUM, UNION, ALIAS
+## 12. STRUCT, ENUM, UNION, ALIAS
 
 These are all **DUTs**: right-click the DUTs folder and choose **Add > DUT**.
 
@@ -848,7 +1603,7 @@ TYPE T_Position : LREAL; END_TYPE       // typedef double T_Position;
 
 ---
 
-## 12. Strings
+## 13. Strings
 
 ```iecst
 VAR
@@ -909,7 +1664,7 @@ fbFormat(
 
 # Part 3: PLC Programming
 
-## 13. PROGRAM, FUNCTION, FUNCTION_BLOCK
+## 14. PROGRAM, FUNCTION, FUNCTION_BLOCK
 
 ```mermaid
 flowchart TD
@@ -1033,7 +1788,7 @@ fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
 
 ---
 
-## 14. Variable scopes: all the VAR types
+## 15. Variable scopes: all the VAR types
 
 | Keyword | Where | Meaning |
 |---|---|---|
@@ -1084,7 +1839,7 @@ Usage: `GVL.bEmergencyOk`. Keep globals to a minimum; passing data through FB in
 
 ---
 
-## 15. Timers, counters, edge detection
+## 16. Timers, counters, edge detection
 
 These are all in the `Tc2_Standard` library, which a standard PLC project already includes.
 
@@ -1170,7 +1925,7 @@ nParts   := fbCount.CV;
 
 ---
 
-## 16. I/O mapping
+## 17. I/O mapping
 
 ```iecst
 {attribute 'qualified_only'}
@@ -1209,7 +1964,7 @@ flowchart TD
 
 ---
 
-## 17. State machines: the most important pattern
+## 18. State machines: the most important pattern
 
 Most of the code in real machines is state machines. What you would do line by line with `delay()` in C is done here with `CASE`.
 
@@ -1301,7 +2056,7 @@ bYellow := eState = E_Light.Yellow;
 
 ---
 
-## 18. Analog scaling, filtering and PID
+## 19. Analog scaling, filtering and PID
 
 ### From raw value to engineering value
 
@@ -1405,7 +2160,7 @@ bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
 
 # Part 4: Advanced
 
-## 19. Pointers and references
+## 20. Pointers and references
 
 ### Pointers: like C
 
@@ -1482,7 +2237,7 @@ You rarely need this in a PLC. Use fixed-size arrays. If you call `__NEW` every 
 
 ---
 
-## 20. Object-Oriented Programming
+## 21. Object-Oriented Programming
 
 FUNCTION_BLOCK is TwinCAT's **class**. If you have seen C++, this is the mapping:
 
@@ -2139,7 +2894,7 @@ Call `P_MultiMotor` from `MAIN`: `P_MultiMotor();`
 
 ---
 
-## 21. FB_init, FB_exit and Online Change
+## 22. FB_init, FB_exit and Online Change
 
 ### Constructor
 
@@ -2186,7 +2941,7 @@ Do not call these yourself; TwinCAT does it automatically.
 
 ---
 
-## 22. Memory alignment
+## 23. Memory alignment
 
 TwinCAT 3 uses **8-byte alignment**, which means there is padding, as in C:
 
@@ -2227,7 +2982,7 @@ END_TYPE
 
 ---
 
-## 23. Persistent data
+## 24. Persistent data
 
 Values such as a production count or a calibration offset must survive a restart:
 
@@ -2264,7 +3019,7 @@ Do not save every cycle; it shortens the life of the flash/SSD.
 
 ---
 
-## 24. Multi-tasking
+## 25. Multi-tasking
 
 A project can have several tasks:
 
@@ -2303,7 +3058,7 @@ END_IF
 
 ---
 
-## 25. Error handling
+## 26. Error handling
 
 ### Things that crash a PLC
 
@@ -2384,7 +3139,7 @@ Check your version: this is available from **Build 4024** on 32-bit runtimes and
 
 ---
 
-## 26. Motion control basics
+## 27. Motion control basics
 
 Add the `Tc2_MC2` library. It is based on the PLCopen standard.
 
@@ -2477,7 +3232,7 @@ If your axis will not move a second time, check step 3 first.
 
 # Part 5: Becoming a Professional
 
-## 27. Debugging
+## 28. Debugging
 
 | Tool | When to use it |
 |---|---|
@@ -2503,7 +3258,7 @@ For automated unit testing, look at the open-source framework **TcUnit**.
 
 ---
 
-## 28. Naming and coding style
+## 29. Naming and coding style
 
 This guide uses the following convention:
 
@@ -2548,7 +3303,7 @@ flowchart TD
 
 ---
 
-## 29. Top 15 mistakes C programmers make
+## 30. Top 15 mistakes C programmers make
 
 | # | Mistake | Correct |
 |---|---|---|
@@ -2570,7 +3325,7 @@ flowchart TD
 
 ---
 
-## 30. Practice exercises with solutions
+## 31. Practice exercises with solutions
 
 Try each one yourself first, then open the solution.
 
@@ -2834,7 +3589,7 @@ bOk := fbFifo.Pop(nValue => nReceived);
 
 ---
 
-## 31. Final project: Conveyor Sorting Station
+## 32. Final project: Conveyor Sorting Station
 
 Everything so far in one project. It works without hardware; test it by writing the inputs from the online view.
 
@@ -3034,24 +3789,24 @@ fbStation(
 
 1. Build an HMI in PLC Visualization: start/stop buttons, counts, state text.
 2. Make `nGood` and `nReject` persistent.
-3. Drive the pusher with a separate `FB_Cylinder` (from Section 25).
+3. Drive the pusher with a separate `FB_Cylinder` (from Section 26).
 4. Create an `I_Pusher` interface with one real and one simulated implementation.
 5. Run the conveyor on a simulation axis with `Tc2_MC2`.
 
 ---
 
-## 32. 8-week learning plan
+## 33. 8-week learning plan
 
 | Week | Sections | Goal for the week |
 |---|---|---|
-| 1 | 1 to 7 | Blink program, experiment with data types |
-| 2 | 8 to 12 | Exercises 1 and 2 |
-| 3 | 13 to 15 | Write your own `FB_Motor` without looking |
-| 4 | 16, 17 | Traffic light, Exercise 5 |
-| 5 | 18 | Exercises 3 and 4, PID on a simulated tank |
-| 6 | 19, 20 | Exercise 6, OOP mini project (Multi-Motor System) |
-| 7 | 21 to 26 | Move a simulation axis between 0 and 100 |
-| 8 | 27 to 31 | Final project + HMI |
+| 1 | 1 to 8 | Blink program, experiment with data types |
+| 2 | 9 to 13 | Exercises 1 and 2 |
+| 3 | 14 to 16 | Write your own `FB_Motor` without looking |
+| 4 | 17, 18 | Traffic light, Exercise 5 |
+| 5 | 19 | Exercises 3 and 4, PID on a simulated tank |
+| 6 | 20, 21 | Exercise 6, OOP mini project (Multi-Motor System) |
+| 7 | 22 to 27 | Move a simulation axis between 0 and 100 |
+| 8 | 28 to 32 | Final project + HMI |
 
 Writing code for 1 hour a day is better than reading for 7 hours once a week.
 
@@ -3068,7 +3823,7 @@ Writing code for 1 hour a day is better than reading for 7 hours once a week.
 
 ---
 
-## 33. References
+## 34. References
 
 Beckhoff Infosys (official documentation):
 
