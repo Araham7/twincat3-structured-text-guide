@@ -177,14 +177,85 @@ function pane(parent, part, host) {
   const callText = T => { const m = members(db(), T, false), i = m.v.filter(x => x.s === 'input'), q = m.v.filter(x => x.s === 'output'); const L = FBS[T.n]; return (L ? L[t() ? 3 : 2] + '\n\n' : '') + (i.length ? 'VAR_INPUT\n' + sig(i) : '') + (q.length ? '\nVAR_OUTPUT\n' + sig(q) : ''); };
   const methItem = f => ({ label: f.n, type: f.prop ? 'property' : 'method', detail: f.prop ? f.r : `(${f.v.filter(x => x.s === 'input').map(x => x.n).join(', ')})${f.r ? ' : ' + f.r : ''}`, boost: 2, apply: f.prop ? f.n : call(f.n, f.v) });
   const call = (n, v) => { const p = v.filter(x => x.s === 'input' || x.s === 'in_out'); return C.snippet(p.length ? `${n}(${p.map(x => `${x.n} := \${${x.n}}`).join(', ')})` : `${n}()`); };
+  /* ---- symbols: what can follow here ---- */
+  const LV = '[A-Za-z_]\\w*(?:\\[[^\\]]*\\]|\\^|\\.\\w+)*', NUM = /^(S?INT|[DLU]INT|U[SDL]INT|L?REAL|BYTE|L?WORD|DWORD)$/i;
+  const HELP = { ':=': ['assign a value', 'value daalo'], '=': ['equal', 'barabar'], '<>': ['not equal', 'barabar nahi'], '<': ['less than', 'se chhota'], '>': ['greater than', 'se bada'], '<=': ['less than or equal', 'chhota ya barabar'], '>=': ['greater than or equal', 'bada ya barabar'], '=>': ['read an output', 'output padho'], AND: ['both', 'dono sahi'], AND_THEN: ['second only if the first is TRUE', 'pehla TRUE ho tabhi doosra'], OR: ['at least one', 'koi ek sahi'], OR_ELSE: ['second only if the first is FALSE', 'pehla FALSE ho tabhi doosra'], XOR: ['exactly one', 'sirf ek sahi'], NOT: ['opposite', 'ulta'], MOD: ['remainder', 'baaki (remainder)'], '+': ['plus', 'jodo'], '-': ['minus', 'ghatao'], '*': ['times', 'guna'], '/': ['divided by', 'bhaag'], ';': ['end of the statement', 'statement khatam'], THEN: ['', ''], DO: ['', ''], OF: ['', ''], TO: ['', ''], BY: ['step', 'kitna badhe'] };
+  const sym = (k, apply, detail) => ({ label: k, type: 'operator', detail: detail ?? (HELP[k] ? doc(...HELP[k]) : ''), apply: apply ?? k + ' ' });
+  const SEMI = () => ({ ...sym(';'), apply: (v, _c, a, b) => { const q = v.state.sliceDoc(a - 1, a) === ' ' ? a - 1 : a; v.dispatch({ changes: { from: q, to: b, insert: ';' }, selection: { anchor: q + 1 }, userEvent: 'input.complete' }); } });
+  const list = (from, options) => options.length ? { from, options, filter: false } : null;
+  const typeName = t => t ? (t.kind === 'bits' || t.kind === 'plain' || t.kind === 'enum' ? t.n : null) : null;
+  const same = (a, b) => { a = (a || '').toUpperCase().replace(/\(.*/, ''); b = (b || '').toUpperCase().replace(/\(.*/, ''); return a === b || (NUM.test(a) && NUM.test(b)); };
+  function openCall(base) { let d = 0; for (let k = base.length - 1; k >= 0; k--) { const c = base[k]; if (c === ')' || c === ']') d++; else if (c === '(' || c === '[') { if (!d) return c === '(' ? k : -1; d--; } else if (c === ';') return -1; } return -1; }
+  function params(B, sc, base, k) {
+    const fn = base.slice(0, k).match(/([\w.^\]\[]+)$/); if (!fn) return null; const nm = fn[1], own = B.f[nm.toLowerCase()]; if (own) return own.v;
+    const last = nm.split('.').pop().toLowerCase(); let mt; if (nm.includes('.')) { const q = chain(B, sc, nm.slice(0, nm.lastIndexOf('.'))); mt = q && members(B, q.t, q.self).m.find(x => x.n.toLowerCase() === last); } else mt = sc.m.find(x => x.n.toLowerCase() === last); if (mt) return mt.v;
+    const q = chain(B, sc, base.slice(0, k)); return q?.t.kind === 'fb' ? members(B, q.t, false).v.concat(q.t.v.filter(x => x.s === 'in_out')) : null;
+  }
+  /* the type that is wanted at the end of the text, e.g. after  tDelay :=  or  eState =  */
+  function wanted(B, sc, base) {
+    const m = base.match(new RegExp(`(${LV})\\s*(:=|=|<>|<=|>=|<|>)\\s*$`)); if (!m) return null;
+    if (m[2] === ':=') { const k = openCall(base); if (k >= 0) { const x = params(B, sc, base, k)?.find(y => y.n.toLowerCase() === m[1].toLowerCase()); if (x) return x.t; } }
+    return typeName(chain(B, sc, m[1])?.t);
+  }
+  /* values that fit a type */
+  function values(B, sc, ty, decl) {
+    if (!ty) return []; const o = [], T = typeOf(B, ty), v = (l, d = '') => ({ label: l, type: 'constant', detail: d });
+    if (T?.kind === 'enum') o.push(...T.v.map(x => v(T.n + '.' + x.n))); else if (/^BOOL$/i.test(ty)) o.push(v('TRUE'), v('FALSE')); else if (/^L?TIME$/i.test(ty)) o.push(v('T#1S', doc('1 second', '1 second')), v('T#500MS'), v('T#100MS'), v('T#5S'), v('T#1M', doc('1 minute', '1 minute'))); else if (/^W?STRING/i.test(ty)) o.push(v("''", doc('text', 'text'))); else if (/REAL$/i.test(ty)) o.push(v('0.0')); else if (NUM.test(ty)) o.push(v('0'));
+    if (!decl) { const q = sc.v.filter(x => same(x.t, ty)).slice(0, 20).map(x => varItem(x)); T?.kind === 'enum' || /^L?TIME$/i.test(ty) ? o.push(...q) : o.unshift(...q); if (/^BOOL$/i.test(ty)) { o.push(sym('NOT')); for (const x of sc.v) if (typeOf(B, x.t)?.v.some(y => y.n === 'Q' && y.s === 'output')) o.push(v(x.n + '.Q', x.t)); } }
+    return o;
+  }
+  /* ways to finish an assignment to the variable n */
+  function assigns(B, n, ty, sp) {
+    const a = x => sym(':= ' + x, sp + ':= ' + x, ''), T = typeOf(B, ty || ''), o = [{ ...sym(':='), apply: sp + ':= ' }]; if (!ty) return o;
+    if (/^BOOL$/i.test(ty)) o.push(a('TRUE;'), a('FALSE;'), a(`NOT ${n};`)); else if (T?.kind === 'enum') o.push(...T.v.map(x => a(`${T.n}.${x.n};`))); else if (/^L?TIME$/i.test(ty)) o.push(a('T#1S;'), a('T#500MS;')); else if (/^W?STRING/i.test(ty)) o.push(a("'';")); else if (NUM.test(ty)) o.push(a('0;'), a(`${n} + 1;`), a(`${n} - 1;`)); return o;
+  }
+  const TAIL = /(?:[\w\])']|\^)$/, notOp = s => { const m = s.match(/([A-Za-z_]\w*)$/); return !m || !ALL.has(m[1].toUpperCase()) || /^(TRUE|FALSE)$/i.test(m[1]); };
+  function symbols(cx, all) {
+    const { pos } = cx, ln = cx.state.doc.lineAt(pos), L = ln.text.slice(0, pos - ln.from); let m;
+    if (/\{$/.test(all) && !inComment(all.slice(0, -1))) return list(pos - 1, [["{attribute 'qualified_only'}", doc('enum: name must be written in front', 'enum: naam aage likhna zaroori')], ["{attribute 'strict'}", doc('enum: only its own values', 'enum: sirf apni values')], ["{region 'Name'}", doc('foldable section', 'band hone wala hissa')], ['{endregion}', ''], ["{warning 'Text'}", doc('own warning in TwinCAT', 'TwinCAT me apni warning')]].map(([a, b]) => ({ label: a, type: 'keyword', detail: b })));
+    if (inComment(all)) return null;
+    if ((m = L.match(/\b(L?TIME|L?T)#(\d*)$/i))) { const h = m[1].toUpperCase() + '#', u = { MS: doc('milliseconds', 'milliseconds'), S: doc('seconds', 'seconds'), M: doc('minutes', 'minutes'), H: doc('hours', 'hours'), D: doc('days', 'din') }; return list(pos - m[0].length, m[2] ? Object.keys(u).map(k => ({ label: h + m[2] + k, type: 'constant', detail: u[k] })) : ['100MS', '500MS', '1S', '5S', '1M', '1H', '1M30S'].map(k => ({ label: h + k, type: 'constant' }))); }
+    const B = db(), sc = scope(B, unit()), sp = n => /\s$/.test(L.slice(0, -n)) || L.length === n ? '' : ' ', space = /\S\s$/.test(L);
+    if (D) {
+      if (HEAD.test(L) || /^\s*END_/.test(L)) return null; const names = '^\\s*([A-Za-z_]\\w*)(?:\\s*,\\s*\\w+)*(?:\\s+AT\\s+%[\\w*.]+)?', inVar = /\b(VAR(_\w+)?|STRUCT)\b(?![\s\S]*\b(END_VAR|END_STRUCT)\b)/.test(clean(all)); if (!inVar) return null;
+      if ((m = L.match(new RegExp(names + '\\s*:$')))) { const g = guess(m[1], ''), t0 = [g, 'BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING(80)', 'TON', 'R_TRIG', ...Object.values(B.t).filter(x => !x.lib && x.kind !== 'prog').map(x => x.n)]; return list(pos, [...new Set(t0)].map(x => ({ label: x, type: 'type', apply: ' ' + x }))); }
+      if ((m = L.match(new RegExp(names + '\\s*:(?!=)\\s*([A-Za-z_][^:;]*?)\\s*(:=?| )$')))) { const n = m[3] === ' ' ? 0 : m[3].length, ty = m[2].trim(); if (/^(ARRAY|POINTER|REFERENCE)\b(?!.*\b(OF|TO)\s+\w)/i.test(ty) || /\b(OF|TO)$/i.test(ty)) return null; const vs = values(B, sc, ty, true), q = n || !sp(1) ? '' : ' '; return list(pos - n, [...(n ? [] : [SEMI()]), ...vs.map(x => sym(`:= ${x.label};`, (n ? sp(n) : q) + `:= ${x.label};`, '')), sym(':=', (n ? sp(n) : q) + ':= ')]); }
+      if ((m = L.match(/^\s*([A-Za-z_]\w*) $/)) && !ALL.has(m[1].toUpperCase())) { const g = guess(m[1], ''); return list(pos, [sym(`: ${g};`, `: ${g};`, ''), sym(':', ': ', doc('then the type', 'phir type')), sym('AT %I* :', 'AT %I* : ', doc('input terminal', 'input terminal')), sym('AT %Q* :', 'AT %Q* : ', doc('output terminal', 'output terminal'))]); }
+      return null;
+    }
+    /* symbols from C and similar languages */
+    if (/(^|[^=!<>:+\-*/])==$/.test(L)) return list(pos - 2, [sym('=', sp(2) + '= '), sym('<>', sp(2) + '<> ')]); if (/!=$/.test(L)) return list(pos - 2, [sym('<>', sp(2) + '<> ')]);
+    if ((m = L.match(/&&?$/))) return list(pos - m[0].length, [sym('AND', sp(m[0].length) + 'AND '), sym('AND_THEN', sp(m[0].length) + 'AND_THEN ')]); if ((m = L.match(/\|\|?$/))) return list(pos - m[0].length, [sym('OR', sp(m[0].length) + 'OR '), sym('OR_ELSE', sp(m[0].length) + 'OR_ELSE ')]);
+    if (/!$/.test(L)) return list(pos - 1, TAIL.test(L.slice(0, -1).trimEnd()) && notOp(L.slice(0, -1).trimEnd()) ? [sym('<>', sp(1) + '<> ')] : [sym('NOT')]); if (/%$/.test(L)) return list(pos - 1, [sym('MOD', sp(1) + 'MOD ')]); if (/"$/.test(L)) return list(pos - 1, [{ ...sym("''", undefined, doc('text goes in single quotes', 'text single quotes me')), apply: C.snippet("'${}'") }]);
+    if (/[^<>=:]<$/.test(L)) return list(pos - 1, ['<>', '<=', '<'].map(k => sym(k, sp(1) + k + ' '))); if (/[^<>=:]>$/.test(L)) return list(pos - 1, ['>=', '>'].map(k => sym(k, sp(1) + k + ' ')));
+    const call = openCall(all) >= 0;
+    if (call && (m = L.match(/[(,]?\s*\b([A-Za-z_]\w*)\s*(:|=)$/)) && !/[:<>]=$/.test(L)) { const x = params(B, sc, all, openCall(all))?.find(y => y.n.toLowerCase() === m[1].toLowerCase()); if (x) { const k = x.s === 'output' ? '=>' : ':='; return list(pos - 1, [sym(k, sp(1) + k + ' ')]); } }
+    let st = L.split(';').pop().replace(/^\s*(ELSE|REPEAT)\s+/i, ''); if ((m = st.match(/^\s*(?:[\w.]+(?:\s*(?:,|\.\.)\s*[\w.]+)*)\s*:(?!=)(\s*\S.*)$/))) st = m[1]; if ((m = st.match(/^\s*(?:IF|ELSIF|WHILE|FOR)\b.*\b(?:THEN|DO)\s+(\S.*)$/i))) st = m[1];
+    if (!call && (m = st.match(new RegExp(`^\\s*(${LV})\\s*(:=?|=|\\+[+=]?|-[-=]?)$`)))) {
+      const n = m[1], k = m[2], up = n.toUpperCase(); if (ALL.has(up) && !/^(THIS|SUPER)/.test(up)) return null; const c = chain(B, sc, n), v = sc.v.find(x => x.n.toUpperCase() === up); if (v?.s === 'const' || v?.s === 'enum' || (c?.t.kind === 'enum' && n.includes('.') && typeOf(B, n.split('.')[0])?.kind === 'enum') || c?.t.kind === 'fb') return null;
+      if (/^[+-]/.test(k)) return list(pos - k.length, [k[1] === '=' ? null : sym(`:= ${n} ${k[0]} 1;`, sp(k.length) + `:= ${n} ${k[0]} 1;`, ''), sym(`:= ${n} ${k[0]}`, sp(k.length) + `:= ${n} ${k[0]} `, '')].filter(Boolean)); return list(pos - k.length, assigns(B, n, typeName(c?.t), sp(k.length)));
+    }
+    if (!space) return null;
+    /* after a space */
+    const T_ = st.trim(); if ((m = T_.match(/^CASE\s+(.+)$/i))) return /\bOF$/i.test(T_) ? null : list(pos, [sym('OF', 'OF')]);
+    if (/^FOR\b/i.test(T_) && !/\bDO$/i.test(T_)) { if (/^FOR\s+\w+$/i.test(T_)) return list(pos, [sym(':= 0 TO 9 DO', ':= 0 TO 9 DO', ''), sym(':=')]); if (/\bBY\s+\S+$/i.test(T_)) return list(pos, [sym('DO', 'DO')]); if (/\bTO\s+\S+$/i.test(T_)) return list(pos, [sym('DO', 'DO'), sym('BY')]); if (/:=\s*[^\s:=]+$/.test(T_) && !/\b(TO|BY)$/i.test(T_)) return list(pos, [sym('TO')]); }
+    if ((m = T_.match(new RegExp(`^(${LV})$`))) && !call && !ALL.has(m[1].toUpperCase())) { const c = chain(B, sc, m[1]); if (c && ['plain', 'bits', 'enum'].includes(c.t.kind)) return list(pos, assigns(B, m[1], typeName(c.t), '')); return null; }
+    const want = wanted(B, sc, all); if (want) return list(pos, values(B, sc, want));
+    if (!TAIL.test(T_) || !notOp(T_)) return null; const cond = T_.match(/^(IF|ELSIF|WHILE|UNTIL)\s/i), rhs = /:=/.test(T_); if (!cond && !rhs) return null;
+    const last = T_.match(new RegExp(`(${LV})$`))?.[1], lt = last ? typeName(chain(B, sc, last)?.t) : null, part = T_.split(/\b(?:AND|OR|XOR|AND_THEN|OR_ELSE|NOT|IF|ELSIF|WHILE|UNTIL)\b|:=|[(,]/i).pop(), cmp = /[=<>]/.test(part), num = lt ? NUM.test(lt) || /^L?TIME$/i.test(lt) : /\d$/.test(T_), logic = ['AND', 'OR', 'XOR'].map(k => sym(k)), comp = ['=', '<>', '<', '>', '<=', '>='].map(k => sym(k)), math = ['+', '-', '*', '/', 'MOD'].map(k => sym(k));
+    const end = call ? [] : cond ? /^UNTIL/i.test(T_) ? [] : [/^WHILE/i.test(T_) ? sym('DO', 'DO') : sym('THEN', 'THEN')] : [SEMI()];
+    if (cmp || /^BOOL$/i.test(lt || '')) return list(pos, [...end, ...logic, ...(cmp && num ? math : [])]); if (num) return list(pos, cond ? [...comp, ...math] : [...end, ...math, ...comp]); if (typeOf(B, lt || '')?.kind === 'enum') return list(pos, comp.slice(0, 2)); return list(pos, [...end, ...(cond ? [...logic, ...comp.slice(0, 2)] : [])]);
+  }
+  /* CASE of an enum: its values as labels */
+  function caseEnum(B, sc, base) { const c = clean(base).split('\n'); let d = 0; for (let i = c.length - 1; i >= 0; i--) { const l = c[i].trim(); if (/^END_CASE\b/i.test(l)) d++; else { const m = l.match(/^CASE\s+(.+?)\s+OF\b/i); if (m && d-- === 0) { const T = chain(B, sc, m[1])?.t; return T?.kind === 'enum' ? T : null; } } } return null; }
   function complete(cx) {
-    const { state, pos } = cx, all = state.sliceDoc(0, pos), w = cx.matchBefore(/\w*/); if (inComment(all)) return null; const u = unit(), base = all.slice(0, w.from), line = state.doc.lineAt(pos), before = line.text.slice(0, w.from - line.from);
+    const { state, pos } = cx, all = state.sliceDoc(0, pos), w = cx.matchBefore(/\w*/); const y = symbols(cx, all); if (y) return y; if (inComment(all)) return null; const u = unit(), base = all.slice(0, w.from), line = state.doc.lineAt(pos), before = line.text.slice(0, w.from - line.from);
     if (/\d$/.test(before) || /#$/.test(before) || /^\d/.test(w.text)) return null; const B = db(), sc = scope(B, u);
     if (base.endsWith('.')) {
       if (/\.\.$/.test(base)) return null; const r = chain(B, sc, base.slice(0, -1)); if (!r) return null; if (r.t.kind === 'bits') return { from: w.from, options: Array.from({ length: { BYTE: 8, SINT: 8, USINT: 8, WORD: 16, INT: 16, UINT: 16, LWORD: 64, LINT: 64, ULINT: 64 }[r.t.n.toUpperCase()] || 32 }, (_, i) => ({ label: String(i), type: 'constant', detail: 'bit', boost: -i })), validFor: /^\d*$/ };
       const m = members(B, r.t, r.self); return { from: w.from, options: [...m.v.map(x => ({ ...varItem(x, 1), apply: undefined })), ...m.m.map(methItem)], validFor: /^\w*$/ };
     }
-    const o = [];
+    const o = [], want = D ? null : wanted(B, sc, base);
     if (D) {
       const inVar = /\bVAR(_\w+)?\b(?![\s\S]*\bEND_VAR\b)/.test(clean(base)) || /\bSTRUCT\b(?![\s\S]*END_STRUCT)/.test(clean(base));
       if (/:\s*(ARRAY\s*\[.*\]\s*OF\s+|POINTER\s+TO\s+)?$/.test(before)) {
@@ -210,6 +281,8 @@ function pane(parent, part, host) {
     for (const x of sc.v) { const T = typeOf(B, x.t); if (T?.kind === 'fb' && /^\s*$/.test(before)) { const i = members(B, T, false).v.filter(y => y.s === 'input'); if (i.length) o.push({ label: x.n + '(...)', type: 'function', detail: T.n, boost: 9, info: callText(T), apply: C.snippet(`${x.n}(${i.map(y => `${y.n} := \${${y.t}}`).join(', ')});`) }); } }
     for (const n in B.f) o.push({ label: B.f[n].n, type: 'function', detail: `(${B.f[n].v.filter(x => x.s === 'input').map(x => x.n).join(', ')}) : ${B.f[n].r}`, boost: 5, apply: call(B.f[n].n, B.f[n].v) });
     for (const n in B.t) if (B.t[n].kind === 'enum') o.push({ label: B.t[n].n, type: 'enum', boost: 4, apply: B.t[n].n + '.' });
+    if (want) { const f = values(B, sc, want).filter(x => x.type === 'constant'); o.push(...f.map((x, i) => ({ ...x, boost: 40 - i }))); for (const x of o) if (x.type === 'variable' && same(x.detail, want)) x.boost = 30; }
+    if (/^\s*$/.test(before)) { const E_ = caseEnum(B, sc, base); if (E_) { const rest = E_.v.filter(x => !new RegExp(`^\\s*${E_.n}\\.${x.n}\\s*:`, 'im').test(clean(state.doc.toString()))); for (const x of rest) o.push({ label: `${E_.n}.${x.n}:`, type: 'enum', detail: 'CASE', boost: 8, apply: C.snippet(`${E_.n}.${x.n}:\n\t\${}`) }); if (rest.length > 1) o.push({ label: `${E_.n}...`, type: 'enum', detail: doc('all missing cases', 'baaki saare cases'), boost: 9, apply: C.snippet(rest.map(x => `${E_.n}.${x.n}:\n\t\${}`).join('\n')) }); } }
     if (/^\s*$/.test(before)) for (const [l, d2, s] of SNIP) o.push({ label: l, type: 'keyword', detail: d2, boost: 3, apply: C.snippet(s) });
     const st = new Set(SNIP.map(x => x[0])); for (const x of KWI) if (!(st.has(x) && /^\s*$/.test(before))) o.push({ label: x, type: 'keyword' });
     for (const n in FNS) o.push({ label: n, type: 'function', detail: `(${FNS[n][0]})`, info: FNS[n][t() ? 2 : 1], apply: C.snippet(`${n}(${FNS[n][0].split(', ').map(x => `\${${x}}`).join(', ')})`) }); for (const n of CONV) o.push({ label: n, type: 'function', boost: -5, apply: C.snippet(`${n}(\${})`) });
