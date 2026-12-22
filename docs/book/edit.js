@@ -155,6 +155,12 @@ function near(U, u, w) {
   for (const { n } of [...sc.v, ...sc.m]) { const b = n.toLowerCase(); if (a[0] !== b[0] || Math.abs(a.length - b.length) >= bd) continue; let P = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const Q = [i]; for (let j = 1; j <= b.length; j++) Q[j] = Math.min(P[j] + 1, Q[j - 1] + 1, P[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); P = Q; } if (P[b.length] < bd) { bd = P[b.length]; best = n; } }
   return best;
 }
+/* Variables in a piece of code with their places, for the online view: [{ to, path }], path as in  fbMixer.bError  or  aX[i]  */
+function names(text) {
+  const c = text.replace(/\/\/.*|\(\*[\s\S]*?\*\)|\{[^}\n]*\}|'(?:\$.|[^'$\n])*'/g, m => m.replace(/[^\n]/g, ' ')), out = [], re = /(?<![\w.#])[A-Za-z_]\w*(?:\[[^\]\n]*\]|\.[A-Za-z_]\w*|\.\d+(?!\d*\.))*(?!\w)/g; let m;
+  while ((m = re.exec(c))) { const w = m[0], after = c.slice(re.lastIndex, re.lastIndex + 40), before = c.slice(0, m.index); if (ALL.has(w.toUpperCase()) || /^\s*(\(|#|\^|=>)/.test(after)) continue; if (/^\s*:=/.test(after) && /[(,]\s*$/.test(before) && !/;\s*$/.test(before)) continue; out.push({ to: re.lastIndex, path: w }); const ix = /\[([^\]\n]*)\]/g; let q; while ((q = ix.exec(w))) for (const v of q[1].matchAll(/[A-Za-z_]\w*(?:\.\w+)*/g)) out.push({ to: m.index + q.index + 1 + v.index + v[0].length, path: v[0] }); }
+  return out.sort((a, b) => a.to - b.to);
+}
 /* host: { objects(), index(), part, lang, changed(), run() } */
 function pane(parent, part, host) {
   const C = CM, D = part < 0, t = () => host.lang === 'hi', unit = () => host.objects()[host.index()];
@@ -318,6 +324,14 @@ function pane(parent, part, host) {
   });
   const chord = k => ({ key: k, run: v => C.toggleComment(v) });
   /* zoom and line wrap, for this window only */
+  const setLive = C.StateEffect.define(), liveF = C.StateField.define({ create: () => C.Decoration.none, update(v, tr) { for (const e of tr.effects) if (e.is(setLive)) return e.value; return tr.docChanged ? C.Decoration.none : v; }, provide: f => C.EditorView.decorations.from(f) });
+  let boxes = new Set(); const paintBox = b => { const s = b.w.read(); if (s !== b.s) { b.s = s; b.el.textContent = s; b.el.className = 'lv' + (s === 'TRUE' ? ' b t' : s === 'FALSE' ? ' b' : ''); } };
+  class Box extends C.WidgetType { constructor(path, read) { super(); this.path = path; this.read = read; } eq(o) { return o.read === this.read; } toDOM() { const el = document.createElement('span'); el.className = 'lv'; el.setAttribute('aria-hidden', 'true'); const b = { el, w: this, s: null }; el._b = b; boxes.add(b); paintBox(b); return el; } destroy(el) { boxes.delete(el._b); } ignoreEvent() { return false; } }
+  /* read(path) gives a function that returns the present value, or null */
+  function live(read) {
+    if (!read) { if (view.state.field(liveF).size) view.dispatch({ effects: setLive.of(C.Decoration.none) }); return; } const made = {}, d = []; for (const { to, path } of names(view.state.doc.toString())) { const k = path.toLowerCase(); if (!(k in made)) made[k] = read(path); if (made[k]) d.push(C.Decoration.widget({ widget: new Box(k, made[k]), side: 1 }).range(to)); }
+    view.dispatch({ effects: setLive.of(C.Decoration.set(d)) });
+  }
   const wrapC = new C.Compartment(); let wrap = host.saved(part, 'wrap') === '1', zoom = Math.max(.6, Math.min(3, +host.saved(part, 'zoom') || 1));
   /* Text, line numbers and scroll position change together, before the next picture is drawn. */
   let rest = 0; const now = () => { window.cmMargin = 40; clearTimeout(rest); rest = setTimeout(() => { window.cmMargin = 0; view.requestMeasure(); }, 180); view.viewState.mustMeasureContent = true; view.measure(); };
@@ -333,7 +347,7 @@ function pane(parent, part, host) {
   function setWrap(w) { wrap = w; view.dispatch({ effects: wrapC.reconfigure(w ? C.EditorView.lineWrapping : []) }); host.save(part, 'wrap', w ? '1' : null); host.look(part, zoom, wrap); }
   parent.style.setProperty('--z', zoom);
   const ext = [
-    wrapC.of(wrap ? C.EditorView.lineWrapping : []),
+    liveF, wrapC.of(wrap ? C.EditorView.lineWrapping : []),
     C.EditorView.contentAttributes.of({ 'aria-label': D ? 'Declaration' : 'Implementation', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }), C.Prec.highest(input),
     C.Prec.highest(C.keymap.of([{ key: 'Enter', run: v => { const p = v.state.selection.main.head, l = v.state.doc.lineAt(p).text.slice(0, p - v.state.doc.lineAt(p).from), w = (l.match(/\w+$/) || [''])[0].toUpperCase(); return ALL.has(w) && !([...SNIP, ...SNIPD].some(x => x[0] === w) && l.trim().toUpperCase() === w) && enter(v); } }, { key: 'Mod-Enter', run: () => { host.run(); return true; } }, { key: 'Tab', run: v => C.acceptCompletion(v) || (v.state.selection.main.empty ? (v.dispatch(v.state.replaceSelection('    ')), true) : C.indentMore(v)) }, { key: 'Shift-Tab', run: C.indentLess }, { key: 'Mod-=', run: () => (setZoom(zoom * 1.1), true) }, { key: 'Mod-+', run: () => (setZoom(zoom * 1.1), true) }, { key: 'Mod--', run: () => (setZoom(zoom / 1.1), true) }, { key: 'Mod-0', run: () => (setZoom(1), true) }, { key: 'Alt-z', run: () => (setWrap(!wrap), true) }, { key: 'Shift-Alt-f', run: () => { host.format(); return true; } }, chord('Mod-k Mod-c'), chord('Mod-k Mod-u'), chord('Mod-/')])),
     C.Prec.high(C.keymap.of([...C.closeBracketsKeymap, ...C.completionKeymap])), C.keymap.of([{ key: 'Enter', run: enter }, ...C.searchKeymap, ...C.historyKeymap, ...C.defaultKeymap]),
@@ -344,7 +358,7 @@ function pane(parent, part, host) {
   const hist = () => host.history(part, C.undoDepth(view.state) > 0, C.redoDepth(view.state) > 0);
   let quiet = false; const make = text => C.EditorState.create({ doc: text, extensions: ext }); const view = new C.EditorView({ state: make(''), parent });
   return {
-    picking: () => C.completionStatus(view.state) != null, view, state: () => view.state, show(st) { quiet = true; view.setState(typeof st === 'string' ? make(st) : st); quiet = false; view.dispatch({ effects: wrapC.reconfigure(wrap ? C.EditorView.lineWrapping : []) }); hist(); }, zoom1() { setZoom(1); }, hold, setZoom, zoom: () => zoom, wrap() { setWrap(!wrap); }, look() { host.look(part, zoom, wrap); }, undo() { C.undo(view); }, redo() { C.redo(view); }, set(text) { const o = view.state.doc.toString(); if (o !== text) view.dispatch({ changes: { from: 0, to: o.length, insert: text } }); },
+    live, tick() { for (const b of boxes) if (b.el.isConnected) paintBox(b); }, picking: () => C.completionStatus(view.state) != null, view, state: () => view.state, show(st) { quiet = true; view.setState(typeof st === 'string' ? make(st) : st); quiet = false; view.dispatch({ effects: wrapC.reconfigure(wrap ? C.EditorView.lineWrapping : []) }); hist(); }, zoom1() { setZoom(1); }, hold, setZoom, zoom: () => zoom, wrap() { setWrap(!wrap); }, look() { host.look(part, zoom, wrap); }, undo() { C.undo(view); }, redo() { C.redo(view); }, set(text) { const o = view.state.doc.toString(); if (o !== text) view.dispatch({ changes: { from: 0, to: o.length, insert: text } }); },
     error(line, msg, fix) { const D_ = view.state.doc; if (!line) return view.dispatch(C.setDiagnostics(view.state, [])); const l = D_.line(Math.min(line, D_.lines)), a = l.from + l.text.match(/^\s*/)[0].length; view.dispatch(C.setDiagnostics(view.state, [{ from: Math.min(a, l.to), to: l.to, severity: 'error', message: msg, actions: fix ? [{ name: fix.label, apply: () => fix.apply() }] : [] }])); },
     go(line) { const l = view.state.doc.line(Math.min(line, view.state.doc.lines)); view.dispatch({ effects: C.EditorView.scrollIntoView(l.from, { y: 'center' }) }); },
     insert(s) { if (s === '\t') { if (!C.acceptCompletion(view)) view.dispatch(view.state.replaceSelection('    ')); } else if (s === 'undo') C.undo(view); else if (s === '?') C.startCompletion(view); else { const r = view.state.selection.main; if (/^\W/.test(s)) fixCase(view, r.from); const q = view.state.selection.main, close = { '(': ')', '[': ']', "'": "'" }[s]; if (view.state.sliceDoc(q.to, q.to + 1) === s && /[)\]']/.test(s)) view.dispatch({ selection: { anchor: q.to + 1 } }); else view.dispatch({ changes: { from: q.from, to: q.to, insert: s + (close || '') }, selection: { anchor: q.from + s.length }, userEvent: 'input.type' }); if (s === '.') C.startCompletion(view); } view.focus(); }

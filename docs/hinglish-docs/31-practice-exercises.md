@@ -23,7 +23,8 @@
 
 1. Sawaal padho aur code khud likho, TwinCAT me ya [digital book](https://araham7.github.io/twincat3-structured-text-guide/#hi/31-practice-exercises) me **Khud likho** button se. Kam se kam 10 minute koshish karo.
 2. Test karo: Run dabao, inputs badlo aur outputs dekho.
-3. Uske baad hi solution kholo aur compare karo. Tumhara solution alag dikh kar bhi sahi ho sakta hai.
+3. Book me **Check karo** dabao. Wo tumhare code ko test bench ki tarah jaanchta hai aur batata hai kya galat hai. Diye gaye variable naam mat badlo. Sahi exercise par tick lag jata hai.
+4. Uske baad hi solution kholo aur compare karo. Tumhara solution alag dikh kar bhi sahi ho sakta hai.
 
 Roz do-teen exercises kaafi hain. Lagbhag chhe hafte me saare ho jayenge.
 

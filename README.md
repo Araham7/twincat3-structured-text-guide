@@ -4,7 +4,7 @@ A free, step-by-step guide for people who **already know C** and want to learn *
 
 ## 📖 Read it as a digital book
 
-**[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks, 18 themes and 10 backgrounds. **Code examples and all 100 exercises can be run and changed right in the page.** The code editor is split like TwinCAT (declaration on top, implementation below) and has completion, automatic brackets and `END_IF`, live error checking and one-tap corrections. It has its own layout for computers, tablets and phones, in English and Hinglish.
+**[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks, 18 themes and 10 backgrounds. **Code examples and all 100 exercises can be run and changed right in the page.** The code editor is split like TwinCAT (declaration on top, implementation below) and has completion, automatic brackets and `END_IF`, live error checking and one-tap corrections. While a program runs, the values are shown inside the code, as in the TwinCAT online view. Every exercise can be **checked automatically**, and the book remembers which ones are done. It has its own layout for computers, tablets and phones, in English and Hinglish.
 
 [![Cover of the digital book](docs/book/cover.png)](https://araham7.github.io/twincat3-structured-text-guide/)
 

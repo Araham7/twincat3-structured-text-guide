@@ -16,7 +16,7 @@ const UI = {
     find: 'Find in the book', ph: 'Word, keyword or sentence', word: 'Whole word', kase: 'Match case', menu: 'Contents and find', contents: 'Contents', bm: 'Bookmarks', mark: 'Bookmark this page', marked: 'Bookmark added', unmarked: 'Bookmark removed',
     set: 'Reading settings', full: 'Full screen', prev: 'Previous', next: 'Next', size: 'Text size', flip: 'Page turn effect', sound: 'Page turn sound', keys: 'Keys: left and right arrows turn the page, Ctrl+F finds text.',
     none: q => `Nothing found for “${q}”. Check the spelling, or turn off “Whole word”.`, of: (a, b) => `${a} of ${b}`, places: n => `${n} ${n === 1 ? 'place' : 'places'}`, more: n => `Showing the first ${n}. Type more letters to narrow it down.`,
-    open: 'Open the book', cont: 'Continue reading', other: 'Hinglish me padho', chapter: 'Chapter', copy: 'Copy', copied: 'Copied', sol: 'Show solution', run: 'Run', tryit: 'Write it yourself', play: 'Open the code runner', blank: 'Code runner', hide: 'Hide solution', loading: 'Opening the book…', page: 'Page', close: 'Close', slider: 'Go to page',
+    open: 'Open the book', cont: 'Continue reading', other: 'Hinglish me padho', chapter: 'Chapter', copy: 'Copy', copied: 'Copied', sol: 'Show solution', run: 'Run', done: 'Done', doneOf: n => `${n} of 100 exercises done`, from: n => `Continue with exercise ${n}`, all: 'All 100 done. Congratulations!', tryit: 'Write it yourself', play: 'Open the code runner', blank: 'Code runner', hide: 'Hide solution', loading: 'Opening the book…', page: 'Page', close: 'Close', slider: 'Go to page',
     fail: 'This chapter could not be loaded. Check your internet connection and reload the page.',
     sub: 'From basics to advanced, for people who already know C', small: 'Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.',
     end: `<p>You have reached the last page. The best next step is to open TwinCAT and build something.</p><p>Found a mistake? <a href="${REPO}/issues" target="_blank" rel="noopener">Report it on GitHub</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT and Beckhoff are trademarks of Beckhoff Automation GmbH.', again: 'Back to the contents' },
@@ -24,7 +24,7 @@ const UI = {
     find: 'Book me dhundho', ph: 'Word, keyword ya sentence', word: 'Poora word', kase: 'Capital/small same ho', menu: 'Topics aur find', contents: 'Topics', bm: 'Bookmarks', mark: 'Is page par bookmark lagao', marked: 'Bookmark lag gaya', unmarked: 'Bookmark hat gaya',
     set: 'Padhne ki settings', full: 'Full screen', prev: 'Pichla', next: 'Agla', size: 'Akshar ka size', flip: 'Page palatne ka effect', sound: 'Page palatne ki awaaz', keys: 'Keys: left aur right arrow se page palto, Ctrl+F se dhundho.',
     none: q => `“${q}” nahi mila. Spelling dekho, ya “Poora word” hata kar dekho.`, of: (a, b) => `${b} me se ${a}`, places: n => `${n} jagah`, more: n => `Pehle ${n} dikh rahe hain. Aur letters likho to list chhoti hogi.`,
-    open: 'Book kholo', cont: 'Wahin se padho', other: 'Read in English', chapter: 'Chapter', copy: 'Copy', copied: 'Copy ho gaya', sol: 'Solution dikhao', run: 'Run', tryit: 'Khud likho', play: 'Code runner kholo', blank: 'Code runner', hide: 'Solution chhupao', loading: 'Book khul rahi hai…', page: 'Page', close: 'Band karo', slider: 'Is page par jao',
+    open: 'Book kholo', cont: 'Wahin se padho', other: 'Read in English', chapter: 'Chapter', copy: 'Copy', copied: 'Copy ho gaya', sol: 'Solution dikhao', run: 'Run', done: 'Ho gaya', doneOf: n => `100 me se ${n} exercises ho gaye`, from: n => `Exercise ${n} se shuru karo`, all: 'Saare 100 ho gaye. Bahut badhiya!', tryit: 'Khud likho', play: 'Code runner kholo', blank: 'Code runner', hide: 'Solution chhupao', loading: 'Book khul rahi hai…', page: 'Page', close: 'Band karo', slider: 'Is page par jao',
     fail: 'Ye chapter load nahi hua. Internet check karke page reload karo.',
     sub: 'Basics se advanced tak, unke liye jinhe C aati hai', small: 'Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.',
     end: `<p>Ye aakhri page hai. Ab sabse achha kaam ye hai ki TwinCAT kholo aur kuch banao.</p><p>Koi galti mili? <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub par batao</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT aur Beckhoff, Beckhoff Automation GmbH ke trademarks hain.', again: 'Topics par wapas jao' }
@@ -144,6 +144,17 @@ async function openLang(l) {
   S.push({ id: 'end', kind: 'end' });
   return { S, P };
 }
+/* ---------- Exercises that are done ---------- */
+const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', solved = () => store.get('solved', {}), nextEx = () => { const d = solved(); for (let i = 1; i <= 100; i++) if (!d[i]) return i; return 0; };
+function setDone(n, on) { const d = solved(); if (on) d[n] = 1; else delete d[n]; store.set('solved', d); showDone(); }
+function progress() { const n = Object.keys(solved()).length, k = nextEx(); return `<p>${T.doneOf(n)}</p><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}"><i style="width:${n}%"></i></div>${k ? `<button data-ex="${k}">${T.from(k)}</button>` : `<p>${T.all}</p>`}`; }
+function showDone(root) {
+  const d = solved(), all = root ? [root] : [book, ...Object.values(laid).flatMap(L => L.pages.filter(Boolean))];
+  for (const r of all) { r.querySelectorAll('[data-done]').forEach(b => b.setAttribute('aria-pressed', !!d[b.dataset.done])); r.querySelectorAll('.prog').forEach(p => { p.innerHTML = progress(); }); } if (!root && !hits) { const y = list.scrollTop; drawList(); list.scrollTop = y; }
+}
+async function goEx(n) { const c = seq.findIndex(x => /^31-/.test(x.id)); if (c < 0 || !n) return go(c); await ready(c); const h = parse(seq[c], lang).heads.find(x => x.t.startsWith(n + '. ')); return go(c, h ? { slug: h.s } : {}); }
+addEventListener('st-solved', e => setDone(e.detail, true)); addEventListener('st-next', e => goEx(e.detail < 100 ? e.detail + 1 : 0));
+
 /* The parts of a piece of code, as in TwinCAT: [label, text] */
 function sections(src) {
   if (!PART.test(src) && !/^VAR_GLOBAL\b/m.test(src)) { const m = src.match(/^([\s\S]*^END_VAR\b[^\n]*)\n([\s\S]*\S[\s\S]*)$/m); return m && /^VAR/m.test(m[1]) ? [['Declaration', m[1]], ['Implementation', m[2].replace(/^\s*\/\/ -{4,} Implementation -{4,}\s*\n/, '').replace(/^\n+/, '')]] : [['', src]]; }
@@ -194,7 +205,7 @@ function parse(c, l) {
     [...p.children].forEach(n => {
       if (n.tagName === 'DETAILS') { const id = c.id + '-' + ++g, b = el('div', 'spw'); const bt = el('button', 'spb', esc(UI[l].sol)); bt.dataset.g = id; b.append(bt);
         const code = [...n.querySelectorAll('pre[data-st]')]; let hd = n.previousElementSibling; while (hd && !/^H\d/.test(hd.tagName)) hd = hd.previousElementSibling;
-        if (code.length) { const all = code.map(x => x.dataset.src).join('\n\n'), title = hd ? hd.textContent : '', k = 'ex-' + (title.match(/^\d+/) || [id])[0]; code[0].dataset.run = k; runs[l + k] = { code: all, title, key: k }; const tr = el('button', 'spb try', esc(UI[l].tryit)); tr.dataset.try = k; b.prepend(tr); runs[l + 'try-' + k] = { code: START, title, key: 'try-' + k }; }
+        if (code.length) { const all = code.map(x => x.dataset.src).join('\n\n'), title = hd ? hd.textContent : '', k = 'ex-' + (title.match(/^\d+/) || [id])[0]; code[0].dataset.run = k; runs[l + k] = { code: all, title, key: k }; const tr = el('button', 'spb try', esc(UI[l].tryit)); tr.dataset.try = k; b.prepend(tr); runs[l + 'try-' + k] = { code: START, title, key: 'try-' + k }; const no = +k.slice(3); if (no) { for (const p of ['', 'try-']) Object.assign(runs[l + p + k], { ex: no, sol: all }); const dn = el('button', 'spb done', TICK + `<span>${esc(UI[l].done)}</span>`); dn.dataset.done = no; b.append(dn); } }
         blocks.push(b); n.querySelector('summary')?.remove(); flat(n, id); return; }
       if (spoil) { n.classList.add('spoil'); n.dataset.g = spoil; }
       blocks.push(n);
@@ -334,7 +345,7 @@ function layout(ci) {
   }
   if (two && pages.length % 2) { const p = blankPage(); p.append(el('div', 'rh'), el('div', 'body'), el('div', 'rf')); pages.push(p); }
   pages.forEach((p, i) => {
-    p.remove(); p.dataset.b0 = p.querySelector('.body [data-b]')?.dataset.b ?? (i ? R.blocks.length : -1);
+    p.remove(); showDone(p); p.dataset.b0 = p.querySelector('.body [data-b]')?.dataset.b ?? (i ? R.blocks.length : -1);
     p.querySelectorAll('[data-b]').forEach(x => { blockPage[x.dataset.b] ??= i; });
     p.querySelectorAll('[data-slug]').forEach(x => { slugPage[x.dataset.slug] ??= i; });
     p.querySelectorAll('input[data-tick]').forEach(x => { x.checked = x.hasAttribute('checked'); });
@@ -343,7 +354,7 @@ function layout(ci) {
 }
 function opener(c, R) {
   const h2 = R.heads.filter(h => h.l === 2);
-  return el('div', 'op', `<div class="big">${c.n}</div><h1>${esc(c.title)}</h1><p class="part">${esc(parts[c.part].title)}</p>${h2.length ? `<ul>${h2.map(h => `<li><a href="#${lang}/${c.id}/~${h.s}">${esc(h.t)}</a></li>`).join('')}</ul>` : ''}`);
+  return el('div', 'op', `<div class="big">${c.n}</div><h1>${esc(c.title)}</h1><p class="part">${esc(parts[c.part].title)}</p>${R.blocks.some(b => b.dataset.ex) ? `<div class="prog">${progress()}</div>` : ''}${h2.length ? `<ul>${h2.map(h => `<li><a href="#${lang}/${c.id}/~${h.s}">${esc(h.t)}</a></li>`).join('')}</ul>` : ''}`);
 }
 const ART = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#3C6A73" stroke-width="1" stroke-dasharray="3 5"><path d="M90 6V190M210 6V190M300 6V190"/></g><text x="0" y="42">IN</text><text x="0" y="104">Q</text><text x="0" y="176">ET</text><path stroke="#fff" stroke-width="3.5" d="M40 46H90V14H300V46H400"/><path stroke="#F4B400" stroke-width="3.5" d="M40 108H210V76H300V108H400"/><path stroke="#7FC4CB" stroke-width="3.5" d="M40 182H90L210 138H300V182H400"/><text x="138" y="198">PT</text></svg>`;
 function cover() {
@@ -572,14 +583,14 @@ addEventListener('keydown', e => {
 const openCh = new Set();
 const CHEV = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 function drawList() {
-  if (hits) return drawHits(); let h = ''; const bm = store.get('marks', []).filter(m => m.l === lang);
+  if (hits) return drawHits(); const sd = solved(), dn = Object.keys(sd).length; let h = ''; const bm = store.get('marks', []).filter(m => m.l === lang);
   if (bm.length) h += `<h2>${T.bm}</h2>` + bm.map(m => `<div class="bm"><a href="#${m.l}/${m.id}/${m.b}">${esc(m.t)}<small>${esc(m.h || '')}</small></a></div>`).join('');
   h += `<h2>${T.contents}</h2>`;
   seq.forEach((c, i) => {
     if (c.kind !== 'ch') return; const p = parts[c.part]; if (p.first === i) h += `<h2>${esc(p.title)}</h2>`;
     const hd = texts[DIR[lang] + c.file] ? parse(c, lang).heads : [], op = openCh.has(c.id);
-    h += `<div class="ch" data-c="${i}"><a href="#${lang}/${c.id}"><b>${c.n}</b><span>${esc(c.title)}</span></a>${hd.length ? `<button data-x="${c.id}" aria-expanded="${op}" aria-label="${esc(c.title)}">${CHEV}</button>` : ''}</div>`;
-    if (op && hd.length) h += `<ul class="sec" data-c="${i}">${hd.map(x => `<li class="l${x.l}"><a href="#${lang}/${c.id}/~${x.s}" data-s="${esc(x.s)}">${esc(x.t)}</a></li>`).join('')}</ul>`;
+    h += `<div class="ch" data-c="${i}"><a href="#${lang}/${c.id}"><b>${c.n}</b><span>${esc(c.title)}${/^31-/.test(c.id) && dn ? `<small>${dn} / 100</small>` : ''}</span></a>${hd.length ? `<button data-x="${c.id}" aria-expanded="${op}" aria-label="${esc(c.title)}">${CHEV}</button>` : ''}</div>`;
+    if (op && hd.length) h += `<ul class="sec" data-c="${i}">${hd.map(x => `<li class="l${x.l}"><a href="#${lang}/${c.id}/~${x.s}" data-s="${esc(x.s)}"${/^31-/.test(c.id) && sd[parseInt(x.t)] && /^\d+\. /.test(x.t) ? ' class="ok"' : ''}>${esc(x.t)}</a></li>`).join('')}</ul>`;
   });
   list.innerHTML = h; mark();
 }
@@ -601,14 +612,15 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); if (drawer()) setSide(false); route(a.getAttribute('href'), true); return; }
   const t = e.target;
   if (t.closest('.copy')) { const b = t.closest('.copy'), done = () => { b.textContent = T.copied; setTimeout(() => b.textContent = T.copy, 1500); }; const src = b.closest('pre').dataset.src; (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).catch(() => { const x = el('textarea'); x.value = src; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }).then(done); return; }
-  const rb = t.closest('.run,[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); window.STRun.open({ ...o, lang, auto: !!rb.dataset.run }); } return; }
+  const rb = t.closest('.run,[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); window.STRun.open({ ...o, ...(rb.dataset.try && o.ex ? { code: window.STCheck.starter(o.ex, o.sol) } : {}), lang, auto: !!rb.dataset.run }); } return; }
+  const dn = t.closest('[data-done]'); if (dn) return setDone(+dn.dataset.done, dn.getAttribute('aria-pressed') !== 'true'); const xb = t.closest('[data-ex]:is(button)'); if (xb) return goEx(+xb.dataset.ex);
   const g = t.closest('.spb')?.dataset.g || t.closest('.spoil:not(.open)')?.dataset.g; if (g) return reveal(g);
   const act = t.closest('[data-act]')?.dataset.act; if (act) { const p = store.get('pos.' + lang, null); if (act === 'cont' && p) go(Math.max(1, seq.findIndex(c => c.id === p.id)), { b: p.b }); else if (act === 'other') setLang(lang === 'en' ? 'hi' : 'en'); else if (act === 'toc') go(1); else turn(1); return; }
   const tb = t.closest('[data-go]'); if (tb) go(+tb.dataset.go);
   if (!$('#set').hidden && !t.closest('#set,#bSet,#bTheme')) toggleSet(false);
 });
 function reveal(g, on) {
-  laid[cur.c].pages.forEach(p => p?.querySelectorAll(`[data-g="${g}"]`).forEach(x => { if (x.classList.contains('spb')) { x.textContent = (on ?? !x.dataset.o) ? T.hide : T.sol; (on ?? !x.dataset.o) ? x.dataset.o = 1 : delete x.dataset.o; } else x.classList.toggle('open', on)}));
+  laid[cur.c].pages.forEach(p => p?.querySelectorAll(`[data-g="${g}"]`).forEach(x => { if (x.classList.contains('spb') && !x.dataset.done) { x.textContent = (on ?? !x.dataset.o) ? T.hide : T.sol; (on ?? !x.dataset.o) ? x.dataset.o = 1 : delete x.dataset.o; } else x.classList.toggle('open', on)}));
 }
 document.addEventListener('change', e => { const k = e.target.dataset?.tick; if (k) { const d = store.get('ticks', {}); e.target.checked ? d[k] = 1 : delete d[k]; store.set('ticks', d); Object.keys(reads).forEach(r => reads[r].blocks.forEach(b => b.querySelectorAll?.(`[data-tick="${k}"]`).forEach(x => x.toggleAttribute('checked', e.target.checked)))); } });
 

@@ -3,9 +3,9 @@ window.STRun = (() => {
 'use strict';
 const TX = {
   en: { run: 'Run', pause: 'Pause', step: 'One cycle', reset: 'Restart', speed: 'Speed', real: 'Real time', orig: 'Original code', close: 'Close', code: 'Code', vals: 'Values', name: 'Name', value: 'Value', hist: 'Last 10 s', cyc: (n, t) => `Cycle ${n}, ${t}`,
-    hint: 'Press Run. Then tap a TRUE/FALSE value or a number to change it. Suggestions appear while you type (Tab accepts, Ctrl+Space opens them).', edited: 'You changed the code. Press Run to start the new version.', ok: 'No errors. Running with a 10 ms cycle.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'A small test program was added at the end, because this code cannot run on its own.', load: 'Loading the simulator…', fail: 'The simulator could not be loaded. Check your internet connection and try again.', none: 'There are no variables to show.', undo: 'Replace your code with the original?', foot: 'Learning simulator, not TwinCAT. Motion, DATE types and REFERENCE TO are not supported.', decl: 'Declaration', impl: 'Implementation', fmt: 'Tidy up', undo_: 'Undo', redo_: 'Redo', wrap_: 'Wrap long lines', zoom1_: 'Back to normal size', add: 'Add object', del: n => `Delete ${n}?`, fixd: (n, t) => `Declare ${n} : ${t}`, fixn: n => `Change to ${n}`, fixs: 'Add ;', fixa: 'Change = to :=', live: 'No errors. Press Run to start.', noOwner: 'Open a function block first, then add a method or property to it.', drag: 'Height of the declaration part', names: { PROGRAM: 'Program', FUNCTION_BLOCK: 'Function block', FUNCTION: 'Function', METHOD: 'Method', PROPERTY: 'Property', INTERFACE: 'Interface', STRUCT: 'Structure', ENUM: 'Enum' }, crash: 'The simulator stopped unexpectedly. Press Run to start again.' },
+    hint: 'Press Run. Then tap a TRUE/FALSE value or a number to change it. Suggestions appear while you type (Tab accepts, Ctrl+Space opens them).', edited: 'You changed the code. Press Run to start the new version.', ok: 'No errors. Running with a 10 ms cycle.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'A small test program was added at the end, because this code cannot run on its own.', load: 'Loading the simulator…', fail: 'The simulator could not be loaded. Check your internet connection and try again.', none: 'There are no variables to show.', undo: 'Replace your code with the original?', foot: 'Learning simulator, not TwinCAT. Motion, DATE types and REFERENCE TO are not supported.', decl: 'Declaration', impl: 'Implementation', fmt: 'Tidy up', check: 'Check', live_: 'Values in code', right: n => `Correct! ${n} tests passed.`, wrong: 'Not right yet', did: 'What was done', want: 'Expected', got: 'Your code', wait: t => `wait ${t}`, after: t => ` (${t})`, missing: n => `Not found: ${n}. The check needs this name. Take it from "Original code".`, stops: 'Your code stopped with an error: ', nextx: 'Next exercise', hintx: 'Write your code below Implementation. Keep the given names, the check needs them; add your own variables as you like. Then press Check.', undo_: 'Undo', redo_: 'Redo', wrap_: 'Wrap long lines', zoom1_: 'Back to normal size', add: 'Add object', del: n => `Delete ${n}?`, fixd: (n, t) => `Declare ${n} : ${t}`, fixn: n => `Change to ${n}`, fixs: 'Add ;', fixa: 'Change = to :=', live: 'No errors. Press Run to start.', noOwner: 'Open a function block first, then add a method or property to it.', drag: 'Height of the declaration part', names: { PROGRAM: 'Program', FUNCTION_BLOCK: 'Function block', FUNCTION: 'Function', METHOD: 'Method', PROPERTY: 'Property', INTERFACE: 'Interface', STRUCT: 'Structure', ENUM: 'Enum' }, crash: 'The simulator stopped unexpectedly. Press Run to start again.' },
   hi: { run: 'Run', pause: 'Roko', step: 'Ek cycle', reset: 'Shuru se', speed: 'Speed', real: 'Asli speed', orig: 'Asli code', close: 'Band karo', code: 'Code', vals: 'Values', name: 'Naam', value: 'Value', hist: 'Pichhle 10 s', cyc: (n, t) => `Cycle ${n}, ${t}`,
-    hint: 'Run dabao. Phir TRUE/FALSE ya number par tap karke use badlo. Code likhte waqt suggestions aayenge (Tab se lo, Ctrl+Space se kholo).', edited: 'Code badla hai. Naya code chalane ke liye Run dabao.', ok: 'Koi error nahi. 10 ms ke cycle me chal raha hai.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'End me ek chhota test program joda gaya hai, kyunki ye code akele nahi chal sakta.', load: 'Simulator load ho raha hai…', fail: 'Simulator load nahi hua. Internet check karke phir try karo.', none: 'Dikhane ke liye koi variable nahi hai.', undo: 'Tumhara code hata kar asli code wapas laun?', foot: 'Seekhne wala simulator, TwinCAT nahi. Motion, DATE types aur REFERENCE TO nahi chalte.', decl: 'Declaration', impl: 'Implementation', fmt: 'Saaf karo', undo_: 'Undo: pichla badlav hatao', redo_: 'Redo: badlav wapas lao', wrap_: 'Word wrap: lambi line mod do', zoom1_: 'Normal size par lao', add: 'Object jodo', del: n => `${n} delete karun?`, fixd: (n, t) => `${n} : ${t} declare karo`, fixn: n => `${n} kar do`, fixs: '; lagao', fixa: '= ko := karo', live: 'Koi error nahi. Chalane ke liye Run dabao.', noOwner: 'Pehle ek function block kholo, phir usme method ya property jodo.', drag: 'Declaration wale hisse ki height', names: { PROGRAM: 'Program', FUNCTION_BLOCK: 'Function block', FUNCTION: 'Function', METHOD: 'Method', PROPERTY: 'Property', INTERFACE: 'Interface', STRUCT: 'Structure', ENUM: 'Enum' }, crash: 'Simulator achanak ruk gaya. Phir se Run dabao.' }
+    hint: 'Run dabao. Phir TRUE/FALSE ya number par tap karke use badlo. Code likhte waqt suggestions aayenge (Tab se lo, Ctrl+Space se kholo).', edited: 'Code badla hai. Naya code chalane ke liye Run dabao.', ok: 'Koi error nahi. 10 ms ke cycle me chal raha hai.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'End me ek chhota test program joda gaya hai, kyunki ye code akele nahi chal sakta.', load: 'Simulator load ho raha hai…', fail: 'Simulator load nahi hua. Internet check karke phir try karo.', none: 'Dikhane ke liye koi variable nahi hai.', undo: 'Tumhara code hata kar asli code wapas laun?', foot: 'Seekhne wala simulator, TwinCAT nahi. Motion, DATE types aur REFERENCE TO nahi chalte.', decl: 'Declaration', impl: 'Implementation', fmt: 'Saaf karo', check: 'Check karo', live_: 'Code me values', right: n => `Bilkul sahi! ${n} tests pass.`, wrong: 'Abhi sahi nahi hai', did: 'Kya kiya gaya', want: 'Hona chahiye', got: 'Tumhare code me', wait: t => `${t} intezaar`, after: t => ` (${t})`, missing: n => `Nahi mila: ${n}. Check ko ye naam chahiye. "Asli code" se le lo.`, stops: 'Tumhara code error se ruk gaya: ', nextx: 'Agla exercise', hintx: 'Implementation ke neeche apna code likho. Diye gaye naam mat badlo, check ko wahi chahiye; apne variables jitne chaho jodo. Phir Check karo dabao.', undo_: 'Undo: pichla badlav hatao', redo_: 'Redo: badlav wapas lao', wrap_: 'Word wrap: lambi line mod do', zoom1_: 'Normal size par lao', add: 'Object jodo', del: n => `${n} delete karun?`, fixd: (n, t) => `${n} : ${t} declare karo`, fixn: n => `${n} kar do`, fixs: '; lagao', fixa: '= ko := karo', live: 'Koi error nahi. Chalane ke liye Run dabao.', noOwner: 'Pehle ek function block kholo, phir usme method ya property jodo.', drag: 'Declaration wale hisse ki height', names: { PROGRAM: 'Program', FUNCTION_BLOCK: 'Function block', FUNCTION: 'Function', METHOD: 'Method', PROPERTY: 'Property', INTERFACE: 'Interface', STRUCT: 'Structure', ENUM: 'Enum' }, crash: 'Simulator achanak ruk gaya. Phir se Run dabao.' }
 };
 const save = { get(k) { try { return localStorage.getItem('stbook.code.' + k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('stbook.code.' + k) : localStorage.setItem('stbook.code.' + k, v); } catch { /* private mode */ } } };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,8 +17,12 @@ let mod = null, X = null, loading = null; const dec = new TextDecoder('utf-8'), 
 /* Loaded only once, also when two callers ask at the same time. */
 const engine = () => X ? Promise.resolve() : loading = loading || boot().finally(() => { loading = null; });
 async function boot() {
+  X = await fresh();
+}
+/* A new, empty engine; the checks use one of their own. */
+async function fresh() {
   if (!mod) { const r = await fetch('book/st.wasm', { cache: 'no-cache' }); if (!r.ok) throw new Error('load'); mod = await WebAssembly.compile(await r.arrayBuffer()); }
-  const x = (await WebAssembly.instantiate(mod, { env: { fail() { throw new Error('ST'); } }, wasi_snapshot_preview1: new Proxy({}, { get: () => () => 0 }) })).exports; x._initialize?.(); X = x;
+  const x = (await WebAssembly.instantiate(mod, { env: { fail() { throw new Error('ST'); } }, wasi_snapshot_preview1: new Proxy({}, { get: () => () => 0 }) })).exports; x._initialize?.(); return x;
 }
 const str = p => { const b = new Uint8Array(X.memory.buffer); let e = p; while (b[e]) e++; return dec.decode(b.subarray(p, e)); };
 const put = (s, f) => { const b = enc.encode(s + '\0'), p = X.st_alloc(b.length); new Uint8Array(X.memory.buffer).set(b, p); try { return f(p); } finally { X.st_release(p); } };
@@ -35,9 +39,9 @@ const X_ = 'M6 6l12 12M18 6L6 18', UNDO = 'M8 4L3.5 8.5 8 13M3.5 8.5H14a5.5 5.5 
 function build() {
   box = document.createElement('div'); box.id = 'run'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   box.innerHTML = `<header><h2></h2><button class="ib" data-a="close">${ic(X_)}</button></header>
-<div class="rt"><button class="go" data-a="run"></button><button data-a="step"></button><button data-a="reset"></button><label><span></span><select class="sp"><option value="1"></option><option value="10">10x</option><option value="100">100x</option></select></label><span class="cy" aria-live="off"></span><button data-a="orig"></button></div>
+<div class="rt"><button class="go" data-a="run"></button><button data-a="step"></button><button data-a="reset"></button><button class="ck" data-a="check" hidden></button><label><span></span><select class="sp"><option value="1"></option><option value="10">10x</option><option value="100">100x</option></select></label><span class="cy" aria-live="off"></span><button data-a="live" aria-pressed="true"></button><button data-a="orig"></button></div>
 <div class="tabs2" role="tablist"><button role="tab" data-a="t0"></button><button role="tab" data-a="t1"></button></div>
-<p class="msg" role="status"></p>
+<p class="msg" role="status"></p><div class="res" role="status" hidden></div>
 <div class="cols"><div class="ed"><div class="objs"><div class="ot" role="tablist"></div><select class="add"></select></div>
 <section class="pd"><div class="ph"><b></b><button class="zm" data-h="0.zoom1" hidden></button><span class="ur"><button data-h="0.wrap" aria-pressed="false">${ic(WRAP)}</button><button data-h="0.undo" disabled>${ic(UNDO)}</button><button data-h="0.redo" disabled>${ic(REDO)}</button></span></div><div class="pb"></div></section><div class="bar" role="separator" aria-orientation="horizontal" tabindex="0" aria-valuemin="12" aria-valuemax="85"></div>
 <section class="pi"><div class="ph"><b></b><button data-a="fmt"></button><button class="zm" data-h="1.zoom1" hidden></button><span class="ur"><button data-h="1.wrap" aria-pressed="false">${ic(WRAP)}</button><button data-h="1.undo" disabled>${ic(UNDO)}</button><button data-h="1.redo" disabled>${ic(REDO)}</button></span></div><div class="pb"></div></section>
@@ -94,13 +98,13 @@ function editors() {
   E = [S.pane($('.pd .pb'), -1, host), S.pane($('.pi .pb'), 0, host)]; E.forEach(e => e.look());
 }
 const code = () => S.join(U).text, normal = s => S.join(S.split(s)).text;
-function edited() { ver++; dirty = true; pause(); save.set(cur.key, code()); tree.classList.add('old'); if (bad) { bad = null; E.forEach(e => e.error(0)); tabs(); } say(T.edited); clearTimeout(check); check = setTimeout(live, 1100); }
+function edited() { ver++; dirty = true; pause(); online(); $('.res').hidden = true; save.set(cur.key, code()); tree.classList.add('old'); if (bad) { bad = null; E.forEach(e => e.error(0)); tabs(); } say(T.edited); clearTimeout(check); check = setTimeout(live, 1100); }
 function live() { if (!X || !dirty || busy || box.hidden) return; if (E.some(e => e.picking())) { check = setTimeout(live, 700); return; } obj = 0; const r = compile(code()); if (!dirty) return; if (r.err) fault(r.err, true); else say(T.live, 'good'); }
 function put_(text, keep) { U = S.split(text); U.forEach(u => { u._s = { i: [] }; }); ver++; bad = null; const u = keep && ui < U.length ? ui : Math.max(0, U.findIndex(x => x.impl.length)); ui = -1; show(u, 0); }
 function show(u, k = 0) {
   if (U[ui]) { U[ui]._s.d = E[0].state(); if (U[ui].impl.length) U[ui]._s.i[ki] = E[1].state(); }
   ui = u; ki = k; const o = U[u]; E[0].show(o._s.d || o.decl); $('.ed').classList.toggle('only', !o.impl.length); if (o.impl.length) E[1].show(o._s.i[k] || o.impl[k] || '');
-  $('.pi .ph b').textContent = T.impl + (o.kind === 'PROPERTY' ? k ? ': Set' : ': Get' : ''); tabs(); if (bad) flag();
+  tabs(); if (bad) flag(); online();
 }
 function tabs() {
   const h = []; U.forEach((u, i) => { const n = S.nameOf(u.decl), full = (u.kind === 'METHOD' || u.kind === 'PROPERTY') && u.owner ? u.owner + '.' + n : n; (u.kind === 'PROPERTY' ? [0, 1] : [0]).forEach(k => { const a = i === ui && k === ki; h.push(`<span class="o${a ? ' on' : ''}${bad?.u === i && (bad.p < 1 ? 0 : bad.p) === k ? ' er' : ''}"><button role="tab" aria-selected="${a}" data-o="${i}.${k}">${esc(full)}${u.kind === 'PROPERTY' ? k ? ' (Set)' : ' (Get)' : ''}</button>${a && U.length > 1 ? `<button class="rm" data-x="${i}" aria-label="${esc(T.del(full))}">${ic(X_)}</button>` : ''}</span>`); }); });
@@ -116,7 +120,7 @@ function addObject(kind) {
 function remove(i) { const u = U[i], n = S.nameOf(u.decl); if (!confirm(T.del(n))) return; let c = 1; if (u.kind === 'FUNCTION_BLOCK' || u.kind === 'INTERFACE') while (i + c < U.length && U[i + c].owner === n) c++; if (c >= U.length) return; U.splice(i, c); ui = -1; ver++; show(Math.min(i, U.length - 1), 0); edited(); }
 function say(t, k, fix) { msg.textContent = t; msg.className = 'msg' + (k ? ' ' + k : ''); if (fix) { const b = document.createElement('button'); b.textContent = fix.label; b.onclick = fix.apply; msg.append(' ', b); } }
 function labels() {
-  const L = { run: T.run, step: T.step, reset: T.reset, orig: T.orig, t0: T.code, t1: T.vals, fmt: T.fmt }; for (const k in L) $(`[data-a=${k}]`).textContent = L[k];
+  const L = { run: T.run, step: T.step, reset: T.reset, orig: T.orig, t0: T.code, t1: T.vals, fmt: T.fmt, check: T.check, live: innerWidth <= 800 ? 'Live' : T.live_ }; for (const k in L) $(`[data-a=${k}]`).textContent = L[k];
   $('.rt label span').textContent = T.speed; $('.sp option').textContent = T.real; $('.sp').setAttribute('aria-label', T.speed); $('[data-a=close]').setAttribute('aria-label', T.close); $('.note').textContent = T.foot; $('.pd .ph b').textContent = T.decl; box.querySelectorAll('[data-h]').forEach(b => { const k = b.dataset.h.slice(2); b.title = T[k + '_'] + { undo: ' (Ctrl+Z)', redo: ' (Ctrl+Y)', wrap: ' (Alt+Z)', zoom1: ' (Ctrl+0)' }[k]; b.setAttribute('aria-label', T[k + '_'] + ', ' + (b.dataset.h[0] === '0' ? T.decl : T.impl)); }); $('.bar').setAttribute('aria-label', T.drag);
   $('.add').setAttribute('aria-label', T.add); $('.add').innerHTML = `<option value="">+${innerWidth <= 800 ? '' : ' ' + T.add}</option>` + Object.entries(T.names).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); goBtn();
 }
@@ -173,8 +177,43 @@ async function act(a) {
   if (a === 'run') { if (on) return pause(); if ((dirty || !obj) && !await start()) return; on = true; goBtn(); tab(1); lastT = performance.now(); timer = requestAnimationFrame(loop); return; }
   if (a === 'step') { pause(); if ((dirty || !obj) && !await start()) return; if (cyclesRun(1)) { if (cycles % EVERY) sample(); refresh(); } tab(1); return; }
   if (a === 'reset') { const go = on; pause(); if (await start() && go) act('run'); return; }
+  if (a === 'check') return checkIt(); if (a === 'nextx') { close(); dispatchEvent(new CustomEvent('st-next', { detail: cur.ex })); return; } if (a === 'resx') { $('.res').hidden = true; return; }
+  if (a === 'live') { liveOn = !liveOn; save.set('live', liveOn ? null : '0'); online(); return; }
   if (a === 'fmt') { E[0].set(S.format(U[ui].decl)); if (U[ui].impl.length) E[1].set(S.format(U[ui].impl[ki] ?? '')); return; }
-  if (a === 'orig') { if (code() !== normal(cur.code) && !confirm(T.undo)) return; pause(); clearTimeout(check); put_(cur.code); save.set(cur.key, null); dirty = true; obj = 0; rows = []; tree.innerHTML = ''; say(T.hint); tab(0); }
+  if (a === 'orig') { if (code() !== normal(cur.code) && !confirm(T.undo)) return; pause(); clearTimeout(check); put_(cur.code); save.set(cur.key, null); dirty = true; obj = 0; rows = []; tree.innerHTML = ''; $('.res').hidden = true; online(); say(cur.ex ? T.hintx : T.hint); tab(0); }
+}
+
+/* ---------- check an exercise ---------- */
+async function checkIt() {
+  if (busy || !cur.ex) return; pause(); clearTimeout(check); if (!X) { say(T.load); try { await engine(); } catch { say(T.fail, 'err'); return; } }
+  const c = code(), e = compile(c); obj = 0; dirty = true; online(); if (e.err) { $('.res').hidden = true; return fault(e.err); }
+  let r; try { r = window.STCheck.check(cur.ex, c, cur.sol, await fresh()); } catch (x) { console.error(x); say(T.crash, 'err'); return; }
+  const h = $('.res'), L = cur.lang === 'hi' ? 1 : 0, pick = a => a[L] ?? a[0]; h.className = 'res ' + (r.ok ? 'yes' : 'no'); h.hidden = false; tab(0); document.activeElement?.closest('.cm-editor') && document.activeElement.blur();
+  const x = `<button class="ib" data-a="resx" aria-label="${esc(T.close)}">${ic(X_)}</button>`; if (r.ok) { h.innerHTML = `<b>${ic('M5 12.5l4.5 4.5L19 7.5')}${esc(T.right(r.n))}</b><button data-a="nextx">${esc(T.nextx)}</button>${x}`; say(T.live, 'good'); if (!/^ex-/.test(cur.key)) dispatchEvent(new CustomEvent('st-solved', { detail: cur.ex })); return; }
+  const steps = (r.trace || []).map(s => [s.sets.join(', '), s.time ? window.STCheck.ms(s.time) : '']).map(([a, t]) => a ? esc(a) + (t ? esc(T.after(t)) : '') : esc(T.wait(t)));
+  h.innerHTML = `<b>${esc(T.wrong)}</b>${x}` + (r.miss ? `<p>${esc(T.missing(r.miss))}</p>` : '') + (steps.length && !r.miss ? `<p>${esc(T.did)}:</p><ol>${steps.map(s => `<li><code>${s}</code></li>`).join('')}</ol>` : '') + (r.want ? `<dl><dt>${esc(T.want)}</dt><dd><code>${esc(pick(r.want))}</code></dd><dt>${esc(T.got)}</dt><dd><code>${esc(pick(r.got))}</code></dd></dl>` : '');
+  if (r.st) { fault(r.st); say(T.stops + msg.textContent, 'err'); } else say(T.wrong, 'warn'); h.scrollTop = 0;
+}
+
+/* ---------- online view: values inside the code, as in TwinCAT ---------- */
+let liveOn = save.get('live') !== '0', shownAt = 0;
+function instance(t, p, want, d = 0) {   // the first instance of a function block in the running program
+  if (t === want) return { t, p, n: '' }; const k = X.st_kind(t); if (d > 5) return null;
+  if (k === K.FB || k === K.STRUCT) { for (const f of fieldsOf(t)) { if (f.s === 3) continue; const r = instance(f.t, p + f.off, want, d + 1); if (r) return { ...r, n: f.n + (r.n && r.n[0] !== '[' ? '.' : '') + r.n }; } } else if (k === K.ARRAY) { const r = instance(X.st_elem(t), p, want, d + 1); if (r) return { ...r, n: `[${X.st_lo(t, 0)}]` + (r.n && r.n[0] !== '[' ? '.' : '') + r.n }; } return null;
+}
+function online() {
+  if (!E) return; $('[data-a=live]').setAttribute('aria-pressed', liveOn); const head = $('.pi .ph b'), o = U[ui], base = T.impl + (o?.kind === 'PROPERTY' ? ki ? ': Set' : ': Get' : ''); head.textContent = base; if (!liveOn || !obj || dirty || !o?.impl.length) { E[1].live(null); return; }
+  const nm = /^(METHOD|PROPERTY)$/.test(o.kind) ? o.owner : S.nameOf(o.decl), t = nm && o.kind !== 'FUNCTION' ? put(nm, p => X.st_type(p)) : 0, at = t ? instance(X.st_type(0), obj, t) : null; if (!at) { E[1].live(null); return; } if (at.n) head.textContent = `${base}, ${at.n}`;
+  const own = new Set(o.kind === 'FUNCTION_BLOCK' || o.kind === 'PROGRAM' ? [] : S.varsOf(o.decl).map(v => v.n.toLowerCase())), cache = new Map(), kids = q => cache.get(q) || (cache.set(q, new Map(fieldsOf(q).map(f => [f.n.toLowerCase(), f]))), cache.get(q));
+  /* place of a variable, worked out again each time because an index can change */
+  const find = path => {
+    let q = at.t, p = at.p; for (const w of path.match(/\[[^\]]*\]|[A-Za-z_]\w*|\.\d+/g)) {
+      const k = X.st_kind(q); if (w[0] === '[') { if (k !== K.ARRAY) return null; const D = X.st_dims(q), ix = w.slice(1, -1).split(','); if (ix.length !== D) return null; let n = 0; for (let i = 0; i < D; i++) { const v = index(ix[i]); if (v == null || v < X.st_lo(q, i) || v > X.st_hi(q, i)) return null; n = n * (X.st_hi(q, i) - X.st_lo(q, i) + 1) + v - X.st_lo(q, i); } const e = X.st_elem(q); p += n * X.st_size(e); q = e; }
+      else if (w[0] === '.') { return k === K.INT ? { bit: +w.slice(1), q, p } : null; } else { if (k !== K.FB && k !== K.STRUCT) return null; const f = kids(q).get(w.toLowerCase()); if (!f || f.s === 3) return null; q = f.t; p += f.off; }
+    } return X.st_kind(q) <= K.ENUM ? { q, p } : null;
+  };
+  const index = s => { const m = s.trim().match(/^(-?\d+|[A-Za-z_][\w.]*)\s*(?:([+-])\s*(\d+|[A-Za-z_][\w.]*))?$/); if (!m) return null; const one = x => { if (/^-?\d+$/.test(x)) return +x; if (own.has(x.toLowerCase())) return null; const f = find(x); return f && f.bit == null ? X.st_geti(f.q, f.p) : null; }; const a = one(m[1]); if (a == null || !m[2]) return a; const b = one(m[3]); return b == null ? null : m[2] === '+' ? a + b : a - b; };
+  E[1].live(path => { if (own.has(path.match(/^\w+/)[0].toLowerCase())) return null; const dyn = /\[/.test(path), f = find(path); if (!f && !dyn) return null; return () => { if (!obj) return ''; const g = dyn ? find(path) : f; if (!g) return '?'; if (g.bit != null) return Math.floor(X.st_geti(g.q, g.p) / 2 ** g.bit) % 2 ? 'TRUE' : 'FALSE'; const s = str(X.st_show(g.q, g.p)); return s.length > 26 ? s.slice(0, 25) + '...' : s; }; });
 }
 
 /* ---------- live values ---------- */
@@ -193,13 +232,13 @@ function makeRows() {
     e.innerHTML = `<th scope="row" ${pad}>${r.kids ? `<button class="tw" data-r="${r.i}" aria-expanded="${r.open}">${ic('M9 6l6 6-6 6')}${esc(r.n)}</button>` : esc(r.n)}<small>${esc(str(X.st_tname(r.t)))}</small></th><td>${val}</td><td>${r.k <= K.TIME || r.k === K.ENUM ? '<canvas width="240" height="44"></canvas>' : ''}</td>`;
     r.b = e.querySelector('.vv,.vs'); r.c = e.querySelector('canvas'); tb.append(e);
   }
-  vis(); refresh();
+  vis(); refresh(); online();
 }
 const seen = r => { for (let p = r.par; p; p = p.par) if (!p.open) return false; return true; };
 function vis() { rows.forEach(r => { r.el.hidden = !seen(r); }); }
 function sample() { for (const r of rows) if (r.c && !r.el.hidden) { r.h.push(X.st_geti(r.t, r.p)); if (r.h.length > SAMPLES) r.h.shift(); } }
 function refresh() {
-  showCycle(); const st = getComputedStyle(box), ink = st.getPropertyValue('--accent');
+  showCycle(); if (liveOn && E && (!on || performance.now() - shownAt > 90)) { shownAt = performance.now(); E[1].tick(); } const st = getComputedStyle(box), ink = st.getPropertyValue('--accent');
   for (const r of rows) {
     if (r.el.hidden || !r.b || r.edit) continue; const s = r.k === K.FB ? '' : str(X.st_show(r.t, r.p)); if (s !== r.last) { r.last = s; r.b.textContent = s; if (r.k === K.BOOL) { r.b.classList.toggle('t', s === 'TRUE'); r.b.setAttribute('aria-pressed', s === 'TRUE'); } }
     if (r.c) {
@@ -231,7 +270,7 @@ async function open(o) {
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
   box.hidden = false; document.body.classList.add('running'); if (!E) say(T.load);
   try { await S.load(); } catch { say(T.fail, 'err'); return; } if (cur !== o || box.hidden) return;
-  editors(); put_(save.get(o.key) ?? o.code); say(T.hint); if (o.auto) act('run'); else if (matchMedia('(pointer:fine)').matches) E[1].view.focus(); engine().catch(() => {});
+  $('.ck').hidden = !(o.ex && window.STCheck.has(o.ex)); $('.res').hidden = true; editors(); put_(save.get(o.key) ?? o.code); say(o.ex && !o.auto ? T.hintx : T.hint); online(); if (o.auto) act('run'); else if (matchMedia('(pointer:fine)').matches) E[1].view.focus(); engine().catch(() => {});
 }
 function close() { clearTimeout(check); pause(); box.hidden = true; document.body.classList.remove('running'); back?.isConnected && back.focus({ preventScroll: true }); }
 return { open, close, get: () => code(), panes: () => E, set: t => { put_(t); edited(); } };
