@@ -205,6 +205,8 @@ function starter(n, solution) {
   }
   return S.join(U).text;
 }
+/* the same for one program: without the given variables and without the implementation */
+function blank(solution, names) { const u = S.split(solution)[0]; u.decl = drop(u.decl, names.split(' ')); u.impl = ['']; return S.join([u]).text; }
 /* ---------- run one check ---------- */
 function check(n, code, solution, Y) {
   const c = C[n], r = new Rig(Y);
@@ -213,5 +215,5 @@ function check(n, code, solution, Y) {
     if (c.fb) r.make(c.fb); else if (Y.st_type(0)) r.make(); c.t(r); return { ok: true, n: r.n };
   } catch (e) { if (!(e instanceof Stop)) throw e; if (e.st) return { st: e.st, trace: r.trace }; if (e.miss) return { miss: e.miss }; return { want: e.want, got: e.got, trace: e.trace }; }
 }
-return { has: n => !!C[n], starter, check, ms, Rig };
+return { has: n => !!C[n], starter, blank, check, ms, Rig };
 })();

@@ -1,10 +1,13 @@
 # Structured Text (ST) for TwinCAT 3: From Basics to Advanced
 
-A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 35 chapters with examples, diagrams, 100 exercises with solutions and a final project.
+A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 36 chapters with examples, diagrams, 100 exercises with solutions and a final project.
 
 ## 📖 Read it as a digital book
 
-**[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks, 18 themes and 10 backgrounds. **Code examples and all 100 exercises can be run and changed right in the page.** The code editor is split like TwinCAT (declaration on top, implementation below) and has completion, automatic brackets and `END_IF`, live error checking and one-tap corrections. While a program runs, the values are shown inside the code, as in the TwinCAT online view. Every exercise can be **checked automatically**, and the book remembers which ones are done. It has its own layout for computers, tablets and phones, in English and Hinglish.
+**[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks, 18 themes and 10 backgrounds. **Code examples and all 100 exercises can be run and changed right in the page.** The code editor is split like TwinCAT (declaration on top, implementation below) and has completion, automatic brackets and `END_IF`, live error checking and one-tap corrections. While a program runs, the values are shown inside the code, as in the TwinCAT online view. Every exercise can be **checked automatically**, and the book remembers which ones are done. Four simulated machines (motor, water tank, traffic light, conveyor) can be [run with your own code](https://araham7.github.io/twincat3-structured-text-guide/#en/36-simulated-machines).
+
+![Simulated conveyor](docs/book/machines/conveyor.svg)
+ It has its own layout for computers, tablets and phones, in English and Hinglish.
 
 [![Cover of the digital book](docs/book/cover.png)](https://araham7.github.io/twincat3-structured-text-guide/)
 
@@ -82,6 +85,7 @@ The editor in the book is built with [CodeMirror](https://codemirror.net) (MIT L
 | 33 | [8-week learning plan](docs/english-docs/33-learning-plan.md) | [8-week learning plan](docs/hinglish-docs/33-learning-plan.md) |
 | 34 | [All keywords in one place](docs/english-docs/34-keywords.md) | [Saare keywords ek jagah](docs/hinglish-docs/34-keywords.md) |
 | 35 | [References](docs/english-docs/35-references.md) | [References](docs/hinglish-docs/35-references.md) |
+| 36 | [Simulated machines: run them with your code](docs/english-docs/36-simulated-machines.md) | [Nakli machines: apne code se chalao](docs/hinglish-docs/36-simulated-machines.md) |
 
 ## License
 

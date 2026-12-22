@@ -28,4 +28,4 @@ Beckhoff Infosys (official documentation):
 
 ---
 
-[← 34. All keywords in one place](34-keywords.md) | [All chapters](README.md)
+[← 34. All keywords in one place](34-keywords.md) | [All chapters](README.md) | [36. Simulated machines: run them with your code →](36-simulated-machines.md)

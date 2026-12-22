@@ -274,6 +274,14 @@ body.side.wide #mini{display:none}
 .res.yes{background:var(--okbg);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.res.yes>button:not(.ib){font-weight:600;background:var(--accent);color:var(--paper);border-radius:6px;min-height:40px;padding:0 16px}
 .res.no{border-left:5px solid var(--warnline)}.res p{margin:6px 0 2px}.res ol{margin:0;padding-left:1.5em}.res code{font-family:Plex,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
 .res dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:8px 0 0}.res dt{font-weight:600}.res dd{margin:0}
+/* simulated machine */
+.mfig{margin:0 0 .8em!important}.mfig img{display:block;width:100%;height:auto;border-radius:8px}
+.mach{border-bottom:1px solid var(--soft)}.mv svg{stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;fill:#000;display:block;width:100%;height:auto;max-height:46vh}.mach .mv{padding:10px 10px 4px}
+.mb{display:flex;flex-wrap:wrap;gap:8px;padding:6px 10px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mb button{flex:1 1 110px;min-height:54px;border-radius:9px;font:600 17px/1.15 Barlow,sans-serif;border:2px solid var(--soft);background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--soft);padding:4px 8px}
+.mb small{color:inherit!important;display:block;font:400 12.500px Plex,monospace;opacity:.9}.mb .grn{background:#1C7F48;border-color:#0F5A31;box-shadow:0 4px 0 #0F5A31;color:#fff}.mb .stp{background:#C23A27;border-color:#8A2416;box-shadow:0 4px 0 #8A2416;color:#fff}
+.mb .dn{transform:translateY(4px);box-shadow:none;filter:brightness(1.15)}.mb .tog[aria-pressed=true]{background:var(--signal);border-color:var(--signal);color:#1C1C1C;transform:translateY(3px);box-shadow:none}
+.mg{margin:0;padding:8px 14px 10px;font-size:16px;line-height:1.4}.mg b{display:block;font-weight:600}.mg span{display:block;color:var(--warnline);font-weight:600}.mg.won{background:var(--okbg)}
 /* values inside the code */
 .lv{display:inline-block;margin:0 .15em 0 .35em;padding:0 .4em;border-radius:3px;font-size:.84em;line-height:1.35;background:var(--desk2);color:var(--ink);white-space:pre;vertical-align:baseline;user-select:none}.lv.t{background:var(--signal);color:#1C1C1C}.lv.b{min-width:5ch;box-sizing:content-box;text-align:center}.lv:empty{display:none}
 #run .msg:not(.err):has(+.res:not([hidden])){display:none}

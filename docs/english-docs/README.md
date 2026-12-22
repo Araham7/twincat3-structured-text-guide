@@ -59,6 +59,7 @@ This guide is for people who **already know C** and now want to learn **Structur
 33. [8-week learning plan](33-learning-plan.md)
 34. [All keywords in one place](34-keywords.md)
 35. [References](35-references.md)
+36. [Simulated machines: run them with your code](36-simulated-machines.md)
 
 ---
 

@@ -28,4 +28,4 @@ Beckhoff Infosys (official documentation):
 
 ---
 
-[← 34. Saare keywords ek jagah](34-keywords.md) | [Saare chapters](README.md)
+[← 34. Saare keywords ek jagah](34-keywords.md) | [Saare chapters](README.md) | [36. Nakli machines: apne code se chalao →](36-simulated-machines.md)
