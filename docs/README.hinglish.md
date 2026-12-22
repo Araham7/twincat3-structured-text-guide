@@ -1,0 +1,2955 @@
+# Structured Text (ST) for TwinCAT 3: Basics se Advanced
+
+**🌐 Language:** [English](README.md) | **Hinglish**
+
+Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Text** seekhna hai. Har topic me pehle C se comparison hai, phir ST ka code, phir wo galti jo C programmers aksar karte hain.
+
+> **Kaise padhein:** Part 1 se 3 order me padho aur har code ko TwinCAT me type karke chalao (copy-paste mat karo). Part 4 aur 5 tab padho jab state machine khud se likhni aa jaye.
+
+---
+
+## Table of Contents
+
+**Part 1: Foundation**
+1. [Sabse bada mindset change: Scan Cycle](#1-sabse-bada-mindset-change-scan-cycle)
+2. [TwinCAT 3 setup aur pehla program](#2-twincat-3-setup-aur-pehla-program)
+3. [C vs ST cheat sheet](#3-c-vs-st-cheat-sheet)
+4. [Variables aur data types](#4-variables-aur-data-types)
+5. [Operators](#5-operators)
+6. [Type conversion](#6-type-conversion)
+
+**Part 2: Core Language**
+
+7. [IF aur CASE](#7-if-aur-case)
+8. [Loops](#8-loops)
+9. [Arrays](#9-arrays)
+10. [STRUCT, ENUM, UNION, ALIAS](#10-struct-enum-union-alias)
+11. [Strings](#11-strings)
+
+**Part 3: PLC Programming**
+
+12. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#12-program-function-function_block)
+13. [Variable scopes: VAR ke saare types](#13-variable-scopes-var-ke-saare-types)
+14. [Timers, counters, edge detection](#14-timers-counters-edge-detection)
+15. [I/O mapping](#15-io-mapping)
+16. [State machine: sabse important pattern](#16-state-machine-sabse-important-pattern)
+17. [Analog scaling, filter aur PID](#17-analog-scaling-filter-aur-pid)
+
+**Part 4: Advanced**
+
+18. [Pointers aur references](#18-pointers-aur-references)
+19. [Object-Oriented Programming](#19-object-oriented-programming)
+20. [FB_init, FB_exit aur Online Change](#20-fb_init-fb_exit-aur-online-change)
+21. [Memory alignment](#21-memory-alignment)
+22. [Persistent data](#22-persistent-data)
+23. [Multi-tasking](#23-multi-tasking)
+24. [Error handling](#24-error-handling)
+25. [Motion control basics](#25-motion-control-basics)
+
+**Part 5: Professional Banna**
+
+26. [Debugging](#26-debugging)
+27. [Naming aur coding style](#27-naming-aur-coding-style)
+28. [Top 15 galtiyan jo C programmers karte hain](#28-top-15-galtiyan-jo-c-programmers-karte-hain)
+29. [Practice exercises with solutions](#29-practice-exercises-with-solutions)
+30. [Final project: Conveyor Sorting Station](#30-final-project-conveyor-sorting-station)
+31. [8-week learning plan](#31-8-week-learning-plan)
+32. [References](#32-references)
+
+---
+
+# Part 1: Foundation
+
+## 1. Sabse bada mindset change: Scan Cycle
+
+C me `main()` ek baar chalta hai aur tum khud `while(1)` likhte ho. PLC me **runtime tumhare program ko baar-baar call karta hai**, fixed time par (jaise har 10 ms).
+
+```mermaid
+flowchart TD
+    A[Task start, har 10 ms] --> B[Inputs read karo]
+    B --> C[MAIN program upar se neeche tak ek baar chalao]
+    C --> D[Outputs write karo]
+    D --> E[Agle cycle ka wait]
+    E --> A
+```
+
+C me socho to TwinCAT andar se kuch aisa karta hai:
+
+```c
+while (1) {
+    read_inputs();
+    MAIN();              // sirf ye part tum likhte ho
+    write_outputs();
+    wait_for_next_tick();
+}
+```
+
+### Iske 4 seedhe matlab
+
+1. **`while(1)` kabhi mat likho.** Cycle khatam hi nahi hoga aur PLC atak jayega.
+2. **`delay()` ya `sleep()` nahi hota.** Time ke liye timer (`TON`) use karte hain, jise har cycle call karke poochte hain "time ho gaya kya?"
+3. **PROGRAM ke variables apni value yaad rakhte hain** agle cycle tak. C ke `static` variables jaise.
+4. **Input cycle ke beech me nahi badalta.** Cycle ke start me jo value padhi gayi, poore cycle me wahi rehti hai.
+
+### Example: LED blink
+
+Arduino/C style (PLC me **galat**):
+
+```c
+while (1) {
+    led = !led;
+    delay(500);
+}
+```
+
+ST style (**sahi**):
+
+```iecst
+PROGRAM MAIN
+VAR
+    fbTimer : TON;
+    bLed    : BOOL;
+END_VAR
+// ---------- Implementation ----------
+fbTimer(IN := NOT fbTimer.Q, PT := T#500MS);
+
+IF fbTimer.Q THEN
+    bLed := NOT bLed;
+END_IF
+```
+
+Yahan koi cheez ruk nahi rahi. Har 10 ms me program aata hai, timer check karta hai aur nikal jata hai. Agar ye concept samajh aa gaya, to aadha PLC programming aa gaya.
+
+> **Yaad rakho:** C me tum sochte ho "ye karo, phir ye karo". PLC me sochte ho "**abhi is waqt** kya hona chahiye?"
+
+---
+
+## 2. TwinCAT 3 setup aur pehla program
+
+### Zaroori shabd
+
+| Shabd | Matlab |
+|---|---|
+| **XAE** | Engineering side, jahan code likhte ho (Visual Studio shell) |
+| **XAR** | Runtime, jahan code real-time me chalta hai |
+| **POU** | Program Organization Unit: PROGRAM, FUNCTION ya FUNCTION_BLOCK |
+| **DUT** | Data Unit Type: STRUCT, ENUM, UNION, ALIAS |
+| **GVL** | Global Variable List |
+| **Task** | Jo POU ko fixed cycle time par call karta hai |
+
+### Project banane ke steps
+
+1. **File > New > Project > TwinCAT XAE Project**
+2. Solution Explorer me **PLC** par right click, **Add New Item > Standard PLC Project**
+3. **POUs > MAIN** kholo
+4. Code likho, phir **Build**
+5. **Activate Configuration** karo aur Run mode me restart karo. Trial license maange to generate kar lo.
+6. **PLC > Login**, phir **Start (F5)**
+
+### Editor me do windows hoti hain
+
+```mermaid
+flowchart TD
+    subgraph POU[Ek POU, jaise MAIN]
+        D[Upar: Declaration window<br/>PROGRAM MAIN, VAR, END_VAR]
+        I[Neeche: Implementation window<br/>Asli logic]
+    end
+    D --> I
+```
+
+Is guide ke code blocks me dono ek saath likhe hain. **`// ---------- Implementation ----------` line ke upar wala part declaration window me**, neeche wala implementation window me daalo.
+
+### Pehla program
+
+```iecst
+PROGRAM MAIN
+VAR
+    nCounter : UDINT;
+END_VAR
+// ---------- Implementation ----------
+nCounter := nCounter + 1;
+```
+
+Login karke dekho: `nCounter` lagatar badhega, kyunki program har cycle me chal raha hai. C me ye line ek hi baar chalti.
+
+---
+
+## 3. C vs ST cheat sheet
+
+| Kaam | C | Structured Text |
+|---|---|---|
+| Assignment | `a = 5;` | `a := 5;` |
+| Equal check | `a == b` | `a = b` |
+| Not equal | `a != b` | `a <> b` |
+| Logical AND / OR / NOT | `&&` `\|\|` `!` | `AND` `OR` `NOT` |
+| Short-circuit AND / OR | `&&` `\|\|` | `AND_THEN` `OR_ELSE` |
+| Bitwise AND / OR / XOR | `&` `\|` `^` | `AND` `OR` `XOR` |
+| Bitwise NOT | `~a` | `NOT a` |
+| Shift | `a << 2`, `a >> 2` | `SHL(a, 2)`, `SHR(a, 2)` |
+| Modulo | `a % b` | `a MOD b` |
+| Increment | `a++;` | `a := a + 1;` |
+| Compound | `a += 5;` | `a := a + 5;` |
+| Ternary | `c ? x : y` | `SEL(c, y, x)` (order ulta hai!) |
+| Power | `pow(a, b)` | `EXPT(a, b)` |
+| Block | `{ }` | `IF ... END_IF` etc. |
+| Single line comment | `// text` | `// text` |
+| Block comment | `/* text */` | `(* text *)` |
+| Hex | `0xFF` | `16#FF` |
+| Binary | `0b1010` | `2#1010` |
+| String | `"hello"` | `'hello'` |
+| Array | `int a[10];` | `a : ARRAY[0..9] OF INT;` |
+| Struct access | `s.x` | `s.x` |
+| Pointer declare | `int *p;` | `p : POINTER TO INT;` |
+| Address | `&x` | `ADR(x)` |
+| Dereference | `*p` | `p^` |
+| Pointer se member | `p->x` | `p^.x` |
+| sizeof | `sizeof(x)` | `SIZEOF(x)` |
+| NULL | `NULL` | `0` |
+| switch | `switch / case / break` | `CASE / END_CASE` (break nahi) |
+| do-while | `do {} while(c);` | `REPEAT ... UNTIL NOT c END_REPEAT` |
+| break / continue | `break;` `continue;` | `EXIT;` `CONTINUE;` |
+| return | `return x;` | `FunctionName := x; RETURN;` |
+| typedef | `typedef int T;` | `TYPE T : INT; END_TYPE` |
+| const | `const int N = 5;` | `VAR CONSTANT` me declare |
+
+### Teen baatein turant yaad kar lo
+
+- **ST case-insensitive hai.** `Motor`, `motor` aur `MOTOR` ek hi variable hain.
+- **Har statement ke end me `;`** lagta hai.
+- **`:=` assign, `=` compare.** `a = 5;` likhoge to assignment nahi hoga.
+
+---
+
+## 4. Variables aur data types
+
+C me `int x = 5;`, ST me **naam pehle, type baad me**:
+
+```iecst
+VAR
+    nCount    : INT := 5;       // int16_t nCount = 5;
+    fSpeed    : LREAL := 12.5;  // double fSpeed = 12.5;
+    bRunning  : BOOL;           // default FALSE
+END_VAR
+```
+
+Initial value na do to variable **0 / FALSE / empty string** se start hota hai. C ki tarah garbage nahi aata.
+
+### Integer types
+
+| ST type | C equivalent | Size | Range |
+|---|---|---|---|
+| `SINT` | `int8_t` | 8 bit | -128 to 127 |
+| `USINT` | `uint8_t` | 8 bit | 0 to 255 |
+| `INT` | `int16_t` | 16 bit | -32768 to 32767 |
+| `UINT` | `uint16_t` | 16 bit | 0 to 65535 |
+| `DINT` | `int32_t` | 32 bit | -2147483648 to 2147483647 |
+| `UDINT` | `uint32_t` | 32 bit | 0 to 4294967295 |
+| `LINT` | `int64_t` | 64 bit | -2^63 to 2^63 - 1 |
+| `ULINT` | `uint64_t` | 64 bit | 0 to 2^64 - 1 |
+
+> **Sabse common jhatka:** ST ka `INT` **16-bit** hai, 32-bit nahi. C ke `int` ki jagah `DINT` use karo.
+
+### Bit-string types
+
+| ST type | Size | Kab use karein |
+|---|---|---|
+| `BOOL` | 8 bit memory leta hai | TRUE / FALSE |
+| `BYTE` | 8 bit | Raw data, flags |
+| `WORD` | 16 bit | Status word, control word |
+| `DWORD` | 32 bit | Bit masks |
+| `LWORD` | 64 bit | Bit masks |
+
+Math karna ho to `UINT`, bits dekhne ho to `WORD`. Size same hai, niyat alag hai.
+
+### Floating point
+
+| ST type | C | Size |
+|---|---|---|
+| `REAL` | `float` | 32 bit |
+| `LREAL` | `double` | 64 bit |
+
+Motion control me `LREAL` hi use hota hai.
+
+### Time types
+
+```iecst
+VAR
+    tDelay   : TIME  := T#2S500MS;           // 32 bit, resolution 1 ms
+    tLong    : TIME  := T#1H30M;
+    tPrecise : LTIME := LTIME#1MS500US;      // 64 bit, resolution 1 ns
+    dToday   : DATE  := D#2026-12-22;
+    dtStamp  : DT    := DT#2026-12-22-09:30:00;
+END_VAR
+```
+
+`TIME` maximum lagbhag 49 din tak ja sakta hai (32-bit milliseconds).
+
+### Literals
+
+```iecst
+VAR
+    wHex   : WORD  := 16#A0FF;
+    wBin   : WORD  := 2#1010_0000_1111_0000;  // underscore readability ke liye
+    nBig   : DINT  := 1_000_000;
+    fSci   : LREAL := 1.5E-3;
+    nTyped : INT   := INT#100;                // type force karna
+END_VAR
+```
+
+### Constants
+
+```iecst
+VAR CONSTANT
+    cMaxSpeed  : LREAL := 1500.0;
+    cNumMotors : INT   := 4;
+END_VAR
+VAR
+    aSpeed : ARRAY[1..cNumMotors] OF LREAL;  // constant se array size
+END_VAR
+```
+
+---
+
+## 5. Operators
+
+### Arithmetic
+
+```iecst
+PROGRAM P_Arithmetic
+VAR
+    nA, nB, nR : INT;
+    fR         : LREAL;
+END_VAR
+// ---------- Implementation ----------
+nA := 7;
+nB := 2;
+
+nR := nA / nB;                          // 3, C jaisa integer division
+nR := nA MOD nB;                        // 1
+fR := INT_TO_LREAL(nA) / 2.0;           // 3.5
+fR := EXPT(2.0, 3.0);                   // 8.0
+fR := SQRT(16.0);                       // 4.0
+nR := ABS(-5);                          // 5
+fR := SIN(3.14159265 / 2.0);            // radians me, C jaisa
+```
+
+### Logical aur bitwise dono ke liye same operator
+
+`BOOL` par `AND` logical hai, `WORD` par bitwise:
+
+```iecst
+PROGRAM P_Bits
+VAR
+    bA, bB, bC : BOOL;
+    wStatus    : WORD := 16#1234;
+    wMasked    : WORD;
+    bBit3      : BOOL;
+END_VAR
+// ---------- Implementation ----------
+bC := bA AND NOT bB;                    // logical
+
+wMasked := wStatus AND 16#00FF;         // bitwise mask
+wMasked := SHL(wStatus, 4);             // wStatus << 4
+wMasked := SHR(wStatus, 4);             // wStatus >> 4
+wMasked := ROL(wStatus, 1);             // rotate left
+
+// ST ka bonus: direct bit access
+bBit3      := wStatus.3;                // (wStatus >> 3) & 1
+wStatus.5  := TRUE;                     // wStatus |= (1 << 5)
+wStatus.5  := FALSE;                    // wStatus &= ~(1 << 5)
+```
+
+`wStatus.3` wala bit access drive ke status word ke saath bahut kaam aata hai.
+
+### Short-circuit: C programmers ka hidden bug
+
+C me `&&` pehla part false hote hi ruk jata hai. **ST ka `AND` hamesha dono side evaluate karta hai.**
+
+```iecst
+// KHATARNAK: pData = 0 hone par bhi pData^ padha jayega, PLC crash
+IF (pData <> 0) AND (pData^ > 10) THEN
+    bOk := TRUE;
+END_IF
+
+// SAHI: C ke && jaisa
+IF (pData <> 0) AND_THEN (pData^ > 10) THEN
+    bOk := TRUE;
+END_IF
+```
+
+`OR` ke liye C jaisa version `OR_ELSE` hai.
+
+### Selection functions
+
+```iecst
+fOut := LIMIT(0.0, fIn, 100.0);         // clamp: LIMIT(min, value, max)
+fOut := MAX(fA, fB);
+fOut := MIN(fA, fB);
+fOut := SEL(bCond, fFalseVal, fTrueVal);  // dhyan: pehle FALSE wali value
+nOut := MUX(nIndex, 10, 20, 30);        // nIndex=0 -> 10, 1 -> 20, 2 -> 30
+```
+
+### Set / Reset assignment (TwinCAT extension)
+
+```iecst
+bAlarm S= bFault;     // bFault TRUE hua to bAlarm latch ho jayega
+bAlarm R= bReset;     // bReset TRUE hua to bAlarm clear
+```
+
+`S=` ka matlab `IF bFault THEN bAlarm := TRUE; END_IF`. `bFault` wapas FALSE ho jaye tab bhi `bAlarm` TRUE rahega.
+
+### Precedence (strong se weak)
+
+| Rank | Operator |
+|---|---|
+| 1 | `( )` |
+| 2 | Function call |
+| 3 | `EXPT` |
+| 4 | `-` (negation), `NOT` |
+| 5 | `*` `/` `MOD` |
+| 6 | `+` `-` |
+| 7 | `<` `>` `<=` `>=` |
+| 8 | `=` `<>` |
+| 9 | `AND`, `AND_THEN` |
+| 10 | `XOR`, `OR`, `OR_ELSE` |
+
+Rule simple rakho: **doubt ho to bracket lagao.**
+
+---
+
+## 6. Type conversion
+
+Chhote se bade type me automatic hota hai (`INT` se `DINT`). Bade se chhote me explicitly likho, warna compiler warning ya error dega.
+
+```iecst
+nInt  := DINT_TO_INT(nDint);     // full naam wala
+nInt  := TO_INT(nDint);          // chhota version, source type khud pata karta hai
+fReal := INT_TO_REAL(nInt);
+sText := INT_TO_STRING(nInt);
+nInt  := STRING_TO_INT('123');
+bFlag := INT_TO_BOOL(nInt);      // 0 -> FALSE, baaki sab TRUE
+nMs   := TIME_TO_UDINT(tDelay);  // milliseconds
+```
+
+### Round vs truncate: C se ALAG hai
+
+| Code | Result |
+|---|---|
+| C: `(int)2.7` | 2 (truncate) |
+| ST: `REAL_TO_INT(2.7)` | **3 (round)** |
+| ST: `TRUNC(2.7)` | 2 (truncate, result DINT) |
+
+C jaisa behaviour chahiye to `TRUNC` use karo.
+
+### Overflow
+
+```iecst
+nInt := 32767;
+nInt := nInt + 1;    // -32768, wrap around, koi error nahi aata
+```
+
+### Multiplication se pehle convert karo
+
+```iecst
+nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, target platform par depend nahi
+```
+
+---
+
+# Part 2: Core Language
+
+## 7. IF aur CASE
+
+### IF
+
+```iecst
+IF fTemp > 80.0 THEN
+    bAlarm := TRUE;
+ELSIF fTemp > 60.0 THEN       // dhyan: ELSIF, "ELSE IF" nahi
+    bWarning := TRUE;
+ELSE
+    bAlarm   := FALSE;
+    bWarning := FALSE;
+END_IF
+```
+
+Condition **BOOL hi honi chahiye**. C ka `if (count)` nahi chalega, `IF nCount <> 0 THEN` likho.
+
+### IF ko short karna
+
+```iecst
+// Lamba
+IF fTemp > 80.0 THEN
+    bAlarm := TRUE;
+ELSE
+    bAlarm := FALSE;
+END_IF
+
+// Same cheez ek line me
+bAlarm := fTemp > 80.0;
+```
+
+### CASE
+
+```iecst
+CASE nMode OF
+    0:
+        sText := 'Stop';
+
+    1, 2:                       // multiple values
+        sText := 'Manual';
+
+    10..20:                     // range, C me ye nahi hota
+        sText := 'Auto';
+
+ELSE                            // C ka default
+    sText := 'Unknown';
+END_CASE
+```
+
+- `break` ki zaroorat nahi, **fall-through hota hi nahi**.
+- `ELSE` hamesha likho, taaki unexpected value pakdi jaye.
+
+---
+
+## 8. Loops
+
+### FOR
+
+```iecst
+// C: for (int i = 0; i <= 9; i++)
+FOR i := 0 TO 9 DO              // 9 bhi include hai!
+    aData[i] := i * 2;
+END_FOR
+
+FOR i := 10 TO 0 BY -2 DO       // 10, 8, 6, 4, 2, 0
+    nSum := nSum + i;
+END_FOR
+```
+
+> **Infinite loop trap:** End value counter type ki maximum value ke barabar nahi honi chahiye. Agar `b : BYTE` hai to `FOR b := 0 TO 255` kabhi khatam nahi hoga, kyunki 255 + 1 wapas 0 ban jata hai. Bada type lo, jaise `INT`.
+
+### WHILE aur REPEAT
+
+```iecst
+WHILE nIndex < 100 AND NOT bFound DO
+    bFound := aData[nIndex] = nTarget;
+    nIndex := nIndex + 1;
+END_WHILE
+
+REPEAT
+    nTry := nTry + 1;
+UNTIL nTry >= 5                 // TRUE hone par RUKTA hai
+END_REPEAT
+```
+
+C ka `do-while` condition true rehne tak **chalta** hai, ST ka `REPEAT-UNTIL` condition true hone par **rukta** hai. Bilkul ulta.
+
+### EXIT aur CONTINUE
+
+```iecst
+FOR i := 0 TO 99 DO
+    IF aData[i] < 0 THEN
+        CONTINUE;               // is wale ko skip
+    END_IF
+    IF aData[i] = nTarget THEN
+        nFoundAt := i;
+        EXIT;                   // C ka break
+    END_IF
+END_FOR
+```
+
+### PLC me loop ka golden rule
+
+**Loop poora ek hi cycle ke andar chalta hai.** Isliye loop kabhi kisi input ya timer ka wait nahi kar sakta:
+
+```iecst
+// GALAT: bSensor cycle ke beech me update hi nahi hota, PLC hang
+WHILE NOT bSensor DO
+    ;
+END_WHILE
+
+// SAHI: har cycle check karo
+IF bSensor THEN
+    eState := E_State.Next;
+END_IF
+```
+
+Loop sirf data process karne ke liye hai (array, buffer, search), wait karne ke liye nahi.
+
+---
+
+## 9. Arrays
+
+```iecst
+VAR
+    aTemp   : ARRAY[0..9] OF REAL;                 // float aTemp[10];
+    aMotor  : ARRAY[1..4] OF BOOL;                 // index 1 se start, allowed hai
+    aMatrix : ARRAY[0..2, 0..2] OF LREAL;          // double aMatrix[3][3];
+    aInit   : ARRAY[0..4] OF INT := [1, 2, 3, 4, 5];
+    aSame   : ARRAY[0..9] OF INT := [10(7)];       // das baar 7
+END_VAR
+```
+
+```iecst
+aTemp[0]      := 25.5;
+aMatrix[1, 2] := 3.0;          // C: aMatrix[1][2]
+aCopy         := aTemp;        // poora array copy, C me memcpy lagta
+```
+
+### Bounds checking
+
+`aTemp[15]` likhoge to compiler pakad lega, lekin `aTemp[nIndex]` me `nIndex` 15 ho gaya to **runtime default me check nahi karta** aur doosri memory kharab ho jati hai, bilkul C jaisa. Do upay:
+
+```iecst
+// 1. Khud check karo
+IF nIndex >= 0 AND nIndex <= 9 THEN
+    aTemp[nIndex] := fValue;
+END_IF
+```
+
+2. PLC project par right click, **Add > POU for implicit checks > CheckBounds**. Ab har array access automatically check hoga. Development me ise zaroor on rakho.
+
+### Variable length array
+
+Ek function jo kisi bhi size ke array par chale:
+
+```iecst
+FUNCTION F_Average : LREAL
+VAR_IN_OUT
+    aData : ARRAY[*] OF LREAL;
+END_VAR
+VAR
+    i    : DINT;
+    fSum : LREAL;
+END_VAR
+// ---------- Implementation ----------
+FOR i := LOWER_BOUND(aData, 1) TO UPPER_BOUND(aData, 1) DO
+    fSum := fSum + aData[i];
+END_FOR
+
+F_Average := fSum / DINT_TO_LREAL(UPPER_BOUND(aData, 1) - LOWER_BOUND(aData, 1) + 1);
+```
+
+---
+
+## 10. STRUCT, ENUM, UNION, ALIAS
+
+Ye sab **DUT** hain: DUTs folder par right click, **Add > DUT**.
+
+### STRUCT
+
+```iecst
+TYPE ST_Motor :
+STRUCT
+    sName       : STRING(20) := 'Motor';
+    bEnable     : BOOL;
+    fSetSpeed   : LREAL;
+    fActSpeed   : LREAL;
+    nErrorCode  : UDINT;
+END_STRUCT
+END_TYPE
+```
+
+```iecst
+PROGRAM P_StructDemo
+VAR
+    stMotor1 : ST_Motor := (sName := 'Pump', fSetSpeed := 1200.0);
+    aMotors  : ARRAY[1..4] OF ST_Motor;
+END_VAR
+// ---------- Implementation ----------
+stMotor1.bEnable     := TRUE;
+aMotors[2].fSetSpeed := 800.0;
+aMotors[3]           := stMotor1;       // poora struct copy
+```
+
+Struct ko extend bhi kar sakte ho:
+
+```iecst
+TYPE ST_ServoMotor EXTENDS ST_Motor :
+STRUCT
+    fActPosition : LREAL;               // ST_Motor ke saare members bhi milenge
+END_STRUCT
+END_TYPE
+```
+
+### ENUM
+
+```iecst
+{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_MotorState :
+(
+    Idle     := 0,
+    Starting := 10,
+    Running  := 20,
+    Stopping := 30,
+    Error    := 99
+) UINT;
+END_TYPE
+```
+
+- `qualified_only`: hamesha `E_MotorState.Idle` likhna padega, naam clash nahi hoga.
+- `strict`: enum me koi bhi random number nahi daal sakte.
+- `UINT`: base type.
+- Values me gap (0, 10, 20) rakho, beech me naye states add karna easy hoga.
+
+### UNION
+
+C jaisa hi: same memory, alag nazar se. Communication data todne me kaam aata hai.
+
+```iecst
+TYPE U_RealBytes :
+UNION
+    fValue : REAL;
+    aBytes : ARRAY[0..3] OF BYTE;
+END_UNION
+END_TYPE
+```
+
+```iecst
+uData.fValue := 12.5;
+byFirst      := uData.aBytes[0];        // float ka pehla byte
+```
+
+### ALIAS
+
+```iecst
+TYPE T_Position : LREAL; END_TYPE       // typedef double T_Position;
+```
+
+---
+
+## 11. Strings
+
+```iecst
+VAR
+    sDefault : STRING;                  // 80 characters
+    sLong    : STRING(255);
+    sName    : STRING(20) := 'Durgapur';
+    wsText   : WSTRING := "Unicode";    // WSTRING me double quotes
+END_VAR
+```
+
+C ki tarah end me null byte hota hai, isliye `SIZEOF(STRING(20))` = 21.
+
+```iecst
+sResult := CONCAT('Hello ', 'World');       // sirf 2 arguments
+sResult := CONCAT(CONCAT('A', 'B'), 'C');   // 3 jodne ho to nested
+nLen    := LEN(sResult);
+nPos    := FIND(sResult, 'B');              // 1 se start, 0 = nahi mila
+sPart   := LEFT(sResult, 2);
+sPart   := RIGHT(sResult, 2);
+sPart   := MID(sResult, 3, 2);              // 3 characters, position 2 se
+bSame   := sName = 'Durgapur';              // strcmp ki zaroorat nahi
+```
+
+Ye standard string functions **255 characters tak** ke liye hain.
+
+### Escape characters
+
+| ST | C |
+|---|---|
+| `$N` | `\n` |
+| `$R` | `\r` |
+| `$T` | `\t` |
+| `$'` | `\'` |
+| `$$` | `$` character |
+
+### printf jaisa formatting
+
+`Tc2_Utilities` library add karo (References > Add library):
+
+```iecst
+PROGRAM P_Format
+VAR
+    fbFormat : FB_FormatString;
+    fTemp    : REAL := 25.456;
+    nId      : INT := 3;
+    sOut     : T_MaxString;
+END_VAR
+// ---------- Implementation ----------
+fbFormat(
+    sFormat := 'Sensor %d: %.2f C',
+    arg1    := F_INT(nId),
+    arg2    := F_REAL(fTemp),
+    sOut    => sOut);
+// sOut = 'Sensor 3: 25.46 C'
+```
+
+---
+
+# Part 3: PLC Programming
+
+## 12. PROGRAM, FUNCTION, FUNCTION_BLOCK
+
+```mermaid
+flowchart TD
+    T[Task, 10 ms] --> P[PROGRAM MAIN]
+    P --> F[FUNCTION<br/>memory nahi, return value deta hai]
+    P --> FB1[FB instance 1<br/>apni memory]
+    P --> FB2[FB instance 2<br/>apni alag memory]
+```
+
+| | FUNCTION | FUNCTION_BLOCK | PROGRAM |
+|---|---|---|---|
+| Kitni copies | Instance nahi | Jitne chaho | Ek hi |
+| Variables yaad rehte hain? | **Nahi** | **Haan** | **Haan** |
+| Return value | Haan | Nahi (outputs hote hain) | Nahi |
+| C me kaisa | Normal function | Struct + function | `main` with static variables |
+| Example | Scaling, math | Motor, timer, valve | MAIN |
+
+### FUNCTION
+
+```iecst
+FUNCTION F_Scale : LREAL
+VAR_INPUT
+    fIn     : LREAL;
+    fInMin  : LREAL;
+    fInMax  : LREAL;
+    fOutMin : LREAL;
+    fOutMax : LREAL;
+END_VAR
+// ---------- Implementation ----------
+IF fInMax = fInMin THEN
+    F_Scale := fOutMin;             // divide by zero se bachao
+    RETURN;
+END_IF
+
+F_Scale := (fIn - fInMin) * (fOutMax - fOutMin) / (fInMax - fInMin) + fOutMin;
+```
+
+Return value **function ke naam me assign** hoti hai. `RETURN` sirf bahar nikalta hai, value nahi leta.
+
+```iecst
+fPressure := F_Scale(
+    fIn     := 16384.0,
+    fInMin  := 0.0,
+    fInMax  := 32767.0,
+    fOutMin := 0.0,
+    fOutMax := 10.0);
+```
+
+Naam ke saath parameters dena (`fIn := ...`) best practice hai, order galat hone ka dar khatam.
+
+### FUNCTION_BLOCK
+
+C me tum aisa karte the:
+
+```c
+typedef struct { bool run; uint32_t hours; } Motor;
+void Motor_Update(Motor *m, bool start, bool stop) { ... }
+```
+
+FB me data aur code ek saath hota hai:
+
+```iecst
+FUNCTION_BLOCK FB_Motor
+VAR_INPUT
+    bStart    : BOOL;
+    bStopNC   : BOOL;               // NC button: TRUE = daba nahi hai
+    bOverload : BOOL;
+    bReset    : BOOL;
+END_VAR
+VAR_OUTPUT
+    bRun        : BOOL;
+    bError      : BOOL;
+    nStartCount : UDINT;
+END_VAR
+VAR
+    fbStartEdge : R_TRIG;
+    fbResetEdge : R_TRIG;
+END_VAR
+// ---------- Implementation ----------
+fbStartEdge(CLK := bStart);
+fbResetEdge(CLK := bReset);
+
+// Fault latch
+IF bOverload THEN
+    bError := TRUE;
+ELSIF fbResetEdge.Q THEN
+    bError := FALSE;
+END_IF
+
+// Start
+IF fbStartEdge.Q AND bStopNC AND NOT bError AND NOT bRun THEN
+    bRun        := TRUE;
+    nStartCount := nStartCount + 1;
+END_IF
+
+// Stop hamesha last me, taaki stop ki priority sabse upar ho
+IF NOT bStopNC OR bError THEN
+    bRun := FALSE;
+END_IF
+```
+
+Use karna:
+
+```iecst
+PROGRAM P_Motors
+VAR
+    fbPump     : FB_Motor;          // instance 1
+    fbFan      : FB_Motor;          // instance 2, alag memory
+    bPumpStart : BOOL;
+    bPumpStop  : BOOL := TRUE;
+    bPumpOut   : BOOL;
+END_VAR
+// ---------- Implementation ----------
+fbPump(bStart := bPumpStart, bStopNC := bPumpStop, bRun => bPumpOut);
+fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
+```
+
+- `:=` input dene ke liye, `=>` output lene ke liye.
+- Output ko baad me `fbPump.bRun` se bhi padh sakte ho.
+- **FB ko har cycle call karna zaroori hai.** `IF` ke andar daaloge to condition false hote hi andar ke timers aur edges update hona band.
+
+---
+
+## 13. Variable scopes: VAR ke saare types
+
+| Keyword | Kahan | Matlab |
+|---|---|---|
+| `VAR` | Sab jagah | Local. PROGRAM/FB me yaad rehta hai, FUNCTION/METHOD me har call par reset |
+| `VAR_INPUT` | Function, FB, method | Andar aane wali value (copy) |
+| `VAR_OUTPUT` | Function, FB, method | Bahar jane wali value |
+| `VAR_IN_OUT` | Function, FB, method | Reference se pass, C ke pointer parameter jaisa |
+| `VAR_TEMP` | PROGRAM, FB | Har cycle fresh start |
+| `VAR_STAT` | FB, function, method | C ka `static`, saare instances me shared |
+| `VAR_INST` | Method | Method ka variable jo FB instance me yaad rehta hai |
+| `VAR_GLOBAL` | GVL | Global |
+| `VAR CONSTANT` | Sab jagah | Read-only |
+| `VAR PERSISTENT` | PROGRAM, FB, GVL | Restart ke baad bhi value bachti hai |
+
+### VAR_IN_OUT kab?
+
+Jab bada array/struct pass karna ho (copy se bachna) ya function ko original value change karni ho:
+
+```iecst
+FUNCTION F_Swap : BOOL
+VAR_IN_OUT
+    nA : INT;                       // C: int *a
+    nB : INT;                       // C: int *b
+END_VAR
+VAR
+    nTemp : INT;
+END_VAR
+// ---------- Implementation ----------
+nTemp  := nA;
+nA     := nB;
+nB     := nTemp;
+F_Swap := TRUE;
+```
+
+`VAR_IN_OUT` me variable dena zaroori hai, constant ya expression nahi chalega.
+
+### GVL
+
+```iecst
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    bEmergencyOk : BOOL;
+    nTotalParts  : UDINT;
+END_VAR
+```
+
+Use: `GVL.bEmergencyOk`. Globals kam rakho, FB ke inputs/outputs se data pass karna better hai.
+
+---
+
+## 14. Timers, counters, edge detection
+
+Ye sab `Tc2_Standard` library me hain, jo standard PLC project me pehle se hoti hai.
+
+### Timers
+
+| FB | Kaam |
+|---|---|
+| `TON` | On-delay: IN TRUE rehne ke PT time baad Q TRUE |
+| `TOF` | Off-delay: IN FALSE hone ke PT time baad Q FALSE |
+| `TP` | Pulse: IN ke rising edge par PT time tak Q TRUE |
+
+```iecst
+PROGRAM P_Timers
+VAR
+    fbOnDelay  : TON;
+    fbOffDelay : TOF;
+    fbPulse    : TP;
+    bButton    : BOOL;
+    bHeater    : BOOL;
+    bFan       : BOOL;
+    bBuzzer    : BOOL;
+    tElapsed   : TIME;
+END_VAR
+// ---------- Implementation ----------
+fbOnDelay(IN := bButton, PT := T#3S);       // 3 s dabaye rakho
+bHeater  := fbOnDelay.Q;
+tElapsed := fbOnDelay.ET;                   // kitna time ho gaya
+
+fbOffDelay(IN := bHeater, PT := T#30S);     // heater band hone ke 30 s baad fan band
+bFan := fbOffDelay.Q;
+
+fbPulse(IN := bButton, PT := T#200MS);      // 200 ms beep
+bBuzzer := fbPulse.Q;
+```
+
+`TON` me `IN` FALSE hote hi timer reset ho jata hai.
+
+### Edge detection
+
+Button 200 ms daba raha aur cycle 10 ms hai, to code 20 baar chalega. Ek hi baar chalana ho to edge chahiye:
+
+```iecst
+PROGRAM P_Edges
+VAR
+    fbRise : R_TRIG;
+    fbFall : F_TRIG;
+    bInput : BOOL;
+    nCount : UDINT;
+    nDone  : UDINT;
+END_VAR
+// ---------- Implementation ----------
+fbRise(CLK := bInput);
+IF fbRise.Q THEN                    // FALSE -> TRUE, sirf ek cycle ke liye
+    nCount := nCount + 1;
+END_IF
+
+fbFall(CLK := bInput);
+IF fbFall.Q THEN                    // TRUE -> FALSE
+    nDone := nDone + 1;
+END_IF
+```
+
+Andar se `R_TRIG` bas itna hai: `Q := CLK AND NOT bOld; bOld := CLK;`
+
+### Counters
+
+```iecst
+PROGRAM P_Counters
+VAR
+    fbCount   : CTU;
+    bSensor   : BOOL;
+    bReset    : BOOL;
+    bBoxFull  : BOOL;
+    nParts    : WORD;
+END_VAR
+// ---------- Implementation ----------
+fbCount(CU := bSensor, RESET := bReset, PV := 12);
+bBoxFull := fbCount.Q;              // CV >= PV hone par TRUE
+nParts   := fbCount.CV;
+```
+
+`CTU` ke andar edge detection pehle se hai. `CTD` neeche ginta hai aur `CTUD` dono taraf.
+
+---
+
+## 15. I/O mapping
+
+```iecst
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    // Inputs
+    bStartButton AT %I* : BOOL;
+    bStopButton  AT %I* : BOOL;
+    nPressureRaw AT %I* : INT;
+
+    // Outputs
+    bMotorRelay  AT %Q* : BOOL;
+    nValveRaw    AT %Q* : INT;
+END_VAR
+```
+
+- `%I*` input hai, `%Q*` output. `*` ka matlab address TwinCAT khud dega.
+- **Build** karo, phir PLC instance ke andar variables dikhenge.
+- Variable par double click, **Linked to...**, terminal ka channel select karo.
+- Phir **Activate Configuration**.
+
+```mermaid
+flowchart TD
+    A[Physical sensor] --> B[EtherCAT input terminal]
+    B --> C[Process image, input]
+    C --> D[PLC variable AT %I*]
+    D --> E[Tumhara ST code]
+    E --> F[PLC variable AT %Q*]
+    F --> G[Process image, output]
+    G --> H[EtherCAT output terminal]
+    H --> I[Relay ya valve]
+```
+
+**Tip:** Ek output ko poore project me **ek hi jagah** likho. Do jagah likhoge to jo baad me chalega wahi jeetega, aur bug dhundhna mushkil hoga.
+
+> **Safety:** Emergency stop sirf normal PLC code se kabhi mat banao. Uske liye hardwired safety relay ya TwinSAFE jaisa certified safety system chahiye. ST code sirf uska status padh sakta hai.
+
+---
+
+## 16. State machine: sabse important pattern
+
+Real machines ka zyadatar code state machine hota hai. C me jo kaam `delay()` ke saath line-by-line hota, wo yahan `CASE` se hota hai.
+
+### Example: Traffic light
+
+```mermaid
+flowchart TD
+    I[Init] --> R[Red, 5 s]
+    R --> G[Green, 5 s]
+    G --> Y[Yellow, 2 s]
+    Y --> R
+```
+
+```iecst
+{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_Light :
+(
+    Init   := 0,
+    Red    := 10,
+    Green  := 20,
+    Yellow := 30
+) UINT;
+END_TYPE
+```
+
+```iecst
+PROGRAM P_TrafficLight
+VAR
+    eState    : E_Light := E_Light.Init;
+    eStateOld : E_Light := E_Light.Init;
+    bEntry    : BOOL;               // state ka pehla cycle
+    fbStep    : TON;
+    tStep     : TIME;
+    bRed      : BOOL;
+    bGreen    : BOOL;
+    bYellow   : BOOL;
+END_VAR
+// ---------- Implementation ----------
+// 1. State change detect karo aur timer restart karo
+bEntry    := eState <> eStateOld;
+eStateOld := eState;
+fbStep(IN := NOT bEntry, PT := tStep);
+
+// 2. Transitions
+CASE eState OF
+    E_Light.Init:
+        eState := E_Light.Red;
+
+    E_Light.Red:
+        tStep := T#5S;
+        IF fbStep.Q AND NOT bEntry THEN
+            eState := E_Light.Green;
+        END_IF
+
+    E_Light.Green:
+        tStep := T#5S;
+        IF fbStep.Q AND NOT bEntry THEN
+            eState := E_Light.Yellow;
+        END_IF
+
+    E_Light.Yellow:
+        tStep := T#2S;
+        IF fbStep.Q AND NOT bEntry THEN
+            eState := E_Light.Red;
+        END_IF
+ELSE
+    eState := E_Light.Init;
+END_CASE
+
+// 3. Outputs state se nikalo
+bRed    := eState = E_Light.Red;
+bGreen  := eState = E_Light.Green;
+bYellow := eState = E_Light.Yellow;
+```
+
+### Ye pattern achha kyun hai
+
+- **Ek hi timer** saare states ke liye. State badalte hi `bEntry` ek cycle TRUE hota hai, `IN` FALSE jata hai aur timer reset ho jata hai.
+- **Outputs ek jagah.** `bRed` sirf ek line me likha hai, to galti dhundhna easy.
+- **`bEntry`** se state ka "sirf ek baar" wala kaam kar sakte ho: `IF bEntry THEN nCycles := nCycles + 1; END_IF`
+
+### State machine checklist
+
+- [ ] Har state me **timeout** hai? Sensor kharab ho gaya to machine hamesha ke liye atak na jaye.
+- [ ] `Error` state hai, aur usse nikalne ka reset hai?
+- [ ] `ELSE` branch hai?
+- [ ] Enum use kiya hai, ya `CASE 10:` jaise magic numbers hain?
+
+---
+
+## 17. Analog scaling, filter aur PID
+
+### Raw value se engineering value
+
+Beckhoff ke 16-bit standard analog terminals me aam taur par `0..32767` ka matlab poora range hota hai (jaise 0 se 10 V). Apne terminal ki documentation me confirm zaroor karo.
+
+```iecst
+fPressure := F_Scale(
+    fIn     := INT_TO_LREAL(GVL_IO.nPressureRaw),
+    fInMin  := 0.0,  fInMax  := 32767.0,
+    fOutMin := 0.0,  fOutMax := 10.0);      // bar
+```
+
+### Low-pass filter (first order)
+
+```iecst
+FUNCTION_BLOCK FB_LowPass
+VAR_INPUT
+    fIn        : LREAL;
+    fTau       : LREAL := 0.1;      // time constant, seconds
+    fCycleTime : LREAL := 0.01;     // task cycle, seconds
+END_VAR
+VAR_OUTPUT
+    fOut : LREAL;
+END_VAR
+VAR
+    bInit : BOOL;
+END_VAR
+// ---------- Implementation ----------
+IF NOT bInit THEN
+    fOut  := fIn;                   // startup par jump na aaye
+    bInit := TRUE;
+ELSIF fTau + fCycleTime > 0.0 THEN
+    fOut := fOut + (fCycleTime / (fTau + fCycleTime)) * (fIn - fOut);
+END_IF
+```
+
+### PID with anti-windup
+
+```iecst
+FUNCTION_BLOCK FB_SimplePid
+VAR_INPUT
+    bEnable    : BOOL;
+    fSetpoint  : LREAL;
+    fActual    : LREAL;
+    fKp        : LREAL := 1.0;
+    fKi        : LREAL := 0.0;      // 1/s
+    fKd        : LREAL := 0.0;      // s
+    fOutMin    : LREAL := 0.0;
+    fOutMax    : LREAL := 100.0;
+    fCycleTime : LREAL := 0.01;     // s
+END_VAR
+VAR_OUTPUT
+    fOut : LREAL;
+END_VAR
+VAR
+    fError     : LREAL;
+    fIntegral  : LREAL;
+    fDeriv     : LREAL;
+    fActualOld : LREAL;
+END_VAR
+// ---------- Implementation ----------
+IF NOT bEnable OR fCycleTime <= 0.0 THEN
+    fOut       := LIMIT(fOutMin, 0.0, fOutMax);
+    fIntegral  := 0.0;
+    fActualOld := fActual;
+    RETURN;
+END_IF
+
+fError := fSetpoint - fActual;
+
+// Integral ko output limits me clamp karo (anti-windup)
+fIntegral := LIMIT(fOutMin, fIntegral + fKi * fError * fCycleTime, fOutMax);
+
+// Derivative actual value par, taaki setpoint badalne par kick na aaye
+fDeriv     := -(fActual - fActualOld) / fCycleTime;
+fActualOld := fActual;
+
+fOut := LIMIT(fOutMin, fKp * fError + fIntegral + fKd * fDeriv, fOutMax);
+```
+
+Ye seekhne ke liye hai. Production me Beckhoff ki `Tc2_ControllerToolbox` library ke tested blocks dekho.
+
+### Cycle time code se lena
+
+```iecst
+PROGRAM P_CycleTime
+VAR
+    nTask      : DINT;
+    fCycleTime : LREAL;             // seconds
+    bFirst     : BOOL;
+END_VAR
+// ---------- Implementation ----------
+nTask      := GETCURTASKINDEXEX();
+fCycleTime := UDINT_TO_LREAL(TwinCAT_SystemInfoVarList._TaskInfo[nTask].CycleTime) * 1.0E-7;
+bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
+```
+
+`CycleTime` 100 ns units me hota hai, isliye `1.0E-7` se multiply kiya.
+
+---
+
+# Part 4: Advanced
+
+## 18. Pointers aur references
+
+### Pointer: C jaisa
+
+```iecst
+PROGRAM P_Pointers
+VAR
+    nValue : INT := 10;
+    pValue : POINTER TO INT;
+    aData  : ARRAY[0..4] OF INT := [10, 20, 30, 40, 50];
+    pData  : POINTER TO INT;
+    nThird : INT;
+END_VAR
+// ---------- Implementation ----------
+pValue := ADR(nValue);              // p = &value;
+IF pValue <> 0 THEN
+    pValue^ := 99;                  // *p = 99;
+END_IF
+
+pData  := ADR(aData[0]);
+nThird := pData[2];                 // 30, C jaisa index access
+```
+
+### Pointer arithmetic C se ALAG hai
+
+C me `p + 1` agle **element** par jata hai. ST me `p + 1` agle **byte** par:
+
+```iecst
+pData := pData + SIZEOF(INT);       // agla element
+```
+
+### REFERENCE: pointer ka safe bhai
+
+```iecst
+PROGRAM P_References
+VAR
+    stMotor  : ST_Motor;
+    refMotor : REFERENCE TO ST_Motor;
+END_VAR
+// ---------- Implementation ----------
+refMotor REF= stMotor;              // C++: ST_Motor &ref = stMotor;
+
+IF __ISVALIDREF(refMotor) THEN
+    refMotor.fSetSpeed := 500.0;    // ^ lagane ki zaroorat nahi
+END_IF
+```
+
+| | POINTER | REFERENCE | VAR_IN_OUT |
+|---|---|---|---|
+| Access | `p^.x` | `ref.x` | `x` |
+| Null ho sakta hai | Haan | Haan | Nahi, call par dena hi padta hai |
+| Arithmetic | Haan | Nahi | Nahi |
+| Pehli choice | Low-level kaam | FB ke andar link rakhna | **Default yahi use karo** |
+
+> **Online Change trap:** Online Change ke baad variables memory me **move** ho sakte hain aur purana pointer galat jagah point karega. Isliye pointer/reference ko **har cycle use se pehle dobara assign karo**.
+
+### Memory functions (Tc2_System)
+
+```iecst
+MEMCPY(destAddr := ADR(aDest), srcAddr := ADR(aSrc), n := SIZEOF(aDest));
+MEMSET(destAddr := ADR(aDest), fillByte := 0, n := SIZEOF(aDest));
+```
+
+### Dynamic memory
+
+```iecst
+pBuffer := __NEW(INT, 100);         // malloc
+IF pBuffer <> 0 THEN
+    pBuffer[0] := 5;
+    __DELETE(pBuffer);              // free, pointer 0 ho jata hai
+END_IF
+```
+
+PLC me iski zaroorat bahut kam padti hai. Fixed size arrays use karo. `__NEW` ko har cycle call karoge to memory khatam ho jayegi.
+
+---
+
+## 19. Object-Oriented Programming
+
+FUNCTION_BLOCK hi TwinCAT ki **class** hai. C++ dekha ho to mapping ye hai:
+
+| C++ | TwinCAT ST |
+|---|---|
+| `class` | `FUNCTION_BLOCK` |
+| Object | FB instance |
+| Member function | `METHOD` |
+| Getter / setter | `PROPERTY` |
+| Constructor | `FB_init` |
+| Destructor | `FB_exit` |
+| `this->` | `THIS^` |
+| Inheritance `: public Base` | `EXTENDS FB_Base` |
+| Base class call | `SUPER^` |
+| Pure virtual class | `INTERFACE` |
+| Interface implement | `IMPLEMENTS I_Name` |
+| Abstract | `ABSTRACT` |
+
+### Class aur object: C++ ke saath side-by-side
+
+C++:
+
+```cpp
+class Counter {
+private:
+    unsigned int value = 0;
+public:
+    void Increment(unsigned int step) { value += step; }
+    unsigned int GetValue() const     { return value; }
+};
+
+Counter parts;              // object
+parts.Increment(1);
+```
+
+ST me class ka har hissa project tree me **alag object** hota hai:
+
+```mermaid
+flowchart TD
+    A[FB_Counter<br/>class aur uske variables] --> B[METHOD Increment]
+    A --> C[PROPERTY Value]
+    C --> D[Get]
+```
+
+```iecst
+FUNCTION_BLOCK FB_Counter
+VAR
+    _nValue : UDINT;                // private data
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Increment
+VAR_INPUT
+    nStep : UDINT;
+END_VAR
+// ---------- Implementation ----------
+_nValue := _nValue + nStep;
+```
+
+Property `Value : UDINT` ke `Get` me:
+
+```iecst
+Value := _nValue;
+```
+
+Use:
+
+```iecst
+PROGRAM P_CounterDemo
+VAR
+    fbParts : FB_Counter;           // object 1
+    fbScrap : FB_Counter;           // object 2, alag data
+    fbEdge  : R_TRIG;
+    bSensor : BOOL;
+    nTotal  : UDINT;
+END_VAR
+// ---------- Implementation ----------
+fbEdge(CLK := bSensor);
+IF fbEdge.Q THEN
+    fbParts.Increment(nStep := 1);
+END_IF
+nTotal := fbParts.Value;
+```
+
+**C++ se ek bada fark:** ST ke FB ki apni **body** bhi hoti hai, jo `fbParts();` likhne par chalti hai. Method call karne se body **nahi** chalti, aur body call karne se methods nahi chalte.
+
+### Method
+
+FB par right click, **Add > Method**.
+
+```iecst
+FUNCTION_BLOCK FB_Valve
+VAR
+    _bOpen      : BOOL;
+    _nOpenCount : UDINT;
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Open : BOOL
+VAR_INPUT
+    bInterlockOk : BOOL;
+END_VAR
+// ---------- Implementation ----------
+IF NOT bInterlockOk THEN
+    Open := FALSE;
+    RETURN;
+END_IF
+
+IF NOT _bOpen THEN
+    _nOpenCount := _nOpenCount + 1;
+END_IF
+_bOpen := TRUE;
+Open   := TRUE;
+```
+
+```iecst
+bSuccess := fbValve.Open(bInterlockOk := TRUE);
+```
+
+> Method ke `VAR` har call par reset hote hain. Isliye method ke andar `TON` declare karoge to timer kabhi chalega nahi. Timer ko FB ke `VAR` me rakho.
+
+### Property
+
+FB par right click, **Add > Property**. `Get` aur `Set` do alag parts bante hain. Naam `OpenCount`, type `UDINT`, aur `Get` ke andar:
+
+```iecst
+OpenCount := _nOpenCount;
+```
+
+`Set` part delete kar do to property read-only ho jati hai. Use: `nTotal := fbValve.OpenCount;`
+
+**`Set` ka asli fayda validation hai.** Property `Speed : LREAL` ke `Set` me:
+
+```iecst
+_fSetSpeed := LIMIT(0.0, Speed, 1500.0);    // galat value andar aa hi nahi sakti
+```
+
+`Get` me:
+
+```iecst
+Speed := _fSetSpeed;
+```
+
+Bahar se variable jaisa dikhta hai, par andar code chalta hai:
+
+```iecst
+fbFan.Speed := 9999.0;              // Set chala, 1500.0 store hua
+fActual     := fbFan.Speed;         // Get chala, 1500.0 mila
+```
+
+### Access modifiers
+
+| Modifier | Kaun call kar sakta hai | C++ me |
+|---|---|---|
+| `PUBLIC` | Sab (kuch na likho to yahi) | `public` |
+| `PRIVATE` | Sirf wahi FB | `private` |
+| `PROTECTED` | Wahi FB aur uske children | `protected` |
+| `INTERNAL` | Sirf same library/namespace | Seedha equivalent nahi |
+| `FINAL` | Access nahi, override karna band karta hai | `final` |
+
+Ye **methods aur properties** par lagte hain, ek-ek variable par nahi. Variables ke liye rule section se tay hota hai:
+
+- `VAR_INPUT` / `VAR_OUTPUT`: bahar ki duniya ke liye
+- `VAR`: andar ka data. Child FB ise use kar sakta hai, isliye ye C++ ke `protected` jaisa hai
+
+```iecst
+METHOD PRIVATE CheckLimits : BOOL
+VAR_INPUT
+    fValue : LREAL;
+END_VAR
+// ---------- Implementation ----------
+CheckLimits := (fValue >= 0.0) AND (fValue <= 1500.0);
+```
+
+**Encapsulation ka rule:** data ko `VAR` me chhupao, bahar sirf method aur property do. Tab `_bError` jaisi cheez koi bahar se galti se nahi badal sakta.
+
+### THIS^
+
+`THIS` apne hi instance ka pointer hai. Do jagah kaam aata hai.
+
+**1. Naam clash:** method ke parameter aur FB ke variable ka naam same ho:
+
+```iecst
+METHOD PUBLIC SetLimit
+VAR_INPUT
+    fLimit : LREAL;                 // FB me bhi fLimit naam ka variable hai
+END_VAR
+// ---------- Implementation ----------
+THIS^.fLimit := fLimit;             // C++: this->fLimit = fLimit;
+```
+
+**2. Khud ko kisi aur ko dena:**
+
+```iecst
+fbGroup.Add(ipItem := THIS^);       // C++: group.Add(*this);
+```
+
+Baaki jagah `THIS^` likhna optional hai: `Stop();` aur `THIS^.Stop();` same hain.
+
+### Interface: asli power yahan hai
+
+```mermaid
+flowchart TD
+    I[INTERFACE I_Actuator<br/>Start, Stop, IsRunning]
+    I --> A[FB_DolMotor<br/>direct online motor]
+    I --> B[FB_VfdMotor<br/>VFD drive motor]
+    I --> C[FB_SimMotor<br/>testing ke liye simulation]
+    M[MAIN sirf interface ko jaanta hai] --> I
+```
+
+Interface ek **vaada (contract)** hai: "jo bhi FB mujhe implement karega, uske paas ye methods honge". Interface me code nahi hota, sirf naam aur parameters.
+
+C++ me:
+
+```cpp
+class IActuator {
+public:
+    virtual bool Start() = 0;
+    virtual bool Stop()  = 0;
+};
+```
+
+ST me: **Add > Interface**, naam `I_Actuator`, phir uske andar ye add karo:
+
+| Type | Naam | Return type |
+|---|---|---|
+| Method | `Start` | `BOOL` |
+| Method | `Stop` | `BOOL` |
+| Method | `Reset` | `BOOL` |
+| Method | `Cyclic` | koi nahi |
+| Property (sirf Get) | `IsRunning` | `BOOL` |
+| Property (sirf Get) | `HasError` | `BOOL` |
+
+`FB_DolMotor` aur `FB_VfdMotor` ka poora code neeche mini project me hai. Pehle dekho ki interface se fayda kya milta hai:
+
+```iecst
+PROGRAM P_Interfaces
+VAR
+    fbDol      : FB_DolMotor;
+    fbVfd      : FB_VfdMotor;
+    aActuators : ARRAY[1..2] OF I_Actuator;
+    i          : INT;
+    bStopAll   : BOOL;
+END_VAR
+// ---------- Implementation ----------
+aActuators[1] := fbDol;
+aActuators[2] := fbVfd;
+
+IF bStopAll THEN
+    FOR i := 1 TO 2 DO
+        IF aActuators[i] <> 0 THEN      // null check zaroori
+            aActuators[i].Stop();       // sahi FB ka Stop chalega
+        END_IF
+    END_FOR
+END_IF
+```
+
+Fayda: VFD hata kar servo lagao to sirf ek naya FB likhna padega, baaki code ko pata bhi nahi chalega.
+
+### Inheritance
+
+```iecst
+FUNCTION_BLOCK ABSTRACT FB_DeviceBase
+VAR
+    _bError   : BOOL;
+    _nErrorId : UDINT;
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Reset : BOOL
+// ---------- Implementation ----------
+_bError   := FALSE;
+_nErrorId := 0;
+Reset     := TRUE;
+```
+
+```iecst
+FUNCTION_BLOCK FB_Pump EXTENDS FB_DeviceBase
+VAR
+    _fFlow : LREAL;
+END_VAR
+```
+
+Child me `Reset` override karna:
+
+```iecst
+METHOD PUBLIC Reset : BOOL
+// ---------- Implementation ----------
+_fFlow := 0.0;
+Reset  := SUPER^.Reset();           // parent wala bhi chalao
+```
+
+Child ki body me parent ki body automatically nahi chalti. Chahiye to `SUPER^();` likho.
+
+### Abstract vs Interface
+
+| | `INTERFACE` | `ABSTRACT` FB |
+|---|---|---|
+| Andar code | Nahi | Ho sakta hai |
+| Andar variables | Nahi | Haan |
+| Instance bana sakte ho | Nahi | Nahi |
+| Ek FB kitne le sakta hai | Kai (`IMPLEMENTS I_A, I_B`) | Sirf ek (`EXTENDS`) |
+| Kab | "Ye kya kar sakta hai" batana ho | Children me common code share karna ho |
+
+Abstract method me sirf declaration hota hai, code child likhta hai. `ABSTRACT` keyword ke liye TwinCAT 3.1 Build 4024 ya naya chahiye.
+
+---
+
+### OOP mini project: Multi-Motor System
+
+Ab upar ka sab ek saath. Ek machine me **pump** (direct relay motor) aur **fan** (VFD, speed control) hai. Dono ko ek hi group se start, stop aur reset karna hai, bina ye jaane ki kaun kis type ka hai.
+
+```mermaid
+flowchart TD
+    I[I_Actuator<br/>interface]
+    I --> B[FB_ActuatorBase<br/>abstract, common code]
+    B --> D[FB_DolMotor<br/>relay output]
+    B --> V[FB_VfdMotor<br/>speed + ramp]
+    G[FB_ActuatorGroup<br/>array of I_Actuator] --> I
+    M[P_MultiMotor] --> G
+```
+
+| Concept | Yahan kahan hai |
+|---|---|
+| Interface | `I_Actuator` |
+| Abstraction | `FB_ActuatorBase` ka abstract `Cyclic` |
+| Inheritance | `FB_DolMotor`, `FB_VfdMotor` |
+| Encapsulation | `_bError` sirf `SetError` aur `Reset` se badalta hai |
+| Polymorphism | Group ka loop |
+| Composition | Group ke andar actuators |
+
+#### Step 1: Interface
+
+`I_Actuator` wahi hai jo upar table me banaya.
+
+#### Step 2: Abstract base FB
+
+```iecst
+FUNCTION_BLOCK ABSTRACT FB_ActuatorBase IMPLEMENTS I_Actuator
+VAR
+    _bCmdRun  : BOOL;
+    _bError   : BOOL;
+    _nErrorId : UDINT;
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Start : BOOL
+// ---------- Implementation ----------
+IF _bError THEN
+    Start := FALSE;                 // error me start mana hai
+    RETURN;
+END_IF
+_bCmdRun := TRUE;
+Start    := TRUE;
+```
+
+```iecst
+METHOD PUBLIC Stop : BOOL
+// ---------- Implementation ----------
+_bCmdRun := FALSE;
+Stop     := TRUE;
+```
+
+```iecst
+METHOD PUBLIC Reset : BOOL
+// ---------- Implementation ----------
+_bError   := FALSE;
+_nErrorId := 0;
+Reset     := TRUE;
+```
+
+```iecst
+METHOD PROTECTED SetError
+VAR_INPUT
+    nErrorId : UDINT;
+END_VAR
+// ---------- Implementation ----------
+_bError   := TRUE;
+_nErrorId := nErrorId;
+_bCmdRun  := FALSE;                 // error aate hi run command hatao
+```
+
+```iecst
+METHOD PUBLIC ABSTRACT Cyclic
+```
+
+Property `IsRunning : BOOL` ka `Get`:
+
+```iecst
+IsRunning := _bCmdRun;
+```
+
+Property `HasError : BOOL` ka `Get`:
+
+```iecst
+HasError := _bError;
+```
+
+#### Step 3: DOL motor
+
+`Start`, `Stop`, `Reset` dobara nahi likhne pade, parent se mil gaye:
+
+```iecst
+FUNCTION_BLOCK FB_DolMotor EXTENDS FB_ActuatorBase
+VAR_INPUT
+    bOverload : BOOL;
+END_VAR
+VAR_OUTPUT
+    bRelay : BOOL;
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Cyclic
+// ---------- Implementation ----------
+IF bOverload THEN
+    SetError(nErrorId := 16#1001);
+END_IF
+bRelay := _bCmdRun;
+```
+
+#### Step 4: VFD motor
+
+```iecst
+FUNCTION_BLOCK FB_VfdMotor EXTENDS FB_ActuatorBase
+VAR_INPUT
+    bDriveFault   : BOOL;
+    fStepPerCycle : LREAL := 5.0;   // ramp, rpm per cycle
+END_VAR
+VAR_OUTPUT
+    bEnable   : BOOL;
+    nSpeedRaw : INT;                // drive ko jaane wali value
+END_VAR
+VAR
+    _fSetSpeed : LREAL;
+    _fRamp     : LREAL;
+END_VAR
+VAR CONSTANT
+    cMaxSpeed : LREAL := 1500.0;
+END_VAR
+```
+
+Property `Speed : LREAL`, `Set` me:
+
+```iecst
+_fSetSpeed := LIMIT(0.0, Speed, cMaxSpeed);
+```
+
+`Get` me:
+
+```iecst
+Speed := _fSetSpeed;
+```
+
+```iecst
+METHOD PUBLIC Cyclic
+VAR
+    fTarget : LREAL;                // har call par fresh, isliye yahan theek hai
+END_VAR
+// ---------- Implementation ----------
+IF bDriveFault THEN
+    SetError(nErrorId := 16#2001);
+END_IF
+
+fTarget := SEL(_bCmdRun, 0.0, _fSetSpeed);
+
+// Ramp up / ramp down
+IF _fRamp < fTarget THEN
+    _fRamp := MIN(_fRamp + fStepPerCycle, fTarget);
+ELSE
+    _fRamp := MAX(_fRamp - fStepPerCycle, fTarget);
+END_IF
+
+IF _bError THEN
+    _fRamp := 0.0;                  // fault me ramp nahi, seedha band
+END_IF
+
+bEnable   := _bCmdRun OR (_fRamp > 0.0);
+nSpeedRaw := LREAL_TO_INT(_fRamp / cMaxSpeed * 32767.0);  // scaling apne drive ke manual se
+```
+
+Dono motors ka `Cyclic` bilkul alag hai, par bahar se call ek jaisa. **Yahi polymorphism hai.**
+
+#### Step 5: Group
+
+```iecst
+FUNCTION_BLOCK FB_ActuatorGroup
+VAR CONSTANT
+    cMaxItems : INT := 10;
+END_VAR
+VAR
+    _aItems : ARRAY[1..cMaxItems] OF I_Actuator;
+    _nCount : INT;
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Add : BOOL
+VAR_INPUT
+    ipItem : I_Actuator;
+END_VAR
+// ---------- Implementation ----------
+IF ipItem = 0 OR _nCount >= cMaxItems THEN
+    Add := FALSE;
+    RETURN;
+END_IF
+_nCount          := _nCount + 1;
+_aItems[_nCount] := ipItem;
+Add              := TRUE;
+```
+
+```iecst
+METHOD PUBLIC StartAll
+VAR
+    i : INT;
+END_VAR
+// ---------- Implementation ----------
+FOR i := 1 TO _nCount DO
+    _aItems[i].Start();
+END_FOR
+```
+
+```iecst
+METHOD PUBLIC StopAll
+VAR
+    i : INT;
+END_VAR
+// ---------- Implementation ----------
+FOR i := 1 TO _nCount DO
+    _aItems[i].Stop();
+END_FOR
+```
+
+```iecst
+METHOD PUBLIC ResetAll
+VAR
+    i : INT;
+END_VAR
+// ---------- Implementation ----------
+FOR i := 1 TO _nCount DO
+    _aItems[i].Reset();
+END_FOR
+```
+
+```iecst
+METHOD PUBLIC Cyclic
+VAR
+    i : INT;
+END_VAR
+// ---------- Implementation ----------
+FOR i := 1 TO _nCount DO
+    _aItems[i].Cyclic();
+END_FOR
+```
+
+Property `AnyError : BOOL` ka `Get` (is `Get` ke `VAR` me `i : INT;` declare karo):
+
+```iecst
+AnyError := FALSE;
+FOR i := 1 TO _nCount DO
+    IF _aItems[i].HasError THEN
+        AnyError := TRUE;
+    END_IF
+END_FOR
+```
+
+#### Step 6: Program
+
+```iecst
+PROGRAM P_MultiMotor
+VAR
+    fbPump      : FB_DolMotor;
+    fbFan       : FB_VfdMotor;
+    fbGroup     : FB_ActuatorGroup;
+    bInitDone   : BOOL;
+
+    bStart      : BOOL;
+    bStop       : BOOL;
+    bReset      : BOOL;
+    bPumpTrip   : BOOL;
+    bAlarm      : BOOL;
+
+    fbStartEdge : R_TRIG;
+    fbResetEdge : R_TRIG;
+END_VAR
+// ---------- Implementation ----------
+// Ek hi baar register karo
+IF NOT bInitDone THEN
+    fbGroup.Add(ipItem := fbPump);
+    fbGroup.Add(ipItem := fbFan);
+    fbFan.Speed := 1200.0;
+    bInitDone   := TRUE;
+END_IF
+
+fbPump.bOverload := bPumpTrip;
+
+fbStartEdge(CLK := bStart);
+fbResetEdge(CLK := bReset);
+
+IF fbResetEdge.Q THEN
+    fbGroup.ResetAll();
+END_IF
+IF fbStartEdge.Q THEN
+    fbGroup.StartAll();
+END_IF
+
+bAlarm := fbGroup.AnyError;
+IF bStop OR bAlarm THEN
+    fbGroup.StopAll();              // stop aakhir me, priority sabse upar
+END_IF
+
+fbGroup.Cyclic();                   // har cycle zaroori
+```
+
+`P_MultiMotor` ko `MAIN` se call karo: `P_MultiMotor();`
+
+#### Kaise test karein
+
+| Step | Kya karo | Kya dikhna chahiye |
+|---|---|---|
+| 1 | `bStart` TRUE phir FALSE | `fbPump.bRelay` TRUE, `fbFan.nSpeedRaw` dheere-dheere badhe |
+| 2 | `bStop` TRUE phir FALSE | Relay OFF, fan ramp down |
+| 3 | Dobara start, phir `bPumpTrip` TRUE | Pump turant band, `bAlarm` TRUE, fan ramp down |
+| 4 | `bPumpTrip` TRUE rakh kar `bReset` | Alarm wapas aa jaye, fault abhi hai |
+| 5 | `bPumpTrip` FALSE, phir `bReset` TRUE | `bAlarm` FALSE |
+| 6 | `bStart` | Dono phir chalu |
+
+#### Khud karo
+
+1. `FB_SimMotor` banao jo sirf `_bCmdRun` follow kare aur koi output na de. Group me add karo. **Dekho ki `FB_ActuatorGroup` me ek line bhi nahi badalni padi.**
+2. `FB_VfdMotor` me `Stop` override karo jo `SUPER^.Stop()` call kare aur stops ginta rahe.
+3. `I_SpeedControl` naam ka doosra interface banao jisme `Speed` property ho, aur ise sirf `FB_VfdMotor` par lagao.
+
+### OOP ki common galtiyan
+
+| Galti | Kya hota hai |
+|---|---|
+| `Cyclic()` har cycle call nahi kiya | Outputs update nahi hote |
+| Interface variable khali hai aur method call kiya | PLC crash. Pehle `<> 0` check karo |
+| `Add` ko har cycle call kiya | List turant bhar jati hai |
+| Method ke `VAR` me timer ya counter rakha | Har call par reset |
+| Child me parent ka method override kiya, `SUPER^` bhool gaye | Parent ka kaam chhoot gaya |
+| Method call kiya aur socha body bhi chalegi | Body alag se call karni padti hai |
+
+### OOP kab use karein?
+
+- **Haan:** Same type ke bahut devices, reusable library, simulation vs real hardware.
+- **Nahi:** Chhoti machine jahan 3 motors hain. Simple FB kaafi hai.
+- 2 level se zyada inheritance mat banao. Interface aur composition (FB ke andar FB) zyada saaf rehta hai.
+
+---
+
+## 20. FB_init, FB_exit aur Online Change
+
+### Constructor
+
+FB par right click, **Add > Method**, dropdown se `FB_init` choose karo. Pehle do parameters fixed hain, uske baad apne add kar sakte ho:
+
+```iecst
+METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;            // TRUE = Online Change ki wajah se call hua
+    nAxisId      : UINT;            // tumhara apna parameter
+END_VAR
+// ---------- Implementation ----------
+_nAxisId := nAxisId;
+```
+
+```iecst
+VAR
+    fbAxisX : FB_Axis(nAxisId := 1);
+    fbAxisY : FB_Axis(nAxisId := 2);
+END_VAR
+```
+
+### Teeno special methods
+
+| Method | Kab chalta hai |
+|---|---|
+| `FB_init` | Instance bante waqt |
+| `FB_reinit` | Online Change me instance copy hone ke baad |
+| `FB_exit` | Instance hatne se pehle (`__DELETE` yahan karo) |
+
+Inhe khud se call mat karo, TwinCAT automatically karta hai.
+
+### Download vs Online Change
+
+| | Download | Online Change |
+|---|---|---|
+| PLC rukta hai? | Haan | Nahi |
+| Variables | Initial value par reset | Value bani rehti hai |
+| Pointers | Fresh | **Invalid ho sakte hain** |
+| Kab | Bada change, naya project | Chalti machine par chhota change |
+
+> Chalti machine par Online Change se pehle socho ki naya logic turant lagu hoga. Agar motion chal raha hai to pehle machine ko safe state me lao.
+
+---
+
+## 21. Memory alignment
+
+TwinCAT 3 me **8-byte alignment** hai, matlab C jaisi padding hoti hai:
+
+```iecst
+TYPE ST_Bad :
+STRUCT
+    nSmall1 : SINT;                 // 1 byte + 7 padding
+    fValue  : LREAL;                // 8 bytes
+    nSmall2 : SINT;                 // 1 byte + 7 padding
+END_STRUCT                          // total 24 bytes
+END_TYPE
+```
+
+```iecst
+TYPE ST_Good :
+STRUCT
+    fValue  : LREAL;                // 8 bytes
+    nSmall1 : SINT;                 // 1 byte
+    nSmall2 : SINT;                 // 1 byte + 6 padding
+END_STRUCT                          // total 16 bytes
+END_TYPE
+```
+
+**Rule:** bade types pehle, chhote baad me.
+
+Jab data bahar bhejna ho (TCP, serial, ADS se C/C++/Python), to dono side ka layout same hona chahiye:
+
+```iecst
+{attribute 'pack_mode' := '1'}      // C: #pragma pack(1)
+TYPE ST_Telegram :
+STRUCT
+    nHeader : BYTE;
+    nId     : UINT;
+    fValue  : REAL;
+END_STRUCT                          // exactly 7 bytes
+END_TYPE
+```
+
+---
+
+## 22. Persistent data
+
+Production count, calibration offset jaisi values restart ke baad bhi chahiye:
+
+```iecst
+{attribute 'qualified_only'}
+VAR_GLOBAL PERSISTENT
+    nTotalParts   : UDINT;
+    fSensorOffset : LREAL := 0.0;
+END_VAR
+```
+
+TwinCAT ye values **normal shutdown/stop ke waqt** `.bootdata` file me save karta hai.
+
+> **Trap:** Achanak bijli gayi to save nahi hoga aur purani value wapas aayegi. Do upay hain:
+> 1. UPS wale controller par Beckhoff ka UPS function block use karo. Exact block controller model par depend karta hai.
+> 2. Value badalne par `FB_WritePersistentData` (library `Tc2_Utilities`) se khud save karo.
+
+```iecst
+PROGRAM P_SavePersistent
+VAR
+    fbWrite : FB_WritePersistentData;
+    fbEdge  : R_TRIG;
+    bSave   : BOOL;
+END_VAR
+// ---------- Implementation ----------
+fbEdge(CLK := bSave);
+fbWrite(
+    NETID := '',                    // '' = local system
+    PORT  := 851,                   // pehla PLC runtime
+    START := fbEdge.Q);
+```
+
+Har cycle save mat karo, flash/SSD ki life kam hoti hai.
+
+---
+
+## 23. Multi-tasking
+
+Ek project me kai tasks ho sakte hain:
+
+| Task | Cycle | Kaam |
+|---|---|---|
+| Fast | 1 ms | Motion, force control |
+| Normal | 10 ms | Machine logic |
+| Slow | 100 ms | HMI, logging |
+
+TwinCAT me **chhota priority number = zyada priority**.
+
+### Race condition
+
+Agar do tasks same data chhute hain aur kam se kam ek likhta hai, to protection chahiye, jaise RTOS me mutex:
+
+```iecst
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    fbLock   : FB_IecCriticalSection;    // library Tc2_System
+    stShared : ST_Motor;
+END_VAR
+```
+
+```iecst
+IF GVL_Shared.fbLock.Enter() THEN
+    stLocal := GVL_Shared.stShared;      // jaldi se copy karo
+    GVL_Shared.fbLock.Leave();
+END_IF
+// lamba processing lock ke bahar stLocal par karo
+```
+
+- Lock ke andar kam se kam code rakho.
+- `Enter()` ke baad `Leave()` hamesha aaye, beech me `RETURN` mat karo.
+- Do locks ek saath mat lo, deadlock ho sakta hai.
+- Ek hi FB instance ko do tasks se call mat karo.
+
+---
+
+## 24. Error handling
+
+### PLC ko crash karne wali cheezein
+
+| Galti | Bachav |
+|---|---|
+| Zero se divide | Divide se pehle check |
+| Null pointer | `IF p <> 0 AND_THEN ...` |
+| Array out of bounds | `CheckBounds` + limit check |
+| Infinite loop | FOR use karo, WHILE me max count |
+
+Crash matlab PLC program ruk jana. Chalti machine par ye serious hai.
+
+### Standard error pattern
+
+Beckhoff ke FBs `bBusy`, `bError`, `nErrId` jaisa pattern follow karte hain. Apne FBs me bhi yahi rakho:
+
+```iecst
+FUNCTION_BLOCK FB_Cylinder
+VAR_INPUT
+    bExtend     : BOOL;
+    bSensorOut  : BOOL;
+    bReset      : BOOL;
+    tTimeout    : TIME := T#3S;
+END_VAR
+VAR_OUTPUT
+    bValve : BOOL;
+    bDone  : BOOL;
+    bBusy  : BOOL;
+    bError : BOOL;
+    nErrId : UDINT;
+END_VAR
+VAR
+    fbTimeout : TON;
+END_VAR
+VAR CONSTANT
+    cErrTimeout : UDINT := 16#8001;
+END_VAR
+// ---------- Implementation ----------
+bValve := bExtend AND NOT bError;
+bDone  := bValve AND bSensorOut;
+bBusy  := bValve AND NOT bSensorOut;
+
+fbTimeout(IN := bBusy, PT := tTimeout);
+IF fbTimeout.Q THEN
+    bError := TRUE;
+    nErrId := cErrTimeout;
+END_IF
+
+IF bReset AND NOT bExtend THEN
+    bError := FALSE;
+    nErrId := 0;
+END_IF
+```
+
+### Try-catch
+
+```iecst
+PROGRAM P_TryCatch
+VAR
+    exc     : __SYSTEM.ExceptionCode;
+    nA      : INT := 10;
+    nB      : INT := 0;
+    nResult : INT;
+    nErrors : UDINT;
+END_VAR
+// ---------- Implementation ----------
+__TRY
+    nResult := nA / nB;
+__CATCH(exc)
+    nErrors := nErrors + 1;
+    nResult := 0;
+__FINALLY
+    ;                               // hamesha chalega
+__ENDTRY
+```
+
+Version dhyan se: 32-bit runtime ke liye **Build 4024** se, 64-bit runtime ke liye **Build 4026** se available hai. Ise check likhne ka replacement mat banao, last safety net samjho.
+
+---
+
+## 25. Motion control basics
+
+Library `Tc2_MC2` add karo. Ye PLCopen standard par bani hai.
+
+> **Pehle simulation axis par chalao.** MOTION me NC Task banao, Axis add karo aur use kisi drive se link mat karo. Real motor par jane se pehle limits, E-stop aur safe area pakka karo.
+
+```mermaid
+flowchart TD
+    A[ST code, Tc2_MC2 blocks] --> B[AXIS_REF]
+    B --> C[NC axis<br/>trajectory calculate karta hai]
+    C --> D[EtherCAT]
+    D --> E[Servo drive]
+    E --> F[Motor + encoder]
+    F --> C
+```
+
+```iecst
+PROGRAM P_Motion
+VAR
+    Axis      : AXIS_REF;           // NC axis se link karo
+    fbPower   : MC_Power;
+    fbMove    : MC_MoveAbsolute;
+    fbReset   : MC_Reset;
+    bEnable   : BOOL;
+    bReset    : BOOL;
+    bCycle    : BOOL;
+    nStep     : UINT;
+    fTarget   : LREAL;
+END_VAR
+// ---------- Implementation ----------
+Axis.ReadStatus();                  // har cycle, sabse pehle
+
+fbPower(
+    Axis            := Axis,
+    Enable          := bEnable,
+    Enable_Positive := bEnable,
+    Enable_Negative := bEnable,
+    Override        := 100.0);
+
+fbReset(Axis := Axis, Execute := bReset);
+
+CASE nStep OF
+    0:  // start ka wait
+        IF bCycle AND fbPower.Status THEN
+            fTarget := 100.0;
+            nStep   := 10;
+        END_IF
+
+    10: // Execute TRUE karo: rising edge par move start hota hai
+        fbMove.Execute := TRUE;
+        nStep := 20;
+
+    20: // complete hone ka wait
+        IF fbMove.Done THEN
+            fbMove.Execute := FALSE;
+            fTarget := SEL(fTarget > 50.0, 100.0, 0.0);   // 100 aur 0 ke beech
+            nStep   := 30;
+        ELSIF fbMove.Error OR fbMove.CommandAborted THEN
+            fbMove.Execute := FALSE;
+            nStep := 99;
+        END_IF
+
+    30: // ek cycle Execute FALSE raha, ab agla move
+        IF bCycle THEN
+            nStep := 10;
+        ELSE
+            nStep := 0;
+        END_IF
+
+    99: // error
+        IF bReset THEN
+            nStep := 0;
+        END_IF
+ELSE
+    nStep := 0;
+END_CASE
+
+// FB call CASE ke BAHAR, har cycle
+fbMove(Axis := Axis, Position := fTarget, Velocity := 50.0);
+```
+
+### Execute wale FBs ka rule
+
+1. `Execute` ka **rising edge** command start karta hai.
+2. `Done`, `Error` ya `CommandAborted` aane tak FB ko call karte raho.
+3. Phir `Execute := FALSE` ke saath **kam se kam ek baar** call karo, tabhi agla command chalega.
+
+"Mera axis dobara move nahi kar raha" ho to sabse pehle step 3 check karo.
+
+---
+
+# Part 5: Professional Banna
+
+## 26. Debugging
+
+| Tool | Kab use karein |
+|---|---|
+| **Online view** (Login) | Live values dekhna |
+| **Watch window** | Chune hue variables ek jagah |
+| **Write values (Ctrl+F7)** | Value ek baar likhna |
+| **Force values (F7)** | Value pakad kar rakhna. **Real machine par bahut savdhani** |
+| **Breakpoint (F9)** | Line par rokna. **Chalti machine par kabhi nahi**, poora PLC program ruk jata hai |
+| **Scope View** | Signals ka graph, fast signals ke liye best |
+| **ADSLOGSTR** | printf jaisa message |
+| **Cross reference** | Variable kahan-kahan use hua |
+
+```iecst
+IF fbErrorEdge.Q THEN               // edge zaroori, warna har cycle message aayega
+    ADSLOGSTR(
+        msgCtrlMask := ADSLOG_MSGTYPE_ERROR,
+        msgFmtStr   := 'Motor fault: %s',
+        strArg      := sErrorText);
+END_IF
+```
+
+Automated unit testing ke liye open-source framework **TcUnit** dekho.
+
+---
+
+## 27. Naming aur coding style
+
+Is guide me yahi convention use hua hai:
+
+| Prefix | Matlab | Example |
+|---|---|---|
+| `b` | BOOL | `bRunning` |
+| `n` | Integer | `nCount` |
+| `f` | REAL / LREAL | `fSpeed` |
+| `s` | STRING | `sName` |
+| `t` | TIME | `tDelay` |
+| `a` | Array | `aData` |
+| `p` | Pointer | `pBuffer` |
+| `ref` | Reference | `refMotor` |
+| `fb` | FB instance | `fbPump` |
+| `st` | Struct instance | `stConfig` |
+| `e` | Enum instance | `eState` |
+| `c` | Constant | `cMaxSpeed` |
+| `_` | FB ka private variable | `_bOpen` |
+| `FB_` `F_` `ST_` `E_` `I_` `U_` | Types | `FB_Motor`, `F_Scale` |
+
+### Achhi aadatein
+
+- Ek FB, ek kaam.
+- Magic numbers nahi, constants ya enums.
+- Comment me **kyun** likho, **kya** to code bata raha hai.
+- Project ko **Git** me rakho. TwinCAT files (`.TcPOU`, `.TcDUT`, `.TcGVL`) XML text hain.
+- MAIN me logic nahi, sirf FB calls:
+
+```mermaid
+flowchart TD
+    M[MAIN] --> A[Inputs read aur scale]
+    A --> B[Safety status aur interlocks]
+    B --> C[State machine]
+    C --> D[Devices: motors, valves, axes]
+    D --> E[Outputs write]
+```
+
+---
+
+## 28. Top 15 galtiyan jo C programmers karte hain
+
+| # | Galti | Sahi |
+|---|---|---|
+| 1 | `while(1)` ya wait loop | State machine |
+| 2 | `a = 5;` se assign | `a := 5;` |
+| 3 | `INT` ko 32-bit samajhna | `DINT` |
+| 4 | `AND` ko `&&` samajhna | `AND_THEN` |
+| 5 | FB ko `IF` ke andar call karna | Har cycle call, input se control |
+| 6 | Button par edge detection nahi | `R_TRIG` |
+| 7 | `REAL_TO_INT` se truncate expect karna | `TRUNC` |
+| 8 | `SEL` me TRUE value pehle dena | `SEL(cond, falseVal, trueVal)` |
+| 9 | `p + 1` se agla element | `p + SIZEOF(type)` ya `p[1]` |
+| 10 | Method ke andar `TON` declare karna | FB ke `VAR` me |
+| 11 | Ek output do jagah likhna | Ek hi jagah |
+| 12 | `REPEAT UNTIL` ko do-while samajhna | Condition ulti hai |
+| 13 | `FOR i := 0 TO 10` ko 10 baar samajhna | 11 baar chalta hai |
+| 14 | `Execute` ko FALSE na karna | Done ke baad reset |
+| 15 | Pointer ko startup par ek hi baar assign karna | Har cycle assign |
+
+---
+
+## 29. Practice exercises with solutions
+
+Pehle khud try karo, phir solution kholo.
+
+### Exercise 1 (Easy): Toggle button
+
+Ek button dabao to light ON, dobara dabao to OFF.
+
+<details>
+<summary>Solution</summary>
+
+```iecst
+PROGRAM P_Ex1
+VAR
+    fbEdge  : R_TRIG;
+    bButton : BOOL;
+    bLight  : BOOL;
+END_VAR
+// ---------- Implementation ----------
+fbEdge(CLK := bButton);
+IF fbEdge.Q THEN
+    bLight := NOT bLight;
+END_IF
+```
+
+</details>
+
+### Exercise 2 (Easy): Array ka min, max, average
+
+10 LREAL values ka min, max aur average nikalo.
+
+<details>
+<summary>Solution</summary>
+
+```iecst
+PROGRAM P_Ex2
+VAR
+    aData : ARRAY[0..9] OF LREAL := [5.0, 2.0, 9.0, 1.0, 7.0, 3.0, 8.0, 4.0, 6.0, 10.0];
+    i     : INT;
+    fMin  : LREAL;
+    fMax  : LREAL;
+    fSum  : LREAL;
+    fAvg  : LREAL;
+END_VAR
+// ---------- Implementation ----------
+fMin := aData[0];
+fMax := aData[0];
+fSum := 0.0;                        // zaroori! warna har cycle badhta rahega
+
+FOR i := 0 TO 9 DO
+    fMin := MIN(fMin, aData[i]);
+    fMax := MAX(fMax, aData[i]);
+    fSum := fSum + aData[i];
+END_FOR
+
+fAvg := fSum / 10.0;                // 5.5
+```
+
+`fSum := 0.0` bhoolna sabse common galti hai, kyunki PROGRAM ke variables yaad rehte hain.
+
+</details>
+
+### Exercise 3 (Medium): Tank level control
+
+Level 20% se neeche jaye to pump ON, 80% se upar jaye to OFF. Beech me jo tha wahi rahe (hysteresis). Tank ko simulate bhi karo.
+
+<details>
+<summary>Solution</summary>
+
+```iecst
+PROGRAM P_Ex3
+VAR
+    fLevel : LREAL := 50.0;
+    bPump  : BOOL;
+END_VAR
+// ---------- Implementation ----------
+// Control
+IF fLevel < 20.0 THEN
+    bPump := TRUE;
+ELSIF fLevel > 80.0 THEN
+    bPump := FALSE;
+END_IF
+
+// Simulation: pump bharta hai, outlet khali karta hai
+IF bPump THEN
+    fLevel := fLevel + 0.10;
+END_IF
+fLevel := LIMIT(0.0, fLevel - 0.04, 100.0);
+```
+
+</details>
+
+### Exercise 4 (Medium): Moving average FB
+
+Aakhri 10 samples ka average deta rahe, aur har cycle poora loop na chalaye.
+
+<details>
+<summary>Solution</summary>
+
+```iecst
+FUNCTION_BLOCK FB_MovingAverage
+VAR_INPUT
+    fIn : LREAL;
+END_VAR
+VAR_OUTPUT
+    fOut : LREAL;
+END_VAR
+VAR CONSTANT
+    cSize : INT := 10;
+END_VAR
+VAR
+    aBuffer : ARRAY[0..cSize - 1] OF LREAL;
+    nIndex  : INT;
+    nFilled : INT;
+    fSum    : LREAL;
+END_VAR
+// ---------- Implementation ----------
+fSum            := fSum - aBuffer[nIndex] + fIn;    // purana hatao, naya jodo
+aBuffer[nIndex] := fIn;
+nIndex          := (nIndex + 1) MOD cSize;
+nFilled         := MIN(nFilled + 1, cSize);
+fOut            := fSum / INT_TO_LREAL(nFilled);
+```
+
+Ye ring buffer hai. Bahut lamba chalne par floating point error jama ho sakta hai, isliye production me kabhi-kabhi `fSum` dobara calculate karo.
+
+</details>
+
+### Exercise 5 (Medium): Star-delta starter
+
+Start par main + star contactor ON. 5 s baad star OFF, 100 ms ka gap, phir delta ON. Star aur delta kabhi ek saath ON nahi hone chahiye.
+
+<details>
+<summary>Solution</summary>
+
+```iecst
+FUNCTION_BLOCK FB_StarDelta
+VAR_INPUT
+    bStart  : BOOL;
+    bStopNC : BOOL;
+    tStar   : TIME := T#5S;
+    tGap    : TIME := T#100MS;
+END_VAR
+VAR_OUTPUT
+    bMain  : BOOL;
+    bStar  : BOOL;
+    bDelta : BOOL;
+END_VAR
+VAR
+    fbStart : R_TRIG;
+    fbTimer : TON;
+    nStep   : UINT;
+    nOld    : UINT;
+    bEntry  : BOOL;
+    tStep   : TIME;
+END_VAR
+// ---------- Implementation ----------
+fbStart(CLK := bStart);
+
+bEntry := nStep <> nOld;
+nOld   := nStep;
+fbTimer(IN := NOT bEntry, PT := tStep);
+
+CASE nStep OF
+    0:  // Off
+        IF fbStart.Q THEN
+            nStep := 10;
+        END_IF
+    10: // Star
+        tStep := tStar;
+        IF fbTimer.Q AND NOT bEntry THEN
+            nStep := 20;
+        END_IF
+    20: // Gap
+        tStep := tGap;
+        IF fbTimer.Q AND NOT bEntry THEN
+            nStep := 30;
+        END_IF
+    30: // Delta
+        ;
+ELSE
+    nStep := 0;
+END_CASE
+
+IF NOT bStopNC THEN
+    nStep := 0;                     // stop ki sabse zyada priority
+END_IF
+
+bMain  := nStep >= 10;
+bStar  := nStep = 10;
+bDelta := nStep = 30;
+```
+
+Real panel me star aur delta contactor ke beech **hardware interlock** bhi zaroori hai, sirf software par bharosa mat karo.
+
+</details>
+
+### Exercise 6 (Hard): FIFO queue FB
+
+`Push`, `Pop` methods aur `Count` property ke saath DINT ka queue banao.
+
+<details>
+<summary>Solution</summary>
+
+```iecst
+FUNCTION_BLOCK FB_Fifo
+VAR CONSTANT
+    cSize : INT := 16;
+END_VAR
+VAR
+    _aData  : ARRAY[0..cSize - 1] OF DINT;
+    _nHead  : INT;                  // yahan se Pop
+    _nCount : INT;
+END_VAR
+```
+
+```iecst
+METHOD PUBLIC Push : BOOL
+VAR_INPUT
+    nValue : DINT;
+END_VAR
+// ---------- Implementation ----------
+IF _nCount >= cSize THEN
+    Push := FALSE;                  // full
+    RETURN;
+END_IF
+_aData[(_nHead + _nCount) MOD cSize] := nValue;
+_nCount := _nCount + 1;
+Push    := TRUE;
+```
+
+```iecst
+METHOD PUBLIC Pop : BOOL
+VAR_OUTPUT
+    nValue : DINT;
+END_VAR
+// ---------- Implementation ----------
+IF _nCount = 0 THEN
+    Pop := FALSE;                   // empty
+    RETURN;
+END_IF
+nValue  := _aData[_nHead];
+_nHead  := (_nHead + 1) MOD cSize;
+_nCount := _nCount - 1;
+Pop     := TRUE;
+```
+
+Property `Count : INT` ke `Get` me:
+
+```iecst
+Count := _nCount;
+```
+
+Use:
+
+```iecst
+bOk := fbFifo.Push(nValue := 42);
+bOk := fbFifo.Pop(nValue => nReceived);
+```
+
+</details>
+
+---
+
+## 30. Final project: Conveyor Sorting Station
+
+Ab tak ka sab ek project me. Bina hardware ke chal jayega, inputs ko online view se write karke test karo.
+
+### Kaam
+
+Conveyor par parts aate hain. Sensor height napta hai. Lamba part pusher se reject hota hai, chhota aage jata hai. Dono ki ginti hoti hai.
+
+```mermaid
+flowchart TD
+    I[Idle] -->|Start| R[Running]
+    R -->|Part sensor ON| M[Measuring, 300 ms]
+    M -->|Height theek| G[Good count + 1]
+    M -->|Height zyada| P[Pushing]
+    G -->|Part sensor OFF| R
+    P -->|Pusher bahar pahuncha| B[Retracting]
+    B -->|Pusher wapas aaya| R
+    P -->|Timeout| E[Error]
+    B -->|Timeout| E
+    G -->|Timeout| E
+    E -->|Reset| I
+```
+
+### Step 1: Enum
+
+```iecst
+{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_Station :
+(
+    Idle       := 0,
+    Running    := 10,
+    Measuring  := 20,
+    Good       := 30,
+    Pushing    := 40,
+    Retracting := 50,
+    Error      := 99
+) UINT;
+END_TYPE
+```
+
+### Step 2: Station FB
+
+```iecst
+FUNCTION_BLOCK FB_SortingStation
+VAR_INPUT
+    bStart       : BOOL;
+    bStopNC      : BOOL;            // TRUE = theek
+    bReset       : BOOL;
+    bPartSensor  : BOOL;
+    bPusherOut   : BOOL;            // pusher bahar wala sensor
+    bPusherHome  : BOOL;            // pusher andar wala sensor
+    fHeight      : LREAL;           // mm
+    fMaxHeight   : LREAL := 50.0;   // mm
+    tTimeout     : TIME := T#3S;
+END_VAR
+VAR_OUTPUT
+    bConveyor : BOOL;
+    bPusher   : BOOL;
+    bError    : BOOL;
+    eState    : E_Station;
+    nGood     : UDINT;
+    nReject   : UDINT;
+END_VAR
+VAR
+    eStateOld   : E_Station;
+    bEntry      : BOOL;
+    fbStep      : TON;
+    tStep       : TIME;
+    bStepDone   : BOOL;
+    fbStartEdge : R_TRIG;
+    fbResetEdge : R_TRIG;
+END_VAR
+// ---------- Implementation ----------
+fbStartEdge(CLK := bStart);
+fbResetEdge(CLK := bReset);
+
+// Step timer
+bEntry    := eState <> eStateOld;
+eStateOld := eState;
+fbStep(IN := NOT bEntry, PT := tStep);
+bStepDone := fbStep.Q AND NOT bEntry;
+
+CASE eState OF
+    E_Station.Idle:
+        IF fbStartEdge.Q AND bStopNC THEN
+            eState := E_Station.Running;
+        END_IF
+
+    E_Station.Running:
+        IF bPartSensor THEN
+            eState := E_Station.Measuring;
+        END_IF
+
+    E_Station.Measuring:
+        tStep := T#300MS;           // part ke stable hone ka time
+        IF bStepDone THEN
+            IF fHeight > fMaxHeight THEN
+                eState := E_Station.Pushing;
+            ELSE
+                eState := E_Station.Good;
+            END_IF
+        END_IF
+
+    E_Station.Good:
+        tStep := tTimeout;
+        IF bEntry THEN
+            nGood := nGood + 1;
+        END_IF
+        IF NOT bPartSensor THEN
+            eState := E_Station.Running;
+        ELSIF bStepDone THEN
+            eState := E_Station.Error;      // part atak gaya
+        END_IF
+
+    E_Station.Pushing:
+        tStep := tTimeout;
+        IF bEntry THEN
+            nReject := nReject + 1;
+        END_IF
+        IF bPusherOut THEN
+            eState := E_Station.Retracting;
+        ELSIF bStepDone THEN
+            eState := E_Station.Error;
+        END_IF
+
+    E_Station.Retracting:
+        tStep := tTimeout;
+        IF bPusherHome THEN
+            eState := E_Station.Running;
+        ELSIF bStepDone THEN
+            eState := E_Station.Error;
+        END_IF
+
+    E_Station.Error:
+        IF fbResetEdge.Q THEN
+            eState := E_Station.Idle;
+        END_IF
+ELSE
+    eState := E_Station.Error;
+END_CASE
+
+// Stop har state se kaam kare, lekin Error ko na chhupaye
+IF NOT bStopNC AND eState <> E_Station.Error THEN
+    eState := E_Station.Idle;
+END_IF
+
+// Outputs ek hi jagah
+bConveyor := (eState = E_Station.Running) OR (eState = E_Station.Good);
+bPusher   := eState = E_Station.Pushing;
+bError    := eState = E_Station.Error;
+```
+
+### Step 3: MAIN
+
+```iecst
+PROGRAM MAIN
+VAR
+    fbStation   : FB_SortingStation;
+    bStart      : BOOL;
+    bStopNC     : BOOL := TRUE;
+    bReset      : BOOL;
+    bPartSensor : BOOL;
+    fHeight     : LREAL := 40.0;
+
+    // Pusher simulation
+    fbSimOut    : TON;
+    fbSimHome   : TON;
+END_VAR
+// ---------- Implementation ----------
+// Pusher 500 ms me bahar, 500 ms me andar
+fbSimOut(IN := fbStation.bPusher, PT := T#500MS);
+fbSimHome(IN := NOT fbStation.bPusher, PT := T#500MS);
+
+fbStation(
+    bStart      := bStart,
+    bStopNC     := bStopNC,
+    bReset      := bReset,
+    bPartSensor := bPartSensor,
+    bPusherOut  := fbSimOut.Q,
+    bPusherHome := fbSimHome.Q,
+    fHeight     := fHeight);
+```
+
+### Kaise test karein
+
+| Step | Kya karo | Kya dikhna chahiye |
+|---|---|---|
+| 1 | `bStart` TRUE phir FALSE | State `Running`, conveyor ON |
+| 2 | `bPartSensor` TRUE, height 40 | 300 ms baad `nGood` = 1 |
+| 3 | 3 s ke andar `bPartSensor` FALSE | Wapas `Running` |
+| 4 | `fHeight` 60, `bPartSensor` TRUE | Pusher chale, `nReject` = 1 |
+| 5 | Pusher wapas aane se pehle `bPartSensor` FALSE | `Running` |
+| 6 | Height 40 ka part, sensor TRUE hi chhod do | 3 s baad `Error` |
+| 7 | `bReset` TRUE | `Idle` |
+
+### Ab ise upgrade karo
+
+1. PLC Visualization me HMI banao: start/stop buttons, counts, state text.
+2. `nGood` aur `nReject` ko persistent banao.
+3. Pusher ko alag `FB_Cylinder` se chalao (Section 24 wala).
+4. `I_Pusher` interface banao, ek real aur ek simulation implementation ke saath.
+5. Conveyor ko `Tc2_MC2` ke simulation axis se chalao.
+
+---
+
+## 31. 8-week learning plan
+
+| Week | Sections | Is week ka target |
+|---|---|---|
+| 1 | 1 to 6 | Blink program, data types ke saath khelna |
+| 2 | 7 to 11 | Exercise 1 aur 2 |
+| 3 | 12 to 14 | Apna `FB_Motor` bina dekhe likhna |
+| 4 | 15, 16 | Traffic light, Exercise 5 |
+| 5 | 17 | Exercise 3 aur 4, PID ko simulated tank par |
+| 6 | 18, 19 | Exercise 6, OOP mini project (Multi-Motor System) |
+| 7 | 20 to 25 | Simulation axis ko 0 se 100 ke beech chalana |
+| 8 | 26 to 30 | Final project + HMI |
+
+Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
+
+### Khud ko check karo
+
+- [ ] Scan cycle kisi ko 1 minute me samjha sakta hun
+- [ ] FUNCTION aur FUNCTION_BLOCK ka fark pata hai
+- [ ] Bina `delay` ke time-based sequence likh sakta hun
+- [ ] `R_TRIG` kab lagana hai pata hai
+- [ ] Timeout aur error ke saath state machine likh sakta hun
+- [ ] `AND` aur `AND_THEN` ka fark pata hai
+- [ ] `Execute` / `Done` handshake samajh aata hai
+- [ ] Interface use karke device badal sakta hun
+
+---
+
+## 32. References
+
+Beckhoff Infosys (official documentation):
+
+- [Structured Text aur Extended Structured Text](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2526757515.html)
+- [ST expressions aur operator precedence](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528237963.html)
+- [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
+- [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
+- [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)
+- [Alignment](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/45035999813133451.html) aur [pack_mode](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529746059.html)
+- [Multi-task data access](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/36028801603421963.html)
+- [__TRY / __CATCH](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529187211.html)
+- [WritePersistentData](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35068555.html)
+- [NC motion via PLC](https://infosys.beckhoff.com/content/1033/tf50x0_tc3_nc_ptp/10541540363.html)
+
+---
+
+> **Note:** Ye unofficial guide hai, Beckhoff Automation se iska koi sambandh nahi hai. Examples ka syntax check hua hai, lekin TwinCAT me abhi poori tarah test nahi hue hain. Real machine par koi bhi code chalane se pehle simulation me test karo.
