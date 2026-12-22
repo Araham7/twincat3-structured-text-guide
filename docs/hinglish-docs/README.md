@@ -57,7 +57,8 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 31. [Practice exercises with solutions](31-practice-exercises.md)
 32. [Final project: Conveyor Sorting Station](32-final-project.md)
 33. [8-week learning plan](33-learning-plan.md)
-34. [References](34-references.md)
+34. [Saare keywords ek jagah](34-keywords.md)
+35. [References](35-references.md)
 
 ---
 

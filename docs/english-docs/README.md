@@ -57,7 +57,8 @@ This guide is for people who **already know C** and now want to learn **Structur
 31. [Practice exercises with solutions](31-practice-exercises.md)
 32. [Final project: Conveyor Sorting Station](32-final-project.md)
 33. [8-week learning plan](33-learning-plan.md)
-34. [References](34-references.md)
+34. [All keywords in one place](34-keywords.md)
+35. [References](35-references.md)
 
 ---
 

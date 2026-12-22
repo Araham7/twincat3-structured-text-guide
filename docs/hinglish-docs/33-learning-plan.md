@@ -28,4 +28,4 @@ Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 
 ---
 
-[← 32. Final project: Conveyor Sorting Station](32-final-project.md) | [Saare chapters](README.md) | [34. References →](34-references.md)
+[← 32. Final project: Conveyor Sorting Station](32-final-project.md) | [Saare chapters](README.md) | [34. Saare keywords ek jagah →](34-keywords.md)

@@ -1,6 +1,6 @@
 # Structured Text (ST) for TwinCAT 3: From Basics to Advanced
 
-A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 34 chapters with examples, diagrams, exercises and a final project.
+A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 35 chapters with examples, diagrams, exercises and a final project.
 
 ## 🌐 Choose your language
 
@@ -68,7 +68,8 @@ A free, step-by-step guide for people who **already know C** and want to learn *
 | 31 | [Practice exercises with solutions](docs/english-docs/31-practice-exercises.md) | [Practice exercises with solutions](docs/hinglish-docs/31-practice-exercises.md) |
 | 32 | [Final project: Conveyor Sorting Station](docs/english-docs/32-final-project.md) | [Final project: Conveyor Sorting Station](docs/hinglish-docs/32-final-project.md) |
 | 33 | [8-week learning plan](docs/english-docs/33-learning-plan.md) | [8-week learning plan](docs/hinglish-docs/33-learning-plan.md) |
-| 34 | [References](docs/english-docs/34-references.md) | [References](docs/hinglish-docs/34-references.md) |
+| 34 | [All keywords in one place](docs/english-docs/34-keywords.md) | [Saare keywords ek jagah](docs/hinglish-docs/34-keywords.md) |
+| 35 | [References](docs/english-docs/35-references.md) | [References](docs/hinglish-docs/35-references.md) |
 
 ## License
 

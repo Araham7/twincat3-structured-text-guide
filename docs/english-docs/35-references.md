@@ -1,11 +1,11 @@
-# 34. References
+# 35. References
 
-**🌐 Language:** [English](../english-docs/34-references.md) | **Hinglish** · Part 5: Professional Banna
+**🌐 Language:** **English** | [Hinglish](../hinglish-docs/35-references.md) · Part 5: Becoming a Professional
 
 Beckhoff Infosys (official documentation):
 
-- [Structured Text aur Extended Structured Text](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2526757515.html)
-- [ST expressions aur operator precedence](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528237963.html)
+- [Structured Text and Extended Structured Text](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2526757515.html)
+- [ST expressions and operator precedence](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528237963.html)
 - [ST comments](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528329355.html)
 - [Keyboard shortcuts](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/8116040203.html)
 - [Naming conventions](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/12073947403.html)
@@ -15,10 +15,12 @@ Beckhoff Infosys (official documentation):
 - [FB_LocalSystemTime](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35008651.html)
 - [Division and division by zero](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528875403.html)
 - [SHL](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528934539.html), [SEL](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528956043.html), [MUX](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528977547.html)
+- [Keywords](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529971595.html)
+- [Operators](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528853899.html)
 - [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
 - [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
 - [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)
-- [Alignment](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/45035999813133451.html) aur [pack_mode](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529746059.html)
+- [Alignment](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/45035999813133451.html) and [pack_mode](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529746059.html)
 - [Multi-task data access](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/36028801603421963.html)
 - [__TRY / __CATCH](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529187211.html)
 - [WritePersistentData](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35068555.html)
@@ -26,4 +28,4 @@ Beckhoff Infosys (official documentation):
 
 ---
 
-[← 33. 8-week learning plan](33-learning-plan.md) | [Saare chapters](README.md)
+[← 34. All keywords in one place](34-keywords.md) | [All chapters](README.md)

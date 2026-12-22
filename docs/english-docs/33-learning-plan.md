@@ -28,4 +28,4 @@ Writing code for 1 hour a day is better than reading for 7 hours once a week.
 
 ---
 
-[← 32. Final project: Conveyor Sorting Station](32-final-project.md) | [All chapters](README.md) | [34. References →](34-references.md)
+[← 32. Final project: Conveyor Sorting Station](32-final-project.md) | [All chapters](README.md) | [34. All keywords in one place →](34-keywords.md)
