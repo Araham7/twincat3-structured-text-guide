@@ -2952,4 +2952,13 @@ Beckhoff Infosys (official documentation):
 
 ---
 
+## License
+
+Copyright (c) 2026 Araham Abeddin
+
+- **Guide (text and diagrams):** [CC BY 4.0](../LICENSE). You may share and adapt it, as long as you give credit.
+- **Code examples:** [MIT](../LICENSE-CODE). You may use them in your own projects, including commercial ones.
+
+---
+
 > **Note:** This is an unofficial guide, not affiliated with Beckhoff Automation. The examples have been syntax-checked but not yet fully tested in TwinCAT. Test on a simulation before using any code on a real machine.
