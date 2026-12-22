@@ -1,0 +1,264 @@
+/* Structured Text intelligence for the code runner: splits code into objects with a declaration and an
+   implementation part (as in TwinCAT), completion, automatic corrections, formatting, hover help. MIT License. */
+window.STEdit = (() => {
+'use strict';
+/* ---------- what the editor knows ---------- */
+const KWI = 'IF THEN ELSIF ELSE END_IF CASE OF END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD AND_THEN OR_ELSE TRUE FALSE THIS SUPER'.split(' ');
+const KWD = 'PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY INTERFACE TYPE END_TYPE STRUCT END_STRUCT VAR VAR_INPUT VAR_OUTPUT VAR_IN_OUT VAR_TEMP VAR_GLOBAL END_VAR CONSTANT PERSISTENT ARRAY OF POINTER TO EXTENDS IMPLEMENTS ABSTRACT FINAL PUBLIC PRIVATE PROTECTED INTERNAL TRUE FALSE'.split(' ');
+const TYPES = 'BOOL BYTE WORD DWORD LWORD SINT INT DINT LINT USINT UINT UDINT ULINT REAL LREAL TIME STRING'.split(' ');
+const ALL = new Set([...KWI, ...KWD, ...TYPES]);
+/* name: [inputs, outputs, English, Hinglish] */
+const FBS = {
+  TON: ['IN:BOOL PT:TIME', 'Q:BOOL ET:TIME', 'Switch-on delay: Q becomes TRUE when IN was TRUE for the time PT', 'Der se ON: IN jab PT time tak TRUE rahe tab Q TRUE'],
+  TOF: ['IN:BOOL PT:TIME', 'Q:BOOL ET:TIME', 'Switch-off delay: Q stays TRUE for the time PT after IN', 'Der se OFF: IN band hone ke PT time baad Q FALSE'],
+  TP: ['IN:BOOL PT:TIME', 'Q:BOOL ET:TIME', 'Pulse of the length PT', 'PT time ka ek pulse'],
+  R_TRIG: ['CLK:BOOL', 'Q:BOOL', 'Q is TRUE for one cycle when CLK changes from FALSE to TRUE', 'CLK FALSE se TRUE ho to Q ek cycle ke liye TRUE'],
+  F_TRIG: ['CLK:BOOL', 'Q:BOOL', 'Q is TRUE for one cycle when CLK changes from TRUE to FALSE', 'CLK TRUE se FALSE ho to Q ek cycle ke liye TRUE'],
+  CTU: ['CU:BOOL RESET:BOOL PV:WORD', 'Q:BOOL CV:WORD', 'Counts up, Q is TRUE when CV reaches PV', 'Upar ginta hai, CV jab PV tak pahunche tab Q TRUE'],
+  CTD: ['CD:BOOL LOAD:BOOL PV:WORD', 'Q:BOOL CV:WORD', 'Counts down from PV, Q is TRUE at 0', 'PV se neeche ginta hai, 0 par Q TRUE'],
+  CTUD: ['CU:BOOL CD:BOOL RESET:BOOL LOAD:BOOL PV:WORD', 'QU:BOOL QD:BOOL CV:WORD', 'Counts up and down', 'Upar aur neeche dono ginta hai'],
+  SR: ['SET1:BOOL RESET:BOOL', 'Q1:BOOL', 'Memory, setting has priority', 'Memory, SET ki priority zyada'],
+  RS: ['SET:BOOL RESET1:BOOL', 'Q1:BOOL', 'Memory, resetting has priority', 'Memory, RESET ki priority zyada']
+};
+const FNS = {
+  ABS: ['value', 'Removes the minus sign', 'Minus sign hatata hai'], MIN: ['a, b', 'The smaller value', 'Chhoti value'], MAX: ['a, b', 'The larger value', 'Badi value'],
+  LIMIT: ['min, value, max', 'Keeps a value between min and max', 'Value ko min aur max ke beech rakhta hai'], SEL: ['bool, ifFALSE, ifTRUE', 'Picks one of two values, FALSE comes first', 'Do me se ek value, FALSE wali pehle'], MUX: ['index, value0, value1', 'Picks a value by its number', 'Number se value chunta hai'],
+  SQRT: ['x', 'Square root', 'Square root'], SIN: ['radians', 'Sine', 'Sine'], COS: ['radians', 'Cosine', 'Cosine'], TAN: ['radians', 'Tangent', 'Tangent'], ASIN: ['x', 'Inverse sine', 'Ulta sine'], ACOS: ['x', 'Inverse cosine', 'Ulta cosine'], ATAN: ['x', 'Inverse tangent', 'Ulta tangent'], LN: ['x', 'Natural logarithm', 'Natural log'], LOG: ['x', 'Logarithm, base 10', 'Log, base 10'], EXP: ['x', 'e to the power of x', 'e ki power x'], EXPT: ['base, exponent', 'Power', 'Power'], TRUNC: ['x', 'Cuts off the decimal part, gives DINT', 'Decimal hata kar DINT deta hai'],
+  SHL: ['value, bits', 'Shifts bits to the left', 'Bits left khiskata hai'], SHR: ['value, bits', 'Shifts bits to the right', 'Bits right khiskata hai'], ROL: ['value, bits', 'Rotates bits to the left', 'Bits left ghumata hai'], ROR: ['value, bits', 'Rotates bits to the right', 'Bits right ghumata hai'],
+  LEN: ['text', 'Length of a text', 'Text ki length'], LEFT: ['text, count', 'First characters', 'Shuru ke characters'], RIGHT: ['text, count', 'Last characters', 'Aakhri characters'], MID: ['text, length, position', 'Part of a text', 'Text ka beech ka hissa'], CONCAT: ['text1, text2', 'Joins two texts', 'Do text jodta hai'], FIND: ['text, wanted', 'Position of a text, 0 = not found', 'Text ki position, 0 = nahi mila'], INSERT: ['text, new, position', 'Inserts a text', 'Text beech me daalta hai'], DELETE: ['text, length, position', 'Removes characters', 'Characters hatata hai'], REPLACE: ['text, new, length, position', 'Replaces characters', 'Characters badalta hai'], ADR: ['variable', 'Address of a variable', 'Variable ka address']
+};
+const CONV = ['INT_TO_DINT', 'INT_TO_REAL', 'INT_TO_LREAL', 'INT_TO_STRING', 'DINT_TO_INT', 'DINT_TO_REAL', 'DINT_TO_LREAL', 'DINT_TO_STRING', 'UINT_TO_INT', 'UDINT_TO_LREAL', 'UDINT_TO_STRING', 'REAL_TO_INT', 'REAL_TO_DINT', 'REAL_TO_STRING', 'LREAL_TO_INT', 'LREAL_TO_DINT', 'LREAL_TO_REAL', 'LREAL_TO_STRING', 'LREAL_TO_TIME', 'TIME_TO_DINT', 'TIME_TO_LREAL', 'BYTE_TO_WORD', 'BYTE_TO_INT', 'WORD_TO_INT', 'WORD_TO_BYTE', 'INT_TO_BYTE', 'INT_TO_WORD', 'STRING_TO_INT', 'STRING_TO_DINT', 'STRING_TO_LREAL', 'BOOL_TO_INT', 'TO_INT', 'TO_DINT', 'TO_REAL', 'TO_LREAL', 'TO_STRING'];
+const SNIP = [
+  ['IF', 'IF ... THEN', 'IF ${condition} THEN\n\t${}\nEND_IF'], ['IF ELSE', 'IF ... ELSE', 'IF ${condition} THEN\n\t${}\nELSE\n\t${}\nEND_IF'], ['CASE', 'CASE ... OF', 'CASE ${nStep} OF\n\t0:\n\t\t${}\n\t10:\n\t\t${}\nELSE\n\t${nStep} := 0;\nEND_CASE'],
+  ['FOR', 'FOR ... DO', 'FOR ${i} := ${0} TO ${9} DO\n\t${}\nEND_FOR'], ['WHILE', 'WHILE ... DO', 'WHILE ${condition} DO\n\t${}\nEND_WHILE'], ['REPEAT', 'REPEAT ... UNTIL', 'REPEAT\n\t${}\nUNTIL ${condition}\nEND_REPEAT']
+];
+const SNIPD = [['VAR', 'VAR ... END_VAR', 'VAR\n\t${}\nEND_VAR'], ['VAR_INPUT', 'inputs', 'VAR_INPUT\n\t${}\nEND_VAR'], ['VAR_OUTPUT', 'outputs', 'VAR_OUTPUT\n\t${}\nEND_VAR'], ['VAR_IN_OUT', 'by reference', 'VAR_IN_OUT\n\t${}\nEND_VAR'], ['VAR CONSTANT', 'constants', 'VAR CONSTANT\n\t${}\nEND_VAR'], ['VAR_TEMP', 'temporary', 'VAR_TEMP\n\t${}\nEND_VAR']];
+
+/* ---------- objects: one declaration, one implementation ---------- */
+const HEAD = /^\s*(PROGRAM|FUNCTION_BLOCK|FUNCTION|METHOD|PROPERTY|INTERFACE|TYPE|VAR_GLOBAL)\b/, MARK = '// ---------- Implementation ----------';
+const isMark = l => /^\s*\/\/ -{4,} (Implementation|Get|Set) -{4,}\s*$/.test(l);
+const trim = a => { while (a.length && !a[0].trim()) a.shift(); while (a.length && !a[a.length - 1].trim()) a.pop(); return a; };
+function split(src) {
+  const L = src.replace(/\r/g, '').replace(/\t/g, '    ').split('\n'), at = []; let com = false;
+  L.forEach((l, i) => { if (!com && HEAD.test(l)) at.push(i); const c = l.replace(/\/\/.*/, '').replace(/\(\*.*?\*\)/g, ''); if (com ? c.includes('*)') : c.includes('(*')) com = !com; });
+  if (!at.length) return [{ kind: 'PROGRAM', decl: 'PROGRAM P_Test\nVAR\nEND_VAR', impl: [L.join('\n').trim()] }];
+  const from = at.map((s, k) => { let i = s; while (i > (k ? at[k - 1] + 1 : 0) && /^\s*(\{|\/\/|\(\*.*\*\)\s*$)/.test(L[i - 1]) && !isMark(L[i - 1])) i--; return i; }); from[0] = 0;
+  let owner = '';
+  return from.map((a, k) => {
+    const T = L.slice(a, k + 1 < from.length ? from[k + 1] : L.length).filter(l => !/^\s*END_(PROGRAM|FUNCTION|FUNCTION_BLOCK|METHOD|PROPERTY|INTERFACE)\s*;?\s*$/.test(l)), kind = L[at[k]].match(HEAD)[1];
+    const u = { kind, decl: '', impl: [''] }; const nm = nameOf(L[at[k]]); if (kind === 'FUNCTION_BLOCK' || kind === 'INTERFACE') owner = nm; if (kind === 'METHOD' || kind === 'PROPERTY') u.owner = owner;
+    if (kind === 'TYPE' || kind === 'INTERFACE' || kind === 'VAR_GLOBAL') { u.decl = trim(T).join('\n'); u.impl = []; return u; }
+    let i = at[k] - a + 1, end = i, c = false, v = false;
+    for (; i < T.length; i++) { const l = T[i], s = l.trim(); if (v) { if (/^END_VAR\b/.test(s)) { v = false; end = i + 1; } continue; } if (/^VAR(_\w+)?\b/.test(s)) { v = !/\bEND_VAR\b/.test(s); if (!v) end = i + 1; continue; } if (c) { if (s.includes('*)')) c = false; continue; } if (!s || /^(\/\/|\{)/.test(s)) continue; if (s.startsWith('(*')) { c = !s.includes('*)'); continue; } break; }
+    if (v) end = T.length;
+    u.decl = trim(T.slice(0, end)).join('\n'); const rest = T.slice(end); const g = [[]]; let set = false;
+    for (const l of rest) { if (isMark(l)) { if (/ Set /.test(l) && kind === 'PROPERTY') { g.push([]); set = true; } continue; } g[g.length - 1].push(l); }
+    u.impl = g.map(x => trim(x).join('\n')); if (kind === 'PROPERTY' && !set) u.impl.push(null); return u;
+  });
+}
+/* The whole text for the engine, and for each part the line where it starts. */
+function join(U) {
+  const out = [], map = []; const add = (t, u, p) => { const n = t.split('\n'); map.push({ from: out.length + 1, to: out.length + n.length, u, p }); out.push(...n); };
+  U.forEach((u, k) => { if (k) out.push(''); add(u.decl, k, -1); if (u.kind === 'PROPERTY') { if (u.impl[0] != null) { out.push('// ---------- Get ----------'); add(u.impl[0], k, 0); } if (u.impl[1] != null) { out.push('// ---------- Set ----------'); add(u.impl[1], k, 1); } } else if (u.impl.length) { out.push(MARK); add(u.impl[0], k, 0); } });
+  return { text: out.join('\n') + '\n', map };
+}
+const locate = (map, line) => { let m = map[0]; for (const x of map) if (x.from <= line) m = x; return { u: m.u, p: m.p, line: Math.max(1, Math.min(line, m.to) - m.from + 1) }; };
+const nameOf = d => { const l = d.split('\n').find(x => HEAD.test(x)) || ''; const m = l.replace(HEAD, '').replace(/\b(ABSTRACT|FINAL|PUBLIC|PRIVATE|PROTECTED|INTERNAL)\b/g, '').match(/[A-Za-z_]\w*/); return m ? m[0] : '?'; };
+
+/* ---------- declarations ---------- */
+function clean(s) { return s.replace(/\/\/.*|\(\*[\s\S]*?\*\)|\{[^}]*\}/g, m => m.replace(/[^\n]/g, ' ')); }
+function varsOf(decl) {
+  const out = [], c = clean(decl); let m; const re = /\bVAR(_\w+)?\b([^\n]*)([\s\S]*?)(?:\bEND_VAR\b|$)/g;
+  while ((m = re.exec(c))) { const con = /CONSTANT/.test(m[2]), head = m[2].replace(/CONSTANT|PERSISTENT|RETAIN/g, ''); fieldsIn(head + m[3], out, con ? 'const' : (m[1] || '').slice(1).toLowerCase() || 'var'); }
+  return out;
+}
+function fieldsIn(s, out, sec) { let d = 0, a = 0; for (let i = 0; i <= s.length; i++) { const ch = s[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if ((ch === ';' && d <= 0) || i === s.length) { const m = s.slice(a, i).match(/^\s*([A-Za-z_][\w\s,]*?)\s*(?:\bAT\s+\S+\s*)?:(?!=)\s*([\s\S]+?)\s*(?::=[\s\S]*)?$/); if (m) for (const n of m[1].split(',')) if (n.trim()) out.push({ n: n.trim(), t: m[2].replace(/\s+/g, ' ').trim(), s: sec }); a = i + 1; d = 0; } } return out; }
+const pairs = (s, sec) => s ? s.split(' ').map(x => { const [n, t] = x.split(':'); return { n, t, s: sec }; }) : [];
+function scan(U) {
+  const db = { t: {}, f: {}, g: [] }; const low = s => s.toLowerCase();
+  for (const k in FBS) db.t[low(k)] = { kind: 'fb', n: k, v: [...pairs(FBS[k][0], 'input'), ...pairs(FBS[k][1], 'output')], m: [], lib: true };
+  for (const u of U) {
+    const n = nameOf(u.decl), c = clean(u.decl), h = c.match(/\bEXTENDS\s+([\w\s,]+?)(?=\bIMPLEMENTS\b|\n|$)/), i = c.match(/\bIMPLEMENTS\s+([\w ,]+)/), ext = [...(h ? h[1].split(',') : []), ...(i ? i[1].split(',') : [])].map(x => x.trim()).filter(Boolean);
+    if (u.kind === 'FUNCTION_BLOCK' || u.kind === 'PROGRAM') db.t[low(n)] = { kind: u.kind === 'PROGRAM' ? 'prog' : 'fb', n, v: varsOf(u.decl), m: [], ext };
+    else if (u.kind === 'INTERFACE') db.t[low(n)] = { kind: 'itf', n, v: [], m: [], ext };
+    else if (u.kind === 'VAR_GLOBAL') db.g.push(...varsOf(u.decl));
+    else if (u.kind === 'TYPE') { const e = c.match(/:\s*\(([\s\S]*?)\)/), s = c.match(/\bSTRUCT\b([\s\S]*?)(?:END_STRUCT|$)/); db.t[low(n)] = s ? { kind: 'struct', n, v: fieldsIn(s[1], [], 'field'), m: [], ext } : e ? { kind: 'enum', n, v: e[1].split(',').map(x => x.split(':=')[0].trim()).filter(Boolean).map(x => ({ n: x, t: n, s: 'enum' })), m: [] } : { kind: 'alias', n, v: [], m: [] }; }
+    else { const r = c.split('\n').find(x => HEAD.test(x))?.match(/:\s*([^;\n]+)/), f = { n, v: varsOf(u.decl), r: r ? r[1].trim() : '', prop: u.kind === 'PROPERTY', hid: /\b(PRIVATE|PROTECTED)\b/.test(c) }; if (u.kind === 'FUNCTION') db.f[low(n)] = f; else db.t[low(u.owner || '')]?.m.push(f); }
+  }
+  return db;
+}
+const typeOf = (db, t) => db.t[(t || '').toLowerCase()];
+function members(db, t, self, seen = []) { if (!t || seen.includes(t)) return { v: [], m: [] }; seen.push(t); const o = { v: t.v.filter(x => self || t.kind === 'struct' || t.kind === 'enum' || x.s === 'input' || x.s === 'output'), m: t.m.filter(x => self || !x.hid) }; for (const e of t.ext || []) { const b = members(db, typeOf(db, e), self, seen); o.v.push(...b.v); for (const f of b.m) if (!o.m.some(y => y.n.toLowerCase() === f.n.toLowerCase())) o.m.push(f); } return o; }
+function scope(db, u) { const v = [...varsOf(u.decl).map(x => ({ ...x, own: true }))]; let self = null; if (u.kind === 'METHOD' || u.kind === 'PROPERTY') self = typeOf(db, u.owner); else if (u.kind === 'FUNCTION_BLOCK') self = typeOf(db, nameOf(u.decl)); const m = []; if (self) { const o = members(db, self, true); v.push(...o.v.filter(x => !v.some(y => y.n === x.n))); m.push(...o.m); } if (u.kind === 'METHOD' || u.kind === 'PROPERTY' || u.kind === 'FUNCTION') { const f = scan([u]).f, r = u.decl.split('\n').find(x => HEAD.test(x))?.match(/:\s*([^;\n{/]+)/); if (r) v.push({ n: nameOf(u.decl), t: r[1].trim(), s: 'result' }); void f; } v.push(...db.g); return { v, m, self }; }
+/* Type of the expression that ends at the given position, e.g. aMotor[i].fbTimer */
+function chain(db, sc, text) {
+  let i = text.length; const seg = [];
+  for (;;) {
+    let sfx = ''; for (;;) { const c = text[i - 1]; if (c === ']' || c === ')') { const o = c === ']' ? '[' : '('; let d = 0, k = i; while (k > 0) { k--; if (text[k] === c) d++; else if (text[k] === o && !--d) break; } i = k; if (o === '[') sfx = '[' + sfx; } else if (c === '^') { i--; sfx = '^' + sfx; } else break; }
+    let k = i; while (k > 0 && /\w/.test(text[k - 1])) k--; if (k === i) return null; seg.unshift([text.slice(k, i), sfx]); i = k; if (text[i - 1] === '.') i--; else break;
+  }
+  let t = null, self = false;
+  const strip = (ty, s) => { for (const c of s) { let m; if (c === '[' && (m = ty.match(/^ARRAY\s*\[[^\]]*\]\s*OF\s+(.*)$/i))) ty = m[1]; else if (c === '^' && (m = ty.match(/^POINTER\s+TO\s+(.*)$/i))) ty = m[1]; } return ty.replace(/^REFERENCE\s+TO\s+/i, ''); };
+  for (let q = 0; q < seg.length; q++) {
+    const [n, s] = seg[q], l = n.toLowerCase(); let ty;
+    if (q === 0) { if (l === 'this') { t = sc.self; self = true; continue; } if (l === 'super') { t = typeOf(db, sc.self?.ext?.[0]); self = true; continue; } const v = sc.v.find(x => x.n.toLowerCase() === l), f = sc.m.find(x => x.n.toLowerCase() === l); if (v) ty = v.t; else if (f) ty = f.r; else { t = typeOf(db, n); if (t?.kind !== 'enum') return null; continue; } }
+    else { const m = members(db, t, self), v = m.v.find(x => x.n.toLowerCase() === l) || m.m.find(x => x.n.toLowerCase() === l); if (!v) return null; ty = v.t || v.r; self = false; }
+    ty = strip(ty || '', s); t = typeOf(db, ty) || (/^(BYTE|WORD|DWORD|LWORD|S?INT|[DLU]INT|U[SDL]INT)$/i.test(ty) ? { kind: 'bits', n: ty, v: [], m: [] } : { kind: 'plain', n: ty, v: [], m: [] });
+  }
+  return t && { t, self };
+}
+
+/* ---------- layout of the text ---------- */
+const OPEN = /^(IF\b.*\bTHEN|CASE\b.*\bOF|FOR\b.*\bDO|WHILE\b.*\bDO|REPEAT|VAR(_\w+)?(\s+(CONSTANT|PERSISTENT|RETAIN))*|STRUCT)$/, bare = l => l.replace(/'(?:\$.|[^'$])*'/g, "''").replace(/\/\/.*|\(\*.*?\*\)|\{[^}]*\}/g, '').trim();
+const LABEL = /^[\w.\s,'-]+(\.\.[\w.\s]+)?:(?!=)/;
+function indents(text) {   /* for every line: how far it should be moved in */
+  const out = []; const st = []; let d = 0, multi = 0, com = false, cont = false;
+  for (const raw of text.split('\n')) {
+    const l = bare(raw); let x = d;
+    if (com) { out.push(-1); if (raw.includes('*)')) com = false; continue; }
+    if (/^(END_IF|END_FOR|END_WHILE|END_VAR|END_STRUCT|UNTIL)\b/.test(l)) { st.pop(); d = Math.max(0, d - 1); x = d; if (/^UNTIL/.test(l)) st.push('U'), x = d; }
+    else if (/^END_REPEAT\b/.test(l)) { if (st[st.length - 1] === 'U') st.pop(); x = d; }
+    else if (/^END_CASE\b/.test(l)) { while (st.length && st[st.length - 1] !== 'C') { st.pop(); d--; } st.pop(); d = Math.max(0, d - 1); x = d; }
+    else if (/^(ELSE|ELSIF)\b/.test(l)) { if (/^ELSE\b/.test(l) && st[st.length - 1] === 'L') { st.pop(); d--; st.pop(); d--; x = d; st.push('C'); d++; } else x = st[st.length - 1] === 'C' ? d - 1 : d - 1; }
+    else if ((st[st.length - 1] === 'C' || st[st.length - 1] === 'L') && LABEL.test(l)) { if (st[st.length - 1] === 'L') { st.pop(); d--; } x = d; st.push('L'); d++; }
+    if ((multi > 0 || cont) && l) x = -1; if (l) cont = !(/[;:]$/.test(l) || OPEN.test(l) || /THEN$/.test(l) || /^(ELSE|END_\w+|UNTIL\b.*)$/.test(l) || HEAD.test(l) || /^[()]/.test(l));
+    out.push(!raw.trim() ? 0 : x);
+    if (OPEN.test(l)) { st.push(/^CASE/.test(l) ? 'C' : 'B'); d++; }
+    for (const c of l.replace(/''/g, '')) { if (c === '(' || c === '[') multi++; else if (c === ')' || c === ']') multi--; } if (multi < 0) multi = 0;
+    if (/\(\*/.test(raw.replace(/\(\*.*?\*\)/g, '').replace(/\/\/.*/, ''))) com = true;
+  }
+  return out;
+}
+function format(text) {
+  text = text.replace(/\/\/.*|\(\*[\s\S]*?\*\)|\{[^}]*\}|'(?:\$.|[^'$\n])*'|[.#]?\b[A-Za-z_]\w*/g, w => /^[a-z]\w*$/i.test(w) && w !== w.toUpperCase() && (w === w.toLowerCase() || /^[A-Z][a-z]+$/.test(w)) && ALL.has(w.toUpperCase()) && !/^(final|internal|abstract|public|private|type|method|property|interface|program|function|constant|step)$/i.test(w) ? w.toUpperCase() : w);
+  const d = indents(text), L = text.split('\n').map(l => l.trimEnd());
+  return L.map((l, i) => d[i] < 0 ? l : l.trim() ? '    '.repeat(Math.min(d[i], 24)) + l.trim() : '').join('\n').replace(/\n{3,}/g, '\n\n');
+}
+function inComment(s) { let i = 0, m = 0; while (i < s.length) { if (m === 0) { if (s.startsWith('//', i)) m = 1; else if (s.startsWith('(*', i)) { m = 2; i++; } else if (s[i] === "'") m = 3; else if (s[i] === '{') m = 4; } else if (m === 1) { if (s[i] === '\n') m = 0; } else if (m === 2) { if (s.startsWith('*)', i)) { m = 0; i++; } } else if (m === 3) { if (s[i] === '$') i++; else if (s[i] === "'" || s[i] === '\n') m = 0; } else if (s[i] === '}') m = 0; i++; } return m; }
+
+/* ---------- editors ---------- */
+let CM = null, loading = null;
+function load() {
+  if (CM) return Promise.resolve(); return loading = loading || new Promise((ok, no) => { const s = document.createElement('script'); s.src = document.querySelector('meta[name=cm]').content; s.onload = () => { CM = window.CM; ok(); }; s.onerror = () => { loading = null; s.remove(); no(new Error('load')); }; document.head.append(s); });
+}
+const guess = (n, line) => {
+  if (/^t[A-Z]/.test(n)) return 'TIME'; if (/^fb[A-Z]/.test(n)) return /edge|trig|rise|press|start/i.test(n) ? 'R_TRIG' : /count/i.test(n) ? 'CTU' : 'TON'; if (/^b[A-Z]/.test(n)) return 'BOOL'; if (/^f[A-Z]/.test(n)) return 'LREAL'; if (/^s[A-Z]/.test(n)) return 'STRING(80)'; if (/^a[A-Z]/.test(n)) return 'ARRAY[0..9] OF INT'; if (/^(n[A-Z]|[ijk]$)/.test(n)) return 'INT'; if (/^w[A-Z]/.test(n)) return 'WORD'; if (/^by[A-Z]/.test(n)) return 'BYTE';
+  const esc = n.replace(/\W/g, ''); if (new RegExp(`\\b(IF|WHILE|UNTIL|AND|OR|NOT)\\s+${esc}\\s*(THEN|DO|AND|OR|;|\\)|$)`).test(line) || new RegExp(`\\b${esc}\\s*:=\\s*(TRUE|FALSE|NOT)\\b`).test(line)) return 'BOOL'; if (new RegExp(`\\b${esc}\\s*:=.*T#`).test(line)) return 'TIME'; if (new RegExp(`\\b${esc}\\s*:=\\s*'`).test(line)) return 'STRING(80)'; if (/\d\.\d/.test(line)) return 'LREAL'; return 'INT';
+};
+function declare(decl, n, t) {   /* adds a variable to the VAR block, creates the block if needed */
+  const L = decl.split('\n'); let s = -1, e = -1; for (let i = 0; i < L.length; i++) { const l = bare(L[i]); if (s < 0 && /^VAR$/.test(l)) s = i; else if (s >= 0 && /^END_VAR\b/.test(l)) { e = i; break; } }
+  if (e < 0) return decl + `\nVAR\n    ${n} : ${t};\nEND_VAR`; let w = 0; const ws = new Set(); for (let i = s + 1; i < e; i++) { const m = L[i].match(/^ {4}(\w+ *):(?!=)/); if (m) ws.add(m[1].length); } if (ws.size === 1) w = [...ws][0]; L.splice(e, 0, `    ${(n + ' ').padEnd(w)}: ${t};`); return L.join('\n');
+}
+/* the declared name that a misspelt one was probably meant to be */
+function near(U, u, w) {
+  const a = w.toLowerCase(), sc = scope(scan(U), U[u]); let best = null, bd = a.length > 5 ? 3 : a.length > 3 ? 2 : 1;
+  for (const { n } of [...sc.v, ...sc.m]) { const b = n.toLowerCase(); if (a[0] !== b[0] || Math.abs(a.length - b.length) >= bd) continue; let P = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const Q = [i]; for (let j = 1; j <= b.length; j++) Q[j] = Math.min(P[j] + 1, Q[j - 1] + 1, P[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); P = Q; } if (P[b.length] < bd) { bd = P[b.length]; best = n; } }
+  return best;
+}
+/* host: { objects(), index(), part, lang, changed(), run() } */
+function pane(parent, part, host) {
+  const C = CM, D = part < 0, t = () => host.lang === 'hi', unit = () => host.objects()[host.index()];
+  let cache = null, key = ''; const db = () => { const k = host.version(); if (k !== key) { key = k; cache = scan(host.objects()); } return cache; };
+  const lang = C.StreamLanguage.define({
+    name: 'st', startState: () => ({ c: false }), copyState: s => ({ ...s }),
+    token(s, st) {
+      if (st.c) { if (s.skipTo('*)')) { s.next(); s.next(); st.c = false; } else s.skipToEnd(); return 'comment'; }
+      if (s.eatSpace()) return null; if (s.match('//')) { s.skipToEnd(); return 'comment'; } if (s.match('(*')) { st.c = true; return 'comment'; } if (s.match(/^\{[^}]*\}?/)) return 'meta'; if (s.match(/^'(?:\$.|[^'$])*'?/)) return 'string';
+      if (s.match(/^(L?TIME|T|LT)#[\w.]+/i) || s.match(/^\d+#[0-9A-Fa-f_]+/) || s.match(/^\d[\d_]*(\.\d+)?([eE][+-]?\d+)?/)) return 'number';
+      const m = s.match(/^[A-Za-z_]\w*/); if (m) { const w = m[0], u = w.toUpperCase(); if (w === 'TRUE' || w === 'FALSE') return 'number'; if (TYPES.includes(w) || FBS[w]) return 'typeName'; if (w === u && ALL.has(u)) return 'keyword'; if (typeOf(db(), w)) return 'typeName'; if (FNS[w] || /^([A-Z]+_)?TO_[A-Z]+$/.test(w)) return 'propertyName'; return 'variableName'; }
+      s.next(); return 'operator';
+    },
+    languageData: { commentTokens: { line: '//', block: { open: '(*', close: '*)' } }, closeBrackets: { brackets: ['(', '[', "'"], before: ')]:;>,' }, indentOnInput: /^\s*(END_\w+|ELSE|ELSIF|UNTIL)$/, wordChars: '_' }
+  });
+  const tg = C.tags, style = C.HighlightStyle.define([{ tag: tg.keyword, color: 'var(--kw)', fontWeight: '600' }, { tag: tg.typeName, color: 'var(--ty)' }, { tag: tg.string, color: 'var(--st)' }, { tag: tg.comment, color: 'var(--cm)' }, { tag: tg.number, color: 'var(--nu)' }, { tag: tg.meta, color: 'var(--cm)' }, { tag: tg.propertyName, color: 'var(--kw)' }]);
+  const doc = (a, b) => t() ? b : a, sig = v => v.map(x => x.n + ' : ' + x.t).join('\n');
+  const SEC = { input: ['input', 'input'], output: ['output', 'output'], in_out: ['in/out', 'in/out'], const: ['constant', 'constant'], result: ['result of this function', 'is function ka result'], enum: ['enum value', 'enum value'], field: ['field', 'field'] };
+  const varItem = (x, boost) => { const T = typeOf(db(), x.t), o = { label: x.n, type: x.s === 'const' || x.s === 'enum' ? 'constant' : 'variable', detail: x.t, boost, info: SEC[x.s] ? SEC[x.s][t() ? 1 : 0] : undefined }; if (!D && T?.kind === 'fb' && x.s !== 'field') { o.info = callText(T); } return o; };
+  const callText = T => { const m = members(db(), T, false), i = m.v.filter(x => x.s === 'input'), q = m.v.filter(x => x.s === 'output'); const L = FBS[T.n]; return (L ? L[t() ? 3 : 2] + '\n\n' : '') + (i.length ? 'VAR_INPUT\n' + sig(i) : '') + (q.length ? '\nVAR_OUTPUT\n' + sig(q) : ''); };
+  const methItem = f => ({ label: f.n, type: f.prop ? 'property' : 'method', detail: f.prop ? f.r : `(${f.v.filter(x => x.s === 'input').map(x => x.n).join(', ')})${f.r ? ' : ' + f.r : ''}`, boost: 2, apply: f.prop ? f.n : call(f.n, f.v) });
+  const call = (n, v) => { const p = v.filter(x => x.s === 'input' || x.s === 'in_out'); return C.snippet(p.length ? `${n}(${p.map(x => `${x.n} := \${${x.n}}`).join(', ')})` : `${n}()`); };
+  function complete(cx) {
+    const { state, pos } = cx, all = state.sliceDoc(0, pos), w = cx.matchBefore(/\w*/); if (inComment(all)) return null; const u = unit(), base = all.slice(0, w.from), line = state.doc.lineAt(pos), before = line.text.slice(0, w.from - line.from);
+    if (/\d$/.test(before) || /#$/.test(before) || /^\d/.test(w.text)) return null; const B = db(), sc = scope(B, u);
+    if (base.endsWith('.')) {
+      if (/\.\.$/.test(base)) return null; const r = chain(B, sc, base.slice(0, -1)); if (!r) return null; if (r.t.kind === 'bits') return { from: w.from, options: Array.from({ length: { BYTE: 8, SINT: 8, USINT: 8, WORD: 16, INT: 16, UINT: 16, LWORD: 64, LINT: 64, ULINT: 64 }[r.t.n.toUpperCase()] || 32 }, (_, i) => ({ label: String(i), type: 'constant', detail: 'bit', boost: -i })), validFor: /^\d*$/ };
+      const m = members(B, r.t, r.self); return { from: w.from, options: [...m.v.map(x => ({ ...varItem(x, 1), apply: undefined })), ...m.m.map(methItem)], validFor: /^\w*$/ };
+    }
+    const o = [];
+    if (D) {
+      const inVar = /\bVAR(_\w+)?\b(?![\s\S]*\bEND_VAR\b)/.test(clean(base)) || /\bSTRUCT\b(?![\s\S]*END_STRUCT)/.test(clean(base));
+      if (/:\s*(ARRAY\s*\[.*\]\s*OF\s+|POINTER\s+TO\s+)?$/.test(before)) {
+        if (!cx.explicit && !w.text && !/ $/.test(before)) return null; for (const x of TYPES) o.push({ label: x, type: 'type', boost: ['BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING'].includes(x) ? 3 : 0 }); for (const k in FBS) o.push({ label: k, type: 'class', detail: 'FB', info: callText(B.t[k.toLowerCase()]), boost: 1 }); for (const k in B.t) if (!B.t[k].lib && B.t[k].kind !== 'prog') o.push({ label: B.t[k].n, type: B.t[k].kind === 'enum' ? 'enum' : 'class', detail: B.t[k].kind, boost: 4 });
+        o.push({ label: 'ARRAY', type: 'keyword', detail: '[0..9] OF', apply: C.snippet('ARRAY[${0}..${9}] OF ${INT}') }, { label: 'POINTER TO', type: 'keyword', apply: 'POINTER TO ' }, { label: 'STRING(80)', type: 'type' });
+      } else if (/:=\s*$/.test(before)) { o.push({ label: 'TRUE', type: 'constant' }, { label: 'FALSE', type: 'constant' }, { label: 'T#', type: 'constant', detail: 'TIME', apply: 'T#' }); for (const k in B.t) if (B.t[k].kind === 'enum') o.push({ label: B.t[k].n, type: 'enum', apply: B.t[k].n + '.' }); }
+      else if (/^\s*$/.test(before)) { if (!w.text && !cx.explicit) return null; if (inVar) o.push({ label: 'END_VAR', type: 'keyword' }, { label: 'END_STRUCT', type: 'keyword' }); else for (const [l, d, s] of SNIPD) o.push({ label: l, type: 'keyword', detail: d, apply: C.snippet(s) }); }
+      else if (HEAD.test(line.text)) for (const k of ['EXTENDS', 'IMPLEMENTS', 'ABSTRACT', 'PUBLIC', 'PRIVATE', 'PROTECTED']) o.push({ label: k, type: 'keyword' }); else return null;
+      if (HEAD.test(line.text)) for (const k in B.t) if (!B.t[k].lib && ['fb', 'itf'].includes(B.t[k].kind)) o.push({ label: B.t[k].n, type: 'class' });
+      return { from: w.from, options: o, validFor: /^\w*$/ };
+    }
+    /* inside a call: offer the parameters first */
+    let d = 0, k = base.length; while (k > 0) { k--; const c = base[k]; if (c === ')' || c === ']') d++; else if (c === '[' && !d) break; else if (c === '(' || c === '[') { if (!d) break; d--; } else if (c === ';' && !d) { k = -1; break; } } let inCall = false;
+    if (k >= 0 && base[k] === '(' && /[(,]\s*$/.test(base)) {
+      const fn = base.slice(0, k).match(/([\w.^\]\[]+)$/); if (fn) {
+        const r = chain(B, sc, base.slice(0, k)), nm = fn[1], used = clean(base.slice(k)); let ps = null; const own = B.f[nm.toLowerCase()], mt = nm.includes('.') ? (() => { const q = chain(B, sc, nm.slice(0, nm.lastIndexOf('.'))); return q && members(B, q.t, q.self).m.find(x => x.n.toLowerCase() === nm.split('.').pop().toLowerCase()); })() : sc.m.find(x => x.n.toLowerCase() === nm.toLowerCase());
+        if (own) ps = own.v; else if (mt) ps = mt.v; else if (r?.t.kind === 'fb') ps = members(B, r.t, false).v.concat(r.t.v.filter(x => x.s === 'in_out'));
+        if (ps) { inCall = true; for (const x of ps.filter(x => ['input', 'output', 'in_out'].includes(x.s))) if (!new RegExp(`\\b${x.n}\\s*(:=|=>)`, 'i').test(used)) o.push({ label: x.n + (x.s === 'output' ? ' => ' : ' := '), type: 'property', detail: x.t, boost: x.s === 'output' ? 20 : 50 }); }
+      }
+    }
+    if (!w.text && !cx.explicit && !inCall) return null;
+    for (const x of sc.v) o.push(varItem(x, x.own ? 10 : 6)); for (const f of sc.m) o.push(methItem(f));
+    for (const x of sc.v) { const T = typeOf(B, x.t); if (T?.kind === 'fb' && /^\s*$/.test(before)) { const i = members(B, T, false).v.filter(y => y.s === 'input'); if (i.length) o.push({ label: x.n + '(...)', type: 'function', detail: T.n, boost: 9, info: callText(T), apply: C.snippet(`${x.n}(${i.map(y => `${y.n} := \${${y.t}}`).join(', ')});`) }); } }
+    for (const n in B.f) o.push({ label: B.f[n].n, type: 'function', detail: `(${B.f[n].v.filter(x => x.s === 'input').map(x => x.n).join(', ')}) : ${B.f[n].r}`, boost: 5, apply: call(B.f[n].n, B.f[n].v) });
+    for (const n in B.t) if (B.t[n].kind === 'enum') o.push({ label: B.t[n].n, type: 'enum', boost: 4, apply: B.t[n].n + '.' });
+    if (/^\s*$/.test(before)) for (const [l, d2, s] of SNIP) o.push({ label: l, type: 'keyword', detail: d2, boost: 3, apply: C.snippet(s) });
+    const st = new Set(SNIP.map(x => x[0])); for (const x of KWI) if (!(st.has(x) && /^\s*$/.test(before))) o.push({ label: x, type: 'keyword' });
+    for (const n in FNS) o.push({ label: n, type: 'function', detail: `(${FNS[n][0]})`, info: FNS[n][t() ? 2 : 1], apply: C.snippet(`${n}(${FNS[n][0].split(', ').map(x => `\${${x}}`).join(', ')})`) }); for (const n of CONV) o.push({ label: n, type: 'function', boost: -5, apply: C.snippet(`${n}(\${})`) });
+    return { from: w.from, options: o, validFor: /^\w*$/ };
+  }
+  /* bstart -> bStart, if -> IF */
+  function fixCase(view, pos) {
+    const s = view.state, line = s.doc.lineAt(pos), m = line.text.slice(0, pos - line.from).match(/([A-Za-z_]\w*)$/); if (!m) return; const w = m[1], a = pos - w.length, up = w.toUpperCase(), pre = line.text.slice(0, a - line.from); if (/#$/.test(pre) || inComment(s.sliceDoc(0, a))) return; let r = null;
+    if (/\.$/.test(pre)) { if (/\.\.$/.test(pre)) return; const c = chain(db(), scope(db(), unit()), s.sliceDoc(0, a - 1)); if (c) { const q = members(db(), c.t, c.self); r = [...q.v, ...q.m].find(x => x.n.toUpperCase() === up)?.n; } }
+    else { const first = /^\s*$/.test(pre); if (!(D && first && !/^(VAR|END_|TYPE|STRUCT)/.test(up))) { if (!D) r = scope(db(), unit()).v.find(x => x.n.toUpperCase() === up)?.n; if (!r && (ALL.has(up) || FBS[up] || (!D && (FNS[up] || /^([A-Z]+_)?TO_[A-Z]+$/.test(up) && CONV.includes(up))))) r = up; if (!r) r = typeOf(db(), w)?.n; } }
+    if (r && r !== w) view.dispatch({ changes: { from: a, to: pos, insert: r }, userEvent: 'input.fix' });
+  }
+  const END = { IF: 'END_IF', CASE: 'END_CASE', FOR: 'END_FOR', WHILE: 'END_WHILE', REPEAT: 'UNTIL \nEND_REPEAT', VAR: 'END_VAR', STRUCT: 'END_STRUCT' };
+  function enter(view) {
+    if (!view.state.selection.main.empty) return false; const pos0 = view.state.selection.main.head; if (inComment(view.state.sliceDoc(0, pos0)) > 1) return false; fixCase(view, pos0);
+    const s = view.state, pos = s.selection.main.head, line = s.doc.lineAt(pos), l = bare(line.text.slice(0, pos - line.from)), ind = line.text.match(/^\s*/)[0], rest = line.text.slice(pos - line.from);
+    if (OPEN.test(l) && !rest.trim()) {
+      const w = l.match(/^[A-Z]+/)[0], e = END[w], c = clean(s.doc.toString()).replace(/'[^'\n]*'/g, "''"), n = x => (c.match(new RegExp(`\\b${x}\\b`, 'g')) || []).length, close = w === 'REPEAT' ? 'END_REPEAT' : e, op = w === 'VAR' ? (c.match(/\bVAR(_\w+)?\b/g) || []).length : n(w), miss = op > n(close);
+      const ins = '\n' + ind + '    ' + (miss ? '\n' + ind + e.replace('\n', '\n' + ind) : ''); view.dispatch({ changes: { from: pos, to: line.to, insert: ins }, selection: { anchor: pos + 1 + ind.length + 4 }, scrollIntoView: true, userEvent: 'input' }); return true;
+    }
+    const a = s.sliceDoc(pos - 1, pos), b = s.sliceDoc(pos, pos + 1); if (a === '(' && b === ')') { view.dispatch({ changes: { from: pos, insert: '\n' + ind + '    ' + '\n' + ind }, selection: { anchor: pos + 1 + ind.length + 4 }, userEvent: 'input' }); return true; }
+    const more = /^(ELSE|ELSIF\b.*\bTHEN)$/.test(l) || (LABEL.test(l) && /:$/.test(l) && !D) ? '    ' : ''; view.dispatch({ changes: { from: pos, insert: '\n' + ind + more }, selection: { anchor: pos + 1 + ind.length + more.length }, scrollIntoView: true, userEvent: 'input' }); return true;
+  }
+  const hover = C.hoverTooltip((view, pos) => {
+    const line = view.state.doc.lineAt(pos), k = pos - line.from; let a = k, b = k; while (a > 0 && /\w/.test(line.text[a - 1])) a--; while (b < line.text.length && /\w/.test(line.text[b])) b++; if (a === b || inComment(view.state.sliceDoc(0, line.from + a))) return null; const w = line.text.slice(a, b), l = w.toLowerCase(), B = db(), sc = scope(B, unit()); let txt = '';
+    if (line.text[a - 1] === '.') { const c = chain(B, sc, view.state.sliceDoc(0, line.from + a - 1)); if (c) { const m = members(B, c.t, c.self), v = m.v.find(x => x.n.toLowerCase() === l), f = m.m.find(x => x.n.toLowerCase() === l); txt = v ? `${v.n} : ${v.t}` : f ? `${f.n}(${f.v.filter(x => x.s === 'input').map(x => x.n + ' : ' + x.t).join('; ')})${f.r ? ' : ' + f.r : ''}` : ''; } }
+    else { const v = sc.v.find(x => x.n.toLowerCase() === l), T = v ? typeOf(B, v.t) : typeOf(B, w); if (v) txt = `${v.n} : ${v.t}` + (T?.kind === 'fb' ? '\n\n' + callText(T) : ''); else if (T) txt = T.kind === 'fb' ? callText(T) : `${T.n}\n${T.v.map(x => x.n).join(', ')}`; else if (FNS[w]) txt = `${w}(${FNS[w][0]})\n${FNS[w][t() ? 2 : 1]}`; }
+    if (!txt) return null; return { pos: line.from + a, end: line.from + b, create() { const dom = document.createElement('div'); dom.className = 'cm-help'; dom.textContent = txt; return { dom }; } };
+  });
+  const input = C.EditorView.inputHandler.of((view, from, to, text) => {
+    if (from === to && text === '*' && view.state.sliceDoc(from - 1, from + 1) === '()') { view.dispatch({ changes: { from, insert: '*  *' }, selection: { anchor: from + 2 }, userEvent: 'input.type' }); return true; }
+    if (from === to && text.length === 1 && /[\s;,()[\]:=<>+*/.^-]/.test(text)) fixCase(view, from); return false;
+  });
+  const chord = k => ({ key: k, run: v => C.toggleComment(v) });
+  const ext = [
+    C.EditorView.contentAttributes.of({ 'aria-label': D ? 'Declaration' : 'Implementation', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }), C.Prec.highest(input),
+    C.Prec.highest(C.keymap.of([{ key: 'Enter', run: v => { const p = v.state.selection.main.head, l = v.state.doc.lineAt(p).text.slice(0, p - v.state.doc.lineAt(p).from), w = (l.match(/\w+$/) || [''])[0].toUpperCase(); return ALL.has(w) && !([...SNIP, ...SNIPD].some(x => x[0] === w) && l.trim().toUpperCase() === w) && enter(v); } }, { key: 'Mod-Enter', run: () => { host.run(); return true; } }, { key: 'Tab', run: v => C.acceptCompletion(v) || (v.state.selection.main.empty ? (v.dispatch(v.state.replaceSelection('    ')), true) : C.indentMore(v)) }, { key: 'Shift-Tab', run: C.indentLess }, { key: 'Shift-Alt-f', run: () => { host.format(); return true; } }, chord('Mod-k Mod-c'), chord('Mod-k Mod-u'), chord('Mod-/')])),
+    C.Prec.high(C.keymap.of([...C.closeBracketsKeymap, ...C.completionKeymap])), C.keymap.of([{ key: 'Enter', run: enter }, ...C.searchKeymap, ...C.historyKeymap, ...C.defaultKeymap]),
+    C.lineNumbers(), C.history(), C.drawSelection(), C.highlightActiveLine(), C.highlightActiveLineGutter(), C.bracketMatching(), C.closeBrackets(), C.highlightSelectionMatches(), C.search({ top: true }), C.EditorState.tabSize.of(4), C.indentUnit.of('    '), C.indentOnInput(),
+    lang, C.indentService.of((cx, pos) => { const n = cx.state.doc.lineAt(pos).number; const d = indents(cx.state.sliceDoc(0, cx.state.doc.lineAt(pos).to))[n - 1]; return d < 0 ? null : d * 4; }), C.syntaxHighlighting(style), C.autocompletion({ override: [complete], maxRenderedOptions: 60, icons: true }), hover,
+    C.EditorView.updateListener.of(e => { if (e.docChanged && !quiet) host.changed(part, e.state.doc.toString()); if (e.focusChanged) host.focus(part, e.view.hasFocus); })
+  ];
+  let quiet = false; const make = text => C.EditorState.create({ doc: text, extensions: ext }); const view = new C.EditorView({ state: make(''), parent });
+  return {
+    picking: () => C.completionStatus(view.state) != null, view, state: () => view.state, show(st) { quiet = true; view.setState(typeof st === 'string' ? make(st) : st); quiet = false; }, set(text) { const o = view.state.doc.toString(); if (o !== text) view.dispatch({ changes: { from: 0, to: o.length, insert: text } }); },
+    error(line, msg, fix) { const D_ = view.state.doc; if (!line) return view.dispatch(C.setDiagnostics(view.state, [])); const l = D_.line(Math.min(line, D_.lines)), a = l.from + l.text.match(/^\s*/)[0].length; view.dispatch(C.setDiagnostics(view.state, [{ from: Math.min(a, l.to), to: l.to, severity: 'error', message: msg, actions: fix ? [{ name: fix.label, apply: () => fix.apply() }] : [] }])); },
+    go(line) { const l = view.state.doc.line(Math.min(line, view.state.doc.lines)); view.dispatch({ effects: C.EditorView.scrollIntoView(l.from, { y: 'center' }) }); },
+    insert(s) { if (s === '\t') { if (!C.acceptCompletion(view)) view.dispatch(view.state.replaceSelection('    ')); } else if (s === 'undo') C.undo(view); else if (s === '?') C.startCompletion(view); else { const r = view.state.selection.main; if (/^\W/.test(s)) fixCase(view, r.from); const q = view.state.selection.main, close = { '(': ')', '[': ']', "'": "'" }[s]; if (view.state.sliceDoc(q.to, q.to + 1) === s && /[)\]']/.test(s)) view.dispatch({ selection: { anchor: q.to + 1 } }); else view.dispatch({ changes: { from: q.from, to: q.to, insert: s + (close || '') }, selection: { anchor: q.from + s.length }, userEvent: 'input.type' }); if (s === '.') C.startCompletion(view); } view.focus(); }
+  };
+}
+return { split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, varsOf, bare, MARK };
+})();

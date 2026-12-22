@@ -3,9 +3,9 @@ window.STRun = (() => {
 'use strict';
 const TX = {
   en: { run: 'Run', pause: 'Pause', step: 'One cycle', reset: 'Restart', speed: 'Speed', real: 'Real time', orig: 'Original code', close: 'Close', code: 'Code', vals: 'Values', name: 'Name', value: 'Value', hist: 'Last 10 s', cyc: (n, t) => `Cycle ${n}, ${t}`,
-    hint: 'Press Run. Then tap a TRUE/FALSE value or a number to change it while the program runs.', edited: 'You changed the code. Press Run to start the new version.', ok: 'No errors. Running with a 10 ms cycle.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'A small test program was added at the end, because this code cannot run on its own.', load: 'Loading the simulator…', fail: 'The simulator could not be loaded. Check your internet connection and try again.', none: 'There are no variables to show.', undo: 'Replace your code with the original?', foot: 'Learning simulator, not TwinCAT. Motion, DATE types and REFERENCE TO are not supported.', editor: 'Code editor', crash: 'The simulator stopped unexpectedly. Press Run to start again.' },
+    hint: 'Press Run. Then tap a TRUE/FALSE value or a number to change it. Suggestions appear while you type (Tab accepts, Ctrl+Space opens them).', edited: 'You changed the code. Press Run to start the new version.', ok: 'No errors. Running with a 10 ms cycle.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'A small test program was added at the end, because this code cannot run on its own.', load: 'Loading the simulator…', fail: 'The simulator could not be loaded. Check your internet connection and try again.', none: 'There are no variables to show.', undo: 'Replace your code with the original?', foot: 'Learning simulator, not TwinCAT. Motion, DATE types and REFERENCE TO are not supported.', decl: 'Declaration', impl: 'Implementation', fmt: 'Tidy up', add: 'Add object', del: n => `Delete ${n}?`, fixd: (n, t) => `Declare ${n} : ${t}`, fixn: n => `Change to ${n}`, fixs: 'Add ;', fixa: 'Change = to :=', live: 'No errors. Press Run to start.', noOwner: 'Open a function block first, then add a method or property to it.', drag: 'Height of the declaration part', names: { PROGRAM: 'Program', FUNCTION_BLOCK: 'Function block', FUNCTION: 'Function', METHOD: 'Method', PROPERTY: 'Property', INTERFACE: 'Interface', STRUCT: 'Structure', ENUM: 'Enum' }, crash: 'The simulator stopped unexpectedly. Press Run to start again.' },
   hi: { run: 'Run', pause: 'Roko', step: 'Ek cycle', reset: 'Shuru se', speed: 'Speed', real: 'Asli speed', orig: 'Asli code', close: 'Band karo', code: 'Code', vals: 'Values', name: 'Naam', value: 'Value', hist: 'Pichhle 10 s', cyc: (n, t) => `Cycle ${n}, ${t}`,
-    hint: 'Run dabao. Phir chalte program me TRUE/FALSE ya number par tap karke use badlo.', edited: 'Code badla hai. Naya code chalane ke liye Run dabao.', ok: 'Koi error nahi. 10 ms ke cycle me chal raha hai.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'End me ek chhota test program joda gaya hai, kyunki ye code akele nahi chal sakta.', load: 'Simulator load ho raha hai…', fail: 'Simulator load nahi hua. Internet check karke phir try karo.', none: 'Dikhane ke liye koi variable nahi hai.', undo: 'Tumhara code hata kar asli code wapas laun?', foot: 'Seekhne wala simulator, TwinCAT nahi. Motion, DATE types aur REFERENCE TO nahi chalte.', editor: 'Code editor', crash: 'Simulator achanak ruk gaya. Phir se Run dabao.' }
+    hint: 'Run dabao. Phir TRUE/FALSE ya number par tap karke use badlo. Code likhte waqt suggestions aayenge (Tab se lo, Ctrl+Space se kholo).', edited: 'Code badla hai. Naya code chalane ke liye Run dabao.', ok: 'Koi error nahi. 10 ms ke cycle me chal raha hai.', line: n => `Line ${n}: `, warn: 'Warning: ', demo: 'End me ek chhota test program joda gaya hai, kyunki ye code akele nahi chal sakta.', load: 'Simulator load ho raha hai…', fail: 'Simulator load nahi hua. Internet check karke phir try karo.', none: 'Dikhane ke liye koi variable nahi hai.', undo: 'Tumhara code hata kar asli code wapas laun?', foot: 'Seekhne wala simulator, TwinCAT nahi. Motion, DATE types aur REFERENCE TO nahi chalte.', decl: 'Declaration', impl: 'Implementation', fmt: 'Saaf karo', add: 'Object jodo', del: n => `${n} delete karun?`, fixd: (n, t) => `${n} : ${t} declare karo`, fixn: n => `${n} kar do`, fixs: '; lagao', fixa: '= ko := karo', live: 'Koi error nahi. Chalane ke liye Run dabao.', noOwner: 'Pehle ek function block kholo, phir usme method ya property jodo.', drag: 'Declaration wale hisse ki height', names: { PROGRAM: 'Program', FUNCTION_BLOCK: 'Function block', FUNCTION: 'Function', METHOD: 'Method', PROPERTY: 'Property', INTERFACE: 'Interface', STRUCT: 'Structure', ENUM: 'Enum' }, crash: 'Simulator achanak ruk gaya. Phir se Run dabao.' }
 };
 const save = { get(k) { try { return localStorage.getItem('stbook.code.' + k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('stbook.code.' + k) : localStorage.setItem('stbook.code.' + k, v); } catch { /* private mode */ } } };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -23,44 +23,88 @@ async function boot() {
 const str = p => { const b = new Uint8Array(X.memory.buffer); let e = p; while (b[e]) e++; return dec.decode(b.subarray(p, e)); };
 const put = (s, f) => { const b = enc.encode(s + '\0'), p = X.st_alloc(b.length); new Uint8Array(X.memory.buffer).set(b, p); try { return f(p); } finally { X.st_release(p); } };
 /* Runs f; an error in the ST code comes back as {line, text}. */
-function safe(f) { try { return { v: f() }; } catch (e) { if (e.message === 'ST') return { err: { line: X.st_errline(), text: str(X.st_error()) } }; X = null; return { err: { line: 0, text: T.crash } }; } }
+function safe(f) { try { return { v: f() }; } catch (e) { if (e.message === 'ST') return { err: { line: X.st_errline(), text: str(X.st_error()) } }; X = null; obj = 0; return { err: { line: 0, text: T.crash } }; } }
 const K = { BOOL: 0, INT: 1, REAL: 2, TIME: 3, STR: 4, ENUM: 5, STRUCT: 6, ARRAY: 7, FB: 8 };
 
 /* ---------- screen ---------- */
-let T = TX.en, box, ta, hl, gut, scr, tree, msg, cur = null, obj = 0, cycles = 0, timer = 0, on = false, speed = 1, dirty = true, rows = [], lastT = 0, debt = 0, busy = false, back = null;
+const S = window.STEdit;
+let T = TX.en, box, tree, msg, cur = null, obj = 0, cycles = 0, timer = 0, on = false, speed = 1, dirty = true, rows = [], lastT = 0, debt = 0, busy = false, back = null;
+let U = [], ui = 0, ki = 0, E = null, ver = 0, bad = null, check = 0;   // U: objects, ui: open object, ki: 1 = Set of a property, bad: place of the error
 const $ = s => box.querySelector(s);
+const X_ = 'M6 6l12 12M18 6L6 18', KEYS = [':=', ';', '(', ')', '.', "'", '=', '<>', '[', ']', '_', ':', ',', '+', '-', '*', '/'];
 function build() {
   box = document.createElement('div'); box.id = 'run'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.innerHTML = `<header><h2></h2><button class="ib" data-a="close">${ic('M6 6l12 12M18 6L6 18')}</button></header>
-<div class="rt"><button class="go" data-a="run"></button><button data-a="step"></button><button data-a="reset"></button><label><span></span><select><option value="1"></option><option value="10">10x</option><option value="100">100x</option></select></label><span class="cy" aria-live="off"></span><button data-a="orig"></button></div>
+  box.innerHTML = `<header><h2></h2><button class="ib" data-a="close">${ic(X_)}</button></header>
+<div class="rt"><button class="go" data-a="run"></button><button data-a="step"></button><button data-a="reset"></button><label><span></span><select class="sp"><option value="1"></option><option value="10">10x</option><option value="100">100x</option></select></label><span class="cy" aria-live="off"></span><button data-a="orig"></button></div>
 <div class="tabs2" role="tablist"><button role="tab" data-a="t0"></button><button role="tab" data-a="t1"></button></div>
 <p class="msg" role="status"></p>
-<div class="cols"><div class="ed"><div class="gut" aria-hidden="true"></div><div class="pap"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div><div class="vals"><div class="tree"></div><p class="note"></p></div></div>`;
-  document.body.append(box); ta = $('textarea'); hl = $('pre'); gut = $('.gut'); scr = $('.ed'); tree = $('.tree'); msg = $('.msg');
-  ta.addEventListener('input', () => { dirty = true; pause(); draw(); save.set(cur.key, ta.value); say(T.edited); });
-  ta.addEventListener('keydown', e => {
-    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ins('    '); }
-    else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); const l = ta.value.slice(0, ta.selectionStart).split('\n').pop(); ins('\n' + l.match(/^ */)[0] + (/\b(THEN|DO|ELSE|OF|REPEAT|VAR\w*|STRUCT)\s*$/.test(l) ? '    ' : '')); }
-  });
+<div class="cols"><div class="ed"><div class="objs"><div class="ot" role="tablist"></div><select class="add"></select></div>
+<section class="pd"><div class="ph"><b></b></div><div class="pb"></div></section><div class="bar" role="separator" aria-orientation="horizontal" tabindex="0" aria-valuemin="12" aria-valuemax="85"></div>
+<section class="pi"><div class="ph"><b></b><button data-a="fmt"></button></div><div class="pb"></div></section>
+<div class="keys"><button data-k="tab">Tab</button><button data-k="undo">${ic('M9 7L4 12l5 5M4 12h10a5 5 0 015 5v1')}</button>${KEYS.map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>
+<div class="vals"><div class="tree"></div><p class="note"></p></div></div>`;
+  document.body.append(box); tree = $('.tree'); msg = $('.msg');
   box.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); act('run'); }
-    else if (e.key === 'Tab' && e.target !== ta) { const f = [...box.querySelectorAll('button,select,textarea,input')].filter(x => x.offsetParent); const i = f.indexOf(e.target); if (e.shiftKey ? i === 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    const ed = e.target.closest('.cm-editor');
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); if (ed) $('.go').focus(); else close(); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !ed) { e.preventDefault(); act('run'); }
+    else if (e.key === 'Tab' && !ed) { const f = [...box.querySelectorAll('button,select,input,.cm-content,.bar')].filter(x => x.offsetParent && !x.closest('.keys')); const i = f.indexOf(e.target); if (e.shiftKey ? i === 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
     e.stopPropagation();
   });
-  box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); const r = e.target.closest('[data-r]'); if (r) tap(+r.dataset.r, r); });
-  $('select').onchange = e => { speed = +e.target.value; };
+  box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); const r = e.target.closest('[data-r]'); if (r) tap(+r.dataset.r, r); const o = e.target.closest('[data-o]'); if (o) { const [u, k] = o.dataset.o.split('.').map(Number); show(u, k); } const x = e.target.closest('[data-x]'); if (x) remove(+x.dataset.x); });
+  $('.sp').onchange = e => { speed = +e.target.value; };
+  $('.add').onchange = e => { const k = e.target.value; e.target.selectedIndex = 0; if (k) addObject(k); };
+  const keys = $('.keys'); keys.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); }); let act_ = 1;
+  keys.addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) E[act_].insert(k === 'tab' ? '\t' : k); }); box.addEventListener('focusin', e => { if (e.target.closest('.pd')) act_ = 0; else if (e.target.closest('.pi')) act_ = 1; });
+  const bar = $('.bar'), ed = $('.ed'), setSp = v => { v = Math.max(12, Math.min(85, v)); ed.style.setProperty('--sp', v + '%'); bar.setAttribute('aria-valuenow', Math.round(v)); save.set('split', String(v)); }; setSp(+save.get('split') || 42);
+  bar.addEventListener('pointerdown', e => { e.preventDefault(); bar.setPointerCapture(e.pointerId); const mv = m => { const r = ed.getBoundingClientRect(), y = $('.objs').offsetHeight; setSp((m.clientY - r.top - y) / (r.height - y) * 100); }, up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); }; bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); });
+  bar.addEventListener('keydown', e => { const d = { ArrowUp: -4, ArrowDown: 4 }[e.key]; if (d) { e.preventDefault(); setSp(+bar.getAttribute('aria-valuenow') + d); } });
+  window.visualViewport?.addEventListener('resize', () => { if (!box.hidden) box.style.height = innerWidth <= 800 ? visualViewport.height + 'px' : ''; });
 }
-const ins = s => { ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); };
-function draw(bad) {
-  const v = ta.value, n = v.split('\n'); hl.innerHTML = window.__book.paint(v, 'iecst') + '\n'; gut.innerHTML = n.map((_, i) => `<span${i + 1 === bad ? ' class="bad"' : ''}>${i + 1}</span>`).join('');
-  const w = Math.max(20, ...n.map(l => l.length)) + 2; hl.parentNode.style.width = `max(100%, ${w}ch)`; ta.style.height = hl.style.minHeight = '';
+function editors() {
+  if (E) return; const host = {
+    objects: () => U, index: () => ui, version: () => ver + ':' + ui, get lang() { return cur.lang; }, run: () => act('run'), format: () => act('fmt'),
+    focus(p, has) { box.classList.toggle('typing', has); if (has) box.classList.toggle('fd', p < 0); },
+    changed(p, text) { if (p < 0) { const n = S.nameOf(U[ui].decl); U[ui].decl = text; if (S.nameOf(text) !== n) { U.forEach(x => { if (x.owner === n && /^(METHOD|PROPERTY)$/.test(x.kind)) x.owner = S.nameOf(text); }); tabs(); } } else U[ui].impl[ki] = text; edited(); }
+  };
+  E = [S.pane($('.pd .pb'), -1, host), S.pane($('.pi .pb'), 0, host)];
 }
-function say(t, k) { msg.textContent = t; msg.className = 'msg' + (k ? ' ' + k : ''); }
+const code = () => S.join(U).text, normal = s => S.join(S.split(s)).text;
+function edited() { ver++; dirty = true; pause(); save.set(cur.key, code()); tree.classList.add('old'); if (bad) { bad = null; E.forEach(e => e.error(0)); tabs(); } say(T.edited); clearTimeout(check); check = setTimeout(live, 1100); }
+function live() { if (!X || !dirty || busy || box.hidden) return; if (E.some(e => e.picking())) { check = setTimeout(live, 700); return; } obj = 0; const r = compile(code()); if (!dirty) return; if (r.err) fault(r.err, true); else say(T.live, 'good'); }
+function put_(text, keep) { U = S.split(text); U.forEach(u => { u._s = { i: [] }; }); ver++; bad = null; const u = keep && ui < U.length ? ui : Math.max(0, U.findIndex(x => x.impl.length)); ui = -1; show(u, 0); }
+function show(u, k = 0) {
+  if (U[ui]) { U[ui]._s.d = E[0].state(); if (U[ui].impl.length) U[ui]._s.i[ki] = E[1].state(); }
+  ui = u; ki = k; const o = U[u]; E[0].show(o._s.d || o.decl); $('.ed').classList.toggle('only', !o.impl.length); if (o.impl.length) E[1].show(o._s.i[k] || o.impl[k] || '');
+  $('.pi .ph b').textContent = T.impl + (o.kind === 'PROPERTY' ? k ? ': Set' : ': Get' : ''); tabs(); if (bad) flag();
+}
+function tabs() {
+  const h = []; U.forEach((u, i) => { const n = S.nameOf(u.decl), full = (u.kind === 'METHOD' || u.kind === 'PROPERTY') && u.owner ? u.owner + '.' + n : n; (u.kind === 'PROPERTY' ? [0, 1] : [0]).forEach(k => { const a = i === ui && k === ki; h.push(`<span class="o${a ? ' on' : ''}${bad?.u === i && (bad.p < 1 ? 0 : bad.p) === k ? ' er' : ''}"><button role="tab" aria-selected="${a}" data-o="${i}.${k}">${esc(full)}${u.kind === 'PROPERTY' ? k ? ' (Set)' : ' (Get)' : ''}</button>${a && U.length > 1 ? `<button class="rm" data-x="${i}" aria-label="${esc(T.del(full))}">${ic(X_)}</button>` : ''}</span>`); }); });
+  const t = $('.ot'), y = t.scrollLeft; t.innerHTML = h.join(''); t.scrollLeft = y; const a = t.querySelector('.on'); if (a) { if (a.offsetLeft < t.scrollLeft) t.scrollLeft = a.offsetLeft - 8; else if (a.offsetLeft + a.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = a.offsetLeft + a.offsetWidth - t.clientWidth + 8; }
+}
+function addObject(kind) {
+  const names = new Set(U.map(u => S.nameOf(u.decl).toLowerCase())), nm = b => { let n = b, i = 2; while (names.has(n.toLowerCase())) n = b + i++; return n; }; let at = U.length, owner;
+  if (kind === 'METHOD' || kind === 'PROPERTY') { const o = U[ui]; owner = o.kind === 'FUNCTION_BLOCK' || o.kind === 'INTERFACE' ? S.nameOf(o.decl) : o.owner; if (!owner) return say(T.noOwner, 'warn'); at = U.findIndex(u => S.nameOf(u.decl) === owner) + 1; while (at < U.length && /^(METHOD|PROPERTY)$/.test(U[at].kind)) at++; }
+  const D = { PROGRAM: () => `PROGRAM ${nm('P_New')}\nVAR\nEND_VAR`, FUNCTION_BLOCK: () => `FUNCTION_BLOCK ${nm('FB_New')}\nVAR_INPUT\nEND_VAR\nVAR_OUTPUT\nEND_VAR\nVAR\nEND_VAR`, FUNCTION: () => `FUNCTION ${nm('F_New')} : INT\nVAR_INPUT\nEND_VAR\nVAR\nEND_VAR`, METHOD: () => `METHOD PUBLIC ${nm('NewMethod')} : BOOL\nVAR_INPUT\nEND_VAR`, PROPERTY: () => `PROPERTY PUBLIC ${nm('NewProperty')} : INT`, INTERFACE: () => `INTERFACE ${nm('I_New')}`, STRUCT: () => `TYPE ${nm('ST_New')} :\nSTRUCT\n    nValue : INT;\nEND_STRUCT\nEND_TYPE`, ENUM: () => `{attribute 'qualified_only'}\n{attribute 'strict'}\nTYPE ${nm('E_New')} :\n(\n    Idle    := 0,\n    Running := 10\n) UINT;\nEND_TYPE` };
+  const ow = owner && U.find(u => S.nameOf(u.decl) === owner), noImpl = /^(INTERFACE|STRUCT|ENUM)$/.test(kind) || ow?.kind === 'INTERFACE'; const u = { kind: kind === 'STRUCT' || kind === 'ENUM' ? 'TYPE' : kind, decl: D[kind](), impl: noImpl ? [] : kind === 'PROPERTY' ? ['', null] : [''], owner, _s: { i: [] } };
+  const old = U[ui]; if (old) { old._s.d = E[0].state(); if (old.impl.length) old._s.i[ki] = E[1].state(); } U.splice(at, 0, u); ui = -1; ver++; show(at, 0); edited(); E[0].view.focus();
+}
+function remove(i) { const u = U[i], n = S.nameOf(u.decl); if (!confirm(T.del(n))) return; let c = 1; if (u.kind === 'FUNCTION_BLOCK' || u.kind === 'INTERFACE') while (i + c < U.length && U[i + c].owner === n) c++; if (c >= U.length) return; U.splice(i, c); ui = -1; ver++; show(Math.min(i, U.length - 1), 0); edited(); }
+function say(t, k, fix) { msg.textContent = t; msg.className = 'msg' + (k ? ' ' + k : ''); if (fix) { const b = document.createElement('button'); b.textContent = fix.label; b.onclick = fix.apply; msg.append(' ', b); } }
 function labels() {
-  const L = { run: T.run, step: T.step, reset: T.reset, orig: T.orig, t0: T.code, t1: T.vals }; for (const k in L) $(`[data-a=${k}]`).textContent = L[k];
-  $('.rt label span').textContent = T.speed; $('option').textContent = T.real; $('[data-a=close]').setAttribute('aria-label', T.close); ta.setAttribute('aria-label', T.editor); $('.note').textContent = T.foot; goBtn();
+  const L = { run: T.run, step: T.step, reset: T.reset, orig: T.orig, t0: T.code, t1: T.vals, fmt: T.fmt }; for (const k in L) $(`[data-a=${k}]`).textContent = L[k];
+  $('.rt label span').textContent = T.speed; $('.sp option').textContent = T.real; $('.sp').setAttribute('aria-label', T.speed); $('[data-a=close]').setAttribute('aria-label', T.close); $('.note').textContent = T.foot; $('.pd .ph b').textContent = T.decl; $('.bar').setAttribute('aria-label', T.drag);
+  $('.add').setAttribute('aria-label', T.add); $('.add').innerHTML = `<option value="">+${innerWidth <= 800 ? '' : ' ' + T.add}</option>` + Object.entries(T.names).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); goBtn();
 }
 function goBtn() { const b = $('.go'); b.innerHTML = on ? ic('M8 5v14M16 5v14') + esc(T.pause) : ic('M7 4.5v15l12-7.5z') + esc(T.run); b.classList.toggle('on', on); }
+/* Shows the error at its place; quick corrections for the most common mistakes. */
+function flag() { E.forEach(e => e.error(0)); if (bad.u !== ui || (bad.p > 0 ? bad.p : 0) !== ki) return; E[bad.p < 0 ? 0 : 1].error(bad.line, bad.text, bad.fix); }
+function quick(b) {
+  const o = U[b.u], text = b.p < 0 ? o.decl : o.impl[b.p] ?? '', L = text.split('\n'), l = L[b.line - 1] ?? ''; let m;
+  const line = n => ({ apply() { show(b.u, Math.max(0, b.p)); L[b.line - 1] = n; E[b.p < 0 ? 0 : 1].set(L.join('\n')); } });
+  if ((m = b.text.match(/^unknown name (\w+)/)) && b.p >= 0) { const near = S.near(U, b.u, m[1]); if (near) return { label: T.fixn(near), ...line(l.replace(new RegExp('\\b' + m[1] + '\\b', 'g'), near)) }; const t = S.guess(m[1], l); return { label: T.fixd(m[1], t), apply() { show(b.u, b.p); E[0].set(S.declare(U[b.u].decl, m[1], t)); } }; }
+  if (/^';' expected/.test(b.text)) { const c = l.search(/\s*(\/\/|\(\*)/), n = c < 0 ? l.trimEnd() + ';' : l.slice(0, c) + ';' + l.slice(c); return { label: T.fixs, ...line(n) }; }
+  if (/^use := to assign/.test(b.text) && (m = l.match(/^([^=:<>]*?)\s*=\s*(.*)$/))) return { label: T.fixa, ...line(m[1] + ' := ' + m[2]) }; return null;
+}
 const tab = i => { box.classList.toggle('v', i === 1);['t0', 't1'].forEach((t, k) => $(`[data-a=${t}]`).setAttribute('aria-selected', k === i)); };
 
 /* ---------- run ---------- */
@@ -68,19 +112,21 @@ async function start() {
   if (busy) return false; busy = true;
   try {
     if (!X) { say(T.load); try { await engine(); } catch { say(T.fail, 'err'); return false; } }
-    obj = 0; let code = ta.value, r = compile(code), added = false;
-    if (r.err && cur.alt && code === cur.code) { const q = compile(cur.alt); if (!q.err) { code = cur.alt; r = q; ta.value = code; } }
-    if (!r.err && !X.st_type(0)) { const d = str(X.st_demo()); if (d) { code = code.trimEnd() + '\n\n' + d; const q = compile(code); if (!q.err) { r = q; ta.value = code; added = true; } else r = q; } }
+    obj = 0; clearTimeout(check); let c = code(), r = compile(c), added = false; const parts = S.split(c); if (parts.length !== U.length) put_(c, true);
+    if (r.err && cur.alt && c === normal(cur.code)) { const a = normal(cur.alt), q = compile(a); if (!q.err) { r = q; put_(a); } }
+    if (!r.err && !X.st_type(0)) { const d = str(X.st_demo()); if (d) { c = code() + '\n' + d; const q = compile(normal(c)); if (!q.err) { put_(c, true); added = true; } r = q; } }
     if (!r.err) { r = safe(() => X.st_new(X.st_type(0))); if (!r.err) obj = r.v; }
-    cycles = 0; debt = 0; draw(r.err?.line); showCycle();
+    cycles = 0; debt = 0; showCycle();
     if (r.err) { fault(r.err); return false; }
-    dirty = false; makeRows(); say(added ? T.demo : T.ok, 'good'); return true;
+    dirty = false; bad = null; E.forEach(e => e.error(0)); tabs(); makeRows(); say(added ? T.demo : T.ok, 'good'); return true;
   } finally { busy = false; }
 }
 const compile = code => put(code, p => safe(() => X.st_load(p)));
-function fault(e) {
-  pause(); say((e.line ? T.line(e.line) : '') + e.text, 'err'); obj = 0; dirty = true; tab(0); draw(e.line); tree.classList.add('old');
-  const g = gut.children[e.line - 1]; if (g) scr.scrollTop = Math.max(0, g.offsetTop - scr.clientHeight / 3);
+function fault(e, quiet) {
+  pause(); obj = 0; dirty = true; tree.classList.add('old'); if (!e.line) { say(e.text, 'err'); return; }
+  const m = S.join(U).map, q = S.locate(m, e.line); bad = { ...q, text: e.text }; bad.fix = quick(bad); if (bad.fix) { const f = bad.fix.apply; bad.fix.apply = () => { f(); setTimeout(() => { clearTimeout(check); live(); }, 30); }; }
+  if (!quiet) { tab(0); show(q.u, Math.max(0, q.p)); E[q.p < 0 ? 0 : 1].go(q.line); } else { tabs(); flag(); }
+  say(`${S.nameOf(U[q.u].decl)}, ${q.p < 0 ? T.decl : T.impl}, ${T.line(q.line)}${e.text}`, 'err', bad.fix);
 }
 let warned = '';
 function cyclesRun(n) {
@@ -102,7 +148,8 @@ async function act(a) {
   if (a === 'run') { if (on) return pause(); if ((dirty || !obj) && !await start()) return; on = true; goBtn(); tab(1); lastT = performance.now(); timer = requestAnimationFrame(loop); return; }
   if (a === 'step') { pause(); if ((dirty || !obj) && !await start()) return; if (cyclesRun(1)) { if (cycles % EVERY) sample(); refresh(); } tab(1); return; }
   if (a === 'reset') { const go = on; pause(); if (await start() && go) act('run'); return; }
-  if (a === 'orig') { if (ta.value !== cur.code && !confirm(T.undo)) return; pause(); ta.value = cur.code; save.set(cur.key, null); dirty = true; obj = 0; rows = []; tree.innerHTML = ''; draw(); say(T.hint); tab(0); }
+  if (a === 'fmt') { E[0].set(S.format(U[ui].decl)); if (U[ui].impl.length) E[1].set(S.format(U[ui].impl[ki] ?? '')); return; }
+  if (a === 'orig') { if (code() !== normal(cur.code) && !confirm(T.undo)) return; pause(); clearTimeout(check); put_(cur.code); save.set(cur.key, null); dirty = true; obj = 0; rows = []; tree.innerHTML = ''; say(T.hint); tab(0); }
 }
 
 /* ---------- live values ---------- */
@@ -154,10 +201,12 @@ function tap(i, el) {
 }
 
 /* ---------- open and close ---------- */
-function open(o) {
-  T = TX[o.lang] || TX.en; if (!box) build(); cur = o; back = document.activeElement; pause(); labels(); $('h2').textContent = o.title; ta.value = save.get(o.key) ?? o.code; dirty = true; obj = 0; rows = []; tree.innerHTML = ''; cycles = 0; warned = ''; showCycle(); draw(); scr.scrollTop = scr.scrollLeft = 0; say(T.hint); tab(0);
-  box.hidden = false; document.body.classList.add('running'); if (o.auto) act('run'); else if (matchMedia('(pointer:fine)').matches) { ta.focus(); ta.setSelectionRange(0, 0); } if (!X) engine().catch(() => {});
+async function open(o) {
+  T = TX[o.lang] || TX.en; if (!box) build(); cur = o; back = document.activeElement; pause(); labels(); $('h2').textContent = o.title; dirty = true; obj = 0; rows = []; tree.innerHTML = ''; cycles = 0; warned = ''; showCycle(); tab(0); box.classList.remove('typing'); box.style.height = '';
+  box.hidden = false; document.body.classList.add('running'); if (!E) say(T.load);
+  try { await S.load(); } catch { say(T.fail, 'err'); return; } if (cur !== o || box.hidden) return;
+  editors(); put_(save.get(o.key) ?? o.code); say(T.hint); if (o.auto) act('run'); else if (matchMedia('(pointer:fine)').matches) E[1].view.focus(); engine().catch(() => {});
 }
-function close() { pause(); box.hidden = true; document.body.classList.remove('running'); back?.isConnected && back.focus({ preventScroll: true }); }
-return { open, close };
+function close() { clearTimeout(check); pause(); box.hidden = true; document.body.classList.remove('running'); back?.isConnected && back.focus({ preventScroll: true }); }
+return { open, close, get: () => code(), set: t => { put_(t); edited(); } };
 })();

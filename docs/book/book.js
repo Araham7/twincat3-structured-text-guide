@@ -721,7 +721,7 @@ let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt);
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     // Save what this first visit already loaded, plus all chapters and diagrams, so the book opens offline.
     const c = await caches.open('st-book-2'), base = new URL('./', location.href).href;
-    const u = new Set([base, base + 'book/st.wasm', ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
+    const u = new Set([base, base + 'book/st.wasm', new URL(document.querySelector('meta[name=cm]').content, base).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
     for (const x of u) if (!await c.match(x)) await c.add(x).catch(() => {});
   }).catch(() => {});
 })();
