@@ -14,47 +14,48 @@ This guide is for people who **already know C** and now want to learn **Structur
 1. [The biggest mindset change: the scan cycle](#1-the-biggest-mindset-change-the-scan-cycle)
 2. [TwinCAT 3 setup and your first program](#2-twincat-3-setup-and-your-first-program)
 3. [C vs ST cheat sheet](#3-c-vs-st-cheat-sheet)
-4. [Variables and data types](#4-variables-and-data-types)
-5. [Operators](#5-operators)
-6. [Type conversion](#6-type-conversion)
+4. [Comments](#4-comments)
+5. [Variables and data types](#5-variables-and-data-types)
+6. [Operators](#6-operators)
+7. [Type conversion](#7-type-conversion)
 
 **Part 2: Core Language**
 
-7. [IF and CASE](#7-if-and-case)
-8. [Loops](#8-loops)
-9. [Arrays](#9-arrays)
-10. [STRUCT, ENUM, UNION, ALIAS](#10-struct-enum-union-alias)
-11. [Strings](#11-strings)
+8. [IF and CASE](#8-if-and-case)
+9. [Loops](#9-loops)
+10. [Arrays](#10-arrays)
+11. [STRUCT, ENUM, UNION, ALIAS](#11-struct-enum-union-alias)
+12. [Strings](#12-strings)
 
 **Part 3: PLC Programming**
 
-12. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#12-program-function-function_block)
-13. [Variable scopes: all the VAR types](#13-variable-scopes-all-the-var-types)
-14. [Timers, counters, edge detection](#14-timers-counters-edge-detection)
-15. [I/O mapping](#15-io-mapping)
-16. [State machines: the most important pattern](#16-state-machines-the-most-important-pattern)
-17. [Analog scaling, filtering and PID](#17-analog-scaling-filtering-and-pid)
+13. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#13-program-function-function_block)
+14. [Variable scopes: all the VAR types](#14-variable-scopes-all-the-var-types)
+15. [Timers, counters, edge detection](#15-timers-counters-edge-detection)
+16. [I/O mapping](#16-io-mapping)
+17. [State machines: the most important pattern](#17-state-machines-the-most-important-pattern)
+18. [Analog scaling, filtering and PID](#18-analog-scaling-filtering-and-pid)
 
 **Part 4: Advanced**
 
-18. [Pointers and references](#18-pointers-and-references)
-19. [Object-Oriented Programming](#19-object-oriented-programming)
-20. [FB_init, FB_exit and Online Change](#20-fb_init-fb_exit-and-online-change)
-21. [Memory alignment](#21-memory-alignment)
-22. [Persistent data](#22-persistent-data)
-23. [Multi-tasking](#23-multi-tasking)
-24. [Error handling](#24-error-handling)
-25. [Motion control basics](#25-motion-control-basics)
+19. [Pointers and references](#19-pointers-and-references)
+20. [Object-Oriented Programming](#20-object-oriented-programming)
+21. [FB_init, FB_exit and Online Change](#21-fb_init-fb_exit-and-online-change)
+22. [Memory alignment](#22-memory-alignment)
+23. [Persistent data](#23-persistent-data)
+24. [Multi-tasking](#24-multi-tasking)
+25. [Error handling](#25-error-handling)
+26. [Motion control basics](#26-motion-control-basics)
 
 **Part 5: Becoming a Professional**
 
-26. [Debugging](#26-debugging)
-27. [Naming and coding style](#27-naming-and-coding-style)
-28. [Top 15 mistakes C programmers make](#28-top-15-mistakes-c-programmers-make)
-29. [Practice exercises with solutions](#29-practice-exercises-with-solutions)
-30. [Final project: Conveyor Sorting Station](#30-final-project-conveyor-sorting-station)
-31. [8-week learning plan](#31-8-week-learning-plan)
-32. [References](#32-references)
+27. [Debugging](#27-debugging)
+28. [Naming and coding style](#28-naming-and-coding-style)
+29. [Top 15 mistakes C programmers make](#29-top-15-mistakes-c-programmers-make)
+30. [Practice exercises with solutions](#30-practice-exercises-with-solutions)
+31. [Final project: Conveyor Sorting Station](#31-final-project-conveyor-sorting-station)
+32. [8-week learning plan](#32-8-week-learning-plan)
+33. [References](#33-references)
 
 ---
 
@@ -220,7 +221,67 @@ Log in and watch: `nCounter` keeps increasing, because the program runs in every
 
 ---
 
-## 4. Variables and data types
+## 4. Comments
+
+Comments are ignored by the compiler. TwinCAT 3 supports both single-line and multi-line comments.
+
+| Type | C | Structured Text |
+|---|---|---|
+| Single line | `// text` | `// text` |
+| Multi-line | `/* text */` | `(* text *)` |
+
+```iecst
+PROGRAM P_Comments
+VAR
+    nCount : INT;       // single-line comment
+    nMax   : INT := 10; (* this style also works on one line *)
+END_VAR
+// ---------- Implementation ----------
+// Single-line comment: ends at the end of the line
+nCount := nCount + 1;
+
+(* Multi-line comment:
+   it can span as many lines as you like *)
+IF nCount > nMax THEN
+    nCount := 0;
+END_IF
+```
+
+### Keyboard shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Comment out the selection | `Ctrl+K`, then `Ctrl+C` |
+| Uncomment the selection | `Ctrl+K`, then `Ctrl+U` |
+
+1. Select the line or lines you want to comment out.
+2. Hold `Ctrl`, press `K`, then press `C`.
+
+The same shortcut works for one line or many. You can also find the command in the menu under **Edit > Advanced**.
+
+### Nested comments
+
+In C, a `/* */` comment cannot contain another one. In TwinCAT, `(* *)` comments can be nested:
+
+```iecst
+(* outer comment
+   (* inner comment *)
+   still part of the outer comment *)
+nCount := 0;
+```
+
+### Which one should you use?
+
+- **Prefer `//`**, even for several lines. If the closing `*)` is deleted by mistake, the code after it can become part of the comment.
+- Use `(* *)` for a long description, or to comment out part of a line.
+- Explain **why** the code does something. The code already says **what** it does.
+- Do not leave old code commented out forever. Keep the history in Git instead.
+
+> **Note:** `///` is used for documentation comments, for example when you document a library.
+
+---
+
+## 5. Variables and data types
 
 In C you write `int x = 5;`. In ST **the name comes first and the type after it**:
 
@@ -310,7 +371,7 @@ END_VAR
 
 ---
 
-## 5. Operators
+## 6. Operators
 
 ### Arithmetic
 
@@ -417,7 +478,7 @@ Keep the rule simple: **when in doubt, use parentheses.**
 
 ---
 
-## 6. Type conversion
+## 7. Type conversion
 
 Converting from a smaller to a larger type happens automatically (`INT` to `DINT`). From larger to smaller, convert explicitly, otherwise the compiler gives a warning or an error.
 
@@ -458,7 +519,7 @@ nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, does not depend on the ta
 
 # Part 2: Core Language
 
-## 7. IF and CASE
+## 8. IF and CASE
 
 ### IF
 
@@ -512,7 +573,7 @@ END_CASE
 
 ---
 
-## 8. Loops
+## 9. Loops
 
 ### FOR
 
@@ -579,7 +640,7 @@ Loops are only for processing data (arrays, buffers, searches), never for waitin
 
 ---
 
-## 9. Arrays
+## 10. Arrays
 
 ```iecst
 VAR
@@ -633,7 +694,7 @@ F_Average := fSum / DINT_TO_LREAL(UPPER_BOUND(aData, 1) - LOWER_BOUND(aData, 1) 
 
 ---
 
-## 10. STRUCT, ENUM, UNION, ALIAS
+## 11. STRUCT, ENUM, UNION, ALIAS
 
 These are all **DUTs**: right-click the DUTs folder and choose **Add > DUT**.
 
@@ -720,7 +781,7 @@ TYPE T_Position : LREAL; END_TYPE       // typedef double T_Position;
 
 ---
 
-## 11. Strings
+## 12. Strings
 
 ```iecst
 VAR
@@ -781,7 +842,7 @@ fbFormat(
 
 # Part 3: PLC Programming
 
-## 12. PROGRAM, FUNCTION, FUNCTION_BLOCK
+## 13. PROGRAM, FUNCTION, FUNCTION_BLOCK
 
 ```mermaid
 flowchart TD
@@ -905,7 +966,7 @@ fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
 
 ---
 
-## 13. Variable scopes: all the VAR types
+## 14. Variable scopes: all the VAR types
 
 | Keyword | Where | Meaning |
 |---|---|---|
@@ -956,7 +1017,7 @@ Usage: `GVL.bEmergencyOk`. Keep globals to a minimum; passing data through FB in
 
 ---
 
-## 14. Timers, counters, edge detection
+## 15. Timers, counters, edge detection
 
 These are all in the `Tc2_Standard` library, which a standard PLC project already includes.
 
@@ -1042,7 +1103,7 @@ nParts   := fbCount.CV;
 
 ---
 
-## 15. I/O mapping
+## 16. I/O mapping
 
 ```iecst
 {attribute 'qualified_only'}
@@ -1081,7 +1142,7 @@ flowchart TD
 
 ---
 
-## 16. State machines: the most important pattern
+## 17. State machines: the most important pattern
 
 Most of the code in real machines is state machines. What you would do line by line with `delay()` in C is done here with `CASE`.
 
@@ -1173,7 +1234,7 @@ bYellow := eState = E_Light.Yellow;
 
 ---
 
-## 17. Analog scaling, filtering and PID
+## 18. Analog scaling, filtering and PID
 
 ### From raw value to engineering value
 
@@ -1277,7 +1338,7 @@ bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
 
 # Part 4: Advanced
 
-## 18. Pointers and references
+## 19. Pointers and references
 
 ### Pointers: like C
 
@@ -1354,7 +1415,7 @@ You rarely need this in a PLC. Use fixed-size arrays. If you call `__NEW` every 
 
 ---
 
-## 19. Object-Oriented Programming
+## 20. Object-Oriented Programming
 
 FUNCTION_BLOCK is TwinCAT's **class**. If you have seen C++, this is the mapping:
 
@@ -2011,7 +2072,7 @@ Call `P_MultiMotor` from `MAIN`: `P_MultiMotor();`
 
 ---
 
-## 20. FB_init, FB_exit and Online Change
+## 21. FB_init, FB_exit and Online Change
 
 ### Constructor
 
@@ -2058,7 +2119,7 @@ Do not call these yourself; TwinCAT does it automatically.
 
 ---
 
-## 21. Memory alignment
+## 22. Memory alignment
 
 TwinCAT 3 uses **8-byte alignment**, which means there is padding, as in C:
 
@@ -2099,7 +2160,7 @@ END_TYPE
 
 ---
 
-## 22. Persistent data
+## 23. Persistent data
 
 Values such as a production count or a calibration offset must survive a restart:
 
@@ -2136,7 +2197,7 @@ Do not save every cycle; it shortens the life of the flash/SSD.
 
 ---
 
-## 23. Multi-tasking
+## 24. Multi-tasking
 
 A project can have several tasks:
 
@@ -2175,7 +2236,7 @@ END_IF
 
 ---
 
-## 24. Error handling
+## 25. Error handling
 
 ### Things that crash a PLC
 
@@ -2256,7 +2317,7 @@ Check your version: this is available from **Build 4024** on 32-bit runtimes and
 
 ---
 
-## 25. Motion control basics
+## 26. Motion control basics
 
 Add the `Tc2_MC2` library. It is based on the PLCopen standard.
 
@@ -2349,7 +2410,7 @@ If your axis will not move a second time, check step 3 first.
 
 # Part 5: Becoming a Professional
 
-## 26. Debugging
+## 27. Debugging
 
 | Tool | When to use it |
 |---|---|
@@ -2375,7 +2436,7 @@ For automated unit testing, look at the open-source framework **TcUnit**.
 
 ---
 
-## 27. Naming and coding style
+## 28. Naming and coding style
 
 This guide uses the following convention:
 
@@ -2415,7 +2476,7 @@ flowchart TD
 
 ---
 
-## 28. Top 15 mistakes C programmers make
+## 29. Top 15 mistakes C programmers make
 
 | # | Mistake | Correct |
 |---|---|---|
@@ -2437,7 +2498,7 @@ flowchart TD
 
 ---
 
-## 29. Practice exercises with solutions
+## 30. Practice exercises with solutions
 
 Try each one yourself first, then open the solution.
 
@@ -2701,7 +2762,7 @@ bOk := fbFifo.Pop(nValue => nReceived);
 
 ---
 
-## 30. Final project: Conveyor Sorting Station
+## 31. Final project: Conveyor Sorting Station
 
 Everything so far in one project. It works without hardware; test it by writing the inputs from the online view.
 
@@ -2901,24 +2962,24 @@ fbStation(
 
 1. Build an HMI in PLC Visualization: start/stop buttons, counts, state text.
 2. Make `nGood` and `nReject` persistent.
-3. Drive the pusher with a separate `FB_Cylinder` (from Section 24).
+3. Drive the pusher with a separate `FB_Cylinder` (from Section 25).
 4. Create an `I_Pusher` interface with one real and one simulated implementation.
 5. Run the conveyor on a simulation axis with `Tc2_MC2`.
 
 ---
 
-## 31. 8-week learning plan
+## 32. 8-week learning plan
 
 | Week | Sections | Goal for the week |
 |---|---|---|
-| 1 | 1 to 6 | Blink program, experiment with data types |
-| 2 | 7 to 11 | Exercises 1 and 2 |
-| 3 | 12 to 14 | Write your own `FB_Motor` without looking |
-| 4 | 15, 16 | Traffic light, Exercise 5 |
-| 5 | 17 | Exercises 3 and 4, PID on a simulated tank |
-| 6 | 18, 19 | Exercise 6, OOP mini project (Multi-Motor System) |
-| 7 | 20 to 25 | Move a simulation axis between 0 and 100 |
-| 8 | 26 to 30 | Final project + HMI |
+| 1 | 1 to 7 | Blink program, experiment with data types |
+| 2 | 8 to 12 | Exercises 1 and 2 |
+| 3 | 13 to 15 | Write your own `FB_Motor` without looking |
+| 4 | 16, 17 | Traffic light, Exercise 5 |
+| 5 | 18 | Exercises 3 and 4, PID on a simulated tank |
+| 6 | 19, 20 | Exercise 6, OOP mini project (Multi-Motor System) |
+| 7 | 21 to 26 | Move a simulation axis between 0 and 100 |
+| 8 | 27 to 31 | Final project + HMI |
 
 Writing code for 1 hour a day is better than reading for 7 hours once a week.
 
@@ -2935,12 +2996,14 @@ Writing code for 1 hour a day is better than reading for 7 hours once a week.
 
 ---
 
-## 32. References
+## 33. References
 
 Beckhoff Infosys (official documentation):
 
 - [Structured Text and Extended Structured Text](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2526757515.html)
 - [ST expressions and operator precedence](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528237963.html)
+- [ST comments](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528329355.html)
+- [Keyboard shortcuts](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/8116040203.html)
 - [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
 - [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
 - [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)

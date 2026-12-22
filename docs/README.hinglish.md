@@ -14,47 +14,48 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 1. [Sabse bada mindset change: Scan Cycle](#1-sabse-bada-mindset-change-scan-cycle)
 2. [TwinCAT 3 setup aur pehla program](#2-twincat-3-setup-aur-pehla-program)
 3. [C vs ST cheat sheet](#3-c-vs-st-cheat-sheet)
-4. [Variables aur data types](#4-variables-aur-data-types)
-5. [Operators](#5-operators)
-6. [Type conversion](#6-type-conversion)
+4. [Comments](#4-comments)
+5. [Variables aur data types](#5-variables-aur-data-types)
+6. [Operators](#6-operators)
+7. [Type conversion](#7-type-conversion)
 
 **Part 2: Core Language**
 
-7. [IF aur CASE](#7-if-aur-case)
-8. [Loops](#8-loops)
-9. [Arrays](#9-arrays)
-10. [STRUCT, ENUM, UNION, ALIAS](#10-struct-enum-union-alias)
-11. [Strings](#11-strings)
+8. [IF aur CASE](#8-if-aur-case)
+9. [Loops](#9-loops)
+10. [Arrays](#10-arrays)
+11. [STRUCT, ENUM, UNION, ALIAS](#11-struct-enum-union-alias)
+12. [Strings](#12-strings)
 
 **Part 3: PLC Programming**
 
-12. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#12-program-function-function_block)
-13. [Variable scopes: VAR ke saare types](#13-variable-scopes-var-ke-saare-types)
-14. [Timers, counters, edge detection](#14-timers-counters-edge-detection)
-15. [I/O mapping](#15-io-mapping)
-16. [State machine: sabse important pattern](#16-state-machine-sabse-important-pattern)
-17. [Analog scaling, filter aur PID](#17-analog-scaling-filter-aur-pid)
+13. [PROGRAM, FUNCTION, FUNCTION_BLOCK](#13-program-function-function_block)
+14. [Variable scopes: VAR ke saare types](#14-variable-scopes-var-ke-saare-types)
+15. [Timers, counters, edge detection](#15-timers-counters-edge-detection)
+16. [I/O mapping](#16-io-mapping)
+17. [State machine: sabse important pattern](#17-state-machine-sabse-important-pattern)
+18. [Analog scaling, filter aur PID](#18-analog-scaling-filter-aur-pid)
 
 **Part 4: Advanced**
 
-18. [Pointers aur references](#18-pointers-aur-references)
-19. [Object-Oriented Programming](#19-object-oriented-programming)
-20. [FB_init, FB_exit aur Online Change](#20-fb_init-fb_exit-aur-online-change)
-21. [Memory alignment](#21-memory-alignment)
-22. [Persistent data](#22-persistent-data)
-23. [Multi-tasking](#23-multi-tasking)
-24. [Error handling](#24-error-handling)
-25. [Motion control basics](#25-motion-control-basics)
+19. [Pointers aur references](#19-pointers-aur-references)
+20. [Object-Oriented Programming](#20-object-oriented-programming)
+21. [FB_init, FB_exit aur Online Change](#21-fb_init-fb_exit-aur-online-change)
+22. [Memory alignment](#22-memory-alignment)
+23. [Persistent data](#23-persistent-data)
+24. [Multi-tasking](#24-multi-tasking)
+25. [Error handling](#25-error-handling)
+26. [Motion control basics](#26-motion-control-basics)
 
 **Part 5: Professional Banna**
 
-26. [Debugging](#26-debugging)
-27. [Naming aur coding style](#27-naming-aur-coding-style)
-28. [Top 15 galtiyan jo C programmers karte hain](#28-top-15-galtiyan-jo-c-programmers-karte-hain)
-29. [Practice exercises with solutions](#29-practice-exercises-with-solutions)
-30. [Final project: Conveyor Sorting Station](#30-final-project-conveyor-sorting-station)
-31. [8-week learning plan](#31-8-week-learning-plan)
-32. [References](#32-references)
+27. [Debugging](#27-debugging)
+28. [Naming aur coding style](#28-naming-aur-coding-style)
+29. [Top 15 galtiyan jo C programmers karte hain](#29-top-15-galtiyan-jo-c-programmers-karte-hain)
+30. [Practice exercises with solutions](#30-practice-exercises-with-solutions)
+31. [Final project: Conveyor Sorting Station](#31-final-project-conveyor-sorting-station)
+32. [8-week learning plan](#32-8-week-learning-plan)
+33. [References](#33-references)
 
 ---
 
@@ -220,7 +221,67 @@ Login karke dekho: `nCounter` lagatar badhega, kyunki program har cycle me chal 
 
 ---
 
-## 4. Variables aur data types
+## 4. Comments
+
+Compiler comments ko ignore karta hai. TwinCAT 3 me single-line aur multi-line dono comments hote hain.
+
+| Type | C | Structured Text |
+|---|---|---|
+| Single line | `// text` | `// text` |
+| Multi-line | `/* text */` | `(* text *)` |
+
+```iecst
+PROGRAM P_Comments
+VAR
+    nCount : INT;       // single-line comment
+    nMax   : INT := 10; (* ye style ek line me bhi chalta hai *)
+END_VAR
+// ---------- Implementation ----------
+// Single-line comment: line ke end par khatam
+nCount := nCount + 1;
+
+(* Multi-line comment:
+   jitni chaho utni lines likh sakte ho *)
+IF nCount > nMax THEN
+    nCount := 0;
+END_IF
+```
+
+### Keyboard shortcuts
+
+| Kaam | Shortcut |
+|---|---|
+| Selection ko comment karna | `Ctrl+K`, phir `Ctrl+C` |
+| Selection se comment hatana | `Ctrl+K`, phir `Ctrl+U` |
+
+1. Jo line ya lines comment karni hain unhe select karo.
+2. `Ctrl` dabaye rakho, pehle `K` dabao, phir `C`.
+
+Ek line ho ya kai, shortcut same hai. Menu me ye command **Edit > Advanced** ke andar milti hai.
+
+### Nested comments
+
+C me `/* */` ke andar doosra `/* */` nahi aa sakta. TwinCAT me `(* *)` ke andar `(* *)` aa sakta hai:
+
+```iecst
+(* bahar wala comment
+   (* andar wala comment *)
+   ye abhi bhi bahar wale comment ka hissa hai *)
+nCount := 0;
+```
+
+### Kaunsa use karein?
+
+- **Zyadatar `//` use karo**, kai lines ke liye bhi. Closing `*)` galti se delete ho gaya to neeche ka code bhi comment ban sakta hai.
+- `(* *)` lambe description ke liye, ya line ke sirf ek hisse ko comment karne ke liye use karo.
+- Comment me **kyun** likho, **kya** to code khud bata raha hai.
+- Purana code hamesha ke liye comment karke mat chhodo. History Git me rakho.
+
+> **Note:** `///` documentation comments ke liye hota hai, jaise library document karte waqt.
+
+---
+
+## 5. Variables aur data types
 
 C me `int x = 5;`, ST me **naam pehle, type baad me**:
 
@@ -310,7 +371,7 @@ END_VAR
 
 ---
 
-## 5. Operators
+## 6. Operators
 
 ### Arithmetic
 
@@ -417,7 +478,7 @@ Rule simple rakho: **doubt ho to bracket lagao.**
 
 ---
 
-## 6. Type conversion
+## 7. Type conversion
 
 Chhote se bade type me automatic hota hai (`INT` se `DINT`). Bade se chhote me explicitly likho, warna compiler warning ya error dega.
 
@@ -458,7 +519,7 @@ nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, target platform par depen
 
 # Part 2: Core Language
 
-## 7. IF aur CASE
+## 8. IF aur CASE
 
 ### IF
 
@@ -512,7 +573,7 @@ END_CASE
 
 ---
 
-## 8. Loops
+## 9. Loops
 
 ### FOR
 
@@ -579,7 +640,7 @@ Loop sirf data process karne ke liye hai (array, buffer, search), wait karne ke 
 
 ---
 
-## 9. Arrays
+## 10. Arrays
 
 ```iecst
 VAR
@@ -633,7 +694,7 @@ F_Average := fSum / DINT_TO_LREAL(UPPER_BOUND(aData, 1) - LOWER_BOUND(aData, 1) 
 
 ---
 
-## 10. STRUCT, ENUM, UNION, ALIAS
+## 11. STRUCT, ENUM, UNION, ALIAS
 
 Ye sab **DUT** hain: DUTs folder par right click, **Add > DUT**.
 
@@ -720,7 +781,7 @@ TYPE T_Position : LREAL; END_TYPE       // typedef double T_Position;
 
 ---
 
-## 11. Strings
+## 12. Strings
 
 ```iecst
 VAR
@@ -781,7 +842,7 @@ fbFormat(
 
 # Part 3: PLC Programming
 
-## 12. PROGRAM, FUNCTION, FUNCTION_BLOCK
+## 13. PROGRAM, FUNCTION, FUNCTION_BLOCK
 
 ```mermaid
 flowchart TD
@@ -905,7 +966,7 @@ fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
 
 ---
 
-## 13. Variable scopes: VAR ke saare types
+## 14. Variable scopes: VAR ke saare types
 
 | Keyword | Kahan | Matlab |
 |---|---|---|
@@ -956,7 +1017,7 @@ Use: `GVL.bEmergencyOk`. Globals kam rakho, FB ke inputs/outputs se data pass ka
 
 ---
 
-## 14. Timers, counters, edge detection
+## 15. Timers, counters, edge detection
 
 Ye sab `Tc2_Standard` library me hain, jo standard PLC project me pehle se hoti hai.
 
@@ -1042,7 +1103,7 @@ nParts   := fbCount.CV;
 
 ---
 
-## 15. I/O mapping
+## 16. I/O mapping
 
 ```iecst
 {attribute 'qualified_only'}
@@ -1081,7 +1142,7 @@ flowchart TD
 
 ---
 
-## 16. State machine: sabse important pattern
+## 17. State machine: sabse important pattern
 
 Real machines ka zyadatar code state machine hota hai. C me jo kaam `delay()` ke saath line-by-line hota, wo yahan `CASE` se hota hai.
 
@@ -1173,7 +1234,7 @@ bYellow := eState = E_Light.Yellow;
 
 ---
 
-## 17. Analog scaling, filter aur PID
+## 18. Analog scaling, filter aur PID
 
 ### Raw value se engineering value
 
@@ -1277,7 +1338,7 @@ bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
 
 # Part 4: Advanced
 
-## 18. Pointers aur references
+## 19. Pointers aur references
 
 ### Pointer: C jaisa
 
@@ -1354,7 +1415,7 @@ PLC me iski zaroorat bahut kam padti hai. Fixed size arrays use karo. `__NEW` ko
 
 ---
 
-## 19. Object-Oriented Programming
+## 20. Object-Oriented Programming
 
 FUNCTION_BLOCK hi TwinCAT ki **class** hai. C++ dekha ho to mapping ye hai:
 
@@ -2011,7 +2072,7 @@ fbGroup.Cyclic();                   // har cycle zaroori
 
 ---
 
-## 20. FB_init, FB_exit aur Online Change
+## 21. FB_init, FB_exit aur Online Change
 
 ### Constructor
 
@@ -2058,7 +2119,7 @@ Inhe khud se call mat karo, TwinCAT automatically karta hai.
 
 ---
 
-## 21. Memory alignment
+## 22. Memory alignment
 
 TwinCAT 3 me **8-byte alignment** hai, matlab C jaisi padding hoti hai:
 
@@ -2099,7 +2160,7 @@ END_TYPE
 
 ---
 
-## 22. Persistent data
+## 23. Persistent data
 
 Production count, calibration offset jaisi values restart ke baad bhi chahiye:
 
@@ -2136,7 +2197,7 @@ Har cycle save mat karo, flash/SSD ki life kam hoti hai.
 
 ---
 
-## 23. Multi-tasking
+## 24. Multi-tasking
 
 Ek project me kai tasks ho sakte hain:
 
@@ -2175,7 +2236,7 @@ END_IF
 
 ---
 
-## 24. Error handling
+## 25. Error handling
 
 ### PLC ko crash karne wali cheezein
 
@@ -2256,7 +2317,7 @@ Version dhyan se: 32-bit runtime ke liye **Build 4024** se, 64-bit runtime ke li
 
 ---
 
-## 25. Motion control basics
+## 26. Motion control basics
 
 Library `Tc2_MC2` add karo. Ye PLCopen standard par bani hai.
 
@@ -2349,7 +2410,7 @@ fbMove(Axis := Axis, Position := fTarget, Velocity := 50.0);
 
 # Part 5: Professional Banna
 
-## 26. Debugging
+## 27. Debugging
 
 | Tool | Kab use karein |
 |---|---|
@@ -2375,7 +2436,7 @@ Automated unit testing ke liye open-source framework **TcUnit** dekho.
 
 ---
 
-## 27. Naming aur coding style
+## 28. Naming aur coding style
 
 Is guide me yahi convention use hua hai:
 
@@ -2415,7 +2476,7 @@ flowchart TD
 
 ---
 
-## 28. Top 15 galtiyan jo C programmers karte hain
+## 29. Top 15 galtiyan jo C programmers karte hain
 
 | # | Galti | Sahi |
 |---|---|---|
@@ -2437,7 +2498,7 @@ flowchart TD
 
 ---
 
-## 29. Practice exercises with solutions
+## 30. Practice exercises with solutions
 
 Pehle khud try karo, phir solution kholo.
 
@@ -2701,7 +2762,7 @@ bOk := fbFifo.Pop(nValue => nReceived);
 
 ---
 
-## 30. Final project: Conveyor Sorting Station
+## 31. Final project: Conveyor Sorting Station
 
 Ab tak ka sab ek project me. Bina hardware ke chal jayega, inputs ko online view se write karke test karo.
 
@@ -2901,24 +2962,24 @@ fbStation(
 
 1. PLC Visualization me HMI banao: start/stop buttons, counts, state text.
 2. `nGood` aur `nReject` ko persistent banao.
-3. Pusher ko alag `FB_Cylinder` se chalao (Section 24 wala).
+3. Pusher ko alag `FB_Cylinder` se chalao (Section 25 wala).
 4. `I_Pusher` interface banao, ek real aur ek simulation implementation ke saath.
 5. Conveyor ko `Tc2_MC2` ke simulation axis se chalao.
 
 ---
 
-## 31. 8-week learning plan
+## 32. 8-week learning plan
 
 | Week | Sections | Is week ka target |
 |---|---|---|
-| 1 | 1 to 6 | Blink program, data types ke saath khelna |
-| 2 | 7 to 11 | Exercise 1 aur 2 |
-| 3 | 12 to 14 | Apna `FB_Motor` bina dekhe likhna |
-| 4 | 15, 16 | Traffic light, Exercise 5 |
-| 5 | 17 | Exercise 3 aur 4, PID ko simulated tank par |
-| 6 | 18, 19 | Exercise 6, OOP mini project (Multi-Motor System) |
-| 7 | 20 to 25 | Simulation axis ko 0 se 100 ke beech chalana |
-| 8 | 26 to 30 | Final project + HMI |
+| 1 | 1 to 7 | Blink program, data types ke saath khelna |
+| 2 | 8 to 12 | Exercise 1 aur 2 |
+| 3 | 13 to 15 | Apna `FB_Motor` bina dekhe likhna |
+| 4 | 16, 17 | Traffic light, Exercise 5 |
+| 5 | 18 | Exercise 3 aur 4, PID ko simulated tank par |
+| 6 | 19, 20 | Exercise 6, OOP mini project (Multi-Motor System) |
+| 7 | 21 to 26 | Simulation axis ko 0 se 100 ke beech chalana |
+| 8 | 27 to 31 | Final project + HMI |
 
 Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 
@@ -2935,12 +2996,14 @@ Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 
 ---
 
-## 32. References
+## 33. References
 
 Beckhoff Infosys (official documentation):
 
 - [Structured Text aur Extended Structured Text](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2526757515.html)
 - [ST expressions aur operator precedence](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528237963.html)
+- [ST comments](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528329355.html)
+- [Keyboard shortcuts](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/8116040203.html)
 - [AND_THEN operator](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528923787.html)
 - [FOR loop](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2528280971.html)
 - [FB_init, FB_reinit, FB_exit](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/5044757003.html)
