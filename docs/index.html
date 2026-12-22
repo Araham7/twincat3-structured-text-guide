@@ -22,10 +22,11 @@
   <div class="lang" role="group"><button data-lang="en">English</button><button data-lang="hi">Hinglish</button></div>
   <button id="bFind" class="ib"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   <button id="bMark" class="ib" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
+  <button id="bTheme" class="ib" aria-expanded="false" aria-controls="set"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.6 0 2-1 1.6-2.2-.5-1.5.4-2.8 2-2.8H18a2.5 2.5 0 0 0 2.5-2.7C20.2 7.5 16.5 3.5 12 3.5z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 8h.01"/></svg></button>
   <button id="bSet" class="ib aa" aria-expanded="false" aria-controls="set">Aa</button>
   <button id="bFull" class="ib"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
-<div id="set" hidden></div>
+<div id="set" role="dialog" hidden></div>
 <nav id="side" inert>
   <div class="findbox">
     <label for="q" id="qLabel"></label>
@@ -43,6 +44,7 @@
   <div class="scrub"><input id="range" type="range" min="1" max="1" value="1" disabled><output id="tip"></output></div>
   <p id="num" aria-live="polite"></p>
   <button id="bNext" class="turn"><span></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div id="dock"></div>
 </footer>
 <div id="toast" role="status"></div>
 <noscript><p style="padding:2rem">This book needs JavaScript. You can also read the chapters on GitHub: <a href="https://github.com/Araham7/twincat3-structured-text-guide">Araham7/twincat3-structured-text-guide</a></p></noscript>
