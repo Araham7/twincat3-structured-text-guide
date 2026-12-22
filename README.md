@@ -1,0 +1,82 @@
+# Structured Text (ST) for TwinCAT 3: From Basics to Advanced
+
+A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 34 chapters with examples, diagrams, exercises and a final project.
+
+## 🌐 Choose your language
+
+| Language | Start here | All chapters |
+|---|---|---|
+| **English** | [Chapter 1](docs/english-docs/01-scan-cycle.md) | [English docs](docs/english-docs/README.md) |
+| **Hinglish** (Hindi in Roman letters) | [Chapter 1](docs/hinglish-docs/01-scan-cycle.md) | [Hinglish docs](docs/hinglish-docs/README.md) |
+
+## Chapters
+
+### Part 1: Foundation
+
+| # | English | Hinglish |
+|---|---|---|
+| 1 | [The biggest mindset change: the scan cycle](docs/english-docs/01-scan-cycle.md) | [Sabse bada mindset change: Scan Cycle](docs/hinglish-docs/01-scan-cycle.md) |
+| 2 | [TwinCAT 3 setup and your first program](docs/english-docs/02-setup-and-first-program.md) | [TwinCAT 3 setup aur pehla program](docs/hinglish-docs/02-setup-and-first-program.md) |
+| 3 | [C vs ST cheat sheet](docs/english-docs/03-c-vs-st-cheat-sheet.md) | [C vs ST cheat sheet](docs/hinglish-docs/03-c-vs-st-cheat-sheet.md) |
+| 4 | [Comments](docs/english-docs/04-comments.md) | [Comments](docs/hinglish-docs/04-comments.md) |
+| 5 | [Variables](docs/english-docs/05-variables.md) | [Variables](docs/hinglish-docs/05-variables.md) |
+| 6 | [Data types, one by one](docs/english-docs/06-data-types.md) | [Data types: ek-ek karke](docs/hinglish-docs/06-data-types.md) |
+| 7 | [Operators, one by one](docs/english-docs/07-operators.md) | [Operators: ek-ek karke](docs/hinglish-docs/07-operators.md) |
+| 8 | [Type conversion](docs/english-docs/08-type-conversion.md) | [Type conversion](docs/hinglish-docs/08-type-conversion.md) |
+
+### Part 2: Core Language
+
+| # | English | Hinglish |
+|---|---|---|
+| 9 | [IF and CASE](docs/english-docs/09-if-and-case.md) | [IF aur CASE](docs/hinglish-docs/09-if-and-case.md) |
+| 10 | [Loops](docs/english-docs/10-loops.md) | [Loops](docs/hinglish-docs/10-loops.md) |
+| 11 | [Arrays](docs/english-docs/11-arrays.md) | [Arrays](docs/hinglish-docs/11-arrays.md) |
+| 12 | [STRUCT, ENUM, UNION, ALIAS](docs/english-docs/12-struct-enum-union-alias.md) | [STRUCT, ENUM, UNION, ALIAS](docs/hinglish-docs/12-struct-enum-union-alias.md) |
+| 13 | [Strings](docs/english-docs/13-strings.md) | [Strings](docs/hinglish-docs/13-strings.md) |
+
+### Part 3: PLC Programming
+
+| # | English | Hinglish |
+|---|---|---|
+| 14 | [PROGRAM, FUNCTION, FUNCTION_BLOCK](docs/english-docs/14-program-function-function-block.md) | [PROGRAM, FUNCTION, FUNCTION_BLOCK](docs/hinglish-docs/14-program-function-function-block.md) |
+| 15 | [Variable scopes: all the VAR types](docs/english-docs/15-variable-scopes.md) | [Variable scopes: VAR ke saare types](docs/hinglish-docs/15-variable-scopes.md) |
+| 16 | [Timers, counters, edge detection](docs/english-docs/16-timers-counters-edge-detection.md) | [Timers, counters, edge detection](docs/hinglish-docs/16-timers-counters-edge-detection.md) |
+| 17 | [I/O mapping](docs/english-docs/17-io-mapping.md) | [I/O mapping](docs/hinglish-docs/17-io-mapping.md) |
+| 18 | [State machines: the most important pattern](docs/english-docs/18-state-machine.md) | [State machine: sabse important pattern](docs/hinglish-docs/18-state-machine.md) |
+| 19 | [Analog scaling, filtering and PID](docs/english-docs/19-analog-filter-pid.md) | [Analog scaling, filter aur PID](docs/hinglish-docs/19-analog-filter-pid.md) |
+
+### Part 4: Advanced
+
+| # | English | Hinglish |
+|---|---|---|
+| 20 | [Pointers and references](docs/english-docs/20-pointers-and-references.md) | [Pointers aur references](docs/hinglish-docs/20-pointers-and-references.md) |
+| 21 | [Object-Oriented Programming](docs/english-docs/21-object-oriented-programming.md) | [Object-Oriented Programming](docs/hinglish-docs/21-object-oriented-programming.md) |
+| 22 | [FB_init, FB_exit and Online Change](docs/english-docs/22-fb-init-and-online-change.md) | [FB_init, FB_exit aur Online Change](docs/hinglish-docs/22-fb-init-and-online-change.md) |
+| 23 | [Memory alignment](docs/english-docs/23-memory-alignment.md) | [Memory alignment](docs/hinglish-docs/23-memory-alignment.md) |
+| 24 | [Persistent data](docs/english-docs/24-persistent-data.md) | [Persistent data](docs/hinglish-docs/24-persistent-data.md) |
+| 25 | [Multi-tasking](docs/english-docs/25-multi-tasking.md) | [Multi-tasking](docs/hinglish-docs/25-multi-tasking.md) |
+| 26 | [Error handling](docs/english-docs/26-error-handling.md) | [Error handling](docs/hinglish-docs/26-error-handling.md) |
+| 27 | [Motion control basics](docs/english-docs/27-motion-control.md) | [Motion control basics](docs/hinglish-docs/27-motion-control.md) |
+
+### Part 5: Becoming a Professional
+
+| # | English | Hinglish |
+|---|---|---|
+| 28 | [Debugging](docs/english-docs/28-debugging.md) | [Debugging](docs/hinglish-docs/28-debugging.md) |
+| 29 | [Naming and coding style](docs/english-docs/29-naming-and-coding-style.md) | [Naming aur coding style](docs/hinglish-docs/29-naming-and-coding-style.md) |
+| 30 | [Top 15 mistakes C programmers make](docs/english-docs/30-common-mistakes.md) | [Top 15 galtiyan jo C programmers karte hain](docs/hinglish-docs/30-common-mistakes.md) |
+| 31 | [Practice exercises with solutions](docs/english-docs/31-practice-exercises.md) | [Practice exercises with solutions](docs/hinglish-docs/31-practice-exercises.md) |
+| 32 | [Final project: Conveyor Sorting Station](docs/english-docs/32-final-project.md) | [Final project: Conveyor Sorting Station](docs/hinglish-docs/32-final-project.md) |
+| 33 | [8-week learning plan](docs/english-docs/33-learning-plan.md) | [8-week learning plan](docs/hinglish-docs/33-learning-plan.md) |
+| 34 | [References](docs/english-docs/34-references.md) | [References](docs/hinglish-docs/34-references.md) |
+
+## License
+
+Copyright (c) 2026 Araham Abeddin
+
+- **Guide (text and diagrams):** [CC BY 4.0](LICENSE). You may share and adapt it, as long as you give credit.
+- **Code examples:** [MIT](LICENSE-CODE). You may use them in your own projects, including commercial ones.
+
+---
+
+> **Note:** This is an unofficial guide, not affiliated with Beckhoff Automation. The examples have been syntax-checked but not yet fully tested in TwinCAT. Test on a simulation before using any code on a real machine.

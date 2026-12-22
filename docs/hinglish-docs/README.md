@@ -1,0 +1,75 @@
+# Structured Text (ST) for TwinCAT 3: Basics se Advanced
+
+**🌐 Language:** [English](../english-docs/README.md) | **Hinglish**
+
+Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Text** seekhna hai. Har topic me pehle C se comparison hai, phir ST ka code, phir wo galti jo C programmers aksar karte hain.
+
+> **Kaise padhein:** Part 1 se 3 order me padho aur har code ko TwinCAT me type karke chalao (copy-paste mat karo). Part 4 aur 5 tab padho jab state machine khud se likhni aa jaye.
+
+[Chapter 1 se shuru karo →](01-scan-cycle.md)
+
+---
+
+## Part 1: Foundation
+
+1. [Sabse bada mindset change: Scan Cycle](01-scan-cycle.md)
+2. [TwinCAT 3 setup aur pehla program](02-setup-and-first-program.md)
+3. [C vs ST cheat sheet](03-c-vs-st-cheat-sheet.md)
+4. [Comments](04-comments.md)
+5. [Variables](05-variables.md)
+6. [Data types: ek-ek karke](06-data-types.md)
+7. [Operators: ek-ek karke](07-operators.md)
+8. [Type conversion](08-type-conversion.md)
+
+## Part 2: Core Language
+
+9. [IF aur CASE](09-if-and-case.md)
+10. [Loops](10-loops.md)
+11. [Arrays](11-arrays.md)
+12. [STRUCT, ENUM, UNION, ALIAS](12-struct-enum-union-alias.md)
+13. [Strings](13-strings.md)
+
+## Part 3: PLC Programming
+
+14. [PROGRAM, FUNCTION, FUNCTION_BLOCK](14-program-function-function-block.md)
+15. [Variable scopes: VAR ke saare types](15-variable-scopes.md)
+16. [Timers, counters, edge detection](16-timers-counters-edge-detection.md)
+17. [I/O mapping](17-io-mapping.md)
+18. [State machine: sabse important pattern](18-state-machine.md)
+19. [Analog scaling, filter aur PID](19-analog-filter-pid.md)
+
+## Part 4: Advanced
+
+20. [Pointers aur references](20-pointers-and-references.md)
+21. [Object-Oriented Programming](21-object-oriented-programming.md)
+22. [FB_init, FB_exit aur Online Change](22-fb-init-and-online-change.md)
+23. [Memory alignment](23-memory-alignment.md)
+24. [Persistent data](24-persistent-data.md)
+25. [Multi-tasking](25-multi-tasking.md)
+26. [Error handling](26-error-handling.md)
+27. [Motion control basics](27-motion-control.md)
+
+## Part 5: Professional Banna
+
+28. [Debugging](28-debugging.md)
+29. [Naming aur coding style](29-naming-and-coding-style.md)
+30. [Top 15 galtiyan jo C programmers karte hain](30-common-mistakes.md)
+31. [Practice exercises with solutions](31-practice-exercises.md)
+32. [Final project: Conveyor Sorting Station](32-final-project.md)
+33. [8-week learning plan](33-learning-plan.md)
+34. [References](34-references.md)
+
+---
+
+## License
+
+Copyright (c) 2026 Araham Abeddin
+
+- **Guide (text aur diagrams):** [CC BY 4.0](../../LICENSE). Credit dekar ise share aur modify kar sakte ho.
+- **Code examples:** [MIT](../../LICENSE-CODE). Inhe apne projects me use kar sakte ho, commercial me bhi.
+
+---
+
+> **Note:** Ye unofficial guide hai, Beckhoff Automation se iska koi sambandh nahi hai. Examples ka syntax check hua hai, lekin TwinCAT me abhi poori tarah test nahi hue hain. Real machine par koi bhi code chalane se pehle simulation me test karo.
+
+[Main page par wapas](../../README.md)
