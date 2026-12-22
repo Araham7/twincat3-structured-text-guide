@@ -1483,7 +1483,7 @@ IF fbTick.Q THEN
 END_IF
 ```
 
-Each round takes one extra cycle, so with a 10 ms task it is about 1 % slow. For exact time, use the system clock.
+Restarting the timer costs two extra cycles, so with a 10 ms task it is about 2 % slow. For exact time, use the system clock.
 
 </details>
 

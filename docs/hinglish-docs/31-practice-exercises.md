@@ -1483,7 +1483,7 @@ IF fbTick.Q THEN
 END_IF
 ```
 
-Har round me ek extra cycle lagta hai, isliye 10 ms task par ye lagbhag 1 % slow hai. Exact time ke liye system clock use karo.
+Timer ko restart karne me do extra cycle lagte hain, isliye 10 ms task par ye lagbhag 2 % slow hai. Exact time ke liye system clock use karo.
 
 </details>
 
