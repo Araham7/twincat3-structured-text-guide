@@ -22,4 +22,4 @@
 
 ---
 
-[← 29. Naming and coding style](29-naming-and-coding-style.md) | [All chapters](README.md) | [31. Practice exercises with solutions →](31-practice-exercises.md)
+[← 29. Naming and coding style](29-naming-and-coding-style.md) | [All chapters](README.md) | [31. 100 practice exercises with solutions →](31-practice-exercises.md)

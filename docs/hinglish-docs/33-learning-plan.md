@@ -4,14 +4,14 @@
 
 | Week | Chapters | Is week ka target |
 |---|---|---|
-| 1 | 1 to 8 | Blink program, data types ke saath khelna |
-| 2 | 9 to 13 | Exercise 1 aur 2 |
-| 3 | 14 to 16 | Apna `FB_Motor` bina dekhe likhna |
-| 4 | 17, 18 | Traffic light, Exercise 5 |
-| 5 | 19 | Exercise 3 aur 4, PID ko simulated tank par |
-| 6 | 20, 21 | Exercise 6, OOP mini project (Multi-Motor System) |
-| 7 | 22 to 27 | Simulation axis ko 0 se 100 ke beech chalana |
-| 8 | 28 to 32 | Final project + HMI |
+| 1 | 1 to 8 | Blink program, data types ke saath khelna, exercises 1 se 24 |
+| 2 | 9 to 13 | Exercises 25 se 46 |
+| 3 | 14 to 16 | Apna `FB_Motor` bina dekhe likhna, exercises 47 se 70 |
+| 4 | 17, 18 | Traffic light, exercises 71 se 82 |
+| 5 | 19 | Exercises 83 se 88, PID ko simulated tank par |
+| 6 | 20, 21 | Exercises 89 se 94, OOP mini project (Multi-Motor System) |
+| 7 | 22 to 27 | Simulation axis ko 0 se 100 ke beech chalana, exercises 95 se 99 |
+| 8 | 28 to 32 | Exercise 100, final project + HMI |
 
 Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 

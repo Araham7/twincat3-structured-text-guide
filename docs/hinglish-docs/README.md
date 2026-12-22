@@ -54,7 +54,7 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 28. [Debugging](28-debugging.md)
 29. [Naming aur coding style](29-naming-and-coding-style.md)
 30. [Top 15 galtiyan jo C programmers karte hain](30-common-mistakes.md)
-31. [Practice exercises with solutions](31-practice-exercises.md)
+31. [100 practice exercises, solutions ke saath](31-practice-exercises.md)
 32. [Final project: Conveyor Sorting Station](32-final-project.md)
 33. [8-week learning plan](33-learning-plan.md)
 34. [Saare keywords ek jagah](34-keywords.md)

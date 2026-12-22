@@ -22,4 +22,4 @@
 
 ---
 
-[← 29. Naming aur coding style](29-naming-and-coding-style.md) | [Saare chapters](README.md) | [31. Practice exercises with solutions →](31-practice-exercises.md)
+[← 29. Naming aur coding style](29-naming-and-coding-style.md) | [Saare chapters](README.md) | [31. 100 practice exercises, solutions ke saath →](31-practice-exercises.md)

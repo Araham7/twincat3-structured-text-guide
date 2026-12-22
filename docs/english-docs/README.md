@@ -54,7 +54,7 @@ This guide is for people who **already know C** and now want to learn **Structur
 28. [Debugging](28-debugging.md)
 29. [Naming and coding style](29-naming-and-coding-style.md)
 30. [Top 15 mistakes C programmers make](30-common-mistakes.md)
-31. [Practice exercises with solutions](31-practice-exercises.md)
+31. [100 practice exercises with solutions](31-practice-exercises.md)
 32. [Final project: Conveyor Sorting Station](32-final-project.md)
 33. [8-week learning plan](33-learning-plan.md)
 34. [All keywords in one place](34-keywords.md)

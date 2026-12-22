@@ -4,14 +4,14 @@
 
 | Week | Chapters | Goal for the week |
 |---|---|---|
-| 1 | 1 to 8 | Blink program, experiment with data types |
-| 2 | 9 to 13 | Exercises 1 and 2 |
-| 3 | 14 to 16 | Write your own `FB_Motor` without looking |
-| 4 | 17, 18 | Traffic light, Exercise 5 |
-| 5 | 19 | Exercises 3 and 4, PID on a simulated tank |
-| 6 | 20, 21 | Exercise 6, OOP mini project (Multi-Motor System) |
-| 7 | 22 to 27 | Move a simulation axis between 0 and 100 |
-| 8 | 28 to 32 | Final project + HMI |
+| 1 | 1 to 8 | Blink program, experiment with data types, exercises 1 to 24 |
+| 2 | 9 to 13 | Exercises 25 to 46 |
+| 3 | 14 to 16 | Write your own `FB_Motor` without looking, exercises 47 to 70 |
+| 4 | 17, 18 | Traffic light, exercises 71 to 82 |
+| 5 | 19 | Exercises 83 to 88, PID on a simulated tank |
+| 6 | 20, 21 | Exercises 89 to 94, OOP mini project (Multi-Motor System) |
+| 7 | 22 to 27 | Move a simulation axis between 0 and 100, exercises 95 to 99 |
+| 8 | 28 to 32 | Exercise 100, final project + HMI |
 
 Writing code for 1 hour a day is better than reading for 7 hours once a week.
 

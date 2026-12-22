@@ -1,6 +1,6 @@
 # Structured Text (ST) for TwinCAT 3: From Basics to Advanced
 
-A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 35 chapters with examples, diagrams, exercises and a final project.
+A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 35 chapters with examples, diagrams, 100 exercises with solutions and a final project.
 
 ## 📖 Read it as a digital book
 
@@ -71,7 +71,7 @@ A free, step-by-step guide for people who **already know C** and want to learn *
 | 28 | [Debugging](docs/english-docs/28-debugging.md) | [Debugging](docs/hinglish-docs/28-debugging.md) |
 | 29 | [Naming and coding style](docs/english-docs/29-naming-and-coding-style.md) | [Naming aur coding style](docs/hinglish-docs/29-naming-and-coding-style.md) |
 | 30 | [Top 15 mistakes C programmers make](docs/english-docs/30-common-mistakes.md) | [Top 15 galtiyan jo C programmers karte hain](docs/hinglish-docs/30-common-mistakes.md) |
-| 31 | [Practice exercises with solutions](docs/english-docs/31-practice-exercises.md) | [Practice exercises with solutions](docs/hinglish-docs/31-practice-exercises.md) |
+| 31 | [100 practice exercises with solutions](docs/english-docs/31-practice-exercises.md) | [100 practice exercises, solutions ke saath](docs/hinglish-docs/31-practice-exercises.md) |
 | 32 | [Final project: Conveyor Sorting Station](docs/english-docs/32-final-project.md) | [Final project: Conveyor Sorting Station](docs/hinglish-docs/32-final-project.md) |
 | 33 | [8-week learning plan](docs/english-docs/33-learning-plan.md) | [8-week learning plan](docs/hinglish-docs/33-learning-plan.md) |
 | 34 | [All keywords in one place](docs/english-docs/34-keywords.md) | [Saare keywords ek jagah](docs/hinglish-docs/34-keywords.md) |

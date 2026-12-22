@@ -217,4 +217,4 @@ fbStation(
 
 ---
 
-[← 31. Practice exercises with solutions](31-practice-exercises.md) | [All chapters](README.md) | [33. 8-week learning plan →](33-learning-plan.md)
+[← 31. 100 practice exercises with solutions](31-practice-exercises.md) | [All chapters](README.md) | [33. 8-week learning plan →](33-learning-plan.md)
