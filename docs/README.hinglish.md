@@ -666,9 +666,25 @@ flowchart TD
 | `TOD` | Kitne baje | `TOD#` | `TOD#08:30:00` | 1 ms | 32 bit |
 | `DT` | Tareekh + kitne baje | `DT#` | `DT#2026-12-22-09:30:00` | 1 s | 32 bit |
 
+> **Dhyan do:** `TIME` = kitni der. `TOD` = kitne baje. `TIME_OF_DAY` ko short me `TOD` aur `DATE_AND_TIME` ko `DT` likhte hain.
+
 ### TIME
 
-**Ye kya hai?** **Kitni der**, jaise "5 second". Ye ghadi ka time nahi hai.
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | T#0ms to T#49d17h2m47s295ms | - |
+
+**Ye kya hai?** **Kitni der**, jaise "5 second". Sabse chhota step 1 ms hai. Ye ghadi ka time nahi hai.
+
+**Short me:**
+
+```iecst
+VAR
+    tDelay : TIME := T#5S;
+    tShort : TIME := T#250MS;
+    tMixed : TIME := T#1H30M;
+END_VAR
+```
 
 **Kaise likhein:** `T#` (ya `TIME#`), phir number aur unit.
 
@@ -736,7 +752,21 @@ tRemaining := tDelay - fbDelay.ET;      // kitna time bacha, HMI ke liye
 
 ### LTIME
 
-**Ye kya hai?** Ye bhi duration hai, par bahut zyada precise. Isme do extra units milti hain:
+| Size | Range | C me |
+|---|---|---|
+| 64 bit | 0 to lagbhag 584 saal | - |
+
+**Ye kya hai?** Ye bhi duration hai, par 1 ns ke step me, yaani bahut zyada precise.
+
+**Short me:**
+
+```iecst
+VAR
+    tPrecise : LTIME := LTIME#1MS500US;
+END_VAR
+```
+
+Isme do extra units milti hain:
 
 | Unit | Matlab | Kitna chhota? |
 |---|---|---|
@@ -760,7 +790,19 @@ Order aur limit ke rules `TIME` jaise hi hain.
 
 ### DATE
 
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | D#1970-01-01 to D#2106-02-07 | - |
+
 **Ye kya hai?** Sirf calendar ki tareekh, ghadi ka time nahi.
+
+**Short me:**
+
+```iecst
+VAR
+    dInstalled : DATE := D#2026-12-22;
+END_VAR
+```
 
 **Kaise likhein:** `D#SAAL-MAHINA-DIN` ya `DATE#...`
 
@@ -779,7 +821,19 @@ END_VAR
 
 ### TIME_OF_DAY (TOD)
 
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | TOD#00:00:00 to TOD#23:59:59.999 | - |
+
 **Ye kya hai?** Ghadi me kitne baje hain, bina tareekh ke.
+
+**Short me:**
+
+```iecst
+VAR
+    tdShiftFrom : TOD := TOD#08:30:00;
+END_VAR
+```
 
 **Kaise likhein:** `TOD#GHANTA:MINUTE:SECOND`, 24 ghante wali ghadi me
 
@@ -805,7 +859,19 @@ END_VAR
 
 ### DATE_AND_TIME (DT)
 
+| Size | Range | C me |
+|---|---|---|
+| 32 bit | DT#1970-01-01-00:00:00 to DT#2106-02-07-06:28:15 | - |
+
 **Ye kya hai?** Tareekh aur ghadi ka time ek saath, jaise timestamp.
+
+**Short me:**
+
+```iecst
+VAR
+    dtLastError : DT := DT#2026-12-22-09:30:00;
+END_VAR
+```
 
 **Kaise likhein:** `DT#SAAL-MAHINA-DIN-GHANTA:MINUTE:SECOND`
 

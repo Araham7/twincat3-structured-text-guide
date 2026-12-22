@@ -666,9 +666,25 @@ flowchart TD
 | `TOD` | Time of day | `TOD#` | `TOD#08:30:00` | 1 ms | 32 bit |
 | `DT` | Date and time of day | `DT#` | `DT#2026-12-22-09:30:00` | 1 s | 32 bit |
 
+> **Careful:** `TIME` = how long. `TOD` = what time it is. `TOD` is short for `TIME_OF_DAY`, and `DT` is short for `DATE_AND_TIME`.
+
 ### TIME
 
-**What is it?** A **duration**, for example "5 seconds". It is not the time on the clock.
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | T#0ms to T#49d17h2m47s295ms | - |
+
+**What is it?** A **duration**, for example "5 seconds". The smallest step is 1 ms. It is not the time on the clock.
+
+**In short:**
+
+```iecst
+VAR
+    tDelay : TIME := T#5S;
+    tShort : TIME := T#250MS;
+    tMixed : TIME := T#1H30M;
+END_VAR
+```
 
 **How to write it:** `T#` (or `TIME#`), then a number and a unit.
 
@@ -736,7 +752,21 @@ tRemaining := tDelay - fbDelay.ET;      // time left, useful for an HMI
 
 ### LTIME
 
-**What is it?** Also a duration, but far more precise. It has two extra units:
+| Size | Range | In C |
+|---|---|---|
+| 64 bit | 0 to about 584 years | - |
+
+**What is it?** Also a duration, but far more precise.
+
+**In short:**
+
+```iecst
+VAR
+    tPrecise : LTIME := LTIME#1MS500US;
+END_VAR
+```
+
+It has two extra units:
 
 | Unit | Meaning | How small is it? |
 |---|---|---|
@@ -760,7 +790,19 @@ The order and limit rules are the same as for `TIME`.
 
 ### DATE
 
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | D#1970-01-01 to D#2106-02-07 | - |
+
 **What is it?** Only a calendar date, without a clock time.
+
+**In short:**
+
+```iecst
+VAR
+    dInstalled : DATE := D#2026-12-22;
+END_VAR
+```
 
 **How to write it:** `D#YEAR-MONTH-DAY` or `DATE#...`
 
@@ -779,7 +821,19 @@ END_VAR
 
 ### TIME_OF_DAY (TOD)
 
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | TOD#00:00:00 to TOD#23:59:59.999 | - |
+
 **What is it?** The time on the clock, without a date.
+
+**In short:**
+
+```iecst
+VAR
+    tdShiftFrom : TOD := TOD#08:30:00;
+END_VAR
+```
 
 **How to write it:** `TOD#HOUR:MINUTE:SECOND`, on a 24-hour clock
 
@@ -805,7 +859,19 @@ END_VAR
 
 ### DATE_AND_TIME (DT)
 
+| Size | Range | In C |
+|---|---|---|
+| 32 bit | DT#1970-01-01-00:00:00 to DT#2106-02-07-06:28:15 | - |
+
 **What is it?** Date and clock time together, like a timestamp.
+
+**In short:**
+
+```iecst
+VAR
+    dtLastError : DT := DT#2026-12-22-09:30:00;
+END_VAR
+```
 
 **How to write it:** `DT#YEAR-MONTH-DAY-HOUR:MINUTE:SECOND`
 
