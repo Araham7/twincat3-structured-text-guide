@@ -167,7 +167,7 @@ function side(open, quiet) {
 function explorer() {
   let shut; try { shut = new Set(JSON.parse(save.get('sx.shut') || '[]')); } catch { shut = new Set(); }
   SX = new window.STTree.Tree($('.sxt'), { nodes: sxNodes, closed: shut, save: () => save.set('sx.shut', JSON.stringify([...shut])), get T() { return T; }, open: sxGo, menu: sxMenu, act: sxAct, rename: sxRename });
-  const s = $('.sx'), r = $('.sxr'), set = w => { w = Math.round(Math.max(180, Math.min(460, w))); s.style.setProperty('--sw', w + 'px'); r.setAttribute('aria-valuenow', w); save.set('sx.w', String(w)); }; set(+save.get('sx.w') || 262);
+  const s = $('.sx'), r = $('.sxr'), set = w => { w = Math.round(Math.max(180, Math.min(460, w))); s.style.setProperty('--sw', w + 'px'); r.setAttribute('aria-valuenow', w); save.set('sx.w', String(w)); }; set(+save.get('sx.w') || 290);
   r.addEventListener('pointerdown', e => { e.preventDefault(); r.setPointerCapture(e.pointerId); const mv = m => set(m.clientX - s.getBoundingClientRect().left), up = () => { for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) r.removeEventListener(n, f); }; for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) r.addEventListener(n, f); });
   r.addEventListener('keydown', e => { const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (d) { e.preventDefault(); set(+r.getAttribute('aria-valuenow') + d); } });
   let wide = sxWide(); addEventListener('resize', () => { if (wide === sxWide()) return; wide = !wide; if (!box.hidden) side(wide && save.get('sx') !== '0', true); });
@@ -182,12 +182,12 @@ function sxNodes() {
   const duts = pick(u => u.kind === 'TYPE').map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, n, /\b(STRUCT|UNION)\b/.test(S.clean(u.decl)) ? 'str' : 'enm'); }).sort(by), gvls = pick(u => u.kind === 'VAR_GLOBAL').map(([u, i]) => obj_(i, 'g:' + title(u), title(u), 'gvl'));
   const dir = (id, label, kids) => ({ id: 'd:' + id, label, ico: id.toLowerCase(), kids, menu: true, dir: id }), libs = ['Tc2_Standard', 'Tc2_System', 'Tc3_Module', ...(visu ? ['System_VisuElems'] : [])];
   const prj = { id: 'prj', label: name + ' Project', ico: 'prj', menu: true, dir: 'ALL', kids: [
-    leaf('i:ext', 'External Types', 'ext'), { id: 'd:ref', label: 'References', ico: 'ref', kids: libs.map(l => leaf('i:' + l, l, 'lib')), shut: true },
+    leaf('i:ext', 'External Types', 'ext'), { id: 'd:ref', label: 'References', ico: 'ref', kids: libs.map(l => leaf('i:' + l, l, 'ref')), shut: true },
     dir('DUTs', 'DUTs', duts), dir('GVLs', 'GVLs', gvls), dir('POUs', 'POUs', pous), dir('VISUs', 'VISUs', visu ? [{ id: 'v', label: 'Visualization', ico: 'vis', on: vo, menu: true, obj: true }] : []),
     leaf('i:tmc', name + '.tmc', 'tmc'), { id: 'i:task', label: 'PlcTask (PlcTask)', ico: 'task', kids: main ? [{ id: 'call', label: main, ico: 'call' }] : [] }] };
   return [{ id: 'sln', label: `Solution 'Book' (1 project)`, ico: 'sln' }, { id: 'tc', label: 'Book', ico: 'tc', kids: [
-    { id: 'i:sys', label: 'SYSTEM', ico: 'sys', kids: [['License', 'sys'], ['Real-Time', 'sys'], ['Tasks', 'task'], ['Routes', 'sync'], ['Type System', 'ext'], ['TcCOM Objects', 'tmc']].map(([x, c]) => leaf('i:' + x, x, c)), shut: true }, leaf('i:MOTION', 'MOTION', 'motion'),
-    { id: 'plc', label: 'PLC', ico: 'plc', kids: [{ id: 'plc1', label: name, ico: 'plc', kids: [prj, leaf('i:inst', name + ' Instance', 'inst')] }] },
+    { id: 'i:sys', label: 'SYSTEM', ico: 'sys', kids: [['License', 'lic'], ['Real-Time', 'rt'], ['Tasks', 'tasks'], ['Routes', 'routes'], ['Type System', 'ext'], ['TcCOM Objects', 'com']].map(([x, c]) => leaf('i:' + x, x, c)), shut: true }, leaf('i:MOTION', 'MOTION', 'motion'),
+    { id: 'plc', label: 'PLC', ico: 'plc', kids: [{ id: 'plc1', label: name, ico: 'prjf', kids: [prj, leaf('i:inst', name + ' Instance', 'inst')] }] },
     leaf('i:SAFETY', 'SAFETY', 'safety'), leaf('i:C++', 'C++', 'cpp'), { id: 'i:io', label: 'I/O', ico: 'io', kids: [leaf('i:Devices', 'Devices', 'dev'), leaf('i:Mappings', 'Mappings', 'map')], shut: true }] }];
 }
 function sxGo(id) {

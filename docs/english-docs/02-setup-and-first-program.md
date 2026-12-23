@@ -57,19 +57,19 @@ Solution 'Book' (1 project)
 
 The code runner of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/#en/02-setup-and-first-program) has the same tree. Tap an object to open it. A right click, a long press or the **⋯** button lets you add, rename (F2) or delete objects. Renaming also changes every place that uses the name. On a phone or tablet the tree button beside the tabs opens it.
 
-The icons in the book are its own and look different from the ones in TwinCAT. **Names, folders, order and the endings (PRG), (FB) and (FUN) are the same**, so go by those:
+The icons in the book are its own and look different from the ones in TwinCAT. **Names, folders, order and the endings (PRG), (FB) and (FUN) are the same**, so go by those. The colors of the icons follow the theme of the book:
 
 | Icon in the book | Object |
 |---|---|
-| PRG on a sheet (blue) | Program (PRG) |
-| FB on a sheet (purple) | Function block (FB) |
-| FUN on a sheet (orange) | Function (FUN) |
-| ITF on a sheet (green) | Interface |
-| M (purple circle) | Method |
-| P (grey circle) | Property, with Get and Set |
-| ST on a sheet (teal) | Structure (STRUCT) |
-| ENUM on a sheet (brown) | Enum |
-| GVL on a sheet (pink) | Global variable list (GVL) |
+| PRG on a sheet | Program (PRG) |
+| FB on a sheet | Function block (FB) |
+| FUN on a sheet | Function (FUN) |
+| ITF on a sheet | Interface |
+| M in a circle | Method |
+| P in a circle | Property, with Get and Set |
+| ST on a sheet | Structure (STRUCT) |
+| ENUM on a sheet | Enum |
+| GVL on a sheet | Global variable list (GVL) |
 
 For screenshots of the real TwinCAT, see the page from Beckhoff: [Your first TwinCAT 3 PLC project](https://infosys.beckhoff.com/content/1033/tc3_system/2525041803.html).
 

@@ -57,19 +57,19 @@ Solution 'Book' (1 project)
 
 [Digital book](https://araham7.github.io/twincat3-structured-text-guide/#hi/02-setup-and-first-program) ke code runner me bhi yahi tree hai. Kisi object par tap karo, wo khul jayega. Right click, long press ya **⋯** button se object add, rename (F2) ya delete karo. Rename karne par wo naam jahan bhi use hua hai, sab jagah badal jata hai. Phone ya tablet par tabs ke paas wala tree button ise kholta hai.
 
-Book ke icons apne hain, TwinCAT ke icons se alag dikhte hain. **Naam, folders, order aur (PRG), (FB), (FUN) same hain**, isliye inhi se pehchano:
+Book ke icons apne hain, TwinCAT ke icons se alag dikhte hain. **Naam, folders, order aur (PRG), (FB), (FUN) same hain**, isliye inhi se pehchano. Icons ke rang book ki theme ke saath badalte hain:
 
 | Book ka icon | Object |
 |---|---|
-| Kaagaz par PRG (neela) | Program (PRG) |
-| Kaagaz par FB (purple) | Function block (FB) |
-| Kaagaz par FUN (orange) | Function (FUN) |
-| Kaagaz par ITF (hara) | Interface |
-| M (purple circle) | Method |
-| P (grey circle) | Property, Get aur Set ke saath |
-| Kaagaz par ST (teal) | Structure (STRUCT) |
-| Kaagaz par ENUM (brown) | Enum |
-| Kaagaz par GVL (pink) | Global variable list (GVL) |
+| Kaagaz par PRG | Program (PRG) |
+| Kaagaz par FB | Function block (FB) |
+| Kaagaz par FUN | Function (FUN) |
+| Kaagaz par ITF | Interface |
+| Gol me M | Method |
+| Gol me P | Property, Get aur Set ke saath |
+| Kaagaz par ST | Structure (STRUCT) |
+| Kaagaz par ENUM | Enum |
+| Kaagaz par GVL | Global variable list (GVL) |
 
 Asli TwinCAT ke screenshots Beckhoff ke is page par hain: [Your first TwinCAT 3 PLC project](https://infosys.beckhoff.com/content/1033/tc3_system/2525041803.html).
 
