@@ -41,7 +41,7 @@ struct Func { const char *low, *name; Var *vars, *last; Type *ret, *owner; Var *
               Node *body, *set; long size; char *img; Func *next; };
 struct Fr   { char *l, *self; };
 struct Node { Val (*ev)(Node *, Fr *); void *(*ad)(Node *, Fr *); int (*ex)(Node *, Fr *); void (*st)(Node *, Fr *, Val);
-              Type *t; Node *a, *b, *c, *d, **v; int n, isk, line, op, virt; Val k; long off; Var *var; Func *f; Type *ct; Func *cf; int64_t *lab; };
+              Type *t; Node *a, *b, *c, *d, **v; int n, isk, line, sl, op, virt; Val k; long off; Var *var; Func *f; Type *ct; Func *cf; int64_t *lab; };
 
 /* ---------- memory, errors, warnings ---------- */
 static void **blocks; static int nblocks, cblocks;
@@ -331,11 +331,28 @@ EV(e_conv) {   /* A_TO_B and TO_B */
   if (d->kind == K_BOOL) I_(v.i != 0); if (d->kind == K_INT) I_(wrap(d, v.i)); return v;
 }
 
+/* ---------- debugger ----------
+ * The code runs inside nested C calls, so a cycle cannot simply be left in the middle and continued. Instead, all data is
+ * copied before the cycle. To stop at statement 7 the cycle runs until there and is then left like after an error. To go on,
+ * the copy is put back and the cycle runs again, now until statement 8. The same start always gives the same way, and
+ * values that the user changed while the program stood still are changed again at the same statement. */
+#define MAXDEPTH 400
+typedef struct { Type *fb; Func *f; char *l, *self; int line, set; } Dfr;
+typedef struct Poke { struct Poke *next; int64_t at; char *p; long n; char *d; } Poke;
+enum { D_GO, D_IN, D_OVER, D_OUT };
+static int dbg, dmode, dhold, ddepth, dtop, dline, dlast, ndl, dl_; static int64_t dcount, dpos, dnow; static Dfr dfr[MAXDEPTH + 2];
+static char *dsave, *dobj, *dstmt, *dbp; static long dsz; static Poke *pokes, *pokel;   /* dstmt: lines with a statement, dbp: lines with a breakpoint */
+static void dframe(int k, Type *fb, Func *f, char *l, char *self, int set) { dfr[k].fb = fb; dfr[k].f = f; dfr[k].l = l; dfr[k].self = self; dfr[k].set = set; dfr[k].line = 0; }
+static void hook(int line, int depth) {
+  dcount++; for (; pokel && pokel->at <= dcount; pokel = pokel->next) memcpy(pokel->p, pokel->d, pokel->n);
+  int same = line == dlast && depth == dl_; dlast = line; dl_ = depth; dfr[depth].line = line; if (dcount <= dpos) return;
+  if (dmode == D_IN || (dmode == D_OVER && depth <= ddepth) || (dmode == D_OUT && depth < ddepth) || (!same && line < ndl && dbp[line])) { dpos = dcount; ddepth = dtop = depth; dline = line; dhold = 1; fail(line, "stopped"); }
+}
+
 /* ---------- node functions: calls ---------- */
 enum { NEXT, EXIT, CONT, RET };
 static int runbody(Node *b, Fr *f) { return b ? b->ex(b, f) : 0; }
 static int depth; static long loopsum;
-#define MAXDEPTH 400
 static void tick(int line) { if (++loopsum > 20000000) fail(line, "this cycle does not come to an end: endless loop?"); }
 static char *push(long n) { n = (n + 15) & ~15L; if (sp + n > STACK) fail(curline, "too many nested calls (endless recursion?)"); char *p = stk + sp; sp += n; return p; }
 static void args(Node *n, Fr *f, char *dst) {   /* v = triples: parameter, value */
@@ -350,21 +367,21 @@ EV(e_call) {
   }
   if (++depth > MAXDEPTH) fail(N->line, "%s: too many nested calls, does it call itself forever?", fn->name);
   char *l = push(fn->size); memcpy(l, fn->img, fn->size); args(N, f, l); if (!fn->body) fail(N->line, "%s has no code", fn->name);
-  Fr g = { l, self }; runbody(fn->body, &g); depth--; curline = N->line; outs(N, f, l);
+  if (dbg) dframe(depth, 0, fn, l, self, 0); Fr g = { l, self }; runbody(fn->body, &g); depth--; curline = N->line; outs(N, f, l);
   Val v; v.i = 0; if (fn->ret) { v = load(fn->ret, l + fn->rv->off); if (fn->ret->kind == K_STR) v.p = text(v.p, strlen(v.p)); } sp = s0; return v;
 }
 static void s_prop(Node *n, Fr *f, Val v) {
   long s0 = sp; char *self = n->a->ad(n->a, f); Func *fn = n->virt ? methof(*(Type **)self, n->f->low) : n->f; if (++depth > MAXDEPTH) fail(n->line, "%s: too many nested calls", fn->name); if (!fn->set) fail(n->line, "the property %s has no Set", fn->name);
-  char *l = push(fn->size); memcpy(l, fn->img, fn->size); store(fn->ret, l + fn->rv->off, v); Fr g = { l, self }; runbody(fn->set, &g); sp = s0; depth--;
+  char *l = push(fn->size); memcpy(l, fn->img, fn->size); store(fn->ret, l + fn->rv->off, v); if (dbg) dframe(depth, 0, fn, l, self, 1); Fr g = { l, self }; runbody(fn->set, &g); sp = s0; depth--;
 }
 static void runfb(Type *t, char *self) {
-  if (t->native) { t->native(self); return; } if (++depth > MAXDEPTH) fail(curline, "%s: too many nested calls", t->name); long s0 = sp; char *l = push(t->tsize); if (t->tsize) memcpy(l, t->timg, t->tsize); Fr g = { l, self }; runbody(t->body, &g); sp = s0; depth--;
+  if (t->native) { t->native(self); return; } if (++depth > MAXDEPTH) fail(curline, "%s: too many nested calls", t->name); long s0 = sp; char *l = push(t->tsize); if (t->tsize) memcpy(l, t->timg, t->tsize); if (dbg) dframe(depth, t, 0, l, self, 0); Fr g = { l, self }; runbody(t->body, &g); sp = s0; depth--;
 }
 EV(e_fb) { char *self = N->a->ad(N->a, f); args(N, f, self); runfb(N->ct ? N->ct : N->a->t, self); outs(N, f, self); I_(0); }
 
 /* ---------- node functions: statements ---------- */
 #define EX(n) static int n(Node *n_, Fr *f)
-EX(x_block) { for (int i = 0; i < N->n; i++) { Node *s = N->v[i]; int r = s->ex(s, f); if (r) return r; } return 0; }
+EX(x_block) { for (int i = 0; i < N->n; i++) { Node *s = N->v[i]; if (dbg) hook(s->sl, depth); int r = s->ex(s, f); if (r) return r; } return 0; }
 EX(x_asg) { long t0 = tp; Val v = B; curline = N->line; N->a->st(N->a, f, v); tp = t0; return 0; }
 EX(x_set) { if (B.i) N->a->st(N->a, f, (Val){ .i = N->op }); return 0; }
 EX(x_expr) { long t0 = tp; A; tp = t0; return 0; }
@@ -375,11 +392,11 @@ EX(x_for) {
   for (;;) {
     int64_t x = v->ev(v, f).i, e = N->c->ev(N->c, f).i; if (by > 0 ? x > e : x < e) return 0;
     tick(N->line); int r = body->ex(body, f); if (r == EXIT) return 0; if (r == RET) return r;
-    x = v->ev(v, f).i + by; if (x < v->t->lo || x > v->t->hi) fail(N->line, "the FOR variable overflows %s: endless loop", v->t->name); v->st(v, f, (Val){ .i = x });
+    x = v->ev(v, f).i + by; if (x < v->t->lo || x > v->t->hi) fail(N->line, "the FOR variable overflows %s: endless loop", v->t->name); v->st(v, f, (Val){ .i = x }); if (dbg) hook(N->sl, depth);
   }
 }
-EX(x_while) { Node *b = N->v[0]; for (;;) { if (!A.i) return 0; tick(N->line); int r = b->ex(b, f); if (r == EXIT) return 0; if (r == RET) return r; } }
-EX(x_repeat) { Node *b = N->v[0]; for (;;) { tick(N->line); int r = b->ex(b, f); if (r == EXIT) return 0; if (r == RET) return r; if (A.i) return 0; } }
+EX(x_while) { Node *b = N->v[0]; for (;;) { if (!A.i) return 0; tick(N->line); int r = b->ex(b, f); if (r == EXIT) return 0; if (r == RET) return r; if (dbg) hook(N->sl, depth); } }
+EX(x_repeat) { Node *b = N->v[0]; for (;;) { tick(N->line); int r = b->ex(b, f); if (r == EXIT) return 0; if (r == RET) return r; if (dbg) hook(N->op, depth); if (A.i) return 0; } }
 EX(x_jump) { (void)f; return N->op; }
 #undef N
 #undef A
@@ -594,7 +611,8 @@ static Node *stmts(const char *a, const char *b, const char *c, int end);
 static Node *xs(int (*ex)(Node *, Fr *)) { Node *n = nw(tVOID, 0); n->ex = ex; return n; }
 static int islabel(void) { int j = P; while (T[j].k == T_INT || T[j].k == T_ID || (T[j].k == T_OP && (!strcmp(T[j].s, ".") || !strcmp(T[j].s, "..") || !strcmp(T[j].s, ",") || !strcmp(T[j].s, "-")))) j++; return j > P && T[j].k == T_OP && !strcmp(T[j].s, ":"); }
 static Node *stmt1(void);
-static Node *stmt(void) { if (++nest > 200) fail(C.line, "too many blocks inside each other"); Node *n = stmt1(); nest--; return n; }
+static void mark(int l) { if (l >= ndl) { int n = l * 2 + 64; char *a = mem(n), *b = mem(n); if (ndl) memcpy(a, dstmt, ndl); dstmt = a; dbp = b; ndl = n; } dstmt[l] = 1; }
+static Node *stmt(void) { if (++nest > 200) fail(C.line, "too many blocks inside each other"); int l = C.line; Node *n = stmt1(); if (n) { n->sl = l; mark(l); } nest--; return n; }
 static Node *stmt1(void) {
   if (eat(";")) return 0; int line = C.line;
   if (eat("IF")) {
@@ -621,7 +639,7 @@ static Node *stmt1(void) {
     if (eat("BY")) { n->d = expr(); if (n->d->t->kind != K_LIT) coerce(n->d, n->a->t, "FOR step"); } need("DO"); loops++; n->v = grow(0, 0); n->v[0] = stmts("END_FOR", 0, 0, 0); loops--; need("END_FOR"); eat(";"); return n;
   }
   if (eat("WHILE")) { Node *n = xs(x_while); n->line = line; n->a = mustbool(expr(), "The condition"); need("DO"); loops++; n->v = grow(0, 0); n->v[0] = stmts("END_WHILE", 0, 0, 0); loops--; need("END_WHILE"); eat(";"); return n; }
-  if (eat("REPEAT")) { Node *n = xs(x_repeat); n->line = line; loops++; n->v = grow(0, 0); n->v[0] = stmts("UNTIL", 0, 0, 0); loops--; need("UNTIL"); n->a = mustbool(expr(), "The condition"); eat(";"); need("END_REPEAT"); eat(";"); return n; }
+  if (eat("REPEAT")) { Node *n = xs(x_repeat); n->line = line; loops++; n->v = grow(0, 0); n->v[0] = stmts("UNTIL", 0, 0, 0); loops--; n->op = C.line; mark(C.line); need("UNTIL"); n->a = mustbool(expr(), "The condition"); eat(";"); need("END_REPEAT"); eat(";"); return n; }
   int j = eat("EXIT") ? EXIT : eat("CONTINUE") ? CONT : eat("RETURN") ? RET : 0;
   if (j) { if (j != RET && !loops) fail(line, "EXIT and CONTINUE work only inside a loop"); Node *n = xs(x_jump); n->op = j; need(";"); return n; }
   Node *a = place();
@@ -777,6 +795,7 @@ static void setup(void) {
 #endif
 API(st_free) void st_free(void) {
   for (int i = 0; i < nblocks; i++) free(blocks[i]); free(blocks); blocks = 0; nblocks = cblocks = 0; free(T); T = 0; nT = cT = P = 0; memset(names, 0, sizeof names); types = glob = mainprog = own = 0; funcs = cfn = 0; nbase = 0; now = 0; warns[0] = 0; sp = tp = 0; loops = nest = depth = 0;
+  dbg = ndl = dhold = 0; dpos = 0; dsave = dobj = dstmt = dbp = 0; pokes = pokel = 0;
 }
 API(st_load) int st_load(const char *src) {
   st_free(); TRY(0) stk = mem(STACK); txt = mem(TEXT); setup(); lex(src); prescan(); unit(); if (glob) { glob->laid = 0; image(glob); }
@@ -790,7 +809,29 @@ API(st_errline) int st_errline(void) { return errline; }
 API(st_warnings) char *st_warnings(void) { return warns; }
 API(st_type) Type *st_type(const char *n) { return n ? findt(intern(n, strlen(n), 1)) : mainprog; }
 API(st_new) char *st_new(Type *t) { TRY(0) if (!t) fail(0, "nothing to run: a PROGRAM is missing"); if (t->flags & M_ABSTRACT) fail(0, "%s is ABSTRACT, no instance is possible", t->name); char *m = mem(t->size); memcpy(m, image(t), t->size); return m; }
-API(st_run) int st_run(char *o, int n, int ms) { sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; runfb(*(Type **)o, o); now += ms; } return 1; }
+API(st_run) int st_run(char *o, int n, int ms) { dbg = 0; sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; runfb(*(Type **)o, o); now += ms; } return 1; }
+/* Debugger. st_break(line, on) sets a breakpoint. st_debug runs until the next stop or the end of the cycle; mode: 0 to the next
+   breakpoint, 1 next statement, 2 next statement without going into calls, 3 out of the present call. After it, st_held() tells
+   if the program stands inside a cycle; otherwise the cycle is finished, or there was an error. */
+static void dcopy(char *o, int back) { Type *t = *(Type **)o; long g = glob ? glob->size : 0; if (back) { memcpy(o, dsave, t->size); if (g) memcpy(glob->img, dsave + t->size, g); now = dnow; } else { if (dsz < t->size + g || !dsave) dsave = mem(dsz = t->size + g); memcpy(dsave, o, t->size); if (g) memcpy(dsave + t->size, glob->img, g); dnow = now; } }
+API(st_held) int st_held(void) { return dpos > 0; }
+static void dend(void) { dbg = 0; dpos = 0; pokes = pokel = 0; }
+API(st_debug) int st_debug(char *o, int ms, int mode) {
+  sp = tp = 0; depth = 0; loopsum = 0; dcopy(o, dpos > 0); if (!dpos) pokes = 0; pokel = pokes; dcount = 0; dlast = 0; dl_ = 0; dmode = mode; dhold = 0; dbg = 1;
+#ifndef __wasm__
+  errmsg[0] = 0; if (setjmp(trap)) { dbg = 0; if (!dhold) { dend(); return 0; } return 2; }
+#endif
+  runfb(*(Type **)o, o); now += ms; dend(); return 1;
+}
+API(st_hold) int st_hold(void) { dbg = 0; if (!dhold) dend(); return dhold; }   /* the browser calls this after an error: was it a stop? */
+API(st_break) void st_break(int line, int on) { if (line > 0 && line < ndl) dbp[line] = on && dstmt[line]; else if (!line && ndl) memset(dbp, 0, ndl); }
+API(st_isline) int st_isline(int line) { return line > 0 && line < ndl && dstmt[line]; }
+API(st_dtop) int st_dtop(void) { return dtop; } API(st_dline) int st_dline(int k) { return dfr[k].line; } API(st_dself) char *st_dself(int k) { return dfr[k].self; } API(st_dframe) char *st_dframe(int k) { return dfr[k].l; }
+API(st_dfunc) Func *st_dfunc(int k) { return dfr[k].f; } API(st_dset) int st_dset(int k) { return dfr[k].set; } API(st_dtype) Type *st_dtype(int k) { return dfr[k].f ? dfr[k].f->owner : dfr[k].fb; }
+API(st_fname) const char *st_fname(Func *f) { return f->name; }
+/* The place of a variable: behind VAR_IN_OUT stands only an address. */
+API(st_at) char *st_at(Var *v, char *base) { return v->sec == S_INOUT ? *(char **)(base + v->off) : base + v->off; }
+static void poke(Type *t, char *p) { if (!dpos) return; Poke *k = mem(sizeof *k), **e = &pokes; k->at = dpos; k->p = p; k->n = t->size; k->d = mem(t->size); memcpy(k->d, p, t->size); while (*e) e = &(*e)->next; *e = k; }
 API(st_time) double st_time(void) { return (double)now; }
 API(st_vars) Var *st_vars(Type *t) { return t->vars; } API(st_base) Type *st_base(Type *t) { return t->base; }
 API(st_next) Var *st_next(Var *v) { return v->next; } API(st_vname) const char *st_vname(Var *v) { return v->name; } API(st_vtype) Type *st_vtype(Var *v) { return v->t; } API(st_voff) int st_voff(Var *v) { return v->off; } API(st_vsec) int st_vsec(Var *v) { return v->sec; }
@@ -798,8 +839,8 @@ API(st_vval) int st_vval(Var *v) { return (int)v->k.i; }
 API(st_tname) const char *st_tname(Type *t) { return t->name; } API(st_kind) int st_kind(Type *t) { return t->kind; } API(st_size) int st_size(Type *t) { return t->size; } API(st_elem) Type *st_elem(Type *t) { return t->elem; } API(st_dims) int st_dims(Type *t) { return t->nd; } API(st_lo) int st_lo(Type *t, int i) { return t->dl[i]; } API(st_hi) int st_hi(Type *t, int i) { return t->dh[i]; }
 API(st_geti) double st_geti(Type *t, char *p) { Val v = load(t, p); return t->kind == K_REAL ? v.r : (double)v.i; }
 API(st_gets) const char *st_gets(char *p) { return p; }
-API(st_setd) int st_setd(Type *t, char *p, double d) { TRY(0) Val v; if (t->kind == K_REAL) v.r = d; else v.i = (int64_t)d; store(t, p, v); return 1; }
-API(st_sets) int st_sets(Type *t, char *p, const char *s) { TRY(0) store(t, p, (Val){ .p = (void *)s }); return 1; }
+API(st_setd) int st_setd(Type *t, char *p, double d) { TRY(0) Val v; if (t->kind == K_REAL) v.r = d; else v.i = (int64_t)d; store(t, p, v); poke(t, p); return 1; }
+API(st_sets) int st_sets(Type *t, char *p, const char *s) { TRY(0) store(t, p, (Val){ .p = (void *)s }); poke(t, p); return 1; }
 API(st_alloc) char *st_alloc(int n) { return malloc(n); } API(st_release) void st_release(char *p) { free(p); }
 /* A value as text, the way it would be written in the code. */
 static int show(Type *t, char *p, char *b, int n) {
@@ -854,17 +895,22 @@ static int evalshow(Node *n, char *o, char *b, int z) { TRY(0) Fr f = { 0, o }; 
 static int exec1(Node *n, char *o) { TRY(0) Fr f = { 0, o }; n->ex(n, &f); return 1; }
 static int bad(const char *file) { fprintf(stderr, "%s:%d: error: %s\n", file, errline, errmsg); return 1; }
 int main(int argc, char **argv) {
-  const char *file = 0, *watch[32], *set[64]; int nw_ = 0, ns = 0, n = -1, ms = 10, all = 0, bench = 0;
+  const char *file = 0, *watch[32], *set[64]; int nw_ = 0, ns = 0, n = -1, ms = 10, all = 0, bench = 0, stop = 0;
   for (int i = 1; i < argc; i++) {
-    if (argv[i][0] == '-' && argv[i][1] && i + 1 < argc && strchr("ndws", argv[i][1])) { char o = argv[i][1]; const char *a = argv[++i]; if (o == 'n') n = atoi(a); else if (o == 'd') ms = atoi(a); else if (o == 'w' && nw_ < 32) watch[nw_++] = a; else if (o == 's' && ns < 64) set[ns++] = a; }
+    if (argv[i][0] == '-' && argv[i][1] && i + 1 < argc && strchr("ndwsg", argv[i][1])) { char o = argv[i][1]; const char *a = argv[++i]; if (o == 'n') n = atoi(a); else if (o == 'g') stop = atoi(a); else if (o == 'd') ms = atoi(a); else if (o == 'w' && nw_ < 32) watch[nw_++] = a; else if (o == 's' && ns < 64) set[ns++] = a; }
     else if (!strcmp(argv[i], "-a")) all = 1; else if (!strcmp(argv[i], "-b")) bench = 1; else file = argv[i];
   }
-  if (!file) { puts("st - Structured Text checker and simulator\n\n  st file.st                       check the code\n  st file.st -n 500                run 500 cycles, show the variables at the end\n  st file.st -n 500 -w bLamp       show a line whenever bLamp changes\n  st file.st -n 500 -s '100: bStart := TRUE;'   do this in cycle 100\n\n  -d ms   cycle time (10)     -a   show every cycle     -b   measure the speed"); return 2; }
+  if (!file) { puts("st - Structured Text checker and simulator\n\n  st file.st                       check the code\n  st file.st -n 500                run 500 cycles, show the variables at the end\n  st file.st -n 500 -w bLamp       show a line whenever bLamp changes\n  st file.st -n 500 -s '100: bStart := TRUE;'   do this in cycle 100\n\n  -d ms   cycle time (10)     -a   show every cycle     -b   measure the speed\n  -g 12   stop at line 12 and show the way from there, statement by statement"); return 2; }
   FILE *f = strcmp(file, "-") ? fopen(file, "rb") : stdin; if (!f) { perror(file); return 2; } char *src = 0; size_t z = 0, r; do { src = realloc(src, z + 65537); r = fread(src + z, 1, 65536, f); z += r; } while (r); src[z] = 0;
   if (!st_load(src)) return bad(file); if (n < 0) { if (!mainprog) printf("%s\n", st_demo()); else printf("%s: OK\n", file); return 0; } char *o = st_new(mainprog); if (!o) return bad(file);
   Node *W[32], *S[64]; int at[64]; static char old[32][400]; for (int i = 0; i < nw_; i++) if (!(W[i] = snippet(watch[i], 0))) return bad(watch[i]);
   for (int i = 0; i < ns; i++) { char *q; at[i] = strtol(set[i], &q, 10); if (*q != ':') { fprintf(stderr, "-s needs 'cycle: statement;'\n"); return 2; } if (!(S[i] = snippet(q + 1, 1))) return bad(set[i]); }
   if (bench) { clock_t c = clock(); if (!st_run(o, n, ms)) return bad(file); double s = (double)(clock() - c) / CLOCKS_PER_SEC; printf("%d cycles in %.3f s, %.3f microseconds per cycle\n", n, s, s / n * 1e6); return 0; }
+  if (stop) {
+    if (!st_isline(stop)) { fprintf(stderr, "there is no statement in line %d\n", stop); return 2; } st_break(stop, 1); int k = 1, m = D_GO, c = 0;
+    while (k <= (n < 1 ? 1 : n) && c < 200) { int r = st_debug(o, ms, m); if (!r) return bad(file); if (r == 1) { if (m != D_GO) printf("cycle %d finished\n", k); k++; continue; } m = D_IN; c++; printf("cycle %d, line %d, depth %d:", k, dline, dtop); for (Var *v = mainprog->vars; v; v = v->next) if (v->t->kind <= K_ENUM) printf(" %s=%s", v->name, st_show(v->t, o + v->off)); puts(""); }
+    return 0;
+  }
   if (nw_) { printf("%7s %9s", "cycle", "time"); for (int i = 0; i < nw_; i++) printf("  %-14s", watch[i]); puts(""); }
   for (int k = 1; k <= n; k++) {
     for (int i = 0; i < ns; i++) if (at[i] == k && !exec1(S[i], o)) return bad(set[i]); int64_t t = now; if (!st_run(o, 1, ms)) return bad(file); int ch = all || k == 1;

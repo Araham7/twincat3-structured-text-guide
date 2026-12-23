@@ -24,6 +24,17 @@ END_IF
 
 For automated unit testing, look at the open-source framework **TcUnit**.
 
+## Practise it here
+
+You can try breakpoints without a PLC: the code runner of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging) has them too.
+
+- **Tap a line number** (or press F9) to set a breakpoint, then press **Run**. The program stops **before** this line runs.
+- **One line** (F10) runs one statement. **Into** (F11) goes inside a function block, function or method. **Out** (Shift+F11) finishes it.
+- While the program stands still, the code shows the values of exactly this call. **Values** also lists which block called which.
+- **Run** goes on to the next breakpoint, **One cycle** finishes the cycle.
+
+The button **To TwinCAT** gives you your code as a ZIP file with one TwinCAT file per object.
+
 ## Quiz
 
 Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging/~quiz). You see at once whether an answer is right, and why.

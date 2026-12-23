@@ -71,6 +71,15 @@
         strArg      := sErrorText);
 <span class="k">END_IF</span></code></pre>
 <p>For automated unit testing, look at the open-source framework <strong>TcUnit</strong>.</p>
+<h2 id="practise-it-here">Practise it here</h2>
+<p>You can try breakpoints without a PLC: the code runner of the <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging">digital book</a> has them too.</p>
+<ul>
+<li><strong>Tap a line number</strong> (or press F9) to set a breakpoint, then press <strong>Run</strong>. The program stops <strong>before</strong> this line runs.</li>
+<li><strong>One line</strong> (F10) runs one statement. <strong>Into</strong> (F11) goes inside a function block, function or method. <strong>Out</strong> (Shift+F11) finishes it.</li>
+<li>While the program stands still, the code shows the values of exactly this call. <strong>Values</strong> also lists which block called which.</li>
+<li><strong>Run</strong> goes on to the next breakpoint, <strong>One cycle</strong> finishes the cycle.</li>
+</ul>
+<p>The button <strong>To TwinCAT</strong> gives you your code as a ZIP file with one TwinCAT file per object.</p>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="27-motion-control.html"><small>Previous</small>27. Motion control basics</a><a href="29-naming-and-coding-style.html"><small>Next</small>29. Naming and coding style</a></nav>

@@ -16,6 +16,7 @@ On Windows, use MinGW, or WSL with the same command.
     ./st blink.st -n 200 -s '10: bEnable := TRUE;' -w bLamp
                                                      switch bEnable on in cycle 10, watch bLamp
     ./st blink.st -n 5000000 -b                      measure the speed
+    ./st blink.st -n 5 -g 12                         stop at line 12, then show every step from there
 
 `-d 5` sets the cycle time to 5 ms (normal: 10). `-w` and `-s` can be used several times.
 

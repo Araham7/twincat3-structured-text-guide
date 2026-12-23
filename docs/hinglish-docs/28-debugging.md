@@ -24,6 +24,17 @@ END_IF
 
 Automated unit testing ke liye open-source framework **TcUnit** dekho.
 
+## Yahin practice karo
+
+Breakpoint bina PLC ke bhi try kar sakte ho: [digital book](https://araham7.github.io/twincat3-structured-text-guide/#hi/28-debugging) ke code runner me bhi ye hai.
+
+- **Line number par tap karo** (ya F9 dabao), breakpoint lag jayega. Phir **Run** dabao. Program us line ke chalne se **pehle** rukta hai.
+- **Ek line** (F10) ek statement chalata hai. **Andar** (F11) function block, function ya method ke andar jaata hai. **Bahar** (Shift+F11) use poora karke bahar aata hai.
+- Jab program ruka ho, code me usi call ki values dikhti hain. **Values** me ye bhi dikhta hai ki kisne kisko call kiya.
+- **Run** agle breakpoint tak jaata hai, **Ek cycle** cycle poora karta hai.
+
+**TwinCAT me** button tumhara code ZIP file me deta hai, har object ki ek TwinCAT file.
+
 ## Quiz
 
 Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/28-debugging/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.

@@ -71,6 +71,15 @@
         strArg      := sErrorText);
 <span class="k">END_IF</span></code></pre>
 <p>Automated unit testing ke liye open-source framework <strong>TcUnit</strong> dekho.</p>
+<h2 id="yahin-practice-karo">Yahin practice karo</h2>
+<p>Breakpoint bina PLC ke bhi try kar sakte ho: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/28-debugging">digital book</a> ke code runner me bhi ye hai.</p>
+<ul>
+<li><strong>Line number par tap karo</strong> (ya F9 dabao), breakpoint lag jayega. Phir <strong>Run</strong> dabao. Program us line ke chalne se <strong>pehle</strong> rukta hai.</li>
+<li><strong>Ek line</strong> (F10) ek statement chalata hai. <strong>Andar</strong> (F11) function block, function ya method ke andar jaata hai. <strong>Bahar</strong> (Shift+F11) use poora karke bahar aata hai.</li>
+<li>Jab program ruka ho, code me usi call ki values dikhti hain. <strong>Values</strong> me ye bhi dikhta hai ki kisne kisko call kiya.</li>
+<li><strong>Run</strong> agle breakpoint tak jaata hai, <strong>Ek cycle</strong> cycle poora karta hai.</li>
+</ul>
+<p><strong>TwinCAT me</strong> button tumhara code ZIP file me deta hai, har object ki ek TwinCAT file.</p>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/28-debugging/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="27-motion-control.html"><small>Pichla</small>27. Motion control basics</a><a href="29-naming-and-coding-style.html"><small>Agla</small>29. Naming aur coding style</a></nav>
