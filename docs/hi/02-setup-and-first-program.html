@@ -66,6 +66,59 @@
 <li><strong>Activate Configuration</strong> karo aur Run mode me restart karo. Trial license maange to generate kar lo.</li>
 <li><strong>PLC &gt; Login</strong>, phir <strong>Start (F5)</strong></li>
 </ol>
+<h2 id="left-side-ka-project-tree-solution-explorer">Left side ka project tree (Solution Explorer)</h2>
+<pre><code>Solution 'Book' (1 project)
+└─ Book
+   ├─ SYSTEM
+   ├─ MOTION
+   ├─ PLC
+   │  └─ Book_MAIN
+   │     └─ Book_MAIN Project
+   │        ├─ External Types
+   │        ├─ References
+   │        ├─ DUTs
+   │        ├─ GVLs
+   │        ├─ POUs
+   │        │  └─ MAIN (PRG)
+   │        ├─ VISUs
+   │        └─ PlcTask (PlcTask)
+   │           └─ MAIN
+   ├─ SAFETY
+   ├─ C++
+   └─ I/O</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Isme kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>References</strong></td>
+<td>Libraries, jaise Tc2_Standard jisme <code>TON</code> aur <code>CTU</code> hain</td>
+</tr>
+<tr>
+<td><strong>DUTs</strong></td>
+<td>Tumhare apne types: STRUCT aur ENUM</td>
+</tr>
+<tr>
+<td><strong>GVLs</strong></td>
+<td>Global variables ki lists</td>
+</tr>
+<tr>
+<td><strong>POUs</strong></td>
+<td>Programs (PRG), function blocks (FB) apne methods aur properties ke saath, functions (FUN), interfaces</td>
+</tr>
+<tr>
+<td><strong>VISUs</strong></td>
+<td>HMI pages</td>
+</tr>
+<tr>
+<td><strong>PlcTask</strong></td>
+<td>Task, aur uske neeche wo programs jinhe wo call karta hai</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/02-setup-and-first-program">Digital book</a> ke code runner me bhi yahi tree hai. Kisi object par tap karo, wo khul jayega. Right click, long press ya <strong>⋯</strong> button se object add, rename (F2) ya delete karo. Rename karne par wo naam jahan bhi use hua hai, sab jagah badal jata hai. Phone ya tablet par tabs ke paas wala tree button ise kholta hai.</p>
 <h2 id="editor-me-do-windows-hoti-hain">Editor me do windows hoti hain</h2>
 <p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/a7d8390d.svg" width="224" height="308" loading="lazy" alt="Ek POU, jaise MAIN; Upar: Declaration window PROGRAM MAIN, VAR, END_VAR; Neeche: Implementation window Asli logic"></p>
 <p>Is guide ke code blocks me dono ek saath likhe hain. <strong><code>// ---------- Implementation ----------</code> line ke upar wala part declaration window me</strong>, neeche wala implementation window me daalo.</p>

@@ -66,6 +66,59 @@
 <li>Choose <strong>Activate Configuration</strong> and restart in Run mode. If it asks for a trial license, generate one.</li>
 <li><strong>PLC &gt; Login</strong>, then <strong>Start (F5)</strong></li>
 </ol>
+<h2 id="the-project-tree-on-the-left-solution-explorer">The project tree on the left (Solution Explorer)</h2>
+<pre><code>Solution 'Book' (1 project)
+└─ Book
+   ├─ SYSTEM
+   ├─ MOTION
+   ├─ PLC
+   │  └─ Book_MAIN
+   │     └─ Book_MAIN Project
+   │        ├─ External Types
+   │        ├─ References
+   │        ├─ DUTs
+   │        ├─ GVLs
+   │        ├─ POUs
+   │        │  └─ MAIN (PRG)
+   │        ├─ VISUs
+   │        └─ PlcTask (PlcTask)
+   │           └─ MAIN
+   ├─ SAFETY
+   ├─ C++
+   └─ I/O</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What is in it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>References</strong></td>
+<td>Libraries, for example Tc2_Standard with <code>TON</code> and <code>CTU</code></td>
+</tr>
+<tr>
+<td><strong>DUTs</strong></td>
+<td>Your own types: STRUCT and ENUM</td>
+</tr>
+<tr>
+<td><strong>GVLs</strong></td>
+<td>Lists with global variables</td>
+</tr>
+<tr>
+<td><strong>POUs</strong></td>
+<td>Programs (PRG), function blocks (FB) with their methods and properties, functions (FUN), interfaces</td>
+</tr>
+<tr>
+<td><strong>VISUs</strong></td>
+<td>HMI pages</td>
+</tr>
+<tr>
+<td><strong>PlcTask</strong></td>
+<td>The task, and below it the programs it calls</td>
+</tr>
+</tbody></table></div>
+<p>The code runner of the <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/02-setup-and-first-program">digital book</a> has the same tree. Tap an object to open it. A right click, a long press or the <strong>⋯</strong> button lets you add, rename (F2) or delete objects. Renaming also changes every place that uses the name. On a phone or tablet the tree button beside the tabs opens it.</p>
 <h2 id="the-editor-has-two-windows">The editor has two windows</h2>
 <p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/ca7d9ee0.svg" width="250" height="308" loading="lazy" alt="One POU, for example MAIN; Top: declaration window PROGRAM MAIN, VAR, END_VAR; Bottom: implementation window The actual logic"></p>
 <p>The code blocks in this guide show both parts together. <strong>Everything above the <code>// ---------- Implementation ----------</code> line goes in the declaration window</strong>, and everything below it goes in the implementation window.</p>

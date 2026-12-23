@@ -22,6 +22,41 @@
 5. **Activate Configuration** karo aur Run mode me restart karo. Trial license maange to generate kar lo.
 6. **PLC > Login**, phir **Start (F5)**
 
+## Left side ka project tree (Solution Explorer)
+
+```text
+Solution 'Book' (1 project)
+└─ Book
+   ├─ SYSTEM
+   ├─ MOTION
+   ├─ PLC
+   │  └─ Book_MAIN
+   │     └─ Book_MAIN Project
+   │        ├─ External Types
+   │        ├─ References
+   │        ├─ DUTs
+   │        ├─ GVLs
+   │        ├─ POUs
+   │        │  └─ MAIN (PRG)
+   │        ├─ VISUs
+   │        └─ PlcTask (PlcTask)
+   │           └─ MAIN
+   ├─ SAFETY
+   ├─ C++
+   └─ I/O
+```
+
+| Folder | Isme kya hota hai |
+|---|---|
+| **References** | Libraries, jaise Tc2_Standard jisme `TON` aur `CTU` hain |
+| **DUTs** | Tumhare apne types: STRUCT aur ENUM |
+| **GVLs** | Global variables ki lists |
+| **POUs** | Programs (PRG), function blocks (FB) apne methods aur properties ke saath, functions (FUN), interfaces |
+| **VISUs** | HMI pages |
+| **PlcTask** | Task, aur uske neeche wo programs jinhe wo call karta hai |
+
+[Digital book](https://araham7.github.io/twincat3-structured-text-guide/#hi/02-setup-and-first-program) ke code runner me bhi yahi tree hai. Kisi object par tap karo, wo khul jayega. Right click, long press ya **⋯** button se object add, rename (F2) ya delete karo. Rename karne par wo naam jahan bhi use hua hai, sab jagah badal jata hai. Phone ya tablet par tabs ke paas wala tree button ise kholta hai.
+
 ## Editor me do windows hoti hain
 
 ```mermaid

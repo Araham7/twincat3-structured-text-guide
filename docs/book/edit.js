@@ -83,20 +83,20 @@ function varsOf(decl) {
 function fieldsIn(s, out, sec) { let d = 0, a = 0; for (let i = 0; i <= s.length; i++) { const ch = s[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if ((ch === ';' && d <= 0) || i === s.length) { const m = s.slice(a, i).match(/^\s*([A-Za-z_][\w\s,]*?)\s*(?:\bAT\s+\S+\s*)?:(?!=)\s*([\s\S]+?)\s*(?::=[\s\S]*)?$/); if (m) for (const n of m[1].split(',')) if (n.trim()) out.push({ n: n.trim(), t: m[2].replace(/\s+/g, ' ').trim(), s: sec }); a = i + 1; d = 0; } } return out; }
 const pairs = (s, sec) => s ? s.split(' ').map(x => { const [n, t] = x.split(':'); return { n, t, s: sec }; }) : [];
 function scan(U) {
-  const db = { t: {}, f: {}, g: [] }; const low = s => s.toLowerCase();
+  const db = { t: {}, f: {}, g: [], l: {} }; const low = s => s.toLowerCase();
   for (const k in FBS) db.t[low(k)] = { kind: 'fb', n: k, v: [...pairs(FBS[k][0], 'input'), ...pairs(FBS[k][1], 'output')], m: [], lib: true };
   for (const u of U) {
     const n = nameOf(u.decl), c = clean(u.decl), h = c.match(/\bEXTENDS\s+([\w\s,]+?)(?=\bIMPLEMENTS\b|\n|$)/), i = c.match(/\bIMPLEMENTS\s+([\w ,]+)/), ext = [...(h ? h[1].split(',') : []), ...(i ? i[1].split(',') : [])].map(x => x.trim()).filter(Boolean);
     if (u.kind === 'FUNCTION_BLOCK' || u.kind === 'PROGRAM') db.t[low(n)] = { kind: u.kind === 'PROGRAM' ? 'prog' : 'fb', n, v: varsOf(u.decl), m: [], ext };
     else if (u.kind === 'INTERFACE') db.t[low(n)] = { kind: 'itf', n, v: [], m: [], ext };
-    else if (u.kind === 'VAR_GLOBAL') db.g.push(...varsOf(u.decl));
+    else if (u.kind === 'VAR_GLOBAL') { const v = varsOf(u.decl), k = Object.keys(db.l).length, n = 'GVL' + (k ? k + 1 : ''); db.g.push(...v); db.l[low(n)] = { kind: 'gvl', n, v, m: [] }; }
     else if (u.kind === 'TYPE') { const e = c.match(/:\s*\(([\s\S]*?)\)/), s = c.match(/\bSTRUCT\b([\s\S]*?)(?:END_STRUCT|$)/); db.t[low(n)] = s ? { kind: 'struct', n, v: fieldsIn(s[1], [], 'field'), m: [], ext } : e ? { kind: 'enum', n, v: e[1].split(',').map(x => x.split(':=')[0].trim()).filter(Boolean).map(x => ({ n: x, t: n, s: 'enum' })), m: [] } : { kind: 'alias', n, v: [], m: [] }; }
     else { const r = c.split('\n').find(x => HEAD.test(x))?.match(/:\s*([^;\n]+)/), f = { n, v: varsOf(u.decl), r: r ? r[1].trim() : '', prop: u.kind === 'PROPERTY', hid: /\b(PRIVATE|PROTECTED)\b/.test(c) }; if (u.kind === 'FUNCTION') db.f[low(n)] = f; else db.t[low(u.owner || '')]?.m.push(f); }
   }
   return db;
 }
 const typeOf = (db, t) => db.t[(t || '').toLowerCase()];
-function members(db, t, self, seen = []) { if (!t || seen.includes(t)) return { v: [], m: [] }; seen.push(t); const o = { v: t.v.filter(x => self || t.kind === 'struct' || t.kind === 'enum' || x.s === 'input' || x.s === 'output'), m: t.m.filter(x => self || !x.hid) }; for (const e of t.ext || []) { const b = members(db, typeOf(db, e), self, seen); o.v.push(...b.v); for (const f of b.m) if (!o.m.some(y => y.n.toLowerCase() === f.n.toLowerCase())) o.m.push(f); } return o; }
+function members(db, t, self, seen = []) { if (!t || seen.includes(t)) return { v: [], m: [] }; seen.push(t); const o = { v: t.v.filter(x => self || /^(struct|enum|gvl)$/.test(t.kind) || x.s === 'input' || x.s === 'output'), m: t.m.filter(x => self || !x.hid) }; for (const e of t.ext || []) { const b = members(db, typeOf(db, e), self, seen); o.v.push(...b.v); for (const f of b.m) if (!o.m.some(y => y.n.toLowerCase() === f.n.toLowerCase())) o.m.push(f); } return o; }
 function scope(db, u) { const v = [...varsOf(u.decl).map(x => ({ ...x, own: true }))]; let self = null; if (u.kind === 'METHOD' || u.kind === 'PROPERTY') self = typeOf(db, u.owner); else if (u.kind === 'FUNCTION_BLOCK') self = typeOf(db, nameOf(u.decl)); const m = []; if (self) { const o = members(db, self, true); v.push(...o.v.filter(x => !v.some(y => y.n === x.n))); m.push(...o.m); } if (u.kind === 'METHOD' || u.kind === 'PROPERTY' || u.kind === 'FUNCTION') { const f = scan([u]).f, r = u.decl.split('\n').find(x => HEAD.test(x))?.match(/:\s*([^;\n{/]+)/); if (r) v.push({ n: nameOf(u.decl), t: r[1].trim(), s: 'result' }); void f; } v.push(...db.g); return { v, m, self }; }
 /* Type of the expression that ends at the given position, e.g. aMotor[i].fbTimer */
 function chain(db, sc, text) {
@@ -109,7 +109,7 @@ function chain(db, sc, text) {
   const strip = (ty, s) => { for (const c of s) { let m; if (c === '[' && (m = ty.match(/^ARRAY\s*\[[^\]]*\]\s*OF\s+(.*)$/i))) ty = m[1]; else if (c === '^' && (m = ty.match(/^POINTER\s+TO\s+(.*)$/i))) ty = m[1]; } return ty.replace(/^REFERENCE\s+TO\s+/i, ''); };
   for (let q = 0; q < seg.length; q++) {
     const [n, s] = seg[q], l = n.toLowerCase(); let ty;
-    if (q === 0) { if (l === 'this') { t = sc.self; self = true; continue; } if (l === 'super') { t = typeOf(db, sc.self?.ext?.[0]); self = true; continue; } const v = sc.v.find(x => x.n.toLowerCase() === l), f = sc.m.find(x => x.n.toLowerCase() === l); if (v) ty = v.t; else if (f) ty = f.r; else { t = typeOf(db, n); if (t?.kind !== 'enum') return null; continue; } }
+    if (q === 0) { if (l === 'this') { t = sc.self; self = true; continue; } if (l === 'super') { t = typeOf(db, sc.self?.ext?.[0]); self = true; continue; } const v = sc.v.find(x => x.n.toLowerCase() === l), f = sc.m.find(x => x.n.toLowerCase() === l); if (v) ty = v.t; else if (f) ty = f.r; else { t = typeOf(db, n) || db.l[l]; if (!/^(enum|gvl)$/.test(t?.kind)) return null; continue; } }
     else { const m = members(db, t, self), v = m.v.find(x => x.n.toLowerCase() === l) || m.m.find(x => x.n.toLowerCase() === l); if (!v) return null; ty = v.t || v.r; self = false; }
     ty = strip(ty || '', s); t = typeOf(db, ty) || (/^(BYTE|WORD|DWORD|LWORD|S?INT|[DLU]INT|U[SDL]INT)$/i.test(ty) ? { kind: 'bits', n: ty, v: [], m: [] } : { kind: 'plain', n: ty, v: [], m: [] });
   }
@@ -147,7 +147,7 @@ function rename(text, from, to, w) {
   const before = i => { while (i >= 0 && T_[i][0] === ']') { let d = 0; for (; i >= 0; i--) { if (T_[i][0] === ']') d++; else if (T_[i][0] === '[' && !--d) break; } i--; } return i >= 0 ? low(T_[i][0]) : ''; }, st = [];
   T_.forEach(([x, at], i) => {
     if (x === '(') st.push(before(i - 1)); else if (x === ')') st.pop(); if (low(x) !== f) return; const prev = T_[i - 1]?.[0], next = T_[i + 1]?.[0], para = st.length && (next === ':=' || next === '=>') && /^[(,]$/.test(prev || ''); let hit;
-    if (prev === '.') { const b = before(i - 2); hit = w.inst?.has(b) || (w.unit && b === low(w.unit)) || (w.own && b === '^' && low(T_[i - 3]?.[0] || '') === 'this'); } else if (para) hit = w.inst?.has(st[st.length - 1]); else hit = w.own; if (hit) out.push({ from: at, to: at + x.length, insert: to });
+    if (prev === '.') { const b = before(i - 2); hit = w.inst?.has(b) || (w.unit && b === low(w.unit)) || (w.own && b === '^' && (low(T_[i - 3]?.[0] || '') === 'this' || (w.sup && low(T_[i - 3]?.[0] || '') === 'super'))); } else if (para) hit = w.inst?.has(st[st.length - 1]); else hit = w.own; if (hit) out.push({ from: at, to: at + x.length, insert: to });
   }); return out;
 }
 const apply = (text, ch) => { for (const c of [...ch].reverse()) text = text.slice(0, c.from) + c.insert + text.slice(c.to); return text; };
@@ -350,6 +350,7 @@ function pane(parent, part, host) {
     }
     if (!w.text && !cx.explicit && !inCall) return null;
     for (const x of sc.v) o.push(varItem(x, x.own ? 10 : 6)); for (const f of sc.m) o.push(methItem(f));
+    for (const k in B.l) o.push({ label: B.l[k].n, type: 'namespace', detail: 'VAR_GLOBAL', boost: 3 });
     for (const x of sc.v) { const T = typeOf(B, x.t); if (T?.kind === 'fb' && /^\s*$/.test(before)) { const i = members(B, T, false).v.filter(y => y.s === 'input'); if (i.length) o.push({ label: x.n + '(...)', type: 'function', detail: T.n, boost: 9, info: callText(T), apply: C.snippet(`${x.n}(${i.map(y => `${y.n} := \${${y.t}}`).join(', ')});`) }); } }
     for (const n in B.f) o.push({ label: B.f[n].n, type: 'function', detail: `(${B.f[n].v.filter(x => x.s === 'input').map(x => x.n).join(', ')}) : ${B.f[n].r}`, boost: 5, apply: call(B.f[n].n, B.f[n].v) });
     for (const n in B.t) if (B.t[n].kind === 'enum') o.push({ label: B.t[n].n, type: 'enum', boost: 4, apply: B.t[n].n + '.' });
@@ -445,5 +446,6 @@ function pane(parent, part, host) {
     insert(s) { if (s === '\t') { if (!C.acceptCompletion(view) && !C.nextSnippetField(view)) view.dispatch(view.state.replaceSelection('    ')); } else if (s === 'undo') C.undo(view); else if (s === '?') C.startCompletion(view); else { const r = view.state.selection.main; if (/^\W/.test(s)) fixCase(view, r.from); if (s === ';' && r.empty) { naming = -1; if (semicolon(view, view.state.selection.main.head)) return view.focus(); } const q = view.state.selection.main, close = { '(': ')', '[': ']', "'": "'" }[s]; if (view.state.sliceDoc(q.to, q.to + 1) === s && /[)\]']/.test(s)) view.dispatch({ selection: { anchor: q.to + 1 } }); else view.dispatch({ changes: { from: q.from, to: q.to, insert: s + (close || '') }, selection: { anchor: q.from + s.length }, userEvent: 'input.type' }); if (s === '.') C.startCompletion(view); } view.focus(); }
   };
 }
-return { split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
+const WORDS = new Set((KWD + ' IF THEN ELSIF ELSE END_IF CASE END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD TRUE FALSE THIS SUPER BOOL BYTE WORD DWORD LWORD SINT USINT INT UINT DINT UDINT LINT ULINT REAL LREAL STRING WSTRING TIME LTIME DATE TOD DT').toLowerCase().split(/\s+/)), word = n => WORDS.has(n.toLowerCase());
+return { word, split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
 })();

@@ -571,7 +571,11 @@ static Node *place(void) {   /* names, calls, fields, elements, bits */
     need("."); Tok *m = ident(); Func *f = methof(own->base, m->low); if (!f) fail(m->line, "%s has no method %s", own->base->name, m->s); n = f->prop ? propnode(f, me, 0) : callnode(f, me, 0);
   } else {
     t = ident(); Var *v; Func *f;
-    if (cfn && ((v = findv(cfn->vars, t->low)) || (cfn->rv && cfn->rv->low == t->low && !is("(") && (v = cfn->rv)))) n = varnode(v, 1);
+    if (glob && !strncmp(t->low, "gvl", 3) && is(".") && !(cfn && findv(cfn->vars, t->low)) && !(own && fieldof(own, t->low)) && !findv(glob->vars, t->low)) {   /* GVL.name: the variable of a global variable list */
+      eat("."); Tok *g = t; t = ident(); if (!(v = findv(glob->vars, t->low))) fail(t->line, "%s has no variable %s", g->s, t->s);
+      if (v->isk) n = lit(v->t, v->k); else { n = memnode(v->t, a_abs, v->sec != S_CONST); n->k.p = glob->img + v->off; }
+    }
+    else if (cfn && ((v = findv(cfn->vars, t->low)) || (cfn->rv && cfn->rv->low == t->low && !is("(") && (v = cfn->rv)))) n = varnode(v, 1);
     else if (own && (v = fieldof(own, t->low))) n = varnode(v, v->sec == S_TEMP);
     else if (own && (f = methof(own, t->low))) n = f->prop ? propnode(f, thisnode(), 1) : callnode(f, thisnode(), 1);
     else if (glob && (v = findv(glob->vars, t->low))) { if (v->isk) n = lit(v->t, v->k); else { n = memnode(v->t, a_abs, v->sec != S_CONST); n->k.p = glob->img + v->off; } }

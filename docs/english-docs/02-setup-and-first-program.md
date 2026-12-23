@@ -22,6 +22,41 @@
 5. Choose **Activate Configuration** and restart in Run mode. If it asks for a trial license, generate one.
 6. **PLC > Login**, then **Start (F5)**
 
+## The project tree on the left (Solution Explorer)
+
+```text
+Solution 'Book' (1 project)
+└─ Book
+   ├─ SYSTEM
+   ├─ MOTION
+   ├─ PLC
+   │  └─ Book_MAIN
+   │     └─ Book_MAIN Project
+   │        ├─ External Types
+   │        ├─ References
+   │        ├─ DUTs
+   │        ├─ GVLs
+   │        ├─ POUs
+   │        │  └─ MAIN (PRG)
+   │        ├─ VISUs
+   │        └─ PlcTask (PlcTask)
+   │           └─ MAIN
+   ├─ SAFETY
+   ├─ C++
+   └─ I/O
+```
+
+| Folder | What is in it |
+|---|---|
+| **References** | Libraries, for example Tc2_Standard with `TON` and `CTU` |
+| **DUTs** | Your own types: STRUCT and ENUM |
+| **GVLs** | Lists with global variables |
+| **POUs** | Programs (PRG), function blocks (FB) with their methods and properties, functions (FUN), interfaces |
+| **VISUs** | HMI pages |
+| **PlcTask** | The task, and below it the programs it calls |
+
+The code runner of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/#en/02-setup-and-first-program) has the same tree. Tap an object to open it. A right click, a long press or the **⋯** button lets you add, rename (F2) or delete objects. Renaming also changes every place that uses the name. On a phone or tablet the tree button beside the tabs opens it.
+
 ## The editor has two windows
 
 ```mermaid
