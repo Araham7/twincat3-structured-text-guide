@@ -8,6 +8,7 @@
 - [Medium: timers aur processes](#medium-timers-aur-processes): 8-16
 - [Medium se hard: operation aur data](#medium-se-hard-operation-aur-data): 17-23
 - [Hard: control aur poori machine](#hard-control-aur-poori-machine): 24-30
+- [Quiz](#quiz)
 
 ---
 
@@ -1501,6 +1502,10 @@ fPercent := INT_TO_LREAL(nCount) * 100.0 / INT_TO_LREAL(MAX(nTarget, 1));
 ```
 
 </details>
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/38-hmi-projects/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

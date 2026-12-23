@@ -48,6 +48,10 @@ nCounter := nCounter + 1;
 
 Login karke dekho: `nCounter` lagatar badhega, kyunki program har cycle me chal raha hai. C me ye line ek hi baar chalti.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/02-setup-and-first-program/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 1. Sabse bada mindset change: Scan Cycle](01-scan-cycle.md) | [Saare chapters](README.md) | [3. C vs ST cheat sheet →](03-c-vs-st-cheat-sheet.md)

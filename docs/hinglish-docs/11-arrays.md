@@ -52,6 +52,10 @@ END_FOR
 F_Average := fSum / DINT_TO_LREAL(UPPER_BOUND(aData, 1) - LOWER_BOUND(aData, 1) + 1);
 ```
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/11-arrays/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 10. Loops](10-loops.md) | [Saare chapters](README.md) | [12. STRUCT, ENUM, UNION, ALIAS →](12-struct-enum-union-alias.md)

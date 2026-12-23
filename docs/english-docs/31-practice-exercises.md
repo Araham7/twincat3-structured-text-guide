@@ -14,6 +14,7 @@
 - [Level 8 (Hard): Analog values and control](#level-8-hard-analog-values-and-control): 83-88
 - [Level 9 (Hard): Object-oriented programming](#level-9-hard-object-oriented-programming): 89-94
 - [Level 10 (Hard): Advanced](#level-10-hard-advanced): 95-100
+- [Quiz](#quiz)
 
 ---
 
@@ -4055,6 +4056,10 @@ END_IF
 If you can write this alone, you are ready for real machines. Next step: add a pause button, and a page on the HMI. The full conveyor project is in [Chapter 32](32-final-project.md).
 
 </details>
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/31-practice-exercises/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

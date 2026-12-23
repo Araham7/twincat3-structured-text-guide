@@ -10,6 +10,7 @@
 - [Step 3: MAIN](#step-3-main)
 - [Kaise test karein](#kaise-test-karein)
 - [Ab ise upgrade karo](#ab-ise-upgrade-karo)
+- [Quiz](#quiz)
 
 ---
 
@@ -214,6 +215,10 @@ fbStation(
 3. Pusher ko alag `FB_Cylinder` se chalao ([Chapter 26](26-error-handling.md) wala).
 4. `I_Pusher` interface banao, ek real aur ek simulation implementation ke saath.
 5. Conveyor ko `Tc2_MC2` ke simulation axis se chalao.
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/32-final-project/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

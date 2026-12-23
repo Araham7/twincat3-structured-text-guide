@@ -35,6 +35,10 @@ fbWrite(
 
 Har cycle save mat karo, flash/SSD ki life kam hoti hai.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/24-persistent-data/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 23. Memory alignment](23-memory-alignment.md) | [Saare chapters](README.md) | [25. Multi-tasking →](25-multi-tasking.md)

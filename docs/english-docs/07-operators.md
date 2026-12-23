@@ -12,6 +12,7 @@
 - [Selection operators](#6-selection-operators)
 - [Precedence: which one is calculated first?](#7-precedence-which-one-is-calculated-first)
 - [Practice](#8-practice)
+- [Quiz](#quiz)
 
 ---
 
@@ -999,6 +1000,10 @@ Work out the answers first, then open the solution. `nA` = 10, `nB` = 3, `bX` = 
 | 10 | `8` | 10 is above the maximum |
 
 </details>
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/07-operators/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

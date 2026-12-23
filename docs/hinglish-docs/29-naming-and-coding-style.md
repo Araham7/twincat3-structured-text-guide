@@ -43,6 +43,10 @@ flowchart TD
     D --> E[Outputs write]
 ```
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/29-naming-and-coding-style/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 28. Debugging](28-debugging.md) | [Saare chapters](README.md) | [30. Top 15 galtiyan jo C programmers karte hain →](30-common-mistakes.md)

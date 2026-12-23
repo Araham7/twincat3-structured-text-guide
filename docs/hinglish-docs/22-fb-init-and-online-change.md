@@ -45,6 +45,10 @@ Inhe khud se call mat karo, TwinCAT automatically karta hai.
 
 > Chalti machine par Online Change se pehle socho ki naya logic turant lagu hoga. Agar motion chal raha hai to pehle machine ko safe state me lao.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/22-fb-init-and-online-change/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 21. Object-Oriented Programming](21-object-oriented-programming.md) | [Saare chapters](README.md) | [23. Memory alignment →](23-memory-alignment.md)

@@ -57,6 +57,10 @@ fbFormat(
 // sOut = 'Sensor 3: 25.46 C'
 ```
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/13-strings/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 12. STRUCT, ENUM, UNION, ALIAS](12-struct-enum-union-alias.md) | [All chapters](README.md) | [14. PROGRAM, FUNCTION, FUNCTION_BLOCK →](14-program-function-function-block.md)

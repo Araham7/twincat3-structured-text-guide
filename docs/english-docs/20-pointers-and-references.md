@@ -9,6 +9,7 @@
 - [REFERENCE: the safer alternative to a pointer](#reference-the-safer-alternative-to-a-pointer)
 - [Memory functions (Tc2_System)](#memory-functions-tc2_system)
 - [Dynamic memory](#dynamic-memory)
+- [Quiz](#quiz)
 
 ---
 
@@ -84,6 +85,10 @@ END_IF
 ```
 
 You rarely need this in a PLC. Use fixed-size arrays. If you call `__NEW` every cycle, you will run out of memory.
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/20-pointers-and-references/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

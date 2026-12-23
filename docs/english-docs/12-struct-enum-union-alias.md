@@ -85,6 +85,10 @@ byFirst      := uData.aBytes[0];        // first byte of the float
 TYPE T_Position : LREAL; END_TYPE       // typedef double T_Position;
 ```
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/12-struct-enum-union-alias/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 11. Arrays](11-arrays.md) | [All chapters](README.md) | [13. Strings →](13-strings.md)

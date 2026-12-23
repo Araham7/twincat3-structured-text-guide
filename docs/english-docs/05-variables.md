@@ -105,6 +105,10 @@ VAR
 END_VAR
 ```
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/05-variables/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 4. Comments](04-comments.md) | [All chapters](README.md) | [6. Data types, one by one →](06-data-types.md)

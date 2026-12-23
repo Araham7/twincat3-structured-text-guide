@@ -44,6 +44,10 @@
 - **Every statement ends with `;`**.
 - **`:=` assigns, `=` compares.** Writing `a = 5;` does not assign anything.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/03-c-vs-st-cheat-sheet/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 2. TwinCAT 3 setup and your first program](02-setup-and-first-program.md) | [All chapters](README.md) | [4. Comments →](04-comments.md)

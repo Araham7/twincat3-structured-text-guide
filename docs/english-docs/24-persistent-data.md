@@ -35,6 +35,10 @@ fbWrite(
 
 Do not save every cycle; it shortens the life of the flash/SSD.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/24-persistent-data/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 23. Memory alignment](23-memory-alignment.md) | [All chapters](README.md) | [25. Multi-tasking →](25-multi-tasking.md)

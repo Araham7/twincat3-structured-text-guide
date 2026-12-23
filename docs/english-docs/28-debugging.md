@@ -24,6 +24,10 @@ END_IF
 
 For automated unit testing, look at the open-source framework **TcUnit**.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 27. Motion control basics](27-motion-control.md) | [All chapters](README.md) | [29. Naming and coding style →](29-naming-and-coding-style.md)

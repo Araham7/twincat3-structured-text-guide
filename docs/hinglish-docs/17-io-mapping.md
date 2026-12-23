@@ -37,6 +37,10 @@ flowchart TD
 
 > **Safety:** Emergency stop sirf normal PLC code se kabhi mat banao. Uske liye hardwired safety relay ya TwinSAFE jaisa certified safety system chahiye. ST code sirf uska status padh sakta hai.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/17-io-mapping/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 16. Timers, counters, edge detection](16-timers-counters-edge-detection.md) | [Saare chapters](README.md) | [18. State machine: sabse important pattern →](18-state-machine.md)

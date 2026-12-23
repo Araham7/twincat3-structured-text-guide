@@ -89,6 +89,10 @@ fbMove(Axis := Axis, Position := fTarget, Velocity := 50.0);
 
 "Mera axis dobara move nahi kar raha" ho to sabse pehle step 3 check karo.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/27-motion-control/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 26. Error handling](26-error-handling.md) | [Saare chapters](README.md) | [28. Debugging →](28-debugging.md)

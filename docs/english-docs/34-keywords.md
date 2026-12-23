@@ -23,6 +23,7 @@
 - [Conversion words](#conversion-words)
 - [Not keywords, but do not reuse them](#not-keywords-but-do-not-reuse-them)
 - [Keywords in a real program](#keywords-in-a-real-program)
+- [Quiz](#quiz)
 
 ---
 
@@ -377,6 +378,10 @@ END_FOR
 
 bFull := nSum >= cMaxParts;
 ```
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/34-keywords/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

@@ -100,6 +100,10 @@ bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
 
 `CycleTime` is in units of 100 ns, which is why it is multiplied by `1.0E-7`.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/19-analog-filter-pid/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 18. State machines: the most important pattern](18-state-machine.md) | [All chapters](README.md) | [20. Pointers and references →](20-pointers-and-references.md)

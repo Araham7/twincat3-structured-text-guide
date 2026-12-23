@@ -9,6 +9,7 @@
 - [Sabse zaroori properties](#sabse-zaroori-properties)
 - [Achhi aadatein](#achhi-aadatein)
 - [Exercise: motor ka page](#exercise-motor-ka-page)
+- [Quiz](#quiz)
 
 ---
 
@@ -160,6 +161,10 @@ bFast := fSpeed >= 1200.0;
 Digital book me **Run** is program ko bane-banaye page ke saath kholta hai. Roko dabao aur elements par click karke dekho ki wo kaise jude hain.
 
 </details>
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/37-plc-visualization/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

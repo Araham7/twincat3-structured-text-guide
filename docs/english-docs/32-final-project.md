@@ -10,6 +10,7 @@
 - [Step 3: MAIN](#step-3-main)
 - [How to test it](#how-to-test-it)
 - [Now upgrade it](#now-upgrade-it)
+- [Quiz](#quiz)
 
 ---
 
@@ -214,6 +215,10 @@ fbStation(
 3. Drive the pusher with a separate `FB_Cylinder` (from [Chapter 26](26-error-handling.md)).
 4. Create an `I_Pusher` interface with one real and one simulated implementation.
 5. Run the conveyor on a simulation axis with `Tc2_MC2`.
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/32-final-project/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

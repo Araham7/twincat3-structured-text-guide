@@ -122,6 +122,10 @@ fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
 - Output ko baad me `fbPump.bRun` se bhi padh sakte ho.
 - **FB ko har cycle call karna zaroori hai.** `IF` ke andar daaloge to condition false hote hi andar ke timers aur edges update hona band.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/14-program-function-function-block/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 13. Strings](13-strings.md) | [Saare chapters](README.md) | [15. Variable scopes: VAR ke saare types →](15-variable-scopes.md)

@@ -44,6 +44,10 @@
 - **Har statement ke end me `;`** lagta hai.
 - **`:=` assign, `=` compare.** `a = 5;` likhoge to assignment nahi hoga.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/03-c-vs-st-cheat-sheet/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 2. TwinCAT 3 setup aur pehla program](02-setup-and-first-program.md) | [Saare chapters](README.md) | [4. Comments →](04-comments.md)

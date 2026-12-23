@@ -8,6 +8,7 @@
 - [Medium: timers and processes](#medium-timers-and-processes): 8-16
 - [Medium to hard: operation and data](#medium-to-hard-operation-and-data): 17-23
 - [Hard: control and complete machines](#hard-control-and-complete-machines): 24-30
+- [Quiz](#quiz)
 
 ---
 
@@ -1501,6 +1502,10 @@ fPercent := INT_TO_LREAL(nCount) * 100.0 / INT_TO_LREAL(MAX(nTarget, 1));
 ```
 
 </details>
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/38-hmi-projects/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

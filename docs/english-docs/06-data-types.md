@@ -34,6 +34,7 @@
 - [`UINT` or `WORD`? `USINT` or `BYTE`?](#uint-or-word-usint-or-byte)
 - [Which type should I choose?](#which-type-should-i-choose)
 - [Literals](#literals)
+- [Quiz](#quiz)
 
 ---
 
@@ -716,6 +717,10 @@ VAR
     nTyped : INT   := INT#100;                // force the type
 END_VAR
 ```
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/06-data-types/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

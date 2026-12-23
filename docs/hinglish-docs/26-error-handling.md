@@ -79,6 +79,10 @@ __ENDTRY
 
 Version dhyan se: 32-bit runtime ke liye **Build 4024** se, 64-bit runtime ke liye **Build 4026** se available hai. Ise check likhne ka replacement mat banao, last safety net samjho.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/26-error-handling/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 25. Multi-tasking](25-multi-tasking.md) | [Saare chapters](README.md) | [27. Motion control basics →](27-motion-control.md)

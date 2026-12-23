@@ -57,6 +57,10 @@ fbFormat(
 // sOut = 'Sensor 3: 25.46 C'
 ```
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/13-strings/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 12. STRUCT, ENUM, UNION, ALIAS](12-struct-enum-union-alias.md) | [Saare chapters](README.md) | [14. PROGRAM, FUNCTION, FUNCTION_BLOCK →](14-program-function-function-block.md)

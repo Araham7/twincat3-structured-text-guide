@@ -26,6 +26,10 @@ Writing code for 1 hour a day is better than reading for 7 hours once a week.
 - [ ] I understand the `Execute` / `Done` handshake
 - [ ] I can swap a device by using an interface
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/33-learning-plan/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 32. Final project: Conveyor Sorting Station](32-final-project.md) | [All chapters](README.md) | [34. All keywords in one place →](34-keywords.md)

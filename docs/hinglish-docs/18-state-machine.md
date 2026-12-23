@@ -90,6 +90,10 @@ bYellow := eState = E_Light.Yellow;
 - [ ] `ELSE` branch hai?
 - [ ] Enum use kiya hai, ya `CASE 10:` jaise magic numbers hain?
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/18-state-machine/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 17. I/O mapping](17-io-mapping.md) | [Saare chapters](README.md) | [19. Analog scaling, filter aur PID →](19-analog-filter-pid.md)

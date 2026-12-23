@@ -23,6 +23,7 @@
 - [Conversion words](#conversion-words)
 - [Keyword nahi, par ye naam mat rakhna](#keyword-nahi-par-ye-naam-mat-rakhna)
 - [Asli program me keywords](#asli-program-me-keywords)
+- [Quiz](#quiz)
 
 ---
 
@@ -377,6 +378,10 @@ END_FOR
 
 bFull := nSum >= cMaxParts;
 ```
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/34-keywords/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

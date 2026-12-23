@@ -58,6 +58,10 @@ nCount := 0;
 
 > **Note:** `///` is used for documentation comments, for example when you document a library.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/04-comments/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 3. C vs ST cheat sheet](03-c-vs-st-cheat-sheet.md) | [All chapters](README.md) | [5. Variables →](05-variables.md)

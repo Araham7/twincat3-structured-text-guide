@@ -34,6 +34,7 @@
 - [`UINT` ya `WORD`? `USINT` ya `BYTE`?](#uint-ya-word-usint-ya-byte)
 - [Kaunsa type choose karun?](#kaunsa-type-choose-karun)
 - [Literals](#literals)
+- [Quiz](#quiz)
 
 ---
 
@@ -716,6 +717,10 @@ VAR
     nTyped : INT   := INT#100;                // type force karna
 END_VAR
 ```
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/06-data-types/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

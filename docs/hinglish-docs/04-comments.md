@@ -58,6 +58,10 @@ nCount := 0;
 
 > **Note:** `///` documentation comments ke liye hota hai, jaise library document karte waqt.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/04-comments/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 3. C vs ST cheat sheet](03-c-vs-st-cheat-sheet.md) | [Saare chapters](README.md) | [5. Variables →](05-variables.md)

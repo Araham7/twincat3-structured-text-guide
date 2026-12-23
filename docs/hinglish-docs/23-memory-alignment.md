@@ -39,6 +39,10 @@ END_STRUCT                          // exactly 7 bytes
 END_TYPE
 ```
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/23-memory-alignment/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 22. FB_init, FB_exit aur Online Change](22-fb-init-and-online-change.md) | [Saare chapters](README.md) | [24. Persistent data →](24-persistent-data.md)

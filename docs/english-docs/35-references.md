@@ -26,6 +26,10 @@ Beckhoff Infosys (official documentation):
 - [WritePersistentData](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35068555.html)
 - [NC motion via PLC](https://infosys.beckhoff.com/content/1033/tf50x0_tc3_nc_ptp/10541540363.html)
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/35-references/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 34. All keywords in one place](34-keywords.md) | [All chapters](README.md) | [36. Simulated machines: run them with your code →](36-simulated-machines.md)

@@ -37,6 +37,10 @@ END_IF
 - Do locks ek saath mat lo, deadlock ho sakta hai.
 - Ek hi FB instance ko do tasks se call mat karo.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/25-multi-tasking/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 24. Persistent data](24-persistent-data.md) | [Saare chapters](README.md) | [26. Error handling →](26-error-handling.md)

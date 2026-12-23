@@ -37,6 +37,10 @@ nInt := nInt + 1;    // -32768, wraps around with no error
 nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, does not depend on the target platform
 ```
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/08-type-conversion/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 7. Operators, one by one](07-operators.md) | [All chapters](README.md) | [9. IF and CASE →](09-if-and-case.md)

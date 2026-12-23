@@ -9,6 +9,7 @@
 - [The most important properties](#the-most-important-properties)
 - [Good habits](#good-habits)
 - [Exercise: a page for a motor](#exercise-a-page-for-a-motor)
+- [Quiz](#quiz)
 
 ---
 
@@ -160,6 +161,10 @@ bFast := fSpeed >= 1200.0;
 In the digital book, **Run** opens this program together with the finished page. Press Pause and click the elements to see how they are connected.
 
 </details>
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/37-plc-visualization/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

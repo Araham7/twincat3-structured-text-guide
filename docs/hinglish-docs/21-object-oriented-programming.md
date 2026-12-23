@@ -15,6 +15,7 @@
 - [OOP mini project: Multi-Motor System](#oop-mini-project-multi-motor-system)
 - [OOP ki common galtiyan](#oop-ki-common-galtiyan)
 - [OOP kab use karein?](#oop-kab-use-karein)
+- [Quiz](#quiz)
 
 ---
 
@@ -670,6 +671,10 @@ fbGroup.Cyclic();                   // har cycle zaroori
 - **Haan:** Same type ke bahut devices, reusable library, simulation vs real hardware.
 - **Nahi:** Chhoti machine jahan 3 motors hain. Simple FB kaafi hai.
 - 2 level se zyada inheritance mat banao. Interface aur composition (FB ke andar FB) zyada saaf rehta hai.
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/21-object-oriented-programming/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

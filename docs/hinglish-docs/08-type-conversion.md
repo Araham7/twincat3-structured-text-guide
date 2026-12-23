@@ -37,6 +37,10 @@ nInt := nInt + 1;    // -32768, wrap around, koi error nahi aata
 nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);   // safe, target platform par depend nahi
 ```
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/08-type-conversion/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 7. Operators: ek-ek karke](07-operators.md) | [Saare chapters](README.md) | [9. IF aur CASE →](09-if-and-case.md)

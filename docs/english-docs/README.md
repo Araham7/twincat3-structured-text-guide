@@ -6,6 +6,8 @@ This guide is for people who **already know C** and now want to learn **Structur
 
 > **How to read this:** Go through Parts 1 to 3 in order, and type every example into TwinCAT and run it (do not copy-paste). Read Parts 4 and 5 once you can write a state machine on your own.
 
+Every chapter ends with a quiz of 30 questions in the [digital book](https://araham7.github.io/twincat3-structured-text-guide/#en).
+
 [Start with Chapter 1 →](01-scan-cycle.md)
 
 ---

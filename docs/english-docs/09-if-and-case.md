@@ -52,6 +52,10 @@ END_CASE
 - No `break` is needed, because **there is no fall-through at all**.
 - Always write an `ELSE` so that unexpected values are caught.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/09-if-and-case/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 8. Type conversion](08-type-conversion.md) | [All chapters](README.md) | [10. Loops →](10-loops.md)

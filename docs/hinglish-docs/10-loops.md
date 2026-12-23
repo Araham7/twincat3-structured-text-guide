@@ -65,6 +65,10 @@ END_IF
 
 Loop sirf data process karne ke liye hai (array, buffer, search), wait karne ke liye nahi.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/10-loops/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 9. IF aur CASE](09-if-and-case.md) | [Saare chapters](README.md) | [11. Arrays →](11-arrays.md)

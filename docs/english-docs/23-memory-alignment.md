@@ -39,6 +39,10 @@ END_STRUCT                          // exactly 7 bytes
 END_TYPE
 ```
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/23-memory-alignment/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 22. FB_init, FB_exit and Online Change](22-fb-init-and-online-change.md) | [All chapters](README.md) | [24. Persistent data →](24-persistent-data.md)

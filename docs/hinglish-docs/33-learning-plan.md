@@ -26,6 +26,10 @@ Roz 1 ghanta code likhna, hafte me ek din 7 ghante padhne se better hai.
 - [ ] `Execute` / `Done` handshake samajh aata hai
 - [ ] Interface use karke device badal sakta hun
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/33-learning-plan/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 32. Final project: Conveyor Sorting Station](32-final-project.md) | [Saare chapters](README.md) | [34. Saare keywords ek jagah →](34-keywords.md)

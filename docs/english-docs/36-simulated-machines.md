@@ -8,6 +8,7 @@
 - [Water tank](#water-tank)
 - [Traffic light](#traffic-light)
 - [Conveyor that sorts out metal](#conveyor-that-sorts-out-metal)
+- [Quiz](#quiz)
 
 ---
 
@@ -248,6 +249,10 @@ bConveyor := bRunning AND nStep = 0;
 The two end sensors tell the program when a movement is finished. That is safer than a fixed time: a slow cylinder is not a problem.
 
 </details>
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/36-simulated-machines/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

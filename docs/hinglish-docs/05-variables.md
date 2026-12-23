@@ -105,6 +105,10 @@ VAR
 END_VAR
 ```
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/05-variables/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 4. Comments](04-comments.md) | [Saare chapters](README.md) | [6. Data types: ek-ek karke →](06-data-types.md)

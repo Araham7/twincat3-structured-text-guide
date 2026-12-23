@@ -79,6 +79,10 @@ __ENDTRY
 
 Check your version: this is available from **Build 4024** on 32-bit runtimes and from **Build 4026** on 64-bit runtimes. Do not use it instead of writing checks; treat it as the last safety net.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/26-error-handling/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 25. Multi-tasking](25-multi-tasking.md) | [All chapters](README.md) | [27. Motion control basics →](27-motion-control.md)

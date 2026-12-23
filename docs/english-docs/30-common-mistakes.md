@@ -20,6 +20,10 @@
 | 14 | Not setting `Execute` back to FALSE | Reset it after Done |
 | 15 | Assigning a pointer only once at startup | Assign it every cycle |
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/30-common-mistakes/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 29. Naming and coding style](29-naming-and-coding-style.md) | [All chapters](README.md) | [31. 100 practice exercises with solutions →](31-practice-exercises.md)

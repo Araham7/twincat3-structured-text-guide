@@ -65,6 +65,10 @@ END_IF
 
 Loops are only for processing data (arrays, buffers, searches), never for waiting.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/10-loops/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 9. IF and CASE](09-if-and-case.md) | [All chapters](README.md) | [11. Arrays →](11-arrays.md)

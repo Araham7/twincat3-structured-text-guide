@@ -14,6 +14,7 @@
 - [Level 8 (Hard): Analog values aur control](#level-8-hard-analog-values-aur-control): 83-88
 - [Level 9 (Hard): Object-oriented programming](#level-9-hard-object-oriented-programming): 89-94
 - [Level 10 (Hard): Advanced](#level-10-hard-advanced): 95-100
+- [Quiz](#quiz)
 
 ---
 
@@ -4055,6 +4056,10 @@ END_IF
 Ye akele likh liya to tum asli machines ke liye ready ho. Agla step: pause button aur HMI par ek page jodo. Conveyor ka poora project [Chapter 32](32-final-project.md) me hai.
 
 </details>
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/31-practice-exercises/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

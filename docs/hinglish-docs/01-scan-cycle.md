@@ -62,6 +62,10 @@ Yahan koi cheez ruk nahi rahi. Har 10 ms me program aata hai, timer check karta 
 
 > **Yaad rakho:** C me tum sochte ho "ye karo, phir ye karo". PLC me sochte ho "**abhi is waqt** kya hona chahiye?"
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/01-scan-cycle/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [Saare chapters](README.md) | [2. TwinCAT 3 setup aur pehla program →](02-setup-and-first-program.md)

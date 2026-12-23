@@ -100,6 +100,10 @@ bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;
 
 `CycleTime` 100 ns units me hota hai, isliye `1.0E-7` se multiply kiya.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/19-analog-filter-pid/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 18. State machine: sabse important pattern](18-state-machine.md) | [Saare chapters](README.md) | [20. Pointers aur references →](20-pointers-and-references.md)

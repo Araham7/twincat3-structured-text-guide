@@ -84,6 +84,10 @@ nParts   := fbCount.CV;
 
 `CTU` ke andar edge detection pehle se hai. `CTD` neeche ginta hai aur `CTUD` dono taraf.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/16-timers-counters-edge-detection/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 15. Variable scopes: VAR ke saare types](15-variable-scopes.md) | [Saare chapters](README.md) | [17. I/O mapping →](17-io-mapping.md)

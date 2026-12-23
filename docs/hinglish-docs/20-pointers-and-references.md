@@ -9,6 +9,7 @@
 - [REFERENCE: pointer ka safe bhai](#reference-pointer-ka-safe-bhai)
 - [Memory functions (Tc2_System)](#memory-functions-tc2_system)
 - [Dynamic memory](#dynamic-memory)
+- [Quiz](#quiz)
 
 ---
 
@@ -84,6 +85,10 @@ END_IF
 ```
 
 PLC me iski zaroorat bahut kam padti hai. Fixed size arrays use karo. `__NEW` ko har cycle call karoge to memory khatam ho jayegi.
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/20-pointers-and-references/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

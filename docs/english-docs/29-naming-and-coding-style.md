@@ -43,6 +43,10 @@ flowchart TD
     D --> E[Write outputs]
 ```
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/29-naming-and-coding-style/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 28. Debugging](28-debugging.md) | [All chapters](README.md) | [30. Top 15 mistakes C programmers make →](30-common-mistakes.md)

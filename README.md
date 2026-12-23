@@ -1,10 +1,12 @@
 # Structured Text (ST) for TwinCAT 3: From Basics to Advanced
 
-A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 38 chapters with examples, diagrams, 100 exercises with solutions and a final project.
+A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 38 chapters with examples, diagrams, 100 exercises with solutions, a quiz with 30 questions after every chapter and a final project.
 
 ## 📖 Read it as a digital book
 
 **[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks, 18 themes and 10 backgrounds. **Code examples and all 100 exercises can be run and changed right in the page.** The code editor is split like TwinCAT (declaration on top, implementation below) and has completion, automatic brackets and `END_IF`, live error checking and one-tap corrections. While a program runs, the values are shown inside the code, as in the TwinCAT online view. Every exercise can be **checked automatically**, and the book remembers which ones are done. Four simulated machines (motor, water tank, traffic light, conveyor) can be [run with your own code](https://araham7.github.io/twincat3-structured-text-guide/#en/36-simulated-machines). A [visualization editor](https://araham7.github.io/twincat3-structured-text-guide/#en/37-plc-visualization) like the one in TwinCAT lets you draw your own HMI page and connect it with your variables. There are [30 ready HMI projects](https://araham7.github.io/twincat3-structured-text-guide/#en/38-hmi-projects) to open and change.
+
+Every chapter ends with a **quiz of 30 questions** (1140 in all): the book says at once whether an answer is right and why, and lets you repeat only the wrong ones. When your code has an error, it explains **why the error appeared and how to fix it**. **Install as an app** puts the book on your home screen, and it then works without internet.
 
 ![Simulated conveyor](docs/book/machines/conveyor.svg)
  It has its own layout for computers, tablets and phones, in English and Hinglish.

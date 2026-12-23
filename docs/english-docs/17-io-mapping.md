@@ -37,6 +37,10 @@ flowchart TD
 
 > **Safety:** Never implement an emergency stop in normal PLC code alone. It needs a certified safety system, such as a hardwired safety relay or TwinSAFE. The ST code may only read its status.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/17-io-mapping/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 16. Timers, counters, edge detection](16-timers-counters-edge-detection.md) | [All chapters](README.md) | [18. State machines: the most important pattern →](18-state-machine.md)

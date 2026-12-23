@@ -24,6 +24,10 @@ END_IF
 
 Automated unit testing ke liye open-source framework **TcUnit** dekho.
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/28-debugging/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 27. Motion control basics](27-motion-control.md) | [Saare chapters](README.md) | [29. Naming aur coding style →](29-naming-and-coding-style.md)

@@ -48,6 +48,10 @@ nCounter := nCounter + 1;
 
 Log in and watch: `nCounter` keeps increasing, because the program runs in every cycle. In C this line would run only once.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/02-setup-and-first-program/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 1. The biggest mindset change: the scan cycle](01-scan-cycle.md) | [All chapters](README.md) | [3. C vs ST cheat sheet →](03-c-vs-st-cheat-sheet.md)

@@ -15,6 +15,7 @@
 - [OOP mini project: Multi-Motor System](#oop-mini-project-multi-motor-system)
 - [Common OOP mistakes](#common-oop-mistakes)
 - [When should you use OOP?](#when-should-you-use-oop)
+- [Quiz](#quiz)
 
 ---
 
@@ -670,6 +671,10 @@ Call `P_MultiMotor` from `MAIN`: `P_MultiMotor();`
 - **Yes:** many devices of the same type, reusable libraries, simulation vs real hardware.
 - **No:** a small machine with 3 motors. Simple FBs are enough.
 - Avoid more than 2 levels of inheritance. Interfaces and composition (FBs inside FBs) stay cleaner.
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/21-object-oriented-programming/~quiz). You see at once whether an answer is right, and why.
 
 ---
 

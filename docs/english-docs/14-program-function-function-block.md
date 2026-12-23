@@ -122,6 +122,10 @@ fbFan(bStart := fbPump.bRun, bStopNC := TRUE);
 - You can also read an output later with `fbPump.bRun`.
 - **The FB must be called every cycle.** If you put the call inside an `IF`, its internal timers and edge detection stop updating as soon as the condition is false.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/14-program-function-function-block/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 13. Strings](13-strings.md) | [All chapters](README.md) | [15. Variable scopes: all the VAR types →](15-variable-scopes.md)

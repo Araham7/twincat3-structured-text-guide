@@ -8,6 +8,7 @@
 - [Paani ka tank](#paani-ka-tank)
 - [Traffic light](#traffic-light)
 - [Conveyor jo metal alag kare](#conveyor-jo-metal-alag-kare)
+- [Quiz](#quiz)
 
 ---
 
@@ -248,6 +249,10 @@ bConveyor := bRunning AND nStep = 0;
 Dono end sensors batate hain ki movement poora hua. Ye fixed time se zyada surakshit hai: cylinder dheema ho tab bhi dikkat nahi.
 
 </details>
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/36-simulated-machines/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

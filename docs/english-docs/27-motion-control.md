@@ -89,6 +89,10 @@ fbMove(Axis := Axis, Position := fTarget, Velocity := 50.0);
 
 If your axis will not move a second time, check step 3 first.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/27-motion-control/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 26. Error handling](26-error-handling.md) | [All chapters](README.md) | [28. Debugging →](28-debugging.md)

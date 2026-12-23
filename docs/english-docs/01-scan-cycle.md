@@ -62,6 +62,10 @@ Nothing blocks here. Every 10 ms the program comes in, checks the timer and leav
 
 > **Remember:** In C you think "do this, then do that". In a PLC you think "what should be happening **right now**?"
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/01-scan-cycle/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [All chapters](README.md) | [2. TwinCAT 3 setup and your first program →](02-setup-and-first-program.md)

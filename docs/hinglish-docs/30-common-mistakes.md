@@ -20,6 +20,10 @@
 | 14 | `Execute` ko FALSE na karna | Done ke baad reset |
 | 15 | Pointer ko startup par ek hi baar assign karna | Har cycle assign |
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/30-common-mistakes/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 29. Naming aur coding style](29-naming-and-coding-style.md) | [Saare chapters](README.md) | [31. 100 practice exercises, solutions ke saath →](31-practice-exercises.md)

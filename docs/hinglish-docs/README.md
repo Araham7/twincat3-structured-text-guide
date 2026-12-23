@@ -6,6 +6,8 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 
 > **Kaise padhein:** Part 1 se 3 order me padho aur har code ko TwinCAT me type karke chalao (copy-paste mat karo). Part 4 aur 5 tab padho jab state machine khud se likhni aa jaye.
 
+Har chapter ke end me 30 sawaalon ka quiz hai, [digital book](https://araham7.github.io/twincat3-structured-text-guide/#hi) me.
+
 [Chapter 1 se shuru karo →](01-scan-cycle.md)
 
 ---

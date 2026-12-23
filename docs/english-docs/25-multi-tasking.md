@@ -37,6 +37,10 @@ END_IF
 - Do not hold two locks at once; that can cause a deadlock.
 - Do not call the same FB instance from two tasks.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/25-multi-tasking/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 24. Persistent data](24-persistent-data.md) | [All chapters](README.md) | [26. Error handling →](26-error-handling.md)

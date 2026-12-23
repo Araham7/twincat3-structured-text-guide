@@ -12,6 +12,7 @@
 - [Selection operators](#6-selection-operators)
 - [Precedence: pehle kaun calculate hota hai?](#7-precedence-pehle-kaun-calculate-hota-hai)
 - [Practice](#8-practice)
+- [Quiz](#quiz)
 
 ---
 
@@ -999,6 +1000,10 @@ Pehle khud jawab nikalo, phir solution kholo. `nA` = 10, `nB` = 3, `bX` = TRUE, 
 | 10 | `8` | 10 maximum se upar hai |
 
 </details>
+
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/07-operators/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
 
 ---
 

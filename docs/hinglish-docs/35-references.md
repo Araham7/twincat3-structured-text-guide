@@ -26,6 +26,10 @@ Beckhoff Infosys (official documentation):
 - [WritePersistentData](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35068555.html)
 - [NC motion via PLC](https://infosys.beckhoff.com/content/1033/tf50x0_tc3_nc_ptp/10541540363.html)
 
+## Quiz
+
+Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/35-references/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.
+
 ---
 
 [← 34. Saare keywords ek jagah](34-keywords.md) | [Saare chapters](README.md) | [36. Nakli machines: apne code se chalao →](36-simulated-machines.md)

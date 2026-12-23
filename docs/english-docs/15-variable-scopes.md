@@ -49,6 +49,10 @@ END_VAR
 
 Usage: `GVL.bEmergencyOk`. Keep globals to a minimum; passing data through FB inputs and outputs is better.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/15-variable-scopes/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 14. PROGRAM, FUNCTION, FUNCTION_BLOCK](14-program-function-function-block.md) | [All chapters](README.md) | [16. Timers, counters, edge detection →](16-timers-counters-edge-detection.md)

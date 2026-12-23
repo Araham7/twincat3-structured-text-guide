@@ -45,6 +45,10 @@ Do not call these yourself; TwinCAT does it automatically.
 
 > Before an Online Change on a running machine, remember that the new logic takes effect immediately. If motion is active, bring the machine to a safe state first.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/22-fb-init-and-online-change/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 21. Object-Oriented Programming](21-object-oriented-programming.md) | [All chapters](README.md) | [23. Memory alignment →](23-memory-alignment.md)

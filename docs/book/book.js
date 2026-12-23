@@ -19,7 +19,8 @@ const UI = {
     open: 'Open the book', cont: 'Continue reading', other: 'Hinglish me padho', chapter: 'Chapter', copy: 'Copy', copied: 'Copied', sol: 'Show solution', run: 'Run', machine: 'Open the machine', hmi: 'Build it yourself', hopen: 'Open the page', done: 'Done', doneOf: n => `${n} of 100 exercises done`, from: n => `Continue with exercise ${n}`, all: 'All 100 done. Congratulations!', tryit: 'Write it yourself', play: 'Open the code runner', blank: 'Code runner', hide: 'Hide solution', loading: 'Opening the book…', page: 'Page', close: 'Close', slider: 'Go to page',
     fail: 'This chapter could not be loaded. Check your internet connection and reload the page.',
     sub: 'From basics to advanced, for people who already know C', small: 'Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.',
-    end: `<p>You have reached the last page. The best next step is to open TwinCAT and build something.</p><p>Found a mistake? <a href="${REPO}/issues" target="_blank" rel="noopener">Report it on GitHub</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT and Beckhoff are trademarks of Beckhoff Automation GmbH.', again: 'Back to the contents' },
+    end: `<p>You have reached the last page. The best next step is to open TwinCAT and build something.</p><p>Found a mistake? <a href="${REPO}/issues" target="_blank" rel="noopener">Report it on GitHub</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT and Beckhoff are trademarks of Beckhoff Automation GmbH.', again: 'Back to the contents',
+    quiz: n => `Start the quiz: ${n} questions`, qbest: (a, b) => `Your best result: ${a} of ${b}`, inst: 'Install as an app', instd: 'The app is installed. You find it on your home screen.', insth: 'Put the book on your home screen', instw: 'It then opens like an app, over the whole screen, and also works without internet.', instb: 'Install now' },
   hi: { themes: 'Themes', light: 'Light', dark: 'Dark', bg: 'Book ke peeche ka background', text: 'Akshar', topics: 'Topics', findS: 'Dhundho', markS: 'Bookmark', hint: 'Menu ke liye page ke beech me tap karo',
     find: 'Book me dhundho', ph: 'Word, keyword ya sentence', word: 'Poora word', kase: 'Capital/small same ho', menu: 'Topics aur find', contents: 'Topics', bm: 'Bookmarks', mark: 'Is page par bookmark lagao', marked: 'Bookmark lag gaya', unmarked: 'Bookmark hat gaya',
     set: 'Padhne ki settings', full: 'Full screen', prev: 'Pichla', next: 'Agla', size: 'Akshar ka size', flip: 'Page palatne ka effect', sound: 'Page palatne ki awaaz', keys: 'Keys: left aur right arrow se page palto, Ctrl+F se dhundho.',
@@ -27,7 +28,8 @@ const UI = {
     open: 'Book kholo', cont: 'Wahin se padho', other: 'Read in English', chapter: 'Chapter', copy: 'Copy', copied: 'Copy ho gaya', sol: 'Solution dikhao', run: 'Run', machine: 'Machine kholo', hmi: 'Khud banao', hopen: 'Page kholo', done: 'Ho gaya', doneOf: n => `100 me se ${n} exercises ho gaye`, from: n => `Exercise ${n} se shuru karo`, all: 'Saare 100 ho gaye. Bahut badhiya!', tryit: 'Khud likho', play: 'Code runner kholo', blank: 'Code runner', hide: 'Solution chhupao', loading: 'Book khul rahi hai…', page: 'Page', close: 'Band karo', slider: 'Is page par jao',
     fail: 'Ye chapter load nahi hua. Internet check karke page reload karo.',
     sub: 'Basics se advanced tak, unke liye jinhe C aati hai', small: 'Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.',
-    end: `<p>Ye aakhri page hai. Ab sabse achha kaam ye hai ki TwinCAT kholo aur kuch banao.</p><p>Koi galti mili? <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub par batao</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT aur Beckhoff, Beckhoff Automation GmbH ke trademarks hain.', again: 'Topics par wapas jao' }
+    end: `<p>Ye aakhri page hai. Ab sabse achha kaam ye hai ki TwinCAT kholo aur kuch banao.</p><p>Koi galti mili? <a href="${REPO}/issues" target="_blank" rel="noopener">GitHub par batao</a>.</p>`, lic: 'Text: CC BY 4.0. Code: MIT. TwinCAT aur Beckhoff, Beckhoff Automation GmbH ke trademarks hain.', again: 'Topics par wapas jao',
+    quiz: n => `Quiz shuru karo: ${n} sawaal`, qbest: (a, b) => `Tumhara best: ${b} me se ${a}`, inst: 'App install karo', instd: 'App install ho gaya. Home screen par milega.', insth: 'Book ko home screen par lagao', instw: 'Phir ye app ki tarah poori screen par khulta hai, aur bina internet ke bhi chalta hai.', instb: 'Abhi install karo' }
 };
 let lang = store.get('lang', 'en'), T = UI[lang];
 let zoom = store.get('zoom', 0), flipOn = store.get('flip', true), sound = store.get('sound', false);
@@ -151,10 +153,12 @@ function setDone(n, on) { const d = solved(); if (on) d[n] = 1; else delete d[n]
 function progress() { const n = Object.keys(solved()).length, k = nextEx(); return `<p>${T.doneOf(n)}</p><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}"><i style="width:${n}%"></i></div>${k ? `<button data-ex="${k}">${T.from(k)}</button>` : `<p>${T.all}</p>`}`; }
 function showDone(root) {
   const d = solved(), all = root ? [root] : [book, ...Object.values(laid).flatMap(L => L.pages.filter(Boolean))];
-  for (const r of all) { r.querySelectorAll('[data-done]').forEach(b => b.setAttribute('aria-pressed', !!d[b.dataset.done])); r.querySelectorAll('.prog').forEach(p => { p.innerHTML = progress(); }); } if (!root && !hits) { const y = list.scrollTop; drawList(); list.scrollTop = y; }
+  for (const r of all) { r.querySelectorAll('[data-done]').forEach(b => b.setAttribute('aria-pressed', !!d[b.dataset.done])); r.querySelectorAll('.prog').forEach(p => { p.innerHTML = progress(); }); r.querySelectorAll('.qzb').forEach(b => { const x = quizBest(b.firstChild.dataset.quiz); b.lastChild.textContent = x ? T.qbest(x[0], x[1]) : ''; }); } if (!root && !hits) { const y = list.scrollTop; drawList(); list.scrollTop = y; }
 }
 async function goEx(n) { const c = seq.findIndex(x => /^31-/.test(x.id)); if (c < 0 || !n) return go(c); await ready(c); const h = parse(seq[c], lang).heads.find(x => x.t.startsWith(n + '. ')); return go(c, h ? { slug: h.s } : {}); }
-addEventListener('st-solved', e => setDone(e.detail, true)); addEventListener('st-next', e => goEx(e.detail < 100 ? e.detail + 1 : 0));
+const quizBest = id => (store.get('quiz', {}).b || {})[id.slice(0, 2)];
+addEventListener('st-quiz', () => showDone());
+addEventListener('st-solved', e => setDone(e.detail, true)); addEventListener('st-next', async e => { await settled(); goEx(e.detail < 100 ? e.detail + 1 : 0); });
 
 /* The parts of a piece of code, as in TwinCAT: [label, text] */
 function sections(src) {
@@ -201,6 +205,8 @@ function parse(c, l) {
     t.querySelectorAll('tbody tr').forEach(r => [...r.children].forEach((d, i) => { d.dataset.l = th[i] || ''; const s = el('span'); s.append(...d.childNodes); d.append(s); }));
   });
   root.querySelectorAll('blockquote').forEach(b => { if (/^\s*(Careful|Dhyan do|Warning|Safety|Important|Danger|Khatra)/i.test(b.textContent)) b.classList.add('warn'); });
+  const qa = [...root.querySelectorAll('a[href*="~quiz"]')].pop();
+  if (qa && c.n) { const b = el('div', 'spw qzb'), bt = el('button', 'spb try', esc(UI[l].quiz(30))); bt.dataset.quiz = c.id; b.append(bt, el('p', 'qzbest')); qa.closest('p').replaceWith(b); }
   const done = store.get('ticks', {});
   root.querySelectorAll('li>input,li>p>input').forEach((x, i) => { const k = c.id + ':' + i; x.disabled = false; x.dataset.tick = k; if (done[k]) x.setAttribute('checked', ''); x.setAttribute('aria-label', x.parentNode.textContent.trim()); });
   let machNo = 0; (function flat(p, spoil) {
@@ -228,6 +234,7 @@ function parse(c, l) {
       if (b.tagName === 'H2') from = i; if (b.tagName === 'H3' && /^\d+\. /.test(b.textContent)) { n++; if (from >= 0) for (let k = from; k < i; k++) blocks[k].dataset.ex = n; from = -1; b.dataset.ex = n; } else if (n && b.tagName !== 'H2' && from < 0) b.dataset.ex = n;
     });
   }
+  { const q = blocks.findIndex(b => b.matches('.qzb')); if (q > 0) for (const b of [blocks[q - 1], blocks[q]]) if (b.dataset.ex) b.dataset.ex = 'quiz'; }
   blocks.forEach((b, i) => b.dataset.b = i);
   const idx = []; let h = '';
   blocks.forEach((b, i) => { if (/^H\d/.test(b.tagName)) h = b.textContent; idx.push({ b: i, h, t: plain(b).trim() }); });
@@ -366,7 +373,7 @@ function opener(c, R) {
 const ART = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#3C6A73" stroke-width="1" stroke-dasharray="3 5"><path d="M90 6V190M210 6V190M300 6V190"/></g><text x="0" y="42">IN</text><text x="0" y="104">Q</text><text x="0" y="176">ET</text><path stroke="#fff" stroke-width="3.5" d="M40 46H90V14H300V46H400"/><path stroke="#F4B400" stroke-width="3.5" d="M40 108H210V76H300V108H400"/><path stroke="#7FC4CB" stroke-width="3.5" d="M40 182H90L210 138H300V182H400"/><text x="138" y="198">PT</text></svg>`;
 function cover() {
   const p = blankPage('cover'), pos = store.get('pos.' + lang, null);
-  p.append(el('div', 'cv', `<h1>Structured Text for TwinCAT 3</h1><p class="sub">${T.sub}</p>${ART}<div class="go"><button data-act="${pos ? 'cont' : 'open'}">${pos ? T.cont : T.open}</button><button data-act="other">${T.other}</button></div><p class="by">Araham Abeddin</p><small>${T.small}</small>`));
+  p.append(el('div', 'cv', `<h1>Structured Text for TwinCAT 3</h1><p class="sub">${T.sub}</p>${ART}<div class="go"><button data-act="${pos ? 'cont' : 'open'}">${pos ? T.cont : T.open}</button><button data-act="other">${T.other}</button><button data-act="inst">${T.inst}</button></div><p class="by">Araham Abeddin</p><small>${T.small}</small>`));
   return p;
 }
 function endCover() { const p = blankPage('cover end'); p.append(el('div', 'cv', `${T.end}${ART}<div class="go"><button data-act="toc">${T.again}</button></div><p class="by">Araham Abeddin</p><small>${T.lic}</small>`)); return p; }
@@ -575,7 +582,7 @@ stage.addEventListener('wheel', e => {
 }, { passive: true });
 let wheelT;
 addEventListener('keydown', e => {
-  if (document.body.classList.contains('running')) return;
+  if (document.body.matches('.running,.quizon')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && document.activeElement !== $('#q')) { e.preventDefault(); openFind(); return; }
   if (e.key === 'Tab' && dev === 'phone') bars(true);
   if (e.key === 'Escape') { if (!$('#set').hidden) toggleSet(false); else if (document.body.classList.contains('side') && drawer()) setSide(false); return; }
@@ -596,7 +603,7 @@ function drawList() {
   seq.forEach((c, i) => {
     if (c.kind !== 'ch') return; const p = parts[c.part]; if (p.first === i) h += `<h2>${esc(p.title)}</h2>`;
     const op = openCh.has(c.id), tx = texts[DIR[lang] + c.file], hd = !tx ? [] : op || reads[lang + c.id] ? parse(c, lang).heads : /\n##+ /.test(tx) ? [0] : [];
-    h += `<div class="ch" data-c="${i}"><a href="#${lang}/${c.id}"><b>${c.n}</b><span>${esc(c.title)}${/^31-/.test(c.id) && dn ? `<small>${dn} / 100</small>` : ''}</span></a>${hd.length ? `<button data-x="${c.id}" aria-expanded="${op}" aria-label="${esc(c.title)}">${CHEV}</button>` : ''}</div>`;
+    h += `<div class="ch" data-c="${i}"><a href="#${lang}/${c.id}"><b>${c.n}</b><span>${esc(c.title)}${/^31-/.test(c.id) && dn ? `<small>${dn} / 100</small>` : ''}${quizBest(c.id) ? `<small>Quiz ${quizBest(c.id).join(' / ')}</small>` : ''}</span></a>${hd.length ? `<button data-x="${c.id}" aria-expanded="${op}" aria-label="${esc(c.title)}">${CHEV}</button>` : ''}</div>`;
     if (op && hd.length) h += `<ul class="sec" data-c="${i}">${hd.map(x => `<li class="l${x.l}"><a href="#${lang}/${c.id}/~${x.s}" data-s="${esc(x.s)}"${/^31-/.test(c.id) && sd[parseInt(x.t)] && /^\d+\. /.test(x.t) ? ' class="ok"' : ''}>${esc(x.t)}</a></li>`).join('')}</ul>`;
   });
   list.innerHTML = h; mark();
@@ -620,9 +627,10 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('.copy')) { const b = t.closest('.copy'), done = () => { b.textContent = T.copied; setTimeout(() => b.textContent = T.copy, 1500); }; const src = b.closest('pre').dataset.src; (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).catch(() => { const x = el('textarea'); x.value = src; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }).then(done); return; }
   const rb = t.closest('.run,[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); tools.then(() => window.STRun.open({ ...o, ...(o.hmi ? { visu: () => o.hmi === 1 ? (o.pg ? window.STVisu.PG[o.pg]() : window.STVisu.PAGES.motor()) : window.STVisu.page([]) } : {}), ...(rb.dataset.try && o.mach ? { code: window.STCheck.blank(o.sol, window.STMachine.M[o.mach].d) } : rb.dataset.try && o.ex ? { code: window.STCheck.starter(o.ex, o.sol) } : {}), lang, auto: !!rb.dataset.run || !!o.auto })); } return; }
+  const qb = t.closest('[data-quiz]'); if (qb) { const i = seq.findIndex(c => c.id === qb.dataset.quiz), c = seq[i]; pauseFold(); tools.then(() => { window.STQuiz.open({ ch: c.id.slice(0, 2), title: `${c.n}. ${c.title}`, lang, next: seq[i + 1]?.kind === 'ch' ? async () => { await settled(); go(i + 1, {}, true); } : null }); }); return; }
   const dn = t.closest('[data-done]'); if (dn) return setDone(+dn.dataset.done, dn.getAttribute('aria-pressed') !== 'true'); const xb = t.closest('[data-ex]:is(button)'); if (xb) return goEx(+xb.dataset.ex);
   const g = t.closest('.spb')?.dataset.g || t.closest('.spoil:not(.open)')?.dataset.g; if (g) return reveal(g);
-  const act = t.closest('[data-act]')?.dataset.act; if (act) { const p = store.get('pos.' + lang, null); if (act === 'cont' && p) go(Math.max(1, seq.findIndex(c => c.id === p.id)), { b: p.b }); else if (act === 'other') setLang(lang === 'en' ? 'hi' : 'en'); else if (act === 'toc') go(1); else turn(1); return; }
+  const act = t.closest('[data-act]')?.dataset.act; if (act) { const p = store.get('pos.' + lang, null); if (act === 'cont' && p) go(Math.max(1, seq.findIndex(c => c.id === p.id)), { b: p.b }); else if (act === 'other') setLang(lang === 'en' ? 'hi' : 'en'); else if (act === 'inst') toggleSet(true, 'inst'); else if (act === 'toc') go(1); else turn(1); return; }
   const tb = t.closest('[data-go]'); if (tb) go(+tb.dataset.go);
   if (!$('#set').hidden && !t.closest('#set,#bSet,#bTheme')) toggleSet(false);
 });
@@ -694,6 +702,20 @@ $('#bMark').onclick = () => {
   store.set('marks', m); $('#bMark').setAttribute('aria-pressed', !f); toast(f ? T.unmarked : T.marked); if (!hits) drawList();
 };
 let tt; function toast(m, ms = 2200) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
+/* ---------- Install as an app ---------- */
+let ask = null; const isApp = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+document.body.classList.toggle('isapp', isApp());
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!$('#set').hidden && panel === 'inst') drawSet(); });
+addEventListener('appinstalled', () => { ask = null; document.body.classList.add('isapp'); toggleSet(false); toast(T.instd, 4000); });
+/* The steps by hand, for browsers that do not let a page ask. */
+function howTo() {
+  const u = navigator.userAgent, ios = /iP(hone|ad|od)/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), hi = lang === 'hi';
+  if (ios) return hi ? ['Safari me neeche (iPad par upar) Share button dabao: box se upar jaata arrow.', '“Add to Home Screen” chuno. Na dikhe to list neeche scroll karo.', 'Upar “Add” dabao.'] : ['In Safari, tap the Share button at the bottom (iPad: at the top). It is a box with an arrow pointing up.', 'Choose “Add to Home Screen”. Scroll down the list if you do not see it.', 'Tap “Add” at the top.'];
+  if (/Android/.test(u)) return hi ? ['Browser ka menu kholo (teen dot).', '“Install app” ya “Add to Home screen” chuno.', '“Install” ya “Add” dabao.'] : ['Open the browser menu (three dots).', 'Choose “Install app” or “Add to Home screen”.', 'Tap “Install” or “Add”.'];
+  if (/Macintosh/.test(u) && /Safari/.test(u) && !/Chrom|Edg/.test(u)) return hi ? ['Menu bar me File kholo.', '“Add to Dock” chuno.'] : ['Open File in the menu bar.', 'Choose “Add to Dock”.'];
+  if (/Firefox/.test(u)) return hi ? ['Firefox PC par app install nahi karta. Ye page Chrome ya Edge me kholo.', 'Address bar ke right me install icon dabao.'] : ['Firefox on a PC cannot install apps. Open this page in Chrome or Edge.', 'Click the install icon at the right end of the address bar.'];
+  return hi ? ['Address bar ke right me install icon dabao.', 'Icon na dikhe to browser menu (teen dot) me “Install” dhundho. App pehle se install ho to “Open in app” dikhega.'] : ['Click the install icon at the right end of the address bar.', 'If there is no icon, look for “Install” in the browser menu (three dots). “Open in app” means that it is installed already.'];
+}
 let panel = 'text';
 function toggleSet(on, which = panel) {
   if (on) { panel = which; drawSet(); } $('#set').hidden = !on; if (on) $('#set').scrollTop = 0;
@@ -707,11 +729,14 @@ function drawSet() {
     const sw = d => `<div class="sw">${Object.entries(THEMES).filter(x => x[1][1] === d).map(([k, v]) => `<button data-t="${k}" aria-pressed="${k === themeId}"><i style="background:${v[4]}"><span class="pg" style="background:${v[6]};color:${v[7]};border-color:${v[2]}">Aa</span></i>${v[0]}</button>`).join('')}</div>`;
     S.innerHTML = head(T.themes) + `<h3>${T.light}</h3>${sw(0)}<h3>${T.dark}</h3>${sw(1)}` + (dev === 'phone' ? '' : `<h3>${T.bg}</h3><div class="sw">${Object.entries(BGS).map(([k, v]) => `<button data-bg="${k}" aria-pressed="${k === bgId}"><i></i>${v[0]}</button>`).join('')}</div>`);
     S.querySelectorAll('[data-bg]').forEach(b => b.firstChild.style.background = BGS[b.dataset.bg][1] || 'var(--desk)');
-  } else S.innerHTML = head(T.set) + `<div class="r"><span>${T.size}</span><div class="seg"><button data-z="-1" aria-label="${T.size} -">A−</button><button data-z="1" aria-label="${T.size} +">A+</button></div></div><label class="r"><span>${T.flip}</span><input type="checkbox" id="sFlip" ${flipOn ? 'checked' : ''}></label><label class="r"><span>${T.sound}</span><input type="checkbox" id="sSound" ${sound ? 'checked' : ''}></label>${dev === 'pc' ? `<small>${T.keys}</small>` : ''}`;
+  } else if (panel === 'inst') S.innerHTML = head(T.insth) + `<p>${T.instw}</p>` + (ask ? `<button class="insb" data-ins>${T.instb}</button>` : `<ol>${howTo().map(x => `<li>${x}</li>`).join('')}</ol>`);
+  else S.innerHTML = head(T.set) + `<div class="r"><span>${T.size}</span><div class="seg"><button data-z="-1" aria-label="${T.size} -">A−</button><button data-z="1" aria-label="${T.size} +">A+</button></div></div><label class="r"><span>${T.flip}</span><input type="checkbox" id="sFlip" ${flipOn ? 'checked' : ''}></label><label class="r"><span>${T.sound}</span><input type="checkbox" id="sSound" ${sound ? 'checked' : ''}></label><button class="insb" data-act2="inst">${T.inst}</button>${dev === 'pc' ? `<small>${T.keys}</small>` : ''}`;
 }
 $('#set').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
   if ('close' in b.dataset) { toggleSet(false); return; }
+  if (b.dataset.act2) return toggleSet(true, 'inst');
+  if ('ins' in b.dataset) { const p = ask; ask = null; if (p) { p.prompt(); p.userChoice.then(() => drawSet()).catch(() => {}); toggleSet(false); } return; }
   if (b.dataset.z) { const z = Math.max(-2, Math.min(5, zoom + +b.dataset.z)); if (z !== zoom) { zoom = z; store.set('zoom', z); relayout(true); } }
   if (b.dataset.t || b.dataset.bg) {
     theme(b.dataset.t || themeId, b.dataset.bg || bgId); store.set('theme', themeId); store.set('bg', bgId);
@@ -777,7 +802,17 @@ async function route(h, push) {
   if (m[1] !== lang) { await useLang(m[1]); knownNumbers(); background(); } const i = Math.max(0, seq.findIndex(c => c.id === m[2]));
   return go(i, m[3] ? { slug: m[4] } : m[4] ? { b: m[4] } : {}, push);
 }
-addEventListener('popstate', () => route(location.hash, false));
+/* The code runner and the quiz lie over the book. The back button of the phone closes them and stays on the page. */
+let skip = false, owed = 0, extra = 0; const waits = [];   // skip: a step back is on its way; owed, extra: what to do after it
+const push1 = () => history.pushState(null, '', location.href), back1 = () => { skip = true; history.back(); };
+const settled = () => skip ? new Promise(r => waits.push(r)) : Promise.resolve();
+addEventListener('st-opened', () => { if (skip) owed++; else push1(); });
+addEventListener('st-closed', () => { if (owed) owed--; else if (skip) extra++; else back1(); });
+addEventListener('popstate', () => {
+  const B = document.body.classList;
+  if (skip) { skip = false; if (extra) { extra--; back1(); return; } for (; owed; owed--) push1(); waits.splice(0).forEach(f => f()); return; }
+  if (B.contains('running')) window.STRun.close(true); else if (B.contains('quizon')) window.STQuiz.close(true); else route(location.hash, false);
+});
 let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (document.activeElement === $('#q') && innerWidth === lastW) return; lastW = innerWidth; relayout(); }, 160); });
 (async () => {
   theme(themeId); labels(); load(T.loading);
@@ -792,7 +827,7 @@ let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt);
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     // Save what this first visit already loaded, plus all chapters and diagrams, so the book opens offline.
     await tools; await getAll(); const c = await caches.open('st-book-2'), base = new URL('./', location.href).href;
-    const u = new Set([base, base + 'book/st.wasm', ...PICS.map(m => base + `book/machines/${m}.svg`), ...Array.from({ length: 30 }, (_, i) => base + `book/hmi/${String(i + 1).padStart(2, '0')}.svg`), new URL(document.querySelector('meta[name=cm]').content, base).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => { const p = DIR[lang] + x.file; return base + p + (FILES[p] ? '?v=' + FILES[p] : ''); }), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
+    const u = new Set([base, base + 'book/st.wasm', ...PICS.map(m => base + `book/machines/${m}.svg`), ...Array.from({ length: 30 }, (_, i) => base + `book/hmi/${String(i + 1).padStart(2, '0')}.svg`), new URL(document.querySelector('meta[name=cm]').content, base).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => { const p = DIR[lang] + x.file; return base + p + (FILES[p] ? '?v=' + FILES[p] : ''); }), ...Object.keys(FILES).filter(p => /quiz\//.test(p)).map(p => base + p + '?v=' + FILES[p]), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
     for (const x of u) if (!await c.match(x)) await c.add(x).catch(() => {});
   }).catch(() => {});
 })();

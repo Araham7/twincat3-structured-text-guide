@@ -84,6 +84,10 @@ nParts   := fbCount.CV;
 
 `CTU` already has edge detection built in. `CTD` counts down and `CTUD` counts both ways.
 
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/16-timers-counters-edge-detection/~quiz). You see at once whether an answer is right, and why.
+
 ---
 
 [← 15. Variable scopes: all the VAR types](15-variable-scopes.md) | [All chapters](README.md) | [17. I/O mapping →](17-io-mapping.md)
