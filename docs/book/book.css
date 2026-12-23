@@ -456,7 +456,7 @@ body.side.wide #mini{display:none}
 .sxt{flex:1;min-height:0;overflow:auto;padding:5px 0 14px;font-size:15px;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
 .sxt [role=treeitem]{display:flex;align-items:center;height:28px;padding:0 4px 0 calc(var(--d)*15px + 3px);white-space:nowrap;cursor:default;min-width:max-content;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px}
 .sxt .arw{flex:none;width:17px;height:100%;display:grid;place-items:center;color:var(--soft)}.sxt .arw svg{width:13px;height:13px;fill:currentColor}.sxt [aria-expanded=true]>.arw svg{transform:rotate(90deg)}
-.si{--s:23px;flex:none;width:var(--s);height:var(--s)}i.si{background:calc(var(--i)*var(--s)*-1) 0/auto var(--s) no-repeat}.sxt .si{margin-right:6px}.sxt .dim .nm{color:var(--soft)}.sxt .on{background:color-mix(in srgb,var(--accent) 20%,var(--paper));font-weight:600}.sxt .er .nm{color:var(--warnline);text-decoration:underline wavy}
+.si{--s:23px;flex:none;width:var(--s);height:var(--s)}i.si{background:calc(var(--i)*var(--s)*-1) 0/auto var(--s) no-repeat}.sxt .si{margin-right:6px}.sxt.wait{visibility:hidden}#pics{position:fixed;left:0;top:0;--i:0;opacity:0;pointer-events:none;z-index:-1}.sxt .dim .nm{color:var(--soft)}.sxt .on{background:color-mix(in srgb,var(--accent) 20%,var(--paper));font-weight:600}.sxt .er .nm{color:var(--warnline);text-decoration:underline wavy}
 .sxt .more{position:sticky;right:2px;margin-left:auto;width:28px;height:24px;flex:none;display:grid;place-items:center;border-radius:4px;opacity:0;background:var(--paper)}.sxt .more svg{width:18px;height:18px;stroke-width:3}.sxt :is(.on,:focus,:hover)>.more{opacity:1}.sxt .more:hover{background:var(--desk2)}
 .sxt input{font:600 15px Barlow,sans-serif;height:23px;width:150px;padding:0 5px;border:1px solid var(--accent);border-radius:3px;background:var(--paper);color:var(--ink)}.sxt input.bad{border-color:var(--warnline);background:var(--warn)}
 .sxi{margin:0;padding:9px 12px;font-size:15px;line-height:1.4;background:var(--note);border-top:1px solid var(--noteline)}.sxi[hidden]{display:none}
@@ -468,21 +468,21 @@ body.side.wide #mini{display:none}
 @media(pointer:coarse){.sxm kbd{display:none}.sxt{font-size:16px}.sxt [role=treeitem]{height:40px}.sxt .arw{width:26px}.sxt .more{opacity:1;width:42px;height:38px;background:none}.si{--s:28px}.sxm button{min-height:44px;font-size:16px}.sxt input{height:34px;font-size:16px}.sxh{min-height:46px}.sxh .ib{width:44px;height:44px}.sxo{width:46px}}
 #run:has(.vw.low) .sx{display:none}
 /* the icons of each theme; a browser loads only the set that is shown */
-[data-theme=paper] i.si{background-image:url(icons/paper.webp?v=c9e7bebc)}
-[data-theme=sepia] i.si{background-image:url(icons/sepia.webp?v=a8c6db58)}
-[data-theme=mango] i.si{background-image:url(icons/mango.webp?v=5aa195ae)}[data-theme=mango] .si{--m1:#7A3300;--m2:#A85A1C;--m3:#C0691A}
-[data-theme=rose] i.si{background-image:url(icons/rose.webp?v=ff8a91b5)}
-[data-theme=mint] i.si{background-image:url(icons/mint.webp?v=0700a96c)}
-[data-theme=sky] i.si{background-image:url(icons/sky.webp?v=c216097a)}
-[data-theme=lavender] i.si{background-image:url(icons/lavender.webp?v=96006811)}
-[data-theme=news] i.si{background-image:url(icons/news.webp?v=3c2aff5e)}
-[data-theme=bold] i.si{background-image:url(icons/bold.webp?v=bfec0045)}[data-theme=bold] .si{--m1:#000;--m2:#444;--m3:#000}
-[data-theme=night] i.si{background-image:url(icons/night.webp?v=b534b0c9)}
-[data-theme=black] i.si{background-image:url(icons/black.webp?v=b12567b7)}
-[data-theme=midnight] i.si{background-image:url(icons/midnight.webp?v=f4e9b66d)}
-[data-theme=forest] i.si{background-image:url(icons/forest.webp?v=2026008e)}[data-theme=forest] .si{--m1:#2F7A50;--m2:#4B6B59;--m3:#7DD39B}
-[data-theme=ocean] i.si{background-image:url(icons/ocean.webp?v=b34ae6c3)}[data-theme=ocean] .si{--m1:#0E6773;--m2:#3F6B72;--m3:#63D2D6}
-[data-theme=plum] i.si{background-image:url(icons/plum.webp?v=b919465c)}[data-theme=plum] .si{--m1:#7A459F;--m2:#5F5170;--m3:#D3A0F0}
-[data-theme=coffee] i.si{background-image:url(icons/coffee.webp?v=abb1908a)}[data-theme=coffee] .si{--m1:#8A5228;--m2:#6B5A4B;--m3:#E8B27A}
-[data-theme=maroon] i.si{background-image:url(icons/maroon.webp?v=c6dfaff0)}[data-theme=maroon] .si{--m1:#9C2F38;--m2:#6E4A4D;--m3:#FF9C94}
-[data-theme=terminal] i.si{background-image:url(icons/terminal.webp?v=09d3ba64)}[data-theme=terminal] .si{--m1:#0F5A25;--m2:#2A5A35;--m3:#4DF07A}
+[data-theme=paper] i.si{background-image:url(icons/paper.webp?v=745c9b28)}
+[data-theme=sepia] i.si{background-image:url(icons/sepia.webp?v=f23299b0)}
+[data-theme=mango] i.si{background-image:url(icons/mango.webp?v=ed80faa7)}[data-theme=mango] .si{--m1:#7A3300;--m2:#A85A1C;--m3:#C0691A}
+[data-theme=rose] i.si{background-image:url(icons/rose.webp?v=dd81f28a)}
+[data-theme=mint] i.si{background-image:url(icons/mint.webp?v=1b447f15)}
+[data-theme=sky] i.si{background-image:url(icons/sky.webp?v=58de63a0)}
+[data-theme=lavender] i.si{background-image:url(icons/lavender.webp?v=f096c838)}
+[data-theme=news] i.si{background-image:url(icons/news.webp?v=e1a0b3cd)}
+[data-theme=bold] i.si{background-image:url(icons/bold.webp?v=41402ca6)}[data-theme=bold] .si{--m1:#000;--m2:#444;--m3:#000}
+[data-theme=night] i.si{background-image:url(icons/night.webp?v=39f11761)}
+[data-theme=black] i.si{background-image:url(icons/black.webp?v=3af2bccc)}
+[data-theme=midnight] i.si{background-image:url(icons/midnight.webp?v=e500d392)}
+[data-theme=forest] i.si{background-image:url(icons/forest.webp?v=362237d6)}[data-theme=forest] .si{--m1:#2F7A50;--m2:#4B6B59;--m3:#7DD39B}
+[data-theme=ocean] i.si{background-image:url(icons/ocean.webp?v=0e61e2b3)}[data-theme=ocean] .si{--m1:#0E6773;--m2:#3F6B72;--m3:#63D2D6}
+[data-theme=plum] i.si{background-image:url(icons/plum.webp?v=39af8e01)}[data-theme=plum] .si{--m1:#7A459F;--m2:#5F5170;--m3:#D3A0F0}
+[data-theme=coffee] i.si{background-image:url(icons/coffee.webp?v=1e699626)}[data-theme=coffee] .si{--m1:#8A5228;--m2:#6B5A4B;--m3:#E8B27A}
+[data-theme=maroon] i.si{background-image:url(icons/maroon.webp?v=940a0c01)}[data-theme=maroon] .si{--m1:#9C2F38;--m2:#6E4A4D;--m3:#FF9C94}
+[data-theme=terminal] i.si{background-image:url(icons/terminal.webp?v=13deee2b)}[data-theme=terminal] .si{--m1:#0F5A25;--m2:#2A5A35;--m3:#4DF07A}

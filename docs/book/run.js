@@ -162,8 +162,10 @@ let SX = null, sxOpen = false, sxMap = new Map();
 const sxWide = () => innerWidth > 1100, sxOver = () => !sxWide(), GL = () => U.filter(u => u.kind === 'VAR_GLOBAL');
 const title = u => u.kind === 'VAR_GLOBAL' ? 'GVL' + (GL().indexOf(u) || '').toString().replace(/\d+/, n => +n + 1) : S.nameOf(u.decl);
 function side(open, quiet) {
-  sxOpen = open; $('.sx').hidden = !open; $('.sxb').hidden = !open || !sxOver(); $('.sxo').setAttribute('aria-expanded', open); if (!quiet && sxWide()) save.set('sx', open ? null : '0'); if (open && SX && U.length) SX.draw(); if (!quiet && E) E.forEach(e => e.view.requestMeasure()); if (!quiet && vo && V) V.view();
+  sxOpen = open; $('.sx').hidden = !open; $('.sxb').hidden = !open || !sxOver(); $('.sxo').setAttribute('aria-expanded', open); if (!quiet && sxWide()) save.set('sx', open ? null : '0'); if (open) { withPics(); if (SX && U.length) SX.draw(); } if (!quiet && E) E.forEach(e => e.view.requestMeasure()); if (!quiet && vo && V) V.view();
 }
+/* The names wait for their icons, at most one second, so that both appear together. */
+function withPics() { const t = $('.sxt'), p = window.__pics; if (!p) return; t.classList.add('wait'); const go = () => t.classList.remove('wait'); p.then(go); setTimeout(go, 1000); }
 function explorer() {
   let shut; try { shut = new Set(JSON.parse(save.get('sx.shut') || '[]')); } catch { shut = new Set(); }
   SX = new window.STTree.Tree($('.sxt'), { nodes: sxNodes, closed: shut, save: () => save.set('sx.shut', JSON.stringify([...shut])), get T() { return T; }, open: sxGo, menu: sxMenu, act: sxAct, rename: sxRename });

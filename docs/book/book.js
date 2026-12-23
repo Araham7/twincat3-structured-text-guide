@@ -75,12 +75,20 @@ const BGS = {
 let themeId = store.get('theme', null), bgId = store.get('bg', 'plain');
 if (!THEMES[themeId]) themeId = matchMedia('(prefers-color-scheme:dark)').matches ? 'night' : 'paper';
 if (!BGS[bgId]) bgId = 'plain';
+/* The icons of the project tree are loaded and unpacked together with the theme, so they are there at once when the code runner opens.
+   Keep one set below 512 KB unpacked (33 icons of 60 x 60): Chrome draws larger pictures later than the rest of the page. */
+let pics = null;
+function loadPics() {
+  let e = $('#pics'); if (!e) { e = document.createElement('i'); e.id = 'pics'; e.className = 'si'; e.setAttribute('aria-hidden', 'true'); document.body.append(e); }
+  const u = getComputedStyle(e).backgroundImage.match(/url\("?([^")]+)/)?.[1]; if (!u || pics?.src === u) return; const im = pics = new Image(); im.src = u;
+  const job = window.__pics = im.decode().catch(() => {}).then(() => { if (window.__pics === job) window.__pics = null; });
+}
 function theme(t, b = bgId) {
   themeId = t; bgId = b; const d = document.documentElement, v = THEMES[t];
   ['cover', 'signal', 'desk', 'chrome', 'paper', 'ink', 'accent'].forEach((k, i) => d.style.setProperty('--' + k, v[i + 2]));
   d.toggleAttribute('data-dark', !!v[1]); d.dataset.theme = t;
   if (BGS[b][1]) d.style.setProperty('--deskbg', BGS[b][1]); else d.style.removeProperty('--deskbg');
-  document.querySelector('meta[name=theme-color]').content = v[2];
+  document.querySelector('meta[name=theme-color]').content = v[2]; loadPics();
 }
 
 /* ---------- Text helpers ---------- */
