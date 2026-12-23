@@ -449,3 +449,4 @@ body.side.wide #mini{display:none}
 @media(max-width:800px){.typing .xp{display:none}.xp{max-height:70%}}
 @media(max-width:800px){.rt button{padding:0 9px}.rt .go{min-width:88px}.dbs{gap:6px}#run.held .rt :is([data-a=live],[data-a=exp],[data-a=orig],[data-a=check],label){display:none}}
 @media(max-width:800px){.rt button{padding:0 7px}.rt .sp{width:58px;padding-inline:4px 0}#run .cy{position:absolute;top:calc(13px + env(safe-area-inset-top));right:calc(58px + env(safe-area-inset-right));color:#fff;font-size:15px}#run header h2{padding-right:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.xp dl{margin:8px 0}.xp dt{font-weight:600;margin-top:8px}.xp dd{margin:0 0 4px}.xp li code,.xp dd code{background:var(--code);padding:1px 6px;border-radius:4px;font:14px/1.4 Plex,Consolas,monospace;overflow-wrap:anywhere}

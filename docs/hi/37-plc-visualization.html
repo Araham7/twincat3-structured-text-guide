@@ -31,6 +31,7 @@
 <li><a href="#sabse-zaroori-properties">Sabse zaroori properties</a></li>
 <li><a href="#achhi-aadatein">Achhi aadatein</a></li>
 <li><a href="#exercise-motor-ka-page">Exercise: motor ka page</a></li>
+<li><a href="#page-ko-twincat-me-le-jao">Page ko TwinCAT me le jao</a></li>
 <li><a href="#quiz">Quiz</a></li>
 </ul>
 <hr>
@@ -312,7 +313,53 @@ fSpeed  := fSpeed + LIMIT(-<span class="n">5.0</span>, fTarget - fSpeed, <span c
 <span class="k">END_IF</span>
 bFast := fSpeed &gt;= <span class="n">1200.0</span>;</code></pre>
 <p>Digital book me <strong>Run</strong> is program ko bane-banaye page ke saath kholta hai. Roko dabao aur elements par click karke dekho ki wo kaise jude hain.</p>
-</details><h2 id="quiz">Quiz</h2>
+</details><h2 id="page-ko-twincat-me-le-jao">Page ko TwinCAT me le jao</h2>
+<p>Page dobara banane ki zaroorat nahi. Digital book ke code runner me <strong>TwinCAT me</strong> button ek ZIP file deta hai, jisme tumhara program aur page dono hain.</p>
+<ol>
+<li>TwinCAT 3 wale PC par ZIP file unpack karo aur koi bhi TwinCAT project kholo.</li>
+<li>Solution Explorer me <strong>PLC</strong> par right-click karo, <strong>Add Existing Item</strong> chuno, aur <code>PLC</code> folder ki <code>.plcproj</code> file do.</li>
+<li><strong>Copy project to solution directory</strong> chuno aur build karo.</li>
+</ol>
+<p>Page <code>VISUs</code> folder me milega. Yahi project TwinCAT 3 ke chaaron HMI me chalta hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>HMI</th>
+<th>Page kahan chalega</th>
+<th>Kya karna hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrated visualization</td>
+<td>engineering environment me, free</td>
+<td>kuch nahi</td>
+</tr>
+<tr>
+<td>TF1800, PLC HMI</td>
+<td>panel par full screen</td>
+<td><strong>Visualization Manager</strong> par right-click, <strong>TargetVisualization</strong> add karo</td>
+</tr>
+<tr>
+<td>TF1810, PLC HMI Web</td>
+<td>browser me</td>
+<td><strong>Visualization Manager</strong> par right-click, <strong>WebVisualization</strong> add karo</td>
+</tr>
+<tr>
+<td>TE2000 / TF2000, TwinCAT HMI</td>
+<td>browser me, HTML5 ke saath</td>
+<td><code>TE2000_HMI</code> folder ki dono files apne HMI project me add karo, <strong>Map Automap Symbols</strong> chalao, page ko <code>Desktop.view</code> par kheencho</td>
+</tr>
+</tbody></table></div>
+<p>PLC HMI me kya alag hai:</p>
+<ul>
+<li>Ghoomne wale parts aur trend chhote dots se bane hain. Unki jagah <code>P_Hmi</code> program nikalta hai, jo tumhare program ke baad chalta hai.</li>
+<li>Bar aur meter ke rangeen area nahi aate. Unhe properties me set karo.</li>
+</ul>
+<p>TwinCAT HMI me page bilkul book jaisa dikhta aur chalta hai. Wahan wo ek hi drawing hai: badalna ho to book me badlo aur phir se export karo.</p>
+<blockquote>
+<p><strong>Abhi try nahi hua:</strong> files TwinCAT 3.1 Build 4024 ke format me hain aur asli projects ki files se milayi gayi hain, par asli TwinCAT me abhi kholi nahi gayi hain.</p>
+</blockquote>
+<h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/37-plc-visualization/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="36-simulated-machines.html"><small>Pichla</small>36. Nakli machines: apne code se chalao</a><a href="38-hmi-projects.html"><small>Agla</small>38. 30 ready HMI projects</a></nav>
 </main>

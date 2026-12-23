@@ -9,6 +9,7 @@
 - [The most important properties](#the-most-important-properties)
 - [Good habits](#good-habits)
 - [Exercise: a page for a motor](#exercise-a-page-for-a-motor)
+- [Take the page into TwinCAT](#take-the-page-into-twincat)
 - [Quiz](#quiz)
 
 ---
@@ -161,6 +162,32 @@ bFast := fSpeed >= 1200.0;
 In the digital book, **Run** opens this program together with the finished page. Press Pause and click the elements to see how they are connected.
 
 </details>
+
+## Take the page into TwinCAT
+
+You do not have to draw the page again. In the code runner of the digital book, **To TwinCAT** gives you a ZIP file with your program and your page.
+
+1. Unpack the ZIP file on the PC with TwinCAT 3 and open any TwinCAT project.
+2. Right-click **PLC** in the Solution Explorer, choose **Add Existing Item** and pick the `.plcproj` file in the folder `PLC`.
+3. Choose **Copy project to solution directory** and build.
+
+The page is in the folder `VISUs`. The same project works for all four HMIs of TwinCAT 3:
+
+| HMI | Where the page runs | What to do |
+|---|---|---|
+| Integrated visualization | in the engineering environment, free | nothing |
+| TF1800, PLC HMI | full screen on the panel | right-click **Visualization Manager**, add a **TargetVisualization** |
+| TF1810, PLC HMI Web | in a browser | right-click **Visualization Manager**, add a **WebVisualization** |
+| TE2000 / TF2000, TwinCAT HMI | in a browser, with HTML5 | add both files of the folder `TE2000_HMI` to your HMI project, run **Map Automap Symbols**, drag the page onto `Desktop.view` |
+
+What is different in the PLC HMI:
+
+- Turning parts and trends are made of small dots. The program `P_Hmi` calculates their positions; it is called after your program.
+- The coloured areas of bars and meters are missing. Set them in the properties.
+
+In TwinCAT HMI the page looks and works exactly as in the book. It is one drawing there: to change it, change it in the book and export it again.
+
+> **Not tried yet:** the files follow the format of TwinCAT 3.1 Build 4024 and were compared with files from real projects, but they have not been opened in a real TwinCAT yet.
 
 ## Quiz
 

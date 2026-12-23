@@ -33,7 +33,7 @@ Breakpoint bina PLC ke bhi try kar sakte ho: [digital book](https://araham7.gith
 - Jab program ruka ho, code me usi call ki values dikhti hain. **Values** me ye bhi dikhta hai ki kisne kisko call kiya.
 - **Run** agle breakpoint tak jaata hai, **Ek cycle** cycle poora karta hai.
 
-**TwinCAT me** button tumhara code ZIP file me deta hai, har object ki ek TwinCAT file.
+**TwinCAT me** button ek ZIP file me poora PLC project deta hai: tumhara code, 10 ms ke cycle wala task aur, agar HMI page hai, to wo bhi ([chapter 37](37-plc-visualization.md#page-ko-twincat-me-le-jao)).
 
 ## Quiz
 

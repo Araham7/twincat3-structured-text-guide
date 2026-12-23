@@ -20,8 +20,7 @@
 2. **Roko** dabao aur kisi element par click karo. **Properties** me dikhega ki wo kis variable se juda hai.
 3. Kuch badlo: rang, limit, ek naya lamp. **Asli code** dabane se shuru wala page wapas aata hai.
 4. Phir **Khud banao** dabao: program diya hua hai, page khaali hai.
-
-TwinCAT me isi naam ka program banao, code copy karo, aur page **Visualization** me banao, jaise [chapter 37](37-plc-visualization.md) me hai.
+5. **TwinCAT me** button program aur page ko bane-banaye PLC project ke roop me download karta hai. Import ka tareeka [chapter 37](37-plc-visualization.md#page-ko-twincat-me-le-jao) me hai.
 
 > **Dhyan do:** machines program ke andar hi nakli chalti hain, taaki kuch hilta hua dikhe. Asli plant me ye values inputs aur drives se aati hain, aur safety ke liye alag safety system chahiye.
 

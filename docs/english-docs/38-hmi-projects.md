@@ -20,8 +20,7 @@
 2. Press **Pause** and click an element. **Properties** shows which variable it uses.
 3. Change something: a color, a limit, a new lamp. **Original code** brings back the start.
 4. Then press **Build it yourself**: the program is there, the page is empty.
-
-In TwinCAT, create a program with the same name, copy the code, and draw the page in a **Visualization** as in [chapter 37](37-plc-visualization.md).
+5. **To TwinCAT** downloads the program and the page as a finished PLC project. [Chapter 37](37-plc-visualization.md#take-the-page-into-twincat) shows the import.
 
 > **Careful:** the machines are simulated inside the programs, so that you can see something move. In a real plant these values come from inputs and drives, and safety needs its own safety system.
 

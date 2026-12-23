@@ -33,7 +33,7 @@ You can try breakpoints without a PLC: the code runner of the [digital book](htt
 - While the program stands still, the code shows the values of exactly this call. **Values** also lists which block called which.
 - **Run** goes on to the next breakpoint, **One cycle** finishes the cycle.
 
-The button **To TwinCAT** gives you your code as a ZIP file with one TwinCAT file per object.
+The button **To TwinCAT** gives you a ZIP file with a complete PLC project: your code, the task with a 10 ms cycle and, if there is one, the HMI page ([chapter 37](37-plc-visualization.md#take-the-page-into-twincat)).
 
 ## Quiz
 

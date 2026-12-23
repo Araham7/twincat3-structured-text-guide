@@ -9,6 +9,7 @@
 - [Sabse zaroori properties](#sabse-zaroori-properties)
 - [Achhi aadatein](#achhi-aadatein)
 - [Exercise: motor ka page](#exercise-motor-ka-page)
+- [Page ko TwinCAT me le jao](#page-ko-twincat-me-le-jao)
 - [Quiz](#quiz)
 
 ---
@@ -161,6 +162,32 @@ bFast := fSpeed >= 1200.0;
 Digital book me **Run** is program ko bane-banaye page ke saath kholta hai. Roko dabao aur elements par click karke dekho ki wo kaise jude hain.
 
 </details>
+
+## Page ko TwinCAT me le jao
+
+Page dobara banane ki zaroorat nahi. Digital book ke code runner me **TwinCAT me** button ek ZIP file deta hai, jisme tumhara program aur page dono hain.
+
+1. TwinCAT 3 wale PC par ZIP file unpack karo aur koi bhi TwinCAT project kholo.
+2. Solution Explorer me **PLC** par right-click karo, **Add Existing Item** chuno, aur `PLC` folder ki `.plcproj` file do.
+3. **Copy project to solution directory** chuno aur build karo.
+
+Page `VISUs` folder me milega. Yahi project TwinCAT 3 ke chaaron HMI me chalta hai:
+
+| HMI | Page kahan chalega | Kya karna hai |
+|---|---|---|
+| Integrated visualization | engineering environment me, free | kuch nahi |
+| TF1800, PLC HMI | panel par full screen | **Visualization Manager** par right-click, **TargetVisualization** add karo |
+| TF1810, PLC HMI Web | browser me | **Visualization Manager** par right-click, **WebVisualization** add karo |
+| TE2000 / TF2000, TwinCAT HMI | browser me, HTML5 ke saath | `TE2000_HMI` folder ki dono files apne HMI project me add karo, **Map Automap Symbols** chalao, page ko `Desktop.view` par kheencho |
+
+PLC HMI me kya alag hai:
+
+- Ghoomne wale parts aur trend chhote dots se bane hain. Unki jagah `P_Hmi` program nikalta hai, jo tumhare program ke baad chalta hai.
+- Bar aur meter ke rangeen area nahi aate. Unhe properties me set karo.
+
+TwinCAT HMI me page bilkul book jaisa dikhta aur chalta hai. Wahan wo ek hi drawing hai: badalna ho to book me badlo aur phir se export karo.
+
+> **Abhi try nahi hua:** files TwinCAT 3.1 Build 4024 ke format me hain aur asli projects ki files se milayi gayi hain, par asli TwinCAT me abhi kholi nahi gayi hain.
 
 ## Quiz
 
