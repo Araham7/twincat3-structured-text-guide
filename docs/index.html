@@ -14,7 +14,16 @@
 <link rel="icon" href="book/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="book/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="book/book.css?v=068af0c7">
+<link rel="preload" href="book/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/source-serif-4-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/source-serif-4-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/barlow-semi-condensed-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="book/fonts/ibm-plex-mono-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="book/book.css?v=ec5ae1d2">
 </head>
 <body>
 <header id="bar">
@@ -50,13 +59,14 @@
 </footer>
 <div id="toast" role="status"></div>
 <noscript><p style="padding:2rem">This book needs JavaScript. You can also read the chapters on GitHub: <a href="https://github.com/Araham7/twincat3-structured-text-guide">Araham7/twincat3-structured-text-guide</a></p></noscript>
+<script type="application/json" id="files">{"english-docs/01-scan-cycle.md":"6e0cbbf3","english-docs/02-setup-and-first-program.md":"96f2d35a","english-docs/03-c-vs-st-cheat-sheet.md":"69df182e","english-docs/04-comments.md":"f88d4d81","english-docs/05-variables.md":"94de1402","english-docs/06-data-types.md":"f9ab89ee","english-docs/07-operators.md":"c97da943","english-docs/08-type-conversion.md":"d348301b","english-docs/09-if-and-case.md":"ef52d1e2","english-docs/10-loops.md":"f262d2ee","english-docs/11-arrays.md":"fad4752f","english-docs/12-struct-enum-union-alias.md":"9cda4be5","english-docs/13-strings.md":"fc6e0780","english-docs/14-program-function-function-block.md":"a62dd1e5","english-docs/15-variable-scopes.md":"31e1496b","english-docs/16-timers-counters-edge-detection.md":"1bcabba1","english-docs/17-io-mapping.md":"1ae90ae4","english-docs/18-state-machine.md":"d351fdea","english-docs/19-analog-filter-pid.md":"fcafccf4","english-docs/20-pointers-and-references.md":"9fbe814d","english-docs/21-object-oriented-programming.md":"bcb040fb","english-docs/22-fb-init-and-online-change.md":"d523e483","english-docs/23-memory-alignment.md":"a8409ef1","english-docs/24-persistent-data.md":"5634df6a","english-docs/25-multi-tasking.md":"bcd1dd01","english-docs/26-error-handling.md":"c5ca38e4","english-docs/27-motion-control.md":"ed433f27","english-docs/28-debugging.md":"3cecfe1d","english-docs/29-naming-and-coding-style.md":"cc6440ce","english-docs/30-common-mistakes.md":"02be37ab","english-docs/31-practice-exercises.md":"a8c97187","english-docs/32-final-project.md":"fca6a1a7","english-docs/33-learning-plan.md":"73ea326c","english-docs/34-keywords.md":"2bb9ee21","english-docs/35-references.md":"c1d5447b","english-docs/36-simulated-machines.md":"a0bc70ad","english-docs/37-plc-visualization.md":"5c514587","english-docs/38-hmi-projects.md":"cb5c5bdc","english-docs/README.md":"0b9550c7","hinglish-docs/01-scan-cycle.md":"029f2a83","hinglish-docs/02-setup-and-first-program.md":"c124979b","hinglish-docs/03-c-vs-st-cheat-sheet.md":"4a28fb62","hinglish-docs/04-comments.md":"ebbba004","hinglish-docs/05-variables.md":"162216e7","hinglish-docs/06-data-types.md":"0a35c94f","hinglish-docs/07-operators.md":"a4522f2e","hinglish-docs/08-type-conversion.md":"df8b9094","hinglish-docs/09-if-and-case.md":"b5b893d9","hinglish-docs/10-loops.md":"c514c7e2","hinglish-docs/11-arrays.md":"1bd82830","hinglish-docs/12-struct-enum-union-alias.md":"9ec5b011","hinglish-docs/13-strings.md":"d0492b4e","hinglish-docs/14-program-function-function-block.md":"25fdf5d7","hinglish-docs/15-variable-scopes.md":"5f114974","hinglish-docs/16-timers-counters-edge-detection.md":"d61a7422","hinglish-docs/17-io-mapping.md":"28892d67","hinglish-docs/18-state-machine.md":"e9aa604c","hinglish-docs/19-analog-filter-pid.md":"af312397","hinglish-docs/20-pointers-and-references.md":"f7da1070","hinglish-docs/21-object-oriented-programming.md":"2d480a96","hinglish-docs/22-fb-init-and-online-change.md":"ac8f0b23","hinglish-docs/23-memory-alignment.md":"83b57e9d","hinglish-docs/24-persistent-data.md":"cdfd3352","hinglish-docs/25-multi-tasking.md":"eb297634","hinglish-docs/26-error-handling.md":"191e149c","hinglish-docs/27-motion-control.md":"1dab2b57","hinglish-docs/28-debugging.md":"b42bf00d","hinglish-docs/29-naming-and-coding-style.md":"9ebeadc3","hinglish-docs/30-common-mistakes.md":"db9bc105","hinglish-docs/31-practice-exercises.md":"799a01c5","hinglish-docs/32-final-project.md":"f56eaef8","hinglish-docs/33-learning-plan.md":"17cee036","hinglish-docs/34-keywords.md":"6363141f","hinglish-docs/35-references.md":"5fa1bd62","hinglish-docs/36-simulated-machines.md":"acc71854","hinglish-docs/37-plc-visualization.md":"7f07fce6","hinglish-docs/38-hmi-projects.md":"5ee131a3","hinglish-docs/README.md":"eb609907","book/diagrams/index.json":"4a9822ee"}</script>
 <script src="book/marked.js?v=2722b92b"></script>
 <script src="book/edit.js?v=6b5f21da"></script>
-<script src="book/book.js?v=b2400880"></script>
-<script src="book/check.js?v=c023abdf"></script>
-<script src="book/machine.js?v=bba7ed58"></script>
-<script src="book/visu.js?v=f454ee22"></script>
-<script src="book/pages.js?v=fed66251"></script>
-<script src="book/run.js?v=7b93054a"></script>
+<script src="book/book.js?v=bfb87bd5"></script>
+<script type="late" src="book/check.js?v=c023abdf"></script>
+<script type="late" src="book/machine.js?v=bba7ed58"></script>
+<script type="late" src="book/visu.js?v=f454ee22"></script>
+<script type="late" src="book/pages.js?v=fed66251"></script>
+<script type="late" src="book/run.js?v=7b93054a"></script>
 </body>
 </html>

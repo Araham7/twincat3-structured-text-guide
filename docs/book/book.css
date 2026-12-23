@@ -192,7 +192,7 @@ code+.cl{border-top:4px solid var(--soft);height:40px}
 body.side.wide #mini{display:none}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 15px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 #toast.on{opacity:1}
-#measure{position:fixed;left:-9999px;top:0;visibility:hidden}
+#measure{position:fixed;left:-9999px;top:0;visibility:hidden}#measure .page{contain:strict}#book .page{contain:layout style}
 /* ---- theme and background picker ---- */
 #set h2{font-size:17px;font-weight:600;margin:2px 0 9px;display:flex;justify-content:space-between;align-items:center}
 #set h3{font-size:15px;font-weight:600;color:var(--soft);margin:12px 0 7px}

@@ -127,9 +127,10 @@ const runBtn = id => { const b = el('button', 'run', PLAY + esc(T.run)); b.datas
 
 /* ---------- Loading and parsing ---------- */
 let seq = [], parts = [], dims = {}, texts = {};   // seq: [{id,file,n,title,part}]
+const FILES = JSON.parse($('#files')?.textContent || '{}');   // version of every text, made by update-version.sh
 async function getText(p) {
   if (texts[p]) return texts[p];
-  const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status);
+  const r = await fetch(p + (FILES[p] ? '?v=' + FILES[p] : ''), { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status);
   return texts[p] = await r.text();
 }
 const reads = {};
@@ -273,11 +274,13 @@ function size() {
   Object.assign(book.style, { width: (two ? 2 * W : W) + 'px', height: H + 'px', left: Math.round((w - (two ? 2 * W : W)) / 2) + 'px', top: Math.round((h - H) / 2) + 'px' });
 }
 function blankPage(cls) { const p = el('div', 'page ' + (cls || '')); p.style.width = W + 'px'; p.style.height = H + 'px'; return p; }
-function layout(ci) {
+/* Lays out one chapter. It stops after every block, so that the work can be spread over many short moments. */
+function layout(ci) { const g = steps(ci); for (;;) { const x = g.next(); if (x.done) return x.value; } }
+function* steps(ci) {
   const c = seq[ci]; if (laid[ci]) return laid[ci];
   if (c.kind === 'cover' || c.kind === 'end') { const p = c.kind === 'cover' ? cover() : endCover(); return laid[ci] = { pages: two ? (c.kind === 'cover' ? [null, p] : [p, null]) : [p], blockPage: [0], slugPage: {} }; }
-  const R = parse(c, lang), pages = [], blockPage = [], slugPage = {}; let body;
-  const start = () => { const p = blankPage(); body = el('div', 'body'); p.append(el('div', 'rh'), body, el('div', 'rf')); measure.append(p); pages.push(p); };
+  const R = parse(c, lang), pages = [], blockPage = [], slugPage = {}; let body; yield; try {
+  const start = () => { const p = blankPage(); body = el('div', 'body'); p.append(el('div', 'rh'), body, el('div', 'rf')); pages.at(-1)?.remove(); measure.append(p); pages.push(p); };
   const over = () => { const l = body.lastElementChild; return l && l.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom + .5; };
   const breakPage = () => {   // headings and "...:" lines move along with what they introduce
     const old = body, carry = [];
@@ -344,7 +347,7 @@ function layout(ci) {
     }
   }
   for (let i = 0, was = 0; i < R.blocks.length;) {
-    const x = R.blocks[i].dataset.ex; if (x) { const g = []; while (i < R.blocks.length && R.blocks[i].dataset.ex === x) g.push(R.blocks[i++].cloneNode(true)); exercise(g); was = 1; } else { if (was) { start(); was = 0; } place(R.blocks[i++].cloneNode(true)); }
+    const x = R.blocks[i].dataset.ex; if (x) { const g = []; while (i < R.blocks.length && R.blocks[i].dataset.ex === x) g.push(R.blocks[i++].cloneNode(true)); exercise(g); was = 1; } else { if (was) { start(); was = 0; } place(R.blocks[i++].cloneNode(true)); } yield;
   }
   if (two && pages.length % 2) { const p = blankPage(); p.append(el('div', 'rh'), el('div', 'body'), el('div', 'rf')); pages.push(p); }
   pages.forEach((p, i) => {
@@ -353,7 +356,8 @@ function layout(ci) {
     p.querySelectorAll('[data-slug]').forEach(x => { slugPage[x.dataset.slug] ??= i; });
     p.querySelectorAll('input[data-tick]').forEach(x => { x.checked = x.hasAttribute('checked'); });
   });
-  return laid[ci] = { pages, blockPage, slugPage };
+  return laid[ci] = laid[ci] || { pages, blockPage, slugPage };
+  } finally { pages.at(-1)?.remove(); }
 }
 function opener(c, R) {
   const h2 = R.heads.filter(h => h.l === 2);
@@ -417,7 +421,7 @@ function show() {
   $('#bMark').disabled = !c.file; $('#bMark').setAttribute('aria-pressed', !!findMark());
   spy(); paintHits();
   if (dev === 'phone') { const k = cur.c + ':' + cur.i; if (!c.file) bars(true); else if (k !== shown && !keep) { bars(false); if (!store.get('hint', false)) { store.set('hint', true); toast(T.hint, 4500); } } shown = k; }
-  [cur.c + 1, cur.c - 1].forEach(i => { if (seq[i]) ready(i).catch(() => {}); });
+  if (!bgOn && [cur.c + 1, cur.c - 1].some(i => seq[i] && !laid[i])) background();
 }
 function put(...n) { const at = [...book.querySelectorAll('.slide')].map(x => [x, x.scrollTop]).filter(x => x[1]); book.replaceChildren(...n); for (const [x, t] of at) if (x.isConnected) x.scrollTop = t; book.querySelectorAll('.slide').forEach(more); }
 const more = x => x.classList.toggle('more', x.scrollHeight - x.clientHeight - x.scrollTop > 6);
@@ -591,7 +595,7 @@ function drawList() {
   h += `<h2>${T.contents}</h2>`;
   seq.forEach((c, i) => {
     if (c.kind !== 'ch') return; const p = parts[c.part]; if (p.first === i) h += `<h2>${esc(p.title)}</h2>`;
-    const hd = texts[DIR[lang] + c.file] ? parse(c, lang).heads : [], op = openCh.has(c.id);
+    const op = openCh.has(c.id), tx = texts[DIR[lang] + c.file], hd = !tx ? [] : op || reads[lang + c.id] ? parse(c, lang).heads : /\n##+ /.test(tx) ? [0] : [];
     h += `<div class="ch" data-c="${i}"><a href="#${lang}/${c.id}"><b>${c.n}</b><span>${esc(c.title)}${/^31-/.test(c.id) && dn ? `<small>${dn} / 100</small>` : ''}</span></a>${hd.length ? `<button data-x="${c.id}" aria-expanded="${op}" aria-label="${esc(c.title)}">${CHEV}</button>` : ''}</div>`;
     if (op && hd.length) h += `<ul class="sec" data-c="${i}">${hd.map(x => `<li class="l${x.l}"><a href="#${lang}/${c.id}/~${x.s}" data-s="${esc(x.s)}"${/^31-/.test(c.id) && sd[parseInt(x.t)] && /^\d+\. /.test(x.t) ? ' class="ok"' : ''}>${esc(x.t)}</a></li>`).join('')}</ul>`;
   });
@@ -615,7 +619,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); if (drawer()) setSide(false); route(a.getAttribute('href'), true); return; }
   const t = e.target;
   if (t.closest('.copy')) { const b = t.closest('.copy'), done = () => { b.textContent = T.copied; setTimeout(() => b.textContent = T.copy, 1500); }; const src = b.closest('pre').dataset.src; (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).catch(() => { const x = el('textarea'); x.value = src; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }).then(done); return; }
-  const rb = t.closest('.run,[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); window.STRun.open({ ...o, ...(o.hmi ? { visu: () => o.hmi === 1 ? (o.pg ? window.STVisu.PG[o.pg]() : window.STVisu.PAGES.motor()) : window.STVisu.page([]) } : {}), ...(rb.dataset.try && o.mach ? { code: window.STCheck.blank(o.sol, window.STMachine.M[o.mach].d) } : rb.dataset.try && o.ex ? { code: window.STCheck.starter(o.ex, o.sol) } : {}), lang, auto: !!rb.dataset.run || !!o.auto }); } return; }
+  const rb = t.closest('.run,[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); tools.then(() => window.STRun.open({ ...o, ...(o.hmi ? { visu: () => o.hmi === 1 ? (o.pg ? window.STVisu.PG[o.pg]() : window.STVisu.PAGES.motor()) : window.STVisu.page([]) } : {}), ...(rb.dataset.try && o.mach ? { code: window.STCheck.blank(o.sol, window.STMachine.M[o.mach].d) } : rb.dataset.try && o.ex ? { code: window.STCheck.starter(o.ex, o.sol) } : {}), lang, auto: !!rb.dataset.run || !!o.auto })); } return; }
   const dn = t.closest('[data-done]'); if (dn) return setDone(+dn.dataset.done, dn.getAttribute('aria-pressed') !== 'true'); const xb = t.closest('[data-ex]:is(button)'); if (xb) return goEx(+xb.dataset.ex);
   const g = t.closest('.spb')?.dataset.g || t.closest('.spoil:not(.open)')?.dataset.g; if (g) return reveal(g);
   const act = t.closest('[data-act]')?.dataset.act; if (act) { const p = store.get('pos.' + lang, null); if (act === 'cont' && p) go(Math.max(1, seq.findIndex(c => c.id === p.id)), { b: p.b }); else if (act === 'other') setLang(lang === 'en' ? 'hi' : 'en'); else if (act === 'toc') go(1); else turn(1); return; }
@@ -679,7 +683,7 @@ function setSide(on) {
 }
 $('#bMenu').onclick = () => setSide(!document.body.classList.contains('side'));
 $('#bClose').onclick = $('#scrim').onclick = () => setSide(false);
-$('#bRun').onclick = () => window.STRun.open({ code: START, title: T.blank, key: 'blank', lang });
+$('#bRun').onclick = async () => (await tools, window.STRun).open({ code: START, title: T.blank, key: 'blank', lang });
 $('#bFind').onclick = openFind; $('#bPrev').onclick = () => turn(-1); $('#bNext').onclick = () => turn(1);
 if (document.documentElement.requestFullscreen) $('#bFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); else $('#bFull').hidden = true;
 const findMark = () => { const c = seq[cur.c], L = laid[cur.c]; return c.file && store.get('marks', []).find(m => m.l === lang && m.id === c.id && norm(m.b < 0 ? 0 : pageOf(L, m.b)) === cur.i); };
@@ -729,7 +733,7 @@ function labels() {
 }
 
 /* ---------- Start, language, resizing ---------- */
-async function setLang(l) { if (l === lang) return; const c = seq[cur.c], b = c.file ? here() : null; await useLang(l); const i = Math.max(0, seq.findIndex(x => x.id === c.id)); await go(i, { b, quiet: true }, false); background(); }
+async function setLang(l) { if (l === lang) return; const c = seq[cur.c], b = c.file ? here() : null; await useLang(l); knownNumbers(); const i = Math.max(0, seq.findIndex(x => x.id === c.id)); await go(i, { b, quiet: true }, false); background(); }
 async function useLang(l) {
   let r; try { r = await openLang(l); } catch { toast(T.fail); throw 0; }
   lang = l; T = UI[l]; store.set('lang', l); ver++; laid = {}; starts = []; total = 0; spied = -1; seq = r.S; parts = r.P; $('#range').disabled = true; $('#q').value = ''; hits = null; hitRe = null; $('.qnav').hidden = true; $('#mini').hidden = true; labels();
@@ -737,20 +741,40 @@ async function useLang(l) {
 function relayout(force) {
   const w = W, h = H, t = two; size(); if (!force && w === W && h === H && t === two) return; if (!laid[cur.c]) return;
   const c = cur.c, b = seq[c].file ? here() : null; cancelAnimationFrame(raf); fold = null; drag = null; ver++; laid = {}; starts = []; total = 0; $('#range').disabled = true;
-  book.classList.add('inst'); layout(c); go(c, { b, quiet: true }, false).then(() => requestAnimationFrame(() => book.classList.remove('inst'))); background();
+  knownNumbers(); book.classList.add('inst'); layout(c); go(c, { b, quiet: true }, false).then(() => requestAnimationFrame(() => book.classList.remove('inst'))); background();
 }
-let bg = 0;
-async function background() {   // lay out the rest of the book quietly, which gives the page numbers
-  const me = ++bg, v = ver; const pause = () => new Promise(r => setTimeout(r, fold ? 120 : 6));
-  try { await Promise.all(seq.filter(c => c.file).map(c => getText(DIR[lang] + c.file))); } catch { return; }
-  if (me !== bg || v !== ver) return; if (!hits) drawList();
-  for (let i = 0; i < seq.length; i++) { do await pause(); while (fold); if (me !== bg || v !== ver) return; try { await ready(i); } catch { return; } }
-  let n = 1; const s = []; seq.forEach((c, i) => { s[i] = n; if (c.file) n += laid[i].pages.length; }); starts = s; total = n - 1;
-  $('#range').max = total; $('#range').disabled = false; while (fold) await pause(); if (me === bg && v === ver) show(); document.body.dataset.ready = total;
+/* Page numbers of the last visits, so that the book does not have to be measured again on the same screen. */
+const numKey = () => [lang, W, H, two ? 2 : 1, dev, zoom, devicePixelRatio, Object.values(FILES).join('').slice(0) && hash(JSON.stringify(FILES) + (document.querySelector('link[rel=stylesheet]').href + [...document.scripts].map(x => x.src).filter(x => /book\.js/.test(x))).replace(/.*?book\//g, ''))].join('|');
+const setNumbers = n => { let k = 1; starts = seq.map((c, i) => { const a = k; if (c.file) k += n[i]; return a; }); total = k - 1; $('#range').max = total; $('#range').disabled = false; };
+function knownNumbers() { const n = store.get('pages', {})[numKey()]; if (!n || n.length !== seq.length) return false; setNumbers(n); return true; }
+let bg = 0, bgOn = false;
+const SLICE = 9;   // ms of work at a time; then the phone can react to the finger
+/* Quietly, in small steps: first the chapters beside the open one, then, if the page numbers are not known, all others. */
+async function background() {
+  const me = ++bg, v = ver, gone = () => me !== bg || v !== ver, pause = ms => new Promise(r => setTimeout(r, fold ? 120 : ms || 5)); bgOn = true;
+  try {
+    let known = total > 0; const all = getAll(); all.catch(() => {});
+    const lay = async i => {
+      const c = seq[i]; if (laid[i]) return true; if (c.file) { await getText(DIR[lang] + c.file); if (gone()) return false; await pause(); if (gone()) return false; if (!laid[i]) await drawMissing(parse(c, lang).blocks); }
+      const g = steps(i); for (;;) { const t = performance.now(); let x; do x = g.next(); while (!x.done && performance.now() - t < SLICE); if (x.done) break; do await pause(); while (fold); if (gone() || laid[i]) { g.return(); if (gone()) return false; break; } }
+      if (total && c.file && known && laid[i].pages.length !== (starts[i + 1] ?? total + 1) - starts[i]) { known = false; starts = []; total = 0; }   // the saved numbers do not fit any more
+      return true;
+    };
+    const next = () => [cur.c + 1, cur.c - 1].find(i => seq[i] && !laid[i]) ?? (known ? undefined : seq.findIndex((_, i) => !laid[i]));
+    await pause(); if (gone()) return;
+    for (let i; (i = next()) !== undefined && i >= 0;) { while (fold) await pause(); if (gone() || !await lay(i)) return; }
+    if (!known) { const n = seq.map((c, i) => c.file ? laid[i].pages.length : 0); setNumbers(n); const P = store.get('pages', {}), k = numKey(); delete P[k]; const e = Object.entries(P).slice(-5); store.set('pages', Object.fromEntries([...e, [k, n]])); while (fold) await pause(); if (gone()) return; show(); }
+    await all; if (gone()) return; if (!hits) drawList(); await tools; if (gone()) return; document.body.dataset.ready = total;
+    for (const c of seq) if (c.file && !reads[lang + c.id]) { await pause(40); while (fold) await pause(); if (gone()) return; parse(c, lang); }   // for the search
+  } catch (e) { if (!(e instanceof TypeError) && !/ \d{3}$/.test(e.message)) throw e; } finally { if (me === bg) bgOn = false; }
 }
+const getAll = () => Promise.all(seq.filter(c => c.file).map(c => getText(DIR[lang] + c.file)));
+/* The code runner is loaded after the first page, because the book can be read without it. */
+let gotTools; const tools = new Promise(r => { gotTools = r; });
+function loadTools() { const L = $$('script[type=late]'); if (!L.length) return gotTools(); let n = L.length; for (const x of L) { const q = document.createElement('script'); q.async = false; q.src = x.getAttribute('src'); q.onload = q.onerror = () => { if (!--n) gotTools(); }; x.remove(); document.body.append(q); } }
 async function route(h, push) {
   const m = decodeURIComponent(h).match(/^#(en|hi)(?:\/([\w-]+))?(?:\/(~)?(.+))?$/); if (!m) return go(0, {}, push);
-  if (m[1] !== lang) { await useLang(m[1]); background(); } const i = Math.max(0, seq.findIndex(c => c.id === m[2]));
+  if (m[1] !== lang) { await useLang(m[1]); knownNumbers(); background(); } const i = Math.max(0, seq.findIndex(c => c.id === m[2]));
   return go(i, m[3] ? { slug: m[4] } : m[4] ? { b: m[4] } : {}, push);
 }
 addEventListener('popstate', () => route(location.hash, false));
@@ -760,14 +784,15 @@ let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt);
   const h = location.hash.match(/^#(en|hi)\b/); if (h) { lang = h[1]; T = UI[lang]; }
   arrange(); if (!drawer() && store.get('side', true)) { document.body.classList.add('side'); side.inert = false; $('#bMenu').setAttribute('aria-expanded', true); }
   try {
-    const [d] = await Promise.all([fetch('book/diagrams/index.json').then(r => r.json()).catch(() => ({})), ...['400 16px Serif4', '600 16px Serif4', '700 16px Serif4', 'italic 16px Serif4', '400 16px Barlow', '600 16px Barlow', '700 16px Barlow', '400 16px Plex', '600 16px Plex'].map(f => document.fonts.load(f).catch(() => {}))]);
+    const at = location.hash.match(/^#(?:en|hi)\/(\d\d-[\w-]+)/), first = Promise.all([getText(DIR[lang] + 'README.md'), at ? getText(DIR[lang] + at[1] + '.md').catch(() => {}) : 0]);
+    const [, d] = await Promise.all([first, fetch('book/diagrams/index.json' + (FILES['book/diagrams/index.json'] ? '?v=' + FILES['book/diagrams/index.json'] : '')).then(r => r.json()).catch(() => ({})), ...['400 16px Serif4', '600 16px Serif4', '700 16px Serif4', 'italic 16px Serif4', '400 16px Barlow', '600 16px Barlow', '700 16px Barlow', '400 16px Plex', '600 16px Plex'].map(f => document.fonts.load(f).catch(() => {}))]);
     dims = d; await useLang(lang);
   } catch { load(T.fail); return; }
-  size(); await route(location.hash || '#' + lang, false); background();
+  size(); knownNumbers(); await route(location.hash || '#' + lang, false); requestAnimationFrame(() => setTimeout(() => { loadTools(); background(); }));
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     // Save what this first visit already loaded, plus all chapters and diagrams, so the book opens offline.
-    const c = await caches.open('st-book-2'), base = new URL('./', location.href).href;
-    const u = new Set([base, base + 'book/st.wasm', ...PICS.map(m => base + `book/machines/${m}.svg`), ...Array.from({ length: 30 }, (_, i) => base + `book/hmi/${String(i + 1).padStart(2, '0')}.svg`), new URL(document.querySelector('meta[name=cm]').content, base).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => base + DIR[lang] + x.file), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
+    await tools; await getAll(); const c = await caches.open('st-book-2'), base = new URL('./', location.href).href;
+    const u = new Set([base, base + 'book/st.wasm', ...PICS.map(m => base + `book/machines/${m}.svg`), ...Array.from({ length: 30 }, (_, i) => base + `book/hmi/${String(i + 1).padStart(2, '0')}.svg`), new URL(document.querySelector('meta[name=cm]').content, base).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(base)), ...seq.filter(x => x.file).map(x => { const p = DIR[lang] + x.file; return base + p + (FILES[p] ? '?v=' + FILES[p] : ''); }), ...Object.keys(dims).map(h => `${base}book/diagrams/${h}.svg`)]);
     for (const x of u) if (!await c.match(x)) await c.add(x).catch(() => {});
   }).catch(() => {});
 })();
