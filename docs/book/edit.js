@@ -5,7 +5,8 @@ window.STEdit = (() => {
 /* ---------- what the editor knows ---------- */
 const KWI = 'IF THEN ELSIF ELSE END_IF CASE OF END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD AND_THEN OR_ELSE TRUE FALSE THIS SUPER'.split(' ');
 const KWD = 'PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY INTERFACE TYPE END_TYPE STRUCT END_STRUCT VAR VAR_INPUT VAR_OUTPUT VAR_IN_OUT VAR_TEMP VAR_GLOBAL END_VAR CONSTANT PERSISTENT ARRAY OF POINTER TO EXTENDS IMPLEMENTS ABSTRACT FINAL PUBLIC PRIVATE PROTECTED INTERNAL TRUE FALSE'.split(' ');
-const TYPES = 'BOOL BYTE WORD DWORD LWORD SINT INT DINT LINT USINT UINT UDINT ULINT REAL LREAL TIME STRING'.split(' ');
+const TYPES = 'BOOL BYTE WORD DWORD LWORD SINT INT DINT LINT USINT UINT UDINT ULINT REAL LREAL TIME LTIME STRING'.split(' ');
+const ONLYTC = 'WSTRING DATE TOD DT TIME_OF_DAY DATE_AND_TIME'.split(' ');   // types of TwinCAT that the simulator cannot run
 const ALL = new Set([...KWI, ...KWD, ...TYPES]);
 /* name: [inputs, outputs, English, Hinglish] */
 const FBS = {
@@ -214,7 +215,7 @@ function pane(parent, part, host) {
       if (st.c) { if (s.skipTo('*)')) { s.next(); s.next(); st.c = false; } else s.skipToEnd(); return 'comment'; }
       if (s.eatSpace()) return null; if (s.match('//')) { s.skipToEnd(); return 'comment'; } if (s.match('(*')) { st.c = true; return 'comment'; } if (s.match(/^\{[^}]*\}?/)) return 'meta'; if (s.match(/^'(?:\$.|[^'$])*'?/)) return 'string';
       if (s.match(/^(L?TIME|T|LT)#[\w.]+/i) || s.match(/^\d+#[0-9A-Fa-f_]+/) || s.match(/^\d[\d_]*(\.\d+)?([eE][+-]?\d+)?/)) return 'number';
-      const m = s.match(/^[A-Za-z_]\w*/); if (m) { const w = m[0], u = w.toUpperCase(); if (w === 'TRUE' || w === 'FALSE') return 'number'; if (TYPES.includes(w) || FBS[w]) return 'typeName'; if (w === u && ALL.has(u)) return 'keyword'; if (typeOf(db(), w)) return 'typeName'; if (FNS[w] || /^([A-Z]+_)?TO_[A-Z]+$/.test(w)) return 'propertyName'; return 'variableName'; }
+      const m = s.match(/^[A-Za-z_]\w*/); if (m) { const w = m[0], u = w.toUpperCase(); if (w === 'TRUE' || w === 'FALSE') return 'number'; if (TYPES.includes(w) || ONLYTC.includes(w) || FBS[w]) return 'typeName'; if (w === u && ALL.has(u)) return 'keyword'; if (typeOf(db(), w)) return 'typeName'; if (FNS[w] || /^([A-Z]+_)?TO_[A-Z]+$/.test(w)) return 'propertyName'; return 'variableName'; }
       s.next(); return 'operator';
     },
     languageData: { commentTokens: { line: '//', block: { open: '(*', close: '*)' } }, closeBrackets: { brackets: ['(', '[', "'"], before: ')]:;>,' }, indentOnInput: /^\s*(END_\w+|ELSE|ELSIF|UNTIL)$/, wordChars: '_' }
@@ -275,6 +276,7 @@ function pane(parent, part, host) {
   const semicolon = (v, p) => { const x = D ? startValue(v, p) : null; if (x === null) return false; const q = p - v.state.sliceDoc(v.state.doc.lineAt(p).from, p).match(/\s*$/)[0].length; v.dispatch({ changes: { from: q, to: p, insert: x + ';' }, selection: { anchor: q + x.length + 1 }, scrollIntoView: true, userEvent: 'input.type' }); return true; };
   const ending = w => { const c = clean(view.state.doc.toString()).replace(/'[^'\n]*'/g, "''"), n = x => (c.match(new RegExp(`\\b${x}\\b`, 'g')) || []).length, [k, ...L] = TAILS[w]; return [sym(k, k), ...(n(w) > n('END_' + w) ? L.map(([l, s]) => ({ label: l, type: 'keyword', detail: '', info: plainOf(s), apply: C.snippet(s) })) : [])]; };
   const TAIL = /(?:[\w\])']|\^)$/, notOp = s => { const m = s.match(/([A-Za-z_]\w*)$/); return !m || !ALL.has(m[1].toUpperCase()) || /^(TRUE|FALSE)$/i.test(m[1]); };
+  const tcOnly = x => x === 'REFERENCE' || ONLYTC.includes(x) ? doc('TwinCAT only', 'sirf TwinCAT me') : '';
   function symbols(cx, all) {
     const { pos } = cx, ln = cx.state.doc.lineAt(pos), L = ln.text.slice(0, pos - ln.from); let m;
     if (/\{$/.test(all) && !inComment(all.slice(0, -1))) return list(pos - 1, [["{attribute 'qualified_only'}", doc('enum: name must be written in front', 'enum: naam aage likhna zaroori')], ["{attribute 'strict'}", doc('enum: only its own values', 'enum: sirf apni values')], ["{region 'Name'}", doc('foldable section', 'band hone wala hissa')], ['{endregion}', ''], ["{warning 'Text'}", doc('own warning in TwinCAT', 'TwinCAT me apni warning')]].map(([a, b]) => ({ label: a, type: 'keyword', detail: b })));
@@ -283,7 +285,7 @@ function pane(parent, part, host) {
     const B = db(), sc = scope(B, unit()), sp = n => /\s$/.test(L.slice(0, -n)) || L.length === n ? '' : ' ', space = /\S\s$/.test(L);
     if (D) {
       if (HEAD.test(L) || /^\s*END_/.test(L)) return null; const names = '^\\s*([A-Za-z_]\\w*)(?:\\s*,\\s*\\w+)*(?:\\s+AT\\s+%[\\w*.]+)?', inVar = /\b(VAR(_\w+)?|STRUCT)\b(?![\s\S]*\b(END_VAR|END_STRUCT)\b)/.test(clean(all)); if (!inVar) return null;
-      if ((m = L.match(new RegExp(names + '\\s*:$')))) { const g = guess(m[1], ''), t0 = [g, 'BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING(80)', 'TON', 'R_TRIG', ...Object.values(B.t).filter(x => !x.lib && x.kind !== 'prog').map(x => x.n)]; return list(pos, [...new Set(t0)].map(x => ({ label: x, type: 'type', apply: ' ' + x }))); }
+      if ((m = L.match(new RegExp(names + '\\s*:$')))) { const g = guess(m[1], ''), t0 = [g, 'BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING(80)', 'TON', 'R_TRIG', ...Object.values(B.t).filter(x => !x.lib && x.kind !== 'prog').map(x => x.n), ...TYPES, ...Object.keys(FBS), ...ONLYTC]; return list(pos, [...new Set(t0)].filter(x => x !== 'STRING').map(x => ({ label: x, type: FBS[x] ? 'class' : 'type', detail: tcOnly(x), apply: ' ' + x }))); }
       if ((m = L.match(/^\s*([A-Za-z_]\w*)(?:\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;]*?)\s*(:=[^;]*)?(;| |)$/)) && (m[4] || / $/.test(L) || cx.explicit) && !(m[3] && m[4] !== ';')) {
         const N = nameStyles(B, sc, m[1], m[2]), ty = m[2], keep = { label: m[1], type: 'variable', detail: doc('keep this name', 'yahi naam rakho'), apply(v) { C.closeCompletion(v); enter(v) || C.insertNewlineAndIndent(v); } };
         if (m[4] === ';') { if (N.length) return list(pos, naming === pos ? [...N, keep] : [keep, ...N]); }
@@ -329,8 +331,8 @@ function pane(parent, part, host) {
     if (D) {
       const inVar = /\bVAR(_\w+)?\b(?![\s\S]*\bEND_VAR\b)/.test(clean(base)) || /\bSTRUCT\b(?![\s\S]*END_STRUCT)/.test(clean(base));
       if (/:\s*(ARRAY\s*\[.*\]\s*OF\s+|POINTER\s+TO\s+)?$/.test(before)) {
-        if (!cx.explicit && !w.text && !/ $/.test(before)) return null; for (const x of TYPES) o.push({ label: x, type: 'type', boost: ['BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING'].includes(x) ? 3 : 0 }); for (const k in FBS) o.push({ label: k, type: 'class', detail: 'FB', info: callText(B.t[k.toLowerCase()]), boost: 1 }); for (const k in B.t) if (!B.t[k].lib && B.t[k].kind !== 'prog') o.push({ label: B.t[k].n, type: B.t[k].kind === 'enum' ? 'enum' : 'class', detail: B.t[k].kind, boost: 4 });
-        o.push({ label: 'ARRAY', type: 'keyword', detail: '[0..9] OF', apply: C.snippet('ARRAY[${0}..${9}] OF ${INT}') }, { label: 'POINTER TO', type: 'keyword', apply: 'POINTER TO ' }, { label: 'STRING(80)', type: 'type' });
+        if (!cx.explicit && !w.text && !/ $/.test(before)) return null; for (const x of TYPES) o.push({ label: x, type: 'type', boost: ['BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING'].includes(x) ? 3 : 0 }); for (const x of ONLYTC) o.push({ label: x, type: 'type', detail: tcOnly(x), boost: -2 }); for (const k in FBS) o.push({ label: k, type: 'class', detail: 'FB', info: callText(B.t[k.toLowerCase()]), boost: 1 }); for (const k in B.t) if (!B.t[k].lib && B.t[k].kind !== 'prog') o.push({ label: B.t[k].n, type: B.t[k].kind === 'enum' ? 'enum' : 'class', detail: B.t[k].kind, boost: 4 });
+        o.push({ label: 'ARRAY', type: 'keyword', detail: '[0..9] OF', apply: C.snippet('ARRAY[${0}..${9}] OF ${INT}') }, { label: 'POINTER TO', type: 'keyword', apply: 'POINTER TO ' }, { label: 'REFERENCE TO', type: 'keyword', detail: tcOnly('REFERENCE'), apply: 'REFERENCE TO ' }, { label: 'STRING(80)', type: 'type' });
       } else if (/:=\s*$/.test(before)) { o.push({ label: 'TRUE', type: 'constant' }, { label: 'FALSE', type: 'constant' }, { label: 'T#', type: 'constant', detail: 'TIME', apply: 'T#' }); for (const k in B.t) if (B.t[k].kind === 'enum') o.push({ label: B.t[k].n, type: 'enum', apply: B.t[k].n + '.' }); }
       else if (/^\s*$/.test(before)) { if (!w.text && !cx.explicit) return null; if (inVar) o.push({ label: 'END_VAR', type: 'keyword' }, { label: 'END_STRUCT', type: 'keyword' }); else for (const [l, d, s] of SNIPD) o.push({ label: l, type: 'keyword', detail: d, apply: C.snippet(s) }); }
       else if (HEAD.test(line.text)) for (const k of ['EXTENDS', 'IMPLEMENTS', 'ABSTRACT', 'PUBLIC', 'PRIVATE', 'PROTECTED']) o.push({ label: k, type: 'keyword' }); else return null;
