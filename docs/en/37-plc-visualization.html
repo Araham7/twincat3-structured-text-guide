@@ -350,12 +350,12 @@ bFast := fSpeed &gt;= <span class="n">1200.0</span>;</code></pre>
 <td>add both files of the folder <code>TE2000_HMI</code> to your HMI project, run <strong>Map Automap Symbols</strong>, drag the page onto <code>Desktop.view</code></td>
 </tr>
 </tbody></table></div>
-<p>What is different in the PLC HMI:</p>
+<p>Good to know:</p>
 <ul>
-<li>Turning parts and trends are made of small dots. The program <code>P_Hmi</code> calculates their positions; it is called after your program.</li>
-<li>The coloured areas of bars and meters are missing. Set them in the properties.</li>
+<li>Turning parts use the property <strong>Interior rotation</strong>, bars bring their coloured area as <strong>Color areas</strong>.</li>
+<li>A trend is a line of narrow rectangles, and a meter with a coloured area is built from simple elements. The program <code>P_Hmi</code> moves them; it is called after your program.</li>
+<li>In TwinCAT HMI every element is a control of its own. Move it, resize it, change its text or color in the designer. The list <code>ELEMENTS</code> at the top of the script says which control uses which variable.</li>
 </ul>
-<p>In TwinCAT HMI the page looks and works exactly as in the book. It is one drawing there: to change it, change it in the book and export it again.</p>
 <blockquote>
 <p><strong>Not tried yet:</strong> the files follow the format of TwinCAT 3.1 Build 4024 and were compared with files from real projects, but they have not been opened in a real TwinCAT yet.</p>
 </blockquote>

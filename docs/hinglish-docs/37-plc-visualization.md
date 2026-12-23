@@ -180,12 +180,11 @@ Page `VISUs` folder me milega. Yahi project TwinCAT 3 ke chaaron HMI me chalta h
 | TF1810, PLC HMI Web | browser me | **Visualization Manager** par right-click, **WebVisualization** add karo |
 | TE2000 / TF2000, TwinCAT HMI | browser me, HTML5 ke saath | `TE2000_HMI` folder ki dono files apne HMI project me add karo, **Map Automap Symbols** chalao, page ko `Desktop.view` par kheencho |
 
-PLC HMI me kya alag hai:
+Kaam ki baatein:
 
-- Ghoomne wale parts aur trend chhote dots se bane hain. Unki jagah `P_Hmi` program nikalta hai, jo tumhare program ke baad chalta hai.
-- Bar aur meter ke rangeen area nahi aate. Unhe properties me set karo.
-
-TwinCAT HMI me page bilkul book jaisa dikhta aur chalta hai. Wahan wo ek hi drawing hai: badalna ho to book me badlo aur phir se export karo.
+- Ghoomne wale parts **Interior rotation** property se ghoomte hain. Bar ka rangeen area **Color areas** me aata hai.
+- Trend patle rectangles ki line hai, aur rangeen area wala meter simple elements se bana hai. Unhe `P_Hmi` program hilata hai, jo tumhare program ke baad chalta hai.
+- TwinCAT HMI me har element alag control hai. Designer me use khiskao, chhota-bada karo, text ya rang badlo. Script ke upar `ELEMENTS` list me likha hai ki kaun sa control kis variable se juda hai.
 
 > **Abhi try nahi hua:** files TwinCAT 3.1 Build 4024 ke format me hain aur asli projects ki files se milayi gayi hain, par asli TwinCAT me abhi kholi nahi gayi hain.
 

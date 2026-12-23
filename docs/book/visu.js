@@ -66,7 +66,7 @@ function draw(e, r, st = {}) {
   return s;
 }
 // Absolute movement: the place and the rotation of an element, the variables are added to its position
-const place = (e, r) => { const on = r.on, q = n => on && n ? r.num(n) : 0, a = q(e.ir); return `translate(${e.x + q(e.mx)} ${e.y + q(e.my)})` + (a ? ` rotate(${a} ${num(e.px || '', e.w / 2)} ${num(e.py || '', e.h / 2)})` : ''); };
+const place = (e, r) => { const on = r.on, q = n => on && n ? r.num(n) : 0, a = q(e.ir); return `translate(${e.x + q(e.mx)} ${e.y + q(e.my)})` + (a ? ` rotate(${a} ${num(e.px, e.w / 2)} ${num(e.py, e.h / 2)})` : ''); };
 const OFF = { on: false, raw: () => null, bool: () => false, num: () => 0 }, fresh = (t, x, y, more = {}) => ({ t, x, y, w: T[t].w, h: T[t].h, inv: '', dis: '', tvar: '', cvar: '', tog: '', wr: '', min: '', max: '', key: '', kf: false, mx: '', my: '', ir: '', px: '', py: '', ...JSON.parse(JSON.stringify(T[t].d)), ...more });
 const page = el => ({ w: 640, h: 400, bg: '#E3E9EA', el }), svgOf = (P, r = OFF, st = []) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${P.w} ${P.h}" font-family="Barlow, Arial, sans-serif">${DEFS}<rect width="${P.w}" height="${P.h}" fill="${P.bg}"/>${P.el.map((e, i) => `<g transform="${place(e, r)}">${r.on && r.bool(e.inv) ? '' : draw(e, r, st[i])}</g>`).join('')}</svg>`;
 /* a page made from the variables of a program: v = [{ path, n, t, out, init }] */
@@ -185,5 +185,5 @@ const PAGES = { motor: () => page([
   fresh('label', 30, 165, { w: 190, text: 'Speed setpoint, rpm' }), fresh('text', 230, 162, { w: 80, h: 36, text: '%.0f', tvar: 'P_MotorHmi.fSetpoint', wr: 'P_MotorHmi.fSetpoint', min: 0, max: 1500 }), fresh('slider', 20, 205, { w: 300, h: 64, v: 'P_MotorHmi.fSetpoint', s1: 1500, sm: 500 }),
   fresh('round', 30, 300, { w: 280, h: 70, text: 'Hours run: %.1f s', tvar: 'P_MotorHmi.fRunTime', size: 18 }), fresh('meter', 360, 70, { w: 200, h: 200, v: 'P_MotorHmi.fSpeed', s1: 1500, sm: 300, unit: 'rpm', a0: 1200, a1: 1500 }),
   fresh('rect', 350, 300, { w: 220, h: 70, text: 'Fast!', cvar: 'P_MotorHmi.bFast', inv: 'NOT P_MotorHmi.bFast', size: 24, afill: '#F4B400', aframe: '#8A6500' })]) };
-return { Editor, page, PG: {}, svgOf, fromVars, PAGES, T, fresh };
+return { Editor, page, PG: {}, svgOf, fromVars, PAGES, T, fresh, draw, textOf, DEFS };
 })();

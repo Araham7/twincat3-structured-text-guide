@@ -180,12 +180,11 @@ The page is in the folder `VISUs`. The same project works for all four HMIs of T
 | TF1810, PLC HMI Web | in a browser | right-click **Visualization Manager**, add a **WebVisualization** |
 | TE2000 / TF2000, TwinCAT HMI | in a browser, with HTML5 | add both files of the folder `TE2000_HMI` to your HMI project, run **Map Automap Symbols**, drag the page onto `Desktop.view` |
 
-What is different in the PLC HMI:
+Good to know:
 
-- Turning parts and trends are made of small dots. The program `P_Hmi` calculates their positions; it is called after your program.
-- The coloured areas of bars and meters are missing. Set them in the properties.
-
-In TwinCAT HMI the page looks and works exactly as in the book. It is one drawing there: to change it, change it in the book and export it again.
+- Turning parts use the property **Interior rotation**, bars bring their coloured area as **Color areas**.
+- A trend is a line of narrow rectangles, and a meter with a coloured area is built from simple elements. The program `P_Hmi` moves them; it is called after your program.
+- In TwinCAT HMI every element is a control of its own. Move it, resize it, change its text or color in the designer. The list `ELEMENTS` at the top of the script says which control uses which variable.
 
 > **Not tried yet:** the files follow the format of TwinCAT 3.1 Build 4024 and were compared with files from real projects, but they have not been opened in a real TwinCAT yet.
 
