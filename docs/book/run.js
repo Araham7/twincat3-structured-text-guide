@@ -57,6 +57,8 @@ function build() {
     e.stopPropagation();
   });
   box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); const r = e.target.closest('[data-r]'); if (r) tap(+r.dataset.r, r); const o = e.target.closest('[data-o]'); if (o) { if (o.dataset.o === 'visu') openVisu(); else { const [u, k] = o.dataset.o.split('.').map(Number); show(u, k); } } const fr = e.target.closest('[data-fr]'); if (fr) { pick(+fr.dataset.fr); return; } const x = e.target.closest('[data-x]'); if (x) { if (x.dataset.x === 'visu') dropVisu(); else remove(+x.dataset.x); } });
+  /* F5, F10 and F11 also work when the focus was lost, for example after a tap on an empty place. */
+  document.addEventListener('keydown', e => { if (!box.hidden && !box.contains(e.target) && /^F(5|10|11)$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); act(e.key === 'F5' ? 'run' : e.key === 'F10' ? 'line' : e.shiftKey ? 'out' : 'into'); } });
   $('.sp').onchange = e => { speed = +e.target.value; };
   $('.add').onchange = e => { const k = e.target.value; e.target.selectedIndex = 0; if (k) addObject(k); };
   box.querySelectorAll('.ur,.zm').forEach(r => { r.addEventListener('pointerdown', e => e.preventDefault()); r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled || !E) return; const [p, k] = b.dataset.h.split('.'); E[p][k](); }); });
@@ -376,7 +378,7 @@ async function open(o) {
   if (o.fresh) { save.set(o.key, null); save.set(o.key + '.visu', null); }
   T = TX[o.lang] || TX.en; if (!box) build(); cur = o; if (box.hidden) dispatchEvent(new Event('st-opened')); back = document.activeElement; pause(); release(); $('.xp').hidden = true; labels(); $('h2').textContent = o.title; dirty = true; obj = 0; rows = []; tree.innerHTML = ''; cycles = 0; warned = ''; showCycle(); tab(0); box.classList.remove('typing'); box.style.height = '';
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
-  box.hidden = false; document.body.classList.add('running'); if (!E) say(T.load);
+  box.hidden = false; document.body.classList.add('running'); $('.go').focus({ preventScroll: true }); if (!E) say(T.load);
   try { await S.load(); } catch { say(T.fail, 'err'); return; } if (cur !== o || box.hidden) return;
   machine(o.mach); $('.ck').hidden = !(o.ex && window.STCheck.has(o.ex)); $('.res').hidden = true; editors(); vo = false; visu = null; if (V) V.key = null; put_(save.get(o.key) ?? o.code); { const s = save.get(o.key + '.visu'); try { visu = s ? JSON.parse(s) : o.visu ? o.visu() : null; } catch { visu = null; } if (visu && o.visu) openVisu(); else tabs(); } say(o.hint ? T[o.hint] : o.mach ? T.mhint : o.ex && !o.auto ? T.hintx : T.hint); online(); if (o.cycles) { if (await start() && cyclesRun(o.cycles)) { if (cycles % EVERY) sample(); refresh(); tab(1); say(T.aftr(o.cycles), 'good'); } } else if (o.auto) act('run'); else if (matchMedia('(pointer:fine)').matches) E[1].view.focus(); engine().catch(() => {});
 }
