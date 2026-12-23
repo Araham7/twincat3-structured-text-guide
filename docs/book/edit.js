@@ -115,23 +115,29 @@ function chain(db, sc, text) {
   return t && { t, self };
 }
 
-/* ---------- naming styles ----------
-   Names with the prefixes that fit a type: first the convention of Beckhoff, then that of CODESYS, then others. */
-const PRE = { BOOL: 'b x bo', BYTE: 'n by', WORD: 'n w', DWORD: 'n dw', LWORD: 'n lw', SINT: 'n si', USINT: 'n usi', INT: 'n i', UINT: 'n ui', DINT: 'n di', UDINT: 'n udi', LINT: 'n li', ULINT: 'n uli', REAL: 'f r', LREAL: 'f lr', STRING: 's str', WSTRING: 's ws wstr', TIME: 't tim', LTIME: 't lt ltim', DATE: 'd dat', TIME_OF_DAY: 'td tod', TOD: 'td tod', DATE_AND_TIME: 'dt', DT: 'dt', TON: 'fb ton tmr', TOF: 'fb tof tmr', TP: 'fb tp tmr', CTU: 'fb ctu cnt', CTD: 'fb ctd cnt', CTUD: 'fb ctud cnt', R_TRIG: 'fb rt trig', F_TRIG: 'fb ft trig' };
-const ANYPRE = new Set([...Object.values(PRE).flatMap(x => x.split(' ')), 'a', 'arr', 'p', 'ref', 'st', 'e', 'ip', 'u']);
+/* ---------- names and first values ----------
+   Three usual notations: Hungarian (bMotorRunning), type and width (xMotorRunning, i16Counter), type at the end (MotorRunning_Bool).
+   For each type: Hungarian | with width | at the end | other Hungarian prefixes that are fine too */
+const PRE = Object.fromEntries('BOOL b x Bool|BYTE by b8 Byte n|WORD w b16 Word n|DWORD dw b32 DWord n|LWORD lw b64 LWord n|SINT n i8 SInt|USINT n u8 USInt|INT n i16 Int i|UINT n u16 UInt|DINT n i32 DInt|UDINT n u32 UDInt|LINT n i64 LInt|ULINT n u64 ULInt|REAL r f32 Real f|LREAL lr f64 LReal f|STRING s str String|WSTRING ws wstr WString s|TIME t t32 Time|LTIME lt t64 LTime t|DATE d d32 Date|TIME_OF_DAY td tod32 Tod|TOD td tod32 Tod|DATE_AND_TIME dt dt32 DT|DT dt dt32 DT|TON fb ton TON|TOF fb tof TOF|TP fb tp TP|CTU fb ctu CTU|CTD fb ctd CTD|CTUD fb ctud CTUD|R_TRIG fb rtrig RTrig|F_TRIG fb ftrig FTrig'.split('|').map(x => { const [k, a, b, c, ...o] = x.split(' '); return [k, [a, b, c, o]]; }));
+const HUNG = new Set([...Object.values(PRE).flatMap(x => [x[0], x[1], ...x[3]]), 'a', 'p', 'ref', 'st', 'e', 'ip', 'u', 'g', 'c']);
 function prefixes(type, kind) {
   const t = type.trim(), U_ = t.toUpperCase().replace(/[([].*/, '').trim(); let m;
-  if ((m = t.match(/^ARRAY\b.*?\]\s*OF\s+(.+)$/i))) { const e = prefixes(m[1], kind); return ['a', ...e.slice(0, 2).map(x => 'a' + x), 'arr']; } if ((m = t.match(/^POINTER\s+TO\s+(.+)$/i))) return ['p', ...prefixes(m[1], kind).slice(0, 1).map(x => 'p' + x)]; if (/^REFERENCE\s+TO\s+\S/i.test(t)) return ['ref', 'r'];
-  return PRE[U_]?.split(' ') || { fb: ['fb'], struct: ['st'], enum: ['e'], itf: ['ip', 'i'] }[kind(t)] || [];
+  if ((m = t.match(/^ARRAY\b.*?\]\s*OF\s+(.+)$/i))) { const e = prefixes(m[1], kind); return ['a', 'a' + (e ? e[1] : ''), 'Array', e ? ['a' + e[0]] : []]; } if ((m = t.match(/^POINTER\s+TO\s+(.+)$/i))) { const e = prefixes(m[1], kind); return ['p', 'p' + (e ? e[1] : ''), 'Ptr', []]; } if ((m = t.match(/^REFERENCE\s+TO\s+(.+)$/i))) { const e = prefixes(m[1], kind); return ['ref', 'ref' + (e ? e[1][0].toUpperCase() + e[1].slice(1) : ''), 'Ref', []]; }
+  return PRE[U_] || { fb: ['fb', 'inst', 'FB', []], struct: ['st', 'struct', 'Struct', []], enum: ['e', 'enum', 'Enum', []], itf: ['ip', 'itf', 'Itf', ['i']] }[kind(t)] || null;
 }
-function styles(name, type, sec, inFB, kind) {
-  const P = prefixes(type, kind), con = sec === 'const'; if (!P.length || name.length < 3 || (con && (name === name.toUpperCase() || /^c_?[A-Z]/.test(name)))) return [];
-  const bare_ = name.replace(/^(?:g_|_|i_|q_|io_)/, ''), m = bare_.match(/^([a-z]+)(?=[A-Z0-9])/); if (!con && m && (P.includes(m[1]) || (sec === 'global' && P.includes(m[1].slice(1)) && m[1][0] === 'g'))) return [];
-  const core = m && ANYPRE.has(m[1]) ? bare_.slice(m[1].length) : bare_, up = x => x[0].toUpperCase() + x.slice(1), N = core.split('_').filter(Boolean).map(x => up(x === x.toUpperCase() && x.length > 3 ? x.toLowerCase() : x)).join(''), snake = N.replace(/([a-z0-9])([A-Z])/g, '$1_$2'); if (!N) return [];
-  const o = []; const add = (n, d) => { if (n !== name && !/^\d/.test(n) && !o.some(x => x[0] === n)) o.push([n, d]); };
-  if (con) { add('c' + N, 'const'); add(snake.toUpperCase(), 'const'); add('c_' + N, 'const'); } P.forEach((p, i) => add(p + N, i === 0 ? 'Beckhoff' : i === 1 && !/^(a|p)/.test(P[0]) ? 'CODESYS' : 'other')); const a = P[0] + N;
-  if (sec === 'input') { add('i_' + a, 'input'); add(a + '_IN', 'input'); } else if (sec === 'output') { add('q_' + a, 'output'); add(a + '_OUT', 'output'); } else if (sec === 'in_out') add('io_' + a, 'in_out'); else if (sec === 'global') { add('g_' + a, 'global'); add('g' + up(a), 'global'); } else if (sec === 'var' && inFB) add('_' + a, 'private');
-  add(N, 'plain'); add(N[0].toLowerCase() + N.slice(1), 'plain'); add(snake.toLowerCase(), 'plain'); return o;
+function styles(name, type, sec, kind) {
+  const P = prefixes(type, kind); if (!P || name.length < 3 || (sec === 'const' && (name === name.toUpperCase() || /^c_?[A-Z]/.test(name)))) return [];
+  const [h, w, z, more] = P, pre = name.match(/^(?:g_|_|i_|q_|io_)?([a-z]+\d*)(?=[A-Z_])/)?.[1]; if (pre && [h, w, ...more].some(x => x === pre)) return []; if (new RegExp(`_${z}$`).test(name)) return [];
+  let c = name.replace(/^(?:g_|_|i_|q_|io_)(?=[a-zA-Z])/, ''); if (pre && HUNG.has(pre)) c = c.slice(pre.length); c = c.replace(/_([A-Za-z]+)$/, (x, e) => Object.values(PRE).some(q => q[2] === e) ? '' : x);
+  const N = c.split('_').filter(Boolean).map(x => (x === x.toUpperCase() && x.length > 3 ? x[0] + x.slice(1).toLowerCase() : x[0].toUpperCase() + x.slice(1))).join(''); if (!N || /^\d/.test(N)) return [];
+  return [[h + N, 'Hungarian'], [w + N, 'Type-width'], [N + '_' + z, 'Suffix']].filter(([n], i, a) => n !== name && a.findIndex(x => x[0] === n) === i);
+}
+/* the value a new variable starts with; empty for types without a simple one, such as function blocks */
+function firstValue(type, of) {
+  const t = type.trim(), u = t.toUpperCase().replace(/\(.*/, '').trim(); let m;
+  if ((m = t.match(/^ARRAY\s*\[([^\]]+)\]\s*OF\s+(.+)$/i))) { const v = firstValue(m[2], of); let n = 1; for (const d of m[1].split(',')) { const q = d.match(/^\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*$/); if (!q) return ''; n *= q[2] - q[1] + 1; } return v && v[0] !== '[' && n > 0 ? `[${n}(${v})]` : ''; }
+  if (/^POINTER\s+TO\s+\S/.test(u)) return '0'; if (u === 'BOOL') return 'FALSE'; if (/^L?REAL$/.test(u)) return '0.0'; if (/^(BYTE|[DL]?WORD|U?[SDL]?INT)$/.test(u)) return '0';
+  const T = of(t); return { STRING: "''", WSTRING: '""', TIME: 'T#0S', LTIME: 'LTIME#0S', DATE: 'D#1970-01-01', DT: 'DT#1970-01-01-00:00:00', DATE_AND_TIME: 'DT#1970-01-01-00:00:00', TOD: 'TOD#00:00:00', TIME_OF_DAY: 'TOD#00:00:00' }[u] || (T?.kind === 'enum' && T.v[0] ? T.n + '.' + T.v[0].n : '');
 }
 /* Every place where a variable is used: not in comments and texts, not the parameter of a call with the same name.
    w.own: the variable belongs to this text, w.inst: names of instances (fbPump.Start), w.unit: name of the program */
@@ -182,7 +188,7 @@ const guess = (n, line) => {
   if (/^t[A-Z]/.test(n)) return 'TIME'; if (/^fb[A-Z]/.test(n)) return /edge|trig|rise|press|start/i.test(n) ? 'R_TRIG' : /count/i.test(n) ? 'CTU' : 'TON'; if (/^b[A-Z]/.test(n)) return 'BOOL'; if (/^f[A-Z]/.test(n)) return 'LREAL'; if (/^s[A-Z]/.test(n)) return 'STRING(80)'; if (/^a[A-Z]/.test(n)) return 'ARRAY[0..9] OF INT'; if (/^(n[A-Z]|[ijk]$)/.test(n)) return 'INT'; if (/^w[A-Z]/.test(n)) return 'WORD'; if (/^by[A-Z]/.test(n)) return 'BYTE';
   const esc = n.replace(/\W/g, ''); if (new RegExp(`\\b(IF|WHILE|UNTIL|AND|OR|NOT)\\s+${esc}\\s*(THEN|DO|AND|OR|;|\\)|$)`).test(line) || new RegExp(`\\b${esc}\\s*:=\\s*(TRUE|FALSE|NOT)\\b`).test(line)) return 'BOOL'; if (new RegExp(`\\b${esc}\\s*:=.*T#`).test(line)) return 'TIME'; if (new RegExp(`\\b${esc}\\s*:=\\s*'`).test(line)) return 'STRING(80)'; if (/\d\.\d/.test(line)) return 'LREAL'; return 'INT';
 };
-function declare(decl, n, t) {   /* adds a variable to the VAR block, creates the block if needed */
+function declare(decl, n, t, of = () => null) {   const v0 = firstValue(t, of); if (v0) t += ' := ' + v0;   /* adds a variable to the VAR block, creates the block if needed */
   const L = decl.split('\n'); let s = -1, e = -1; for (let i = 0; i < L.length; i++) { const l = bare(L[i]); if (s < 0 && /^VAR$/.test(l)) s = i; else if (s >= 0 && /^END_VAR\b/.test(l)) { e = i; break; } }
   if (e < 0) return decl + `\nVAR\n    ${n} : ${t};\nEND_VAR`; let w = 0; const ws = new Set(); for (let i = s + 1; i < e; i++) { const m = L[i].match(/^ {4}(\w+ *):(?!=)/); if (m) ws.add(m[1].length); } if (ws.size === 1) w = [...ws][0]; L.splice(e, 0, `    ${(n + ' ').padEnd(w)}: ${t};`); return L.join('\n');
 }
@@ -224,7 +230,7 @@ function pane(parent, part, host) {
   const LV = '[A-Za-z_]\\w*(?:\\[[^\\]]*\\]|\\^|\\.\\w+)*', NUM = /^(S?INT|[DLU]INT|U[SDL]INT|L?REAL|BYTE|L?WORD|DWORD)$/i;
   const HELP = { ':=': ['assign a value', 'value daalo'], '=': ['equal', 'barabar'], '<>': ['not equal', 'barabar nahi'], '<': ['less than', 'se chhota'], '>': ['greater than', 'se bada'], '<=': ['less than or equal', 'chhota ya barabar'], '>=': ['greater than or equal', 'bada ya barabar'], '=>': ['read an output', 'output padho'], AND: ['both', 'dono sahi'], AND_THEN: ['second only if the first is TRUE', 'pehla TRUE ho tabhi doosra'], OR: ['at least one', 'koi ek sahi'], OR_ELSE: ['second only if the first is FALSE', 'pehla FALSE ho tabhi doosra'], XOR: ['exactly one', 'sirf ek sahi'], NOT: ['opposite', 'ulta'], MOD: ['remainder', 'baaki (remainder)'], '+': ['plus', 'jodo'], '-': ['minus', 'ghatao'], '*': ['times', 'guna'], '/': ['divided by', 'bhaag'], ';': ['end of the statement', 'statement khatam'], THEN: ['', ''], DO: ['', ''], OF: ['', ''], TO: ['', ''], BY: ['step', 'kitna badhe'] };
   const sym = (k, apply, detail) => ({ label: k, type: 'operator', detail: detail ?? (HELP[k] ? doc(...HELP[k]) : ''), apply: apply ?? k + ' ' });
-  const SEMI = () => ({ ...sym(';'), apply: (v, _c, a, b) => { const q = v.state.sliceDoc(a - 1, a) === ' ' ? a - 1 : a; v.dispatch({ changes: { from: q, to: b, insert: ';' }, selection: { anchor: q + 1 }, userEvent: 'input.complete' }); } });
+  const SEMI = () => ({ ...sym(';'), apply: (v, _c, a, b) => { const q = v.state.sliceDoc(a - 1, a) === ' ' ? a - 1 : a; v.dispatch({ changes: { from: q, to: b, insert: ';' }, selection: { anchor: q + 1 }, userEvent: 'input.complete' }); C.closeCompletion(v); } });
   const list = (from, options) => options.length ? { from, options, filter: false } : null;
   const typeName = t => t ? (t.kind === 'bits' || t.kind === 'plain' || t.kind === 'enum' ? t.n : null) : null;
   const same = (a, b) => { a = (a || '').toUpperCase().replace(/\(.*/, ''); b = (b || '').toUpperCase().replace(/\(.*/, ''); return a === b || (NUM.test(a) && NUM.test(b)); };
@@ -253,15 +259,20 @@ function pane(parent, part, host) {
     if (/^BOOL$/i.test(ty)) o.push(a('TRUE;'), a('FALSE;'), a(`NOT ${n};`)); else if (T?.kind === 'enum') o.push(...T.v.map(x => a(`${T.n}.${x.n};`))); else if (/^L?TIME$/i.test(ty)) o.push(a('T#1S;'), a('T#500MS;')); else if (/^W?STRING/i.test(ty)) o.push(a("'';")); else if (NUM.test(ty)) o.push(a('0;'), a(`${n} + 1;`), a(`${n} - 1;`)); return o;
   }
   /* names in the usual styles for the variable that was just declared */
-  const HOW = { Beckhoff: ['Beckhoff style', 'Beckhoff style'], CODESYS: ['CODESYS style', 'CODESYS style'], other: ['also common', 'ye bhi chalta hai'], input: ['shows: input', 'input pehchanne ke liye'], output: ['shows: output', 'output pehchanne ke liye'], in_out: ['shows: in/out', 'in/out pehchanne ke liye'], global: ['shows: global', 'global pehchanne ke liye'], private: ['shows: only in this FB', 'sirf is FB ke andar'], const: ['constant', 'constant'], plain: ['without prefix', 'bina prefix'] };
   const pref = (k, v) => { try { if (v) localStorage.setItem('stbook.' + k, v); return localStorage.getItem('stbook.' + k) || ''; } catch { return ''; } }, liked = v => pref('style', v);
   let naming = -1;   // the place where names are offered directly after the type
-  function nameStyles(B, sc, n, ty, again) {
-    const sec = sc.v.find(x => x.own && x.n.toLowerCase() === n.toLowerCase())?.s || (unit().kind === 'TYPE' ? 'field' : 'var'), used = new Set(sc.v.map(x => x.n.toLowerCase())), L = styles(n, ty, sec, unit().kind === 'FUNCTION_BLOCK', x => typeOf(B, x)?.kind).filter(([x]) => !ALL.has(x.toUpperCase()) && (!used.has(x.toLowerCase()) || x.toLowerCase() === n.toLowerCase())), k = L.findIndex(x => x[1] === liked()); if (k > 0) L.unshift(...L.splice(k, 1));
-    return L.map(([x, how]) => ({ label: x, type: 'variable', detail: doc(...HOW[how]), apply(v) {
+  function nameStyles(B, sc, n, ty) {
+    const sec = sc.v.find(x => x.own && x.n.toLowerCase() === n.toLowerCase())?.s || (unit().kind === 'TYPE' ? 'field' : 'var'), used = new Set(sc.v.map(x => x.n.toLowerCase())), L = styles(n, ty, sec, x => typeOf(B, x)?.kind).filter(([x]) => !ALL.has(x.toUpperCase()) && (!used.has(x.toLowerCase()) || x.toLowerCase() === n.toLowerCase())), k = L.findIndex(x => x[1] === liked()); if (k > 0) L.unshift(...L.splice(k, 1));
+    return L.map(([x, how]) => ({ label: x, type: 'variable', detail: how, apply(v) {
       liked(how); const all = v.state.doc.toString(), at = v.state.doc.lineAt(v.state.selection.main.head), ch = sec === 'field' ? [{ from: at.from + at.text.search(/\S/), to: at.from + at.text.search(/\S/) + n.length, insert: x }] : rename(all, n, x, { own: true, unit: unit().kind === 'PROGRAM' ? nameOf(unit().decl) : '' }), gap = at.text.match(/^\s*\w+( +):/)?.[1].length || 0, cut = Math.min(gap - 1, x.length - n.length); if (cut > 0) { const p = at.from + at.text.match(/^\s*\w+/)[0].length; ch.push({ from: p, to: p + cut }); ch.sort((a, b) => a.from - b.from); }
-      v.dispatch({ changes: ch, userEvent: 'input.complete', scrollIntoView: true }); if (sec !== 'field') host.renamed(n, x, sec); if (again) setTimeout(() => C.startCompletion(v)); } }));
+      v.dispatch({ changes: ch, userEvent: 'input.complete', scrollIntoView: true }); C.closeCompletion(v); if (sec !== 'field') host.renamed(n, x, sec);} }));
   }
+  /* ' := FALSE' and the like for the declaration that ends at the cursor; null if no declaration ends here */
+  function startValue(v, p) {
+    const ln = v.state.doc.lineAt(p), a = ln.text.slice(0, p - ln.from); if (HEAD.test(a) || /^\s*[^\s/(]/.test(ln.text.slice(p - ln.from))) return null; const all = clean(v.state.sliceDoc(0, p)), m = a.match(/^\s*[A-Za-z_]\w*(?:\s*,\s*\w+)*(\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;=]*?[\w)])\s*$/), blk = all.match(/\b(VAR(?:_\w+)?|STRUCT)\b(?![\s\S]*\b(?:VAR(?:_\w+)?|STRUCT|END_VAR|END_STRUCT)\b)/); if (!m || !blk || inComment(v.state.sliceDoc(0, p))) return null;
+    const B = db(), t = m[2]; if (/\b(OF|TO|ARRAY|POINTER|REFERENCE)$/i.test(t) || !(prefixes(t, x => typeOf(B, x)?.kind) || typeOf(B, t))) return null; const x = m[1] || /^VAR_(IN_OUT|EXTERNAL)$/.test(blk[1]) ? '' : firstValue(t, q => typeOf(B, q)); return x ? ' := ' + x : '';
+  }
+  const semicolon = (v, p) => { const x = D ? startValue(v, p) : null; if (x === null) return false; const q = p - v.state.sliceDoc(v.state.doc.lineAt(p).from, p).match(/\s*$/)[0].length; v.dispatch({ changes: { from: q, to: p, insert: x + ';' }, selection: { anchor: q + x.length + 1 }, scrollIntoView: true, userEvent: 'input.type' }); return true; };
   const ending = w => { const c = clean(view.state.doc.toString()).replace(/'[^'\n]*'/g, "''"), n = x => (c.match(new RegExp(`\\b${x}\\b`, 'g')) || []).length, [k, ...L] = TAILS[w]; return [sym(k, k), ...(n(w) > n('END_' + w) ? L.map(([l, s]) => ({ label: l, type: 'keyword', detail: '', info: plainOf(s), apply: C.snippet(s) })) : [])]; };
   const TAIL = /(?:[\w\])']|\^)$/, notOp = s => { const m = s.match(/([A-Za-z_]\w*)$/); return !m || !ALL.has(m[1].toUpperCase()) || /^(TRUE|FALSE)$/i.test(m[1]); };
   function symbols(cx, all) {
@@ -273,12 +284,13 @@ function pane(parent, part, host) {
     if (D) {
       if (HEAD.test(L) || /^\s*END_/.test(L)) return null; const names = '^\\s*([A-Za-z_]\\w*)(?:\\s*,\\s*\\w+)*(?:\\s+AT\\s+%[\\w*.]+)?', inVar = /\b(VAR(_\w+)?|STRUCT)\b(?![\s\S]*\b(END_VAR|END_STRUCT)\b)/.test(clean(all)); if (!inVar) return null;
       if ((m = L.match(new RegExp(names + '\\s*:$')))) { const g = guess(m[1], ''), t0 = [g, 'BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING(80)', 'TON', 'R_TRIG', ...Object.values(B.t).filter(x => !x.lib && x.kind !== 'prog').map(x => x.n)]; return list(pos, [...new Set(t0)].map(x => ({ label: x, type: 'type', apply: ' ' + x }))); }
-      if ((m = L.match(/^\s*([A-Za-z_]\w*)(?:\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;]*?)\s*(:=[^;]*)?(;| |)$/)) && (m[4] || cx.explicit) && !(m[3] && m[4] !== ';')) {
-        const N = nameStyles(B, sc, m[1], m[2], m[4] !== ';'), ty = m[2]; if (N.length && m[4] === ';') return list(pos, [{ label: m[1], type: 'variable', detail: doc('keep this name', 'yahi naam rakho'), apply(v) { C.closeCompletion(v); enter(v) || C.insertNewlineAndIndent(v); } }, ...N]);
-        if (N.length) { if (!m[4]) naming = pos; const q = m[4] ? '' : ' '; return list(pos, [...N, SEMI(), ...values(B, sc, ty, true).slice(0, 6).map(x => sym(`:= ${x.label};`, q + `:= ${x.label};`, ''))]); } if (!m[4]) naming = pos; if (!m[4]) return list(pos, [SEMI(), ...values(B, sc, ty, true).slice(0, 6).map(x => sym(`:= ${x.label};`, ` := ${x.label};`, ''))]);
+      if ((m = L.match(/^\s*([A-Za-z_]\w*)(?:\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;]*?)\s*(:=[^;]*)?(;| |)$/)) && (m[4] || / $/.test(L) || cx.explicit) && !(m[3] && m[4] !== ';')) {
+        const N = nameStyles(B, sc, m[1], m[2]), ty = m[2], keep = { label: m[1], type: 'variable', detail: doc('keep this name', 'yahi naam rakho'), apply(v) { C.closeCompletion(v); enter(v) || C.insertNewlineAndIndent(v); } };
+        if (m[4] === ';') { if (N.length) return list(pos, naming === pos ? [...N, keep] : [keep, ...N]); }
+        else { const x = startValue(view, pos), q = / $/.test(L) ? '' : ' ', fin = (l, t) => sym(l, q + l, t), vs = values(B, sc, ty, true).map(y => y.label); if (x !== null) return list(pos, [...(x ? [fin(x.trim() + ';', doc('start value', 'shuru ki value'))] : [SEMI()]), ...(x ? vs.filter(y => ' := ' + y !== x).slice(0, 6).map(y => fin(`:= ${y};`, '')) : []), sym(':=', q + ':= '), ...(x ? [SEMI()] : [])]); }
       }
       if ((m = L.match(new RegExp(names + '\\s*:(?!=)\\s*([A-Za-z_][^:;]*?)\\s*(:=?| )$')))) { const n = m[3] === ' ' ? 0 : m[3].length, ty = m[2].trim(); if (/^(ARRAY|POINTER|REFERENCE)\b(?!.*\b(OF|TO)\s+\w)/i.test(ty) || /\b(OF|TO)$/i.test(ty)) return null; const vs = values(B, sc, ty, true), q = n || !sp(1) ? '' : ' '; return list(pos - n, [...(n ? [] : [SEMI()]), ...vs.map(x => sym(`:= ${x.label};`, (n ? sp(n) : q) + `:= ${x.label};`, '')), sym(':=', (n ? sp(n) : q) + ':= ')]); }
-      if ((m = L.match(/^\s*([A-Za-z_]\w*) $/)) && !ALL.has(m[1].toUpperCase())) { const g = guess(m[1], ''); return list(pos, [sym(`: ${g};`, `: ${g};`, ''), sym(':', ': ', doc('then the type', 'phir type')), sym('AT %I* :', 'AT %I* : ', doc('input terminal', 'input terminal')), sym('AT %Q* :', 'AT %Q* : ', doc('output terminal', 'output terminal'))]); }
+      if ((m = L.match(/^\s*([A-Za-z_]\w*) $/)) && !ALL.has(m[1].toUpperCase())) { const g = guess(m[1], ''); return list(pos, [(z => sym(z, z, ''))(`: ${g}${firstValue(g, () => null) ? ' := ' + firstValue(g, () => null) : ''};`), sym(':', ': ', doc('then the type', 'phir type')), sym('AT %I* :', 'AT %I* : ', doc('input terminal', 'input terminal')), sym('AT %Q* :', 'AT %Q* : ', doc('output terminal', 'output terminal'))]); }
       return null;
     }
     /* symbols from C and similar languages */
@@ -377,7 +389,7 @@ function pane(parent, part, host) {
   });
   const input = C.EditorView.inputHandler.of((view, from, to, text) => {
     if (from === to && text === '*' && view.state.sliceDoc(from - 1, from + 1) === '()') { view.dispatch({ changes: { from, insert: '*  *' }, selection: { anchor: from + 2 }, userEvent: 'input.type' }); return true; }
-    if (from === to && text.length === 1 && /[\s;,()[\]:=<>+*/.^-]/.test(text)) fixCase(view, from); return false;
+    if (from === to && text.length === 1 && /[\s;,()[\]:=<>+*/.^-]/.test(text)) fixCase(view, from); if (from === to && text === ';') { naming = -1; return semicolon(view, from); } return false;
   });
   const chord = k => ({ key: k, run: v => C.toggleComment(v) });
   /* zoom and line wrap, for this window only */
@@ -410,7 +422,7 @@ function pane(parent, part, host) {
     C.Prec.high(C.keymap.of([...C.closeBracketsKeymap, ...C.completionKeymap])), C.keymap.of([{ key: 'Enter', run: enter }, ...C.searchKeymap, ...C.historyKeymap, ...C.defaultKeymap]),
     C.lineNumbers(), C.history(), C.drawSelection(), C.highlightActiveLine(), C.highlightActiveLineGutter(), C.bracketMatching(), C.closeBrackets(), C.highlightSelectionMatches(), C.search({ top: true }), C.EditorState.tabSize.of(4), C.indentUnit.of('    '), C.indentOnInput(),
     lang, C.indentService.of((cx, pos) => { const n = cx.state.doc.lineAt(pos).number; const d = indents(cx.state.sliceDoc(0, cx.state.doc.lineAt(pos).to))[n - 1]; return d < 0 ? null : d * 4; }), C.syntaxHighlighting(style), C.autocompletion({ override: [complete], maxRenderedOptions: 60, icons: true }), hover,
-    C.EditorView.updateListener.of(e => { if (D && e.docChanged && e.transactions.some(x => x.isUserEvent('input.complete'))) { const p = e.state.selection.main.head, l = e.state.doc.lineAt(p), a = l.text.slice(0, p - l.from), q = a.match(/^\s*([A-Za-z_]\w*)(?:\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;=]*[\w)])$/); if (q && !/\b(OF|TO)$/i.test(q[2])) setTimeout(() => { if (e.view.state.selection.main.head === p && e.view.hasFocus) C.startCompletion(e.view); }); } if (e.docChanged) hist(); if (e.docChanged && !quiet) host.changed(part, e.state.doc.toString()); if (e.focusChanged) host.focus(part, e.view.hasFocus); })
+    C.EditorView.updateListener.of(e => { if (D && e.docChanged && e.transactions.some(x => x.isUserEvent('input.complete'))) { const p = e.state.selection.main.head, l = e.state.doc.lineAt(p); if (e.view.hasFocus && !/[\s;]$/.test(l.text.slice(0, p - l.from))) setTimeout(() => { const v = e.view; if (v.state.selection.main.head !== p || !v.hasFocus || !semicolon(v, p)) return; naming = v.state.selection.main.head; C.startCompletion(v); }); } if (e.docChanged) hist(); if (e.docChanged && !quiet) host.changed(part, e.state.doc.toString()); if (e.focusChanged) host.focus(part, e.view.hasFocus); })
   ];
   const hist = () => host.history(part, C.undoDepth(view.state) > 0, C.redoDepth(view.state) > 0);
   let quiet = false; const make = text => C.EditorState.create({ doc: text, extensions: ext }); const view = new C.EditorView({ state: make(''), parent });
@@ -418,8 +430,8 @@ function pane(parent, part, host) {
     live, tick() { for (const b of boxes) if (b.el.isConnected) paintBox(b); }, picking: () => C.completionStatus(view.state) != null, view, state: () => view.state, show(st) { quiet = true; view.setState(typeof st === 'string' ? make(st) : st); quiet = false; view.dispatch({ effects: wrapC.reconfigure(wrap ? C.EditorView.lineWrapping : []) }); hist(); }, zoom1() { setZoom(1); }, hold, setZoom, zoom: () => zoom, wrap() { setWrap(!wrap); }, look() { host.look(part, zoom, wrap); }, undo() { C.undo(view); }, redo() { C.redo(view); }, set(text) { const o = view.state.doc.toString(); if (o !== text) view.dispatch({ changes: { from: 0, to: o.length, insert: text } }); },
     error(line, msg, fix) { const D_ = view.state.doc; if (!line) return view.dispatch(C.setDiagnostics(view.state, [])); const l = D_.line(Math.min(line, D_.lines)), a = l.from + l.text.match(/^\s*/)[0].length; view.dispatch(C.setDiagnostics(view.state, [{ from: Math.min(a, l.to), to: l.to, severity: 'error', message: msg, actions: fix ? [{ name: fix.label, apply: () => fix.apply() }] : [] }])); },
     go(line) { const l = view.state.doc.line(Math.min(line, view.state.doc.lines)); view.dispatch({ effects: C.EditorView.scrollIntoView(l.from, { y: 'center' }) }); },
-    insert(s) { if (s === '\t') { if (!C.acceptCompletion(view) && !C.nextSnippetField(view)) view.dispatch(view.state.replaceSelection('    ')); } else if (s === 'undo') C.undo(view); else if (s === '?') C.startCompletion(view); else { const r = view.state.selection.main; if (/^\W/.test(s)) fixCase(view, r.from); const q = view.state.selection.main, close = { '(': ')', '[': ']', "'": "'" }[s]; if (view.state.sliceDoc(q.to, q.to + 1) === s && /[)\]']/.test(s)) view.dispatch({ selection: { anchor: q.to + 1 } }); else view.dispatch({ changes: { from: q.from, to: q.to, insert: s + (close || '') }, selection: { anchor: q.from + s.length }, userEvent: 'input.type' }); if (s === '.') C.startCompletion(view); } view.focus(); }
+    insert(s) { if (s === '\t') { if (!C.acceptCompletion(view) && !C.nextSnippetField(view)) view.dispatch(view.state.replaceSelection('    ')); } else if (s === 'undo') C.undo(view); else if (s === '?') C.startCompletion(view); else { const r = view.state.selection.main; if (/^\W/.test(s)) fixCase(view, r.from); if (s === ';' && r.empty) { naming = -1; if (semicolon(view, view.state.selection.main.head)) return view.focus(); } const q = view.state.selection.main, close = { '(': ')', '[': ']', "'": "'" }[s]; if (view.state.sliceDoc(q.to, q.to + 1) === s && /[)\]']/.test(s)) view.dispatch({ selection: { anchor: q.to + 1 } }); else view.dispatch({ changes: { from: q.from, to: q.to, insert: s + (close || '') }, selection: { anchor: q.from + s.length }, userEvent: 'input.type' }); if (s === '.') C.startCompletion(view); } view.focus(); }
   };
 }
-return { split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, rename, apply, bare, MARK };
+return { split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
 })();

@@ -65,7 +65,17 @@ The full list is in [Chapter 29: Naming and coding style](29-naming-and-coding-s
 2. Start each word after it with a capital letter: `MotorSpeed`
 3. Put them together: `fMotorSpeed`
 
-The code editor of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/) helps you here: write `Start : BOOL` and it offers `bStart`, `xStart` and other usual names. The one you choose is changed everywhere in the program. TwinCAT itself does not do this.
+**Three notations are common in industry:**
+
+| Notation | BOOL | INT | REAL |
+|---|---|---|---|
+| Hungarian | `bMotorRunning` | `nCounter` | `rSpeed` |
+| Type and width | `xMotorRunning` | `i16Counter` | `f32Speed` |
+| Suffix | `MotorRunning_Bool` | `Counter_Int` | `Speed_Real` |
+
+All three are correct. Choose one for the whole project and never mix them. This guide uses Hungarian names as Beckhoff does, with `f` for `REAL` and `LREAL`.
+
+The code editor of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/) helps you: write `Start : BOOL` and it offers these three names. The one you choose is changed everywhere in the program. It also adds a start value, for example `:= FALSE`. TwinCAT itself does neither; there, a variable without a start value begins with 0, `FALSE` or an empty text.
 
 > **Do not mix these up:** `ST_Motor` (capital prefix with an underscore) is a **type**. `stMotor` (lowercase prefix) is a **variable** of that type. The same goes for `FB_Motor` and `fbMotor`, and for `E_State` and `eState`.
 

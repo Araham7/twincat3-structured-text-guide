@@ -65,7 +65,17 @@ Poori list [Chapter 29: Naming aur coding style](29-naming-and-coding-style.md) 
 2. Uske baad har word capital letter se shuru karo: `MotorSpeed`
 3. Dono jodo: `fMotorSpeed`
 
-[Digital book](https://araham7.github.io/twincat3-structured-text-guide/) ka code editor isme madad karta hai: `Start : BOOL` likho, wo `bStart`, `xStart` jaise naam dikhata hai. Jo chunoge, wo program me har jagah badal jata hai. TwinCAT khud ye nahi karta.
+**Industry me teen notation chalte hain:**
+
+| Notation | BOOL | INT | REAL |
+|---|---|---|---|
+| Hungarian | `bMotorRunning` | `nCounter` | `rSpeed` |
+| Type aur width | `xMotorRunning` | `i16Counter` | `f32Speed` |
+| Suffix | `MotorRunning_Bool` | `Counter_Int` | `Speed_Real` |
+
+Teeno sahi hain. Poore project ke liye ek chuno, mix mat karo. Ye guide Beckhoff ki tarah Hungarian use karti hai, `REAL` aur `LREAL` ke liye `f` ke saath.
+
+[Digital book](https://araham7.github.io/twincat3-structured-text-guide/) ka code editor madad karta hai: `Start : BOOL` likho, wo yahi teen naam dikhata hai. Jo chunoge, wo program me har jagah badal jata hai. Shuru ki value bhi khud jud jaati hai, jaise `:= FALSE`. TwinCAT khud ye dono nahi karta; wahan bina value wala variable 0, `FALSE` ya khaali text se shuru hota hai.
 
 > **Inme confuse mat hona:** `ST_Motor` (capital prefix + underscore) ek **type** hai. `stMotor` (chhota prefix) us type ka **variable** hai. Same baat `FB_Motor` aur `fbMotor`, aur `E_State` aur `eState` ke liye bhi hai.
 
