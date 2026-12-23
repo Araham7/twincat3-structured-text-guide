@@ -61,6 +61,7 @@ Ye guide unke liye hai jinhe **C aati hai** aur ab **TwinCAT 3 me Structured Tex
 35. [References](35-references.md)
 36. [Nakli machines: apne code se chalao](36-simulated-machines.md)
 37. [PLC Visualization (HMI)](37-plc-visualization.md)
+38. [30 ready HMI projects](38-hmi-projects.md)
 
 ---
 

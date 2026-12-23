@@ -77,6 +77,16 @@ So the text `Speed: %.0f rpm` with the text variable `MAIN.fSpeed` shows `Speed:
 
 **Colors and Color variables > Color change:** while this BOOL is TRUE, the element has its **alarm color**, otherwise its normal color. Good for faults.
 
+**Absolute movement:** moves and turns an element while the program runs.
+
+| Property | What it does |
+|---|---|
+| Movement: X | moves the element by this many pixels to the right |
+| Movement: Y | moves it down. Negative values move it up |
+| Interior rotation | turns the element around its **Center**, in degrees |
+
+This is how a lift, a gate, a barrier or a fan moves on the page. You find examples in [chapter 38](38-hmi-projects.md).
+
 **State variables:** `Invisibility` hides the element while the BOOL is TRUE. `Input disabled` makes it gray, and it cannot be used.
 
 **Input configuration:** what happens when the operator uses the element.
@@ -153,4 +163,4 @@ In the digital book, **Run** opens this program together with the finished page.
 
 ---
 
-[← 36. Simulated machines: run them with your code](36-simulated-machines.md) | [All chapters](README.md)
+[← 36. Simulated machines: run them with your code](36-simulated-machines.md) | [All chapters](README.md) | [38. 30 ready HMI projects →](38-hmi-projects.md)

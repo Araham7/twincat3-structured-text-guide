@@ -93,6 +93,15 @@ function gestures(ed) {
 function editors() {
   if (E) return; const host = {
     objects: () => U, index: () => ui, version: () => ver + ':' + ui, get lang() { return cur.lang; }, run: () => act('run'), saved: (p, k) => save.get(k + (p < 0 ? 0 : 1)), save: (p, k, v) => save.set(k + (p < 0 ? 0 : 1), v), look(p, z, w) { const i = p < 0 ? 0 : 1, b = $(`[data-h="${i}.zoom1"]`); b.textContent = Math.round(z * 100) + '%'; b.hidden = z === 1; $(`[data-h="${i}.wrap"]`).setAttribute('aria-pressed', w); }, history(p, u, r) { const i = p < 0 ? 0 : 1; $(`[data-h="${i}.undo"]`).disabled = !u; $(`[data-h="${i}.redo"]`).disabled = !r; }, format: () => act('fmt'),
+    renamed(old, name, sec) {   // the declaration is already changed; now everything else that uses the variable
+      const u = U[ui], me = S.nameOf(u.decl), low = x => x.toLowerCase(), has = x => S.varsOf(x.decl).some(v => low(v.n) === low(old));
+      for (const x of U) {
+        const mine = /^(METHOD|PROPERTY)$/.test(x.kind) && x.owner === me && !has(x), own = x === u || mine || (sec === 'global' && !has(x)), boss = U.find(y => y.kind === 'FUNCTION_BLOCK' && S.nameOf(y.decl) === x.owner), inst = new Set([...S.varsOf(x.decl), ...(boss && x.owner ? S.varsOf(boss.decl) : [])].filter(v => low(v.t.replace(/^ARRAY\b.*?\]\s*OF\s+/i, '').replace(/^(REFERENCE|POINTER)\s+TO\s+/i, '')) === low(me)).map(v => low(v.n)));
+        x.impl.forEach((t, k) => { if (t == null) return; const ch = S.rename(t, old, name, { own, inst, unit: u.kind === 'PROGRAM' ? me : '' }); if (!ch.length) return; x.impl[k] = S.apply(t, ch); if (x === u && k === ki) E[1].set(x.impl[k]); else if (x._s) x._s.i[k] = null; });
+      }
+      if (visu && u.kind === 'PROGRAM') { const a = low(me + '.' + old); let n = 0; for (const e of visu.el) for (const k of ['v', 'tvar', 'cvar', 'inv', 'dis', 'tog', 'wr', 'key', 'mx', 'my', 'ir']) { const neg = /^NOT\s+/i.exec(e[k] || '')?.[0] || '', p = (e[k] || '').slice(neg.length); if (low(p) === a || (low(p).startsWith(a) && /[.[]/.test(p[a.length]))) { e[k] = neg + me + '.' + name + p.slice(a.length); n++; } } if (n) { save.set(cur.key + '.visu', JSON.stringify(visu)); if (V) V.key = null; } }
+      ver++; edited();
+    },
     focus(p, has) { box.classList.toggle('typing', has); if (has) box.classList.toggle('fd', p < 0); },
     changed(p, text) { if (p < 0) { const n = S.nameOf(U[ui].decl); U[ui].decl = text; if (S.nameOf(text) !== n) { U.forEach(x => { if (x.owner === n && /^(METHOD|PROPERTY)$/.test(x.kind)) x.owner = S.nameOf(text); }); tabs(); } } else U[ui].impl[ki] = text; edited(); }
   };

@@ -363,7 +363,7 @@ body.side.wide #mini{display:none}
 .cm-editor .cm-tooltip-autocomplete ul li[aria-selected]{background:var(--accent)!important;color:var(--paper)!important}
 .cm-editor .cm-completionMatchedText{text-decoration:none;font-weight:600;color:var(--accent)}[aria-selected] .cm-completionMatchedText{color:inherit}
 .cm-editor .cm-completionDetail{font-style:normal;color:var(--soft);font-size:.88em}[aria-selected] .cm-completionDetail{color:inherit}
-.cm-editor .cm-completionInfo{font:15px/1.4 Barlow,sans-serif;white-space:pre-wrap;padding:8px 11px;max-width:300px}
+.cm-editor :is(.cm-completionInfo-left-narrow,.cm-completionInfo-right-narrow){display:none}.cm-editor .cm-completionInfo{font:15px/1.4 Barlow,sans-serif;white-space:pre-wrap;padding:8px 11px;max-width:300px}
 .cm-help{font:15px/1.4 Barlow,sans-serif;white-space:pre-wrap;padding:7px 11px;max-width:360px}
 .cm-editor .cm-diagnostic{font:15px/1.4 Barlow,sans-serif;border-left-color:var(--warnline);padding:6px 10px}.cm-editor .cm-diagnosticAction{background:var(--accent);color:var(--paper);border-radius:4px;padding:3px 9px;font:600 14px Barlow,sans-serif}
 .cm-editor .cm-lintRange-error{background:none;text-decoration:underline wavy var(--warnline);text-underline-offset:3px}

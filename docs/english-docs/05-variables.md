@@ -65,6 +65,8 @@ The full list is in [Chapter 29: Naming and coding style](29-naming-and-coding-s
 2. Start each word after it with a capital letter: `MotorSpeed`
 3. Put them together: `fMotorSpeed`
 
+The code editor of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/) helps you here: write `Start : BOOL` and it offers `bStart`, `xStart` and other usual names. The one you choose is changed everywhere in the program. TwinCAT itself does not do this.
+
 > **Do not mix these up:** `ST_Motor` (capital prefix with an underscore) is a **type**. `stMotor` (lowercase prefix) is a **variable** of that type. The same goes for `FB_Motor` and `fbMotor`, and for `E_State` and `eState`.
 
 You will also see other styles, for example `iCount` or `xStart`, in older projects and on other PLC brands. When you work in an existing project, follow the style it already uses.

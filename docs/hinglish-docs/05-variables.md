@@ -65,6 +65,8 @@ Poori list [Chapter 29: Naming aur coding style](29-naming-and-coding-style.md) 
 2. Uske baad har word capital letter se shuru karo: `MotorSpeed`
 3. Dono jodo: `fMotorSpeed`
 
+[Digital book](https://araham7.github.io/twincat3-structured-text-guide/) ka code editor isme madad karta hai: `Start : BOOL` likho, wo `bStart`, `xStart` jaise naam dikhata hai. Jo chunoge, wo program me har jagah badal jata hai. TwinCAT khud ye nahi karta.
+
 > **Inme confuse mat hona:** `ST_Motor` (capital prefix + underscore) ek **type** hai. `stMotor` (chhota prefix) us type ka **variable** hai. Same baat `FB_Motor` aur `fbMotor`, aur `E_State` aur `eState` ke liye bhi hai.
 
 Purane projects aur doosre PLC brands me `iCount` ya `xStart` jaise style bhi dikhenge. Kisi existing project me kaam karo to wahan jo style pehle se hai wahi follow karo.

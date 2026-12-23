@@ -77,6 +77,16 @@ Yaani text `Speed: %.0f rpm` aur text variable `MAIN.fSpeed` ho to `Speed: 1450 
 
 **Colors aur Color variables > Color change:** ye BOOL TRUE ho to element **alarm color** me dikhta hai, warna normal color me. Fault dikhane ke liye achha hai.
 
+**Absolute movement:** program chalte waqt element ko hilata aur ghumata hai.
+
+| Property | Kya karta hai |
+|---|---|
+| Movement: X | element ko itne pixel right le jata hai |
+| Movement: Y | neeche le jata hai. Negative value se upar |
+| Interior rotation | element ko uske **Center** ke around ghumata hai, degrees me |
+
+Lift, gate, barrier ya fan page par aise hi chalte hain. Examples [chapter 38](38-hmi-projects.md) me hain.
+
 **State variables:** `Invisibility` ka BOOL TRUE ho to element chhup jata hai. `Input disabled` use gray kar deta hai aur wo chalta nahi.
 
 **Input configuration:** operator element use kare to kya ho.
@@ -153,4 +163,4 @@ Digital book me **Run** is program ko bane-banaye page ke saath kholta hai. Roko
 
 ---
 
-[← 36. Nakli machines: apne code se chalao](36-simulated-machines.md) | [Saare chapters](README.md)
+[← 36. Nakli machines: apne code se chalao](36-simulated-machines.md) | [Saare chapters](README.md) | [38. 30 ready HMI projects →](38-hmi-projects.md)
