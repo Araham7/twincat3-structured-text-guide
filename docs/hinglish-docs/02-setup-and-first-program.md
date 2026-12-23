@@ -57,6 +57,22 @@ Solution 'Book' (1 project)
 
 [Digital book](https://araham7.github.io/twincat3-structured-text-guide/#hi/02-setup-and-first-program) ke code runner me bhi yahi tree hai. Kisi object par tap karo, wo khul jayega. Right click, long press ya **⋯** button se object add, rename (F2) ya delete karo. Rename karne par wo naam jahan bhi use hua hai, sab jagah badal jata hai. Phone ya tablet par tabs ke paas wala tree button ise kholta hai.
 
+Book ke icons apne hain, TwinCAT ke icons se alag dikhte hain. **Naam, folders, order aur (PRG), (FB), (FUN) same hain**, isliye inhi se pehchano:
+
+| Book ka icon | Object |
+|---|---|
+| P (neela square) | Program (PRG) |
+| FB (purple square) | Function block (FB) |
+| F (orange square) | Function (FUN) |
+| I (hara square) | Interface |
+| M (purple circle) | Method |
+| P (grey circle) | Property, Get aur Set ke saath |
+| S (teal square) | Structure (STRUCT) |
+| E (brown square) | Enum |
+| G (pink square) | Global variable list (GVL) |
+
+Asli TwinCAT ke screenshots Beckhoff ke is page par hain: [Your first TwinCAT 3 PLC project](https://infosys.beckhoff.com/content/1033/tc3_system/2525041803.html).
+
 ## Editor me do windows hoti hain
 
 ```mermaid

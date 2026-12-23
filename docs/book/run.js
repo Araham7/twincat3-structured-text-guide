@@ -175,7 +175,7 @@ function explorer() {
 function sxNodes() {
   sxMap = new Map(); const prog = U.find(u => u.kind === 'PROGRAM'), main = prog ? S.nameOf(prog.decl) : '', name = 'Book_' + (main || title(U[0])), by = (a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' });
   const leaf = (id, label, ico = 'sys', more) => ({ id, label, ico, dim: !more?.kids, ...more }), er = (i, k) => bad?.u === i && (bad.p < 1 ? 0 : bad.p) === k, at = (i, k) => !vo && i === ui && k === ki;
-  const obj_ = (i, id, label, ico, k = 0, kids) => { let q = id, n = 2; while (sxMap.has(q)) q = id + '#' + n++; sxMap.set(q, [i, k]); return { id: q, label, ico, on: at(i, k), err: er(i, k), name: U[i].kind === 'VAR_GLOBAL' ? '' : S.nameOf(U[i].decl), menu: true, kids, obj: true }; };
+  const obj_ = (i, id, label, ico, k = 0, kids) => { let q = id, n = 2; while (sxMap.has(q)) q = id + '#' + n++; sxMap.set(q, [i, k]); return { id: q, label, ico, on: at(i, k), err: er(i, k), name: U[i].kind === 'VAR_GLOBAL' ? '' : S.nameOf(U[i].decl), menu: true, kids, obj: true, tip: T.names[{ prg: 'PROGRAM', fb: 'FUNCTION_BLOCK', fun: 'FUNCTION', itf: 'INTERFACE', met: 'METHOD', prop: 'PROPERTY', acc: 'PROPERTY', str: 'STRUCT', enm: 'ENUM', gvl: 'VAR_GLOBAL' }[ico]] }; };
   const parts = (o, n) => U.map((u, i) => [u, i]).filter(([u]) => /^(METHOD|PROPERTY)$/.test(u.kind) && u.owner === n).map(([u, i]) => { const m = S.nameOf(u.decl), id = `o:${n}.${m}`; if (u.kind === 'METHOD') return obj_(i, id, m, 'met'); const p = obj_(i, id, m, 'prop'); p.on = false; p.err = false; p.kids = [0, 1].map(k => { const a = obj_(i, `${id}.${k ? 'Set' : 'Get'}`, k ? 'Set' : 'Get', 'acc', k); a.name = ''; a.menu = false; return a; }); return p; }).sort(by);
   const pick = f => U.map((u, i) => [u, i]).filter(([u]) => f(u)), P = { PROGRAM: ['prg', ' (PRG)'], FUNCTION_BLOCK: ['fb', ' (FB)'], FUNCTION: ['fun', ' (FUN)'], INTERFACE: ['itf', ''] };
   const pous = pick(u => P[u.kind]).map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, n + P[u.kind][1], P[u.kind][0], 0, /^(FUNCTION_BLOCK|INTERFACE)$/.test(u.kind) ? parts(u, n) : null); }).sort(by);
@@ -192,7 +192,7 @@ function sxNodes() {
 }
 function sxGo(id) {
   const h = $('.sxi'), m = sxMap.get(id); if (id === 'call') { const i = U.findIndex(u => u.kind === 'PROGRAM'); show(i, 0); } else if (id === 'v') openVisu(); else if (m) show(...m); else { const t = T.sxi[id.replace(/^[id]:/, '')]; h.hidden = !t; h.textContent = t || ''; return; }
-  h.hidden = true; if (innerWidth <= 800) tab(0); if (sxOver()) side(false);
+  h.hidden = true; const n = SX.node(id); if (n?.tip) { h.hidden = false; h.textContent = `${n.name || n.label}: ${n.tip}`; } if (innerWidth <= 800) tab(0); if (sxOver()) side(false);
 }
 function sxMenu(id) {
   const n = SX.node(id), add = L => L.map(k => ['add:' + k, T.names[k]]), D = { DUTs: ['STRUCT', 'ENUM'], GVLs: ['VAR_GLOBAL'], POUs: ['PROGRAM', 'FUNCTION_BLOCK', 'FUNCTION', 'INTERFACE'], VISUs: visu ? [] : ['VISU'] }; if (!n) return [];

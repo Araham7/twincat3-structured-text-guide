@@ -57,6 +57,22 @@ Solution 'Book' (1 project)
 
 The code runner of the [digital book](https://araham7.github.io/twincat3-structured-text-guide/#en/02-setup-and-first-program) has the same tree. Tap an object to open it. A right click, a long press or the **⋯** button lets you add, rename (F2) or delete objects. Renaming also changes every place that uses the name. On a phone or tablet the tree button beside the tabs opens it.
 
+The icons in the book are its own and look different from the ones in TwinCAT. **Names, folders, order and the endings (PRG), (FB) and (FUN) are the same**, so go by those:
+
+| Icon in the book | Object |
+|---|---|
+| P (blue square) | Program (PRG) |
+| FB (purple square) | Function block (FB) |
+| F (orange square) | Function (FUN) |
+| I (green square) | Interface |
+| M (purple circle) | Method |
+| P (grey circle) | Property, with Get and Set |
+| S (teal square) | Structure (STRUCT) |
+| E (brown square) | Enum |
+| G (pink square) | Global variable list (GVL) |
+
+For screenshots of the real TwinCAT, see the page from Beckhoff: [Your first TwinCAT 3 PLC project](https://infosys.beckhoff.com/content/1033/tc3_system/2525041803.html).
+
 ## The editor has two windows
 
 ```mermaid
