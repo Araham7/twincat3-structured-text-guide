@@ -61,15 +61,15 @@ Book ke icons apne hain, TwinCAT ke icons se alag dikhte hain. **Naam, folders, 
 
 | Book ka icon | Object |
 |---|---|
-| Kaagaz par P (neela) | Program (PRG) |
+| Kaagaz par PRG (neela) | Program (PRG) |
 | Kaagaz par FB (purple) | Function block (FB) |
-| Kaagaz par F (orange) | Function (FUN) |
-| Kaagaz par I (hara) | Interface |
+| Kaagaz par FUN (orange) | Function (FUN) |
+| Kaagaz par ITF (hara) | Interface |
 | M (purple circle) | Method |
 | P (grey circle) | Property, Get aur Set ke saath |
-| Kaagaz par S (teal) | Structure (STRUCT) |
-| Kaagaz par E (brown) | Enum |
-| Kaagaz par G (pink) | Global variable list (GVL) |
+| Kaagaz par ST (teal) | Structure (STRUCT) |
+| Kaagaz par ENUM (brown) | Enum |
+| Kaagaz par GVL (pink) | Global variable list (GVL) |
 
 Asli TwinCAT ke screenshots Beckhoff ke is page par hain: [Your first TwinCAT 3 PLC project](https://infosys.beckhoff.com/content/1033/tc3_system/2525041803.html).
 

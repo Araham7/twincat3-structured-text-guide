@@ -180,15 +180,15 @@ function sxNodes() {
   const pick = f => U.map((u, i) => [u, i]).filter(([u]) => f(u)), P = { PROGRAM: ['prg', ' (PRG)'], FUNCTION_BLOCK: ['fb', ' (FB)'], FUNCTION: ['fun', ' (FUN)'], INTERFACE: ['itf', ''] };
   const pous = pick(u => P[u.kind]).map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, n + P[u.kind][1], P[u.kind][0], 0, /^(FUNCTION_BLOCK|INTERFACE)$/.test(u.kind) ? parts(u, n) : null); }).sort(by);
   const duts = pick(u => u.kind === 'TYPE').map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, n, /\b(STRUCT|UNION)\b/.test(S.clean(u.decl)) ? 'str' : 'enm'); }).sort(by), gvls = pick(u => u.kind === 'VAR_GLOBAL').map(([u, i]) => obj_(i, 'g:' + title(u), title(u), 'gvl'));
-  const dir = (id, label, kids) => ({ id: 'd:' + id, label, ico: 'dir', kids, menu: true, dir: id }), libs = ['Tc2_Standard', 'Tc2_System', 'Tc3_Module', ...(visu ? ['System_VisuElems'] : [])];
+  const dir = (id, label, kids) => ({ id: 'd:' + id, label, ico: id.toLowerCase(), kids, menu: true, dir: id }), libs = ['Tc2_Standard', 'Tc2_System', 'Tc3_Module', ...(visu ? ['System_VisuElems'] : [])];
   const prj = { id: 'prj', label: name + ' Project', ico: 'prj', menu: true, dir: 'ALL', kids: [
-    leaf('i:ext', 'External Types', 'dir'), { id: 'd:ref', label: 'References', ico: 'lib', kids: libs.map(l => leaf('i:' + l, l, 'lib')), shut: true },
+    leaf('i:ext', 'External Types', 'ext'), { id: 'd:ref', label: 'References', ico: 'ref', kids: libs.map(l => leaf('i:' + l, l, 'lib')), shut: true },
     dir('DUTs', 'DUTs', duts), dir('GVLs', 'GVLs', gvls), dir('POUs', 'POUs', pous), dir('VISUs', 'VISUs', visu ? [{ id: 'v', label: 'Visualization', ico: 'vis', on: vo, menu: true, obj: true }] : []),
-    leaf('i:tmc', name + '.tmc', 'prj'), { id: 'i:task', label: 'PlcTask (PlcTask)', ico: 'task', kids: main ? [{ id: 'call', label: main, ico: 'call' }] : [] }] };
+    leaf('i:tmc', name + '.tmc', 'tmc'), { id: 'i:task', label: 'PlcTask (PlcTask)', ico: 'task', kids: main ? [{ id: 'call', label: main, ico: 'call' }] : [] }] };
   return [{ id: 'sln', label: `Solution 'Book' (1 project)`, ico: 'sln' }, { id: 'tc', label: 'Book', ico: 'tc', kids: [
-    { id: 'i:sys', label: 'SYSTEM', kids: ['License', 'Real-Time', 'Tasks', 'Routes', 'Type System', 'TcCOM Objects'].map(x => leaf('i:' + x, x)), shut: true }, leaf('i:MOTION', 'MOTION'),
+    { id: 'i:sys', label: 'SYSTEM', ico: 'sys', kids: [['License', 'sys'], ['Real-Time', 'sys'], ['Tasks', 'task'], ['Routes', 'sync'], ['Type System', 'ext'], ['TcCOM Objects', 'tmc']].map(([x, c]) => leaf('i:' + x, x, c)), shut: true }, leaf('i:MOTION', 'MOTION', 'motion'),
     { id: 'plc', label: 'PLC', ico: 'plc', kids: [{ id: 'plc1', label: name, ico: 'plc', kids: [prj, leaf('i:inst', name + ' Instance', 'inst')] }] },
-    leaf('i:SAFETY', 'SAFETY'), leaf('i:C++', 'C++'), { id: 'i:io', label: 'I/O', kids: [leaf('i:Devices', 'Devices'), leaf('i:Mappings', 'Mappings')], shut: true }] }];
+    leaf('i:SAFETY', 'SAFETY', 'safety'), leaf('i:C++', 'C++', 'cpp'), { id: 'i:io', label: 'I/O', ico: 'io', kids: [leaf('i:Devices', 'Devices', 'dev'), leaf('i:Mappings', 'Mappings', 'map')], shut: true }] }];
 }
 function sxGo(id) {
   const h = $('.sxi'), m = sxMap.get(id); if (id === 'call') { const i = U.findIndex(u => u.kind === 'PROGRAM'); show(i, 0); } else if (id === 'v') openVisu(); else if (m) show(...m); else { const t = T.sxi[id.replace(/^[id]:/, '')]; h.hidden = !t; h.textContent = t || ''; return; }

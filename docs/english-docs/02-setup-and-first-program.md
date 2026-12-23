@@ -61,15 +61,15 @@ The icons in the book are its own and look different from the ones in TwinCAT. *
 
 | Icon in the book | Object |
 |---|---|
-| P on a sheet (blue) | Program (PRG) |
+| PRG on a sheet (blue) | Program (PRG) |
 | FB on a sheet (purple) | Function block (FB) |
-| F on a sheet (orange) | Function (FUN) |
-| I on a sheet (green) | Interface |
+| FUN on a sheet (orange) | Function (FUN) |
+| ITF on a sheet (green) | Interface |
 | M (purple circle) | Method |
 | P (grey circle) | Property, with Get and Set |
-| S on a sheet (teal) | Structure (STRUCT) |
-| E on a sheet (brown) | Enum |
-| G on a sheet (pink) | Global variable list (GVL) |
+| ST on a sheet (teal) | Structure (STRUCT) |
+| ENUM on a sheet (brown) | Enum |
+| GVL on a sheet (pink) | Global variable list (GVL) |
 
 For screenshots of the real TwinCAT, see the page from Beckhoff: [Your first TwinCAT 3 PLC project](https://infosys.beckhoff.com/content/1033/tc3_system/2525041803.html).
 
