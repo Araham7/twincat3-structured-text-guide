@@ -26,7 +26,7 @@ function files(U) {
     else if (u.kind === 'INTERFACE') out.push({ name: n + '.TcIO', kind: u.kind, text: wrap(el('Itf', n, '  ', '', decl(u.decl, p) + parts(u, true))) });
     else if (u.kind === 'TYPE') { const T = types(u.decl); for (const d of T) { const m = S.nameOf(d); out.push({ name: m + '.TcDUT', kind: u.kind, text: wrap(el('DUT', m, '  ', '', decl(d, p))) }); } }
     else if (u.kind === 'VAR_GLOBAL') {
-      const V = S.varsOf(u.decl).map(v => low(v.n)), q = all.match(/\b(GVL\w*)\s*\./i)?.[1]; n = free(q || 'GVL'); let d = u.decl;
+      const V = S.varsOf(u.decl).map(v => low(v.n)); n = free(S.gvlNames(U).get(u) || 'GVL'); let d = u.decl;
       /* The simulator also finds a global variable without the name of its list; TwinCAT does so only without this attribute. */
       if (V.some(v => new RegExp(`(^|[^.\\w])${v}\\b`, 'i').test(all))) d = d.replace(/^\s*\{\s*attribute\s+'qualified_only'\s*\}[ \t]*\n/im, ''); out.push({ name: n + '.TcGVL', kind: u.kind, text: wrap(el('GVL', n, '  ', '', decl(d, p))) });
     }

@@ -812,6 +812,8 @@ API(st_error) const char *st_error(void) { return errmsg; }
 API(st_errline) int st_errline(void) { return errline; }
 API(st_warnings) char *st_warnings(void) { return warns; }
 API(st_type) Type *st_type(const char *n) { return n ? findt(intern(n, strlen(n), 1)) : mainprog; }
+/* The global variables: their type and the place where they are. */
+API(st_global) Type *st_global(void) { return glob; } API(st_gimg) char *st_gimg(void) { return glob ? glob->img : 0; }
 API(st_new) char *st_new(Type *t) { TRY(0) if (!t) fail(0, "nothing to run: a PROGRAM is missing"); if (t->flags & M_ABSTRACT) fail(0, "%s is ABSTRACT, no instance is possible", t->name); char *m = mem(t->size); memcpy(m, image(t), t->size); return m; }
 API(st_run) int st_run(char *o, int n, int ms) { dbg = 0; sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; runfb(*(Type **)o, o); now += ms; } return 1; }
 /* Debugger. st_break(line, on) sets a breakpoint. st_debug runs until the next stop or the end of the cycle; mode: 0 to the next

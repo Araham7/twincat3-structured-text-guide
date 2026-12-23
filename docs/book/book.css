@@ -486,3 +486,18 @@ body.side.wide #mini{display:none}
 [data-theme=coffee] i.si{background-image:url(icons/coffee.webp?v=1e699626)}[data-theme=coffee] .si{--m1:#8A5228;--m2:#6B5A4B;--m3:#E8B27A}
 [data-theme=maroon] i.si{background-image:url(icons/maroon.webp?v=940a0c01)}[data-theme=maroon] .si{--m1:#9C2F38;--m2:#6E4A4D;--m3:#FF9C94}
 [data-theme=terminal] i.si{background-image:url(icons/terminal.webp?v=13deee2b)}[data-theme=terminal] .si{--m1:#0F5A25;--m2:#2A5A35;--m3:#4DF07A}
+/* Little height, for example a phone held sideways: bars in one line, and declaration and implementation side by side */
+.xp{flex:0 1 auto;min-height:0}
+@media(max-height:500px){
+ #run header{min-height:0;height:38px;padding-block:0}#run header .ib{height:36px}#run .cy{top:9px}.rt{flex-wrap:nowrap;overflow-x:auto;padding:4px 10px;scrollbar-width:none;flex:none}.rt>*{flex:none}.rt button{min-height:36px}.rt label>span{display:none}#run .rt select{height:36px}
+ #run .msg:not(.err,.bad,.warn,.stop){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-block:3px;font-size:15px;flex:none}#run .msg:is(.err,.bad,.warn,.stop){max-height:30svh;overflow:auto;padding-block:4px}
+ .tabs2 button{min-height:36px}#run .objs{min-height:0}.o>button:first-child{min-height:34px;padding-block:4px}
+}
+@media(max-height:500px) and (min-width:520px){
+ .ph{padding-left:10px;gap:4px}.ph b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ph button{white-space:nowrap}.ph .ur button{width:36px}
+ #run:not(.typing) .ed:not(.only,.vis){display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr)}#run:not(.typing) .ed:not(.only,.vis)>:is(.objs,.keys){grid-column:1/-1}#run:not(.typing) .ed:not(.only,.vis)>.bar{display:none}#run:not(.typing) .ed:not(.only,.vis)>.pi{border-left:1px solid var(--soft)}
+}
+@media(max-height:640px) and (max-width:480px){#run .msg:not(.err,.bad,.warn,.stop,:has(button,.why)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-block:5px}}
+@media(max-height:500px) and (min-width:520px) and (max-width:950px){.ph [data-h$=wrap]{display:none!important}}
+.ph [data-a=fmt]{white-space:nowrap}
+@media(max-width:350px){.ph [data-h$=wrap]{display:none!important}}

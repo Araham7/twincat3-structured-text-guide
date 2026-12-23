@@ -51,18 +51,26 @@ function split(src) {
   L.forEach((l, i) => { if (!com && HEAD.test(l)) at.push(i); const c = l.replace(/\/\/.*/, '').replace(/\(\*.*?\*\)/g, ''); if (com ? c.includes('*)') : c.includes('(*')) com = !com; });
   if (!at.length) return [{ kind: 'PROGRAM', decl: 'PROGRAM P_Test\nVAR\nEND_VAR', impl: [L.join('\n').trim()] }];
   const from = at.map((s, k) => { let i = s; while (i > (k ? at[k - 1] + 1 : 0) && /^\s*(\{|\/\/|\(\*.*\*\)\s*$)/.test(L[i - 1]) && !isMark(L[i - 1])) i--; return i; }); from[0] = 0;
-  let owner = '';
+  let owner = '', ofItf = false;
   return from.map((a, k) => {
     const T = L.slice(a, k + 1 < from.length ? from[k + 1] : L.length).filter(l => !/^\s*END_(PROGRAM|FUNCTION|FUNCTION_BLOCK|METHOD|PROPERTY|INTERFACE)\s*;?\s*$/.test(l)), kind = L[at[k]].match(HEAD)[1];
-    const u = { kind, decl: '', impl: [''] }; const nm = nameOf(L[at[k]]); if (kind === 'FUNCTION_BLOCK' || kind === 'INTERFACE') owner = nm; if (kind === 'METHOD' || kind === 'PROPERTY') u.owner = owner;
+    const u = { kind, decl: '', impl: [''] }; const nm = nameOf(L[at[k]]); if (kind === 'FUNCTION_BLOCK' || kind === 'INTERFACE') { owner = nm; ofItf = kind === 'INTERFACE'; } if (kind === 'METHOD' || kind === 'PROPERTY') u.owner = owner;
     if (kind === 'TYPE' || kind === 'INTERFACE' || kind === 'VAR_GLOBAL') { u.decl = trim(T).join('\n'); u.impl = []; return u; }
     let i = at[k] - a + 1, end = i, c = false, v = false;
-    for (; i < T.length; i++) { const l = T[i], s = l.trim(); if (v) { if (/^END_VAR\b/.test(s)) { v = false; end = i + 1; } continue; } if (/^VAR(_\w+)?\b/.test(s)) { v = !/\bEND_VAR\b/.test(s); if (!v) end = i + 1; continue; } if (c) { if (s.includes('*)')) c = false; continue; } if (!s || /^(\/\/|\{)/.test(s)) continue; if (s.startsWith('(*')) { c = !s.includes('*)'); continue; } break; }
+    for (; i < T.length; i++) { const l = T[i], s = l.trim(); if (isMark(l)) { if (v) end = i; v = false; break; } if (v) { if (/^END_VAR\b/.test(s)) { v = false; end = i + 1; } continue; } if (/^VAR(_\w+)?\b/.test(s)) { v = !/\bEND_VAR\b/.test(s); if (!v) end = i + 1; continue; } if (c) { if (s.includes('*)')) c = false; continue; } if (!s || /^(\/\/|\{)/.test(s)) continue; if (s.startsWith('(*')) { c = !s.includes('*)'); continue; } break; }
     if (v) end = T.length;
     u.decl = trim(T.slice(0, end)).join('\n'); const rest = T.slice(end); const g = [[]]; let set = false;
     for (const l of rest) { if (isMark(l)) { if (/ Set /.test(l) && kind === 'PROPERTY') { g.push([]); set = true; } continue; } g[g.length - 1].push(l); }
+    if (kind === 'METHOD' && ofItf && !trim(rest).join('').replace(/\/\/ -+ \w+ -+/g, '').trim()) { u.impl = []; return u; }
     u.impl = g.map(x => trim(x).join('\n')); if (kind === 'PROPERTY' && !set) u.impl.push(null); return u;
   });
+}
+/* The names of the global variable lists: the name that the code uses for a list (GVL_Main.nCount), else GVL, GVL2, ... */
+function gvlNames(U) {
+  const L = U.filter(u => u.kind === 'VAR_GLOBAL'), low = x => x.toLowerCase(), text = U.map(u => u.impl.filter(Boolean).map(clean).join('\n')).join('\n'), used = new Map(), out = new Map(), taken = new Set();
+  for (const m of text.matchAll(/\b(GVL\w*)\s*\.\s*(\w+)/gi)) if (!used.has(low(m[2]))) used.set(low(m[2]), m[1]);
+  for (const u of L) for (const v of varsOf(u.decl)) { const n = used.get(low(v.n)); if (n && !taken.has(low(n))) { out.set(u, n); taken.add(low(n)); break; } }
+  for (const u of L) if (!out.has(u)) { let n = 'GVL', i = 2; while (taken.has(low(n))) n = 'GVL' + i++; out.set(u, n); taken.add(low(n)); } return out;
 }
 /* The whole text for the engine, and for each part the line where it starts. */
 function join(U) {
@@ -83,13 +91,13 @@ function varsOf(decl) {
 function fieldsIn(s, out, sec) { let d = 0, a = 0; for (let i = 0; i <= s.length; i++) { const ch = s[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if ((ch === ';' && d <= 0) || i === s.length) { const m = s.slice(a, i).match(/^\s*([A-Za-z_][\w\s,]*?)\s*(?:\bAT\s+\S+\s*)?:(?!=)\s*([\s\S]+?)\s*(?::=[\s\S]*)?$/); if (m) for (const n of m[1].split(',')) if (n.trim()) out.push({ n: n.trim(), t: m[2].replace(/\s+/g, ' ').trim(), s: sec }); a = i + 1; d = 0; } } return out; }
 const pairs = (s, sec) => s ? s.split(' ').map(x => { const [n, t] = x.split(':'); return { n, t, s: sec }; }) : [];
 function scan(U) {
-  const db = { t: {}, f: {}, g: [], l: {} }; const low = s => s.toLowerCase();
+  let names = null; const db = { t: {}, f: {}, g: [], l: {} }; const low = s => s.toLowerCase();
   for (const k in FBS) db.t[low(k)] = { kind: 'fb', n: k, v: [...pairs(FBS[k][0], 'input'), ...pairs(FBS[k][1], 'output')], m: [], lib: true };
   for (const u of U) {
     const n = nameOf(u.decl), c = clean(u.decl), h = c.match(/\bEXTENDS\s+([\w\s,]+?)(?=\bIMPLEMENTS\b|\n|$)/), i = c.match(/\bIMPLEMENTS\s+([\w ,]+)/), ext = [...(h ? h[1].split(',') : []), ...(i ? i[1].split(',') : [])].map(x => x.trim()).filter(Boolean);
     if (u.kind === 'FUNCTION_BLOCK' || u.kind === 'PROGRAM') db.t[low(n)] = { kind: u.kind === 'PROGRAM' ? 'prog' : 'fb', n, v: varsOf(u.decl), m: [], ext };
     else if (u.kind === 'INTERFACE') db.t[low(n)] = { kind: 'itf', n, v: [], m: [], ext };
-    else if (u.kind === 'VAR_GLOBAL') { const v = varsOf(u.decl), k = Object.keys(db.l).length, n = 'GVL' + (k ? k + 1 : ''); db.g.push(...v); db.l[low(n)] = { kind: 'gvl', n, v, m: [] }; }
+    else if (u.kind === 'VAR_GLOBAL') { const v = varsOf(u.decl), n = (names = names || gvlNames(U)).get(u); db.g.push(...v); db.l[low(n)] = { kind: 'gvl', n, v, m: [] }; }
     else if (u.kind === 'TYPE') { const e = c.match(/:\s*\(([\s\S]*?)\)/), s = c.match(/\bSTRUCT\b([\s\S]*?)(?:END_STRUCT|$)/); db.t[low(n)] = s ? { kind: 'struct', n, v: fieldsIn(s[1], [], 'field'), m: [], ext } : e ? { kind: 'enum', n, v: e[1].split(',').map(x => x.split(':=')[0].trim()).filter(Boolean).map(x => ({ n: x, t: n, s: 'enum' })), m: [] } : { kind: 'alias', n, v: [], m: [] }; }
     else { const r = c.split('\n').find(x => HEAD.test(x))?.match(/:\s*([^;\n]+)/), f = { n, v: varsOf(u.decl), r: r ? r[1].trim() : '', prop: u.kind === 'PROPERTY', hid: /\b(PRIVATE|PROTECTED)\b/.test(c) }; if (u.kind === 'FUNCTION') db.f[low(n)] = f; else db.t[low(u.owner || '')]?.m.push(f); }
   }
@@ -447,5 +455,5 @@ function pane(parent, part, host) {
   };
 }
 const WORDS = new Set((KWD + ' IF THEN ELSIF ELSE END_IF CASE END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD TRUE FALSE THIS SUPER BOOL BYTE WORD DWORD LWORD SINT USINT INT UINT DINT UDINT LINT ULINT REAL LREAL STRING WSTRING TIME LTIME DATE TOD DT').toLowerCase().split(/\s+/)), word = n => WORDS.has(n.toLowerCase());
-return { word, split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
+return { word, gvlNames, split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
 })();

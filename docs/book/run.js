@@ -114,7 +114,10 @@ function editors() {
   E = [S.pane($('.pd .pb'), -1, host), S.pane($('.pi .pb'), 0, host)]; E.forEach(e => e.look());
 }
 const code = () => S.join(U).text, normal = s => S.join(S.split(s)).text;
-function edited() { ver++; dirty = true; pause(); release(); online(); $('.res').hidden = true; save.set(cur.key, code()); tree.classList.add('old'); if (bad) { bad = null; E.forEach(e => e.error(0)); tabs(); } say(T.edited); clearTimeout(check); check = setTimeout(live, 1100); }
+/* The parts are saved as they are, so that an unfinished comment or VAR block does not mix up the objects at the next visit. */
+const saveParts = () => save.set(cur.key + '.parts', JSON.stringify(U.map(({ kind, decl, impl, owner }) => ({ kind, decl, impl, owner }))));
+function keepParts(text) { try { const L = JSON.parse(save.get(cur.key + '.parts')); return Array.isArray(L) && L.length && S.join(L).text === text ? L : null; } catch { return null; } }
+function edited() { ver++; dirty = true; pause(); release(); online(); $('.res').hidden = true; save.set(cur.key, code()); saveParts(); tree.classList.add('old'); if (bad) { bad = null; E.forEach(e => e.error(0)); tabs(); } say(T.edited); clearTimeout(check); check = setTimeout(live, 1100); }
 function live() { if (!X || !dirty || busy || box.hidden) return; if (E.some(e => e.picking())) { check = setTimeout(live, 700); return; } obj = 0; const r = compile(code()); if (!dirty) return; if (r.err) fault(r.err, true); else say(T.live, 'good'); }
 /* ---------- visualization (HMI) ---------- */
 let visu = null, V = null, vo = false, where = new Map();   // visu: the page, V: its editor, vo: the page is open
@@ -126,17 +129,17 @@ function openVisu() {
 }
 function dropVisu() { if (!confirm(T.vdel)) return; visu = null; vo = false; save.set(cur.key + '.visu', 'null'); visuMode(); show(ui, ki); }
 function programVars() {   // [{ path, n, t, out }] of the first PROGRAM, with the inputs and outputs of its function blocks
-  const P = U.find(u => u.kind === 'PROGRAM'); if (!P) return []; const nm = S.nameOf(P.decl), db = S.scan(U), im = S.clean(P.impl[0] || ''), o = []; for (const v of S.varsOf(P.decl)) { const out = new RegExp(`(?:^|;|\\bTHEN|\\bELSE|\\bDO|:)\\s*${v.n}\\s*:=|=>\\s*${v.n}\\b`, 'im').test(im); const q = im && S.clean(P.decl).match(new RegExp(`\\b${v.n}\\b[^;]*?:=\\s*(-?[\\d.]+)\\s*;`, 'i')); o.push({ path: nm + '.' + v.n, n: v.n, t: v.t, out, init: q ? +q[1] : 0 }); const T_ = db.t[v.t.toLowerCase()]; if (T_ && /^(fb|struct)$/.test(T_.kind)) for (const m of T_.v) if (/^(input|output|field)$/.test(m.s)) o.push({ path: `${nm}.${v.n}.${m.n}`, n: m.n, t: m.t, out: m.s !== 'input' }); const a = v.t.match(/^ARRAY\s*\[\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*\]\s*OF\s+(.+)$/i); if (a) for (let i = +a[1]; i <= +a[2] && i < +a[1] + 20; i++) o.push({ path: `${nm}.${v.n}[${i}]`, n: `${v.n}[${i}]`, t: a[3], out }); } return o;
+  const P = U.find(u => u.kind === 'PROGRAM'); if (!P) return []; const nm = S.nameOf(P.decl), db = S.scan(U), im = S.clean(P.impl[0] || ''), o = []; for (const v of S.varsOf(P.decl)) { const out = new RegExp(`(?:^|;|\\bTHEN|\\bELSE|\\bDO|:)\\s*${v.n}\\s*:=|=>\\s*${v.n}\\b`, 'im').test(im); const q = im && S.clean(P.decl).match(new RegExp(`\\b${v.n}\\b[^;]*?:=\\s*(-?[\\d.]+)\\s*;`, 'i')); o.push({ path: nm + '.' + v.n, n: v.n, t: v.t, out, init: q ? +q[1] : 0 }); const T_ = db.t[v.t.toLowerCase()]; if (T_ && /^(fb|struct)$/.test(T_.kind)) for (const m of T_.v) if (/^(input|output|field)$/.test(m.s)) o.push({ path: `${nm}.${v.n}.${m.n}`, n: m.n, t: m.t, out: m.s !== 'input' }); const a = v.t.match(/^ARRAY\s*\[\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*\]\s*OF\s+(.+)$/i); if (a) for (let i = +a[1]; i <= +a[2] && i < +a[1] + 20; i++) o.push({ path: `${nm}.${v.n}[${i}]`, n: `${v.n}[${i}]`, t: a[3], out }); } for (const [u, n] of S.gvlNames(U)) for (const v of S.varsOf(u.decl)) if (v.s !== 'const') o.push({ path: n + '.' + v.n, n: v.n, t: v.t, out: new RegExp(`(?:\\b${n}\\s*\\.\\s*|^|;)\\s*${v.n}\\s*:=`, 'im').test(im), init: 0 }); return o;
 }
 function placeOf(path) {
-  if (!obj) return null; const k = path.toLowerCase(); if (where.has(k)) return where.get(k); let q = X.st_type(0), p = obj, w = k.match(/\w+|\[-?\d+\]/g) || [], r = null; const main = str(X.st_tname(q)).toLowerCase(); if (w[0] === main) w = w.slice(1);
+  if (!obj) return null; const k = path.toLowerCase(); if (where.has(k)) return where.get(k); let q = X.st_type(0), p = obj, w = k.match(/\w+|\[-?\d+\]/g) || [], r = null; const main = str(X.st_tname(q)).toLowerCase(); if (w[0] === main) w = w.slice(1); else if (/^gvl/.test(w[0] || '')) { const g = globals(); if (g) { q = g.t; p = g.p; w = w.slice(1); } }
   for (const x of w) { const kd = X.st_kind(q); if (x[0] === '[') { const i = +x.slice(1, -1); if (kd !== K.ARRAY || X.st_dims(q) !== 1 || i < X.st_lo(q, 0) || i > X.st_hi(q, 0)) { q = 0; break; } const e = X.st_elem(q); p += (i - X.st_lo(q, 0)) * X.st_size(e); q = e; } else { const f = kd === K.FB || kd === K.STRUCT ? fieldsOf(q).find(y => y.n.toLowerCase() === x && y.s !== 3) : null; if (!f) { q = 0; break; } q = f.t; p += f.off; } }
   if (q && w.length && X.st_kind(q) <= K.ENUM) r = { q, p, k: X.st_kind(q) }; where.set(k, r); return r;
 }
 function readVar(path) { const a = placeOf(path); if (!a) return null; if (a.k === K.STR) { const s = str(a.p); return { v: s, s, k: 4 }; } return { v: X.st_geti(a.q, a.p), s: str(X.st_show(a.q, a.p)), k: a.k }; }
 function writeVar(path, v) { const a = placeOf(path); if (!a) return; if (a.k === K.STR) put(String(v), p => X.st_sets(a.q, a.p, p)); else X.st_setd(a.q, a.p, Number(v)); }
 
-function put_(text, keep) { const v0 = vo; U = S.split(text); U.forEach(u => { u._s = { i: [] }; }); ver++; bad = null; const u = keep && ui < U.length ? ui : Math.max(0, U.findIndex(x => x.impl.length)); ui = -1; show(u, 0); if (keep && v0) openVisu(); }
+function put_(text, keep) { const v0 = vo; U = keepParts(text) || S.split(text); U.forEach(u => { u._s = { i: [] }; }); ver++; bad = null; const u = keep && ui < U.length ? ui : Math.max(0, U.findIndex(x => x.impl.length)); ui = -1; show(u, 0); if (keep && v0) openVisu(); }
 function show(u, k = 0) {
   if (U[ui] && !vo) { U[ui]._s.d = E[0].state(); if (U[ui].impl.length) U[ui]._s.i[ki] = E[1].state(); }
   vo = false; visuMode(); ui = u; ki = k; const o = U[u]; E[0].show(o._s.d || o.decl); $('.ed').classList.toggle('only', !o.impl.length); if (o.impl.length) E[1].show(o._s.i[k] || o.impl[k] || '');
@@ -160,7 +163,8 @@ function remove(i) { const u = U[i], n = title(u); if (!confirm(T.del(n))) retur
 /* ---------- Solution Explorer: the project tree on the left, as in TwinCAT ---------- */
 let SX = null, sxOpen = false, sxMap = new Map();
 const sxWide = () => innerWidth > 1100, sxOver = () => !sxWide(), GL = () => U.filter(u => u.kind === 'VAR_GLOBAL');
-const title = u => u.kind === 'VAR_GLOBAL' ? 'GVL' + (GL().indexOf(u) || '').toString().replace(/\d+/, n => +n + 1) : S.nameOf(u.decl);
+/* While the first line is being changed it can be without a name for a moment; then the last name stays. */
+const title = u => { if (u.kind === 'VAR_GLOBAL') return S.gvlNames(U).get(u) || 'GVL'; const n = S.nameOf(u.decl); if (n !== '?') u._n = n; return u._n || n; };
 function side(open, quiet) {
   sxOpen = open; $('.sx').hidden = !open; $('.sxb').hidden = !open || !sxOver(); $('.sxo').setAttribute('aria-expanded', open); if (!quiet && sxWide()) save.set('sx', open ? null : '0'); if (open) { withPics(); if (SX && U.length) SX.draw(); } if (!quiet && E) E.forEach(e => e.view.requestMeasure()); if (!quiet && vo && V) V.view();
 }
@@ -180,8 +184,8 @@ function sxNodes() {
   const obj_ = (i, id, label, ico, k = 0, kids) => { let q = id, n = 2; while (sxMap.has(q)) q = id + '#' + n++; sxMap.set(q, [i, k]); return { id: q, label, ico, on: at(i, k), err: er(i, k), name: U[i].kind === 'VAR_GLOBAL' ? '' : S.nameOf(U[i].decl), menu: true, kids, obj: true, tip: T.names[{ prg: 'PROGRAM', fb: 'FUNCTION_BLOCK', fun: 'FUNCTION', itf: 'INTERFACE', met: 'METHOD', prop: 'PROPERTY', acc: 'PROPERTY', str: 'STRUCT', enm: 'ENUM', gvl: 'VAR_GLOBAL' }[ico]] }; };
   const parts = (o, n) => U.map((u, i) => [u, i]).filter(([u]) => /^(METHOD|PROPERTY)$/.test(u.kind) && u.owner === n).map(([u, i]) => { const m = S.nameOf(u.decl), id = `o:${n}.${m}`; if (u.kind === 'METHOD') return obj_(i, id, m, 'met'); const p = obj_(i, id, m, 'prop'); p.on = false; p.err = false; p.kids = [0, 1].map(k => { const a = obj_(i, `${id}.${k ? 'Set' : 'Get'}`, k ? 'Set' : 'Get', 'acc', k); a.name = ''; a.menu = false; return a; }); return p; }).sort(by);
   const pick = f => U.map((u, i) => [u, i]).filter(([u]) => f(u)), P = { PROGRAM: ['prg', ' (PRG)'], FUNCTION_BLOCK: ['fb', ' (FB)'], FUNCTION: ['fun', ' (FUN)'], INTERFACE: ['itf', ''] };
-  const pous = pick(u => P[u.kind]).map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, n + P[u.kind][1], P[u.kind][0], 0, /^(FUNCTION_BLOCK|INTERFACE)$/.test(u.kind) ? parts(u, n) : null); }).sort(by);
-  const duts = pick(u => u.kind === 'TYPE').map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, n, /\b(STRUCT|UNION)\b/.test(S.clean(u.decl)) ? 'str' : 'enm'); }).sort(by), gvls = pick(u => u.kind === 'VAR_GLOBAL').map(([u, i]) => obj_(i, 'g:' + title(u), title(u), 'gvl'));
+  const pous = pick(u => P[u.kind]).map(([u, i]) => { const n = S.nameOf(u.decl); return obj_(i, 'o:' + n, title(u) + P[u.kind][1], P[u.kind][0], 0, /^(FUNCTION_BLOCK|INTERFACE)$/.test(u.kind) ? parts(u, n) : null); }).sort(by);
+  const duts = pick(u => u.kind === 'TYPE').map(([u, i]) => { const n = title(u); return obj_(i, 'o:' + n, n, /\b(STRUCT|UNION)\b/.test(S.clean(u.decl)) ? 'str' : 'enm'); }).sort(by), gvls = pick(u => u.kind === 'VAR_GLOBAL').map(([u, i]) => obj_(i, 'g:' + title(u), title(u), 'gvl'));
   const dir = (id, label, kids) => ({ id: 'd:' + id, label, ico: id.toLowerCase(), kids, menu: true, dir: id }), libs = ['Tc2_Standard', 'Tc2_System', 'Tc3_Module', ...(visu ? ['System_VisuElems'] : [])];
   const prj = { id: 'prj', label: name + ' Project', ico: 'prj', menu: true, dir: 'ALL', kids: [
     leaf('i:ext', 'External Types', 'ext'), { id: 'd:ref', label: 'References', ico: 'ref', kids: libs.map(l => leaf('i:' + l, l, 'ref')), shut: true },
@@ -254,7 +258,7 @@ async function start() {
   if (busy) return false; busy = true;
   try {
     if (!X) { say(T.load); try { await engine(); } catch { say(T.fail, 'err'); return false; } }
-    obj = 0; clearTimeout(check); let c = code(), r = compile(c), added = false; const parts = S.split(c); if (parts.length !== U.length) put_(c, true);
+    obj = 0; clearTimeout(check); let c = code(), r = compile(c), added = false; const parts = S.split(c); if (parts.length > U.length) put_(c, true);
     if (r.err && cur.alt && c === normal(cur.code)) { const a = normal(cur.alt), q = compile(a); if (!q.err) { r = q; put_(a); } }
     if (!r.err && !X.st_type(0)) { const d = str(X.st_demo()); if (d) { c = code() + '\n' + d; const q = compile(normal(c)); if (!q.err) { put_(c, true); added = true; } r = q; } }
     if (!r.err) { r = safe(() => X.st_new(X.st_type(0))); if (!r.err) obj = r.v; }
@@ -296,7 +300,7 @@ async function act(a) {
   if (a === 'check') return checkIt(); if (a === 'nextx') { close(); dispatchEvent(new CustomEvent('st-next', { detail: cur.ex })); return; } if (a === 'resx') { $('.res').hidden = true; return; }
   if (a === 'live') { liveOn = !liveOn; save.set('live', liveOn ? null : '0'); online(); return; }
   if (a === 'fmt') { E[0].set(S.format(U[ui].decl)); if (U[ui].impl.length) E[1].set(S.format(U[ui].impl[ki] ?? '')); return; }
-  if (a === 'orig') { const own = cur.visu ? cur.visu() : null; if ((code() !== normal(cur.code) || (visu && visu.el.length && JSON.stringify(visu) !== JSON.stringify(own))) && !confirm(T.undo)) return; pause(); release(); $('.xp').hidden = true; clearTimeout(check); put_(cur.code); save.set(cur.key, null); dirty = true; obj = 0; rows = []; tree.innerHTML = ''; $('.res').hidden = true; online(); say(cur.hint ? T[cur.hint] : cur.mach ? T.mhint : cur.ex ? T.hintx : T.hint); if (mac) { mac.reset(); mio = null; drawMachine(); } save.set(cur.key + '.visu', null); visu = cur.visu ? cur.visu() : null; if (V) V.key = null; if (visu) openVisu(); else tabs(); tab(0); }
+  if (a === 'orig') { const own = cur.visu ? cur.visu() : null; if ((code() !== normal(cur.code) || (visu && visu.el.length && JSON.stringify(visu) !== JSON.stringify(own))) && !confirm(T.undo)) return; pause(); release(); $('.xp').hidden = true; clearTimeout(check); put_(cur.code); save.set(cur.key, null); save.set(cur.key + '.parts', null); dirty = true; obj = 0; rows = []; tree.innerHTML = ''; $('.res').hidden = true; online(); say(cur.hint ? T[cur.hint] : cur.mach ? T.mhint : cur.ex ? T.hintx : T.hint); if (mac) { mac.reset(); mio = null; drawMachine(); } save.set(cur.key + '.visu', null); visu = cur.visu ? cur.visu() : null; if (V) V.key = null; if (visu) openVisu(); else tabs(); tab(0); }
 }
 
 /* ---------- breakpoints and single steps ---------- */
@@ -394,11 +398,11 @@ function instance(t, p, want, d = 0, adr = 0) {   // the first instance of a fun
 function online() {
   if (!E) return; const F = atFrame(); $('[data-a=live]').setAttribute('aria-pressed', liveOn); const head = $('.pi .ph b'), o = U[ui], base = T.impl + (o?.kind === 'PROPERTY' ? ki ? ': Set' : ': Get' : ''); head.textContent = base; if (!liveOn || !obj || dirty || !o?.impl.length) { E[1].live(null); return; }
   const nm = /^(METHOD|PROPERTY)$/.test(o.kind) ? o.owner : S.nameOf(o.decl), t = nm && o.kind !== 'FUNCTION' ? put(nm, p => X.st_type(p)) : 0, at = F ? { t: F.t, p: F.self, n: F.name } : t ? instance(X.st_type(0), obj, t) : null; if (!at) { E[1].live(null); return; } if (at.n) head.textContent = `${base}, ${at.n}`;
-  const own = new Set(o.kind === 'FUNCTION_BLOCK' || o.kind === 'PROGRAM' ? [] : S.varsOf(o.decl).map(v => v.n.toLowerCase())), loc = F ? F.vars : new Map(), cache = new Map(), kids = q => cache.get(q) || (cache.set(q, new Map(fieldsOf(q).map(f => [f.n.toLowerCase(), f]))), cache.get(q));
+  const own = new Set(o.kind === 'FUNCTION_BLOCK' || o.kind === 'PROGRAM' ? [] : S.varsOf(o.decl).map(v => v.n.toLowerCase())), loc = F ? F.vars : new Map(), G = globals(), cache = new Map(), kids = q => cache.get(q) || (cache.set(q, new Map(fieldsOf(q).map(f => [f.n.toLowerCase(), f]))), cache.get(q));
   /* place of a variable, worked out again each time because an index can change */
   const find = path => {
     let q = at.t, p = at.p, first = true; for (const w of path.match(/\[[^\]]*\]|[A-Za-z_]\w*|\.\d+/g)) {
-      if (first) { first = false; const l = loc.get(w.toLowerCase()); if (l) { q = l.t; p = l.p; continue; } if (!q) return null; }
+      if (first) { first = false; const l = loc.get(w.toLowerCase()); if (l) { q = l.t; p = l.p; continue; } if (G && !(q && kids(q).has(w.toLowerCase()))) { if (/^gvl/i.test(w)) { q = G.t; p = G.p; continue; } if (G.F.has(w.toLowerCase())) { q = G.t; p = G.p; } } if (!q) return null; }
       const k = X.st_kind(q); if (w[0] === '[') { if (k !== K.ARRAY) return null; const D = X.st_dims(q), ix = w.slice(1, -1).split(','); if (ix.length !== D) return null; let n = 0; for (let i = 0; i < D; i++) { const v = index(ix[i]); if (v == null || v < X.st_lo(q, i) || v > X.st_hi(q, i)) return null; n = n * (X.st_hi(q, i) - X.st_lo(q, i) + 1) + v - X.st_lo(q, i); } const e = X.st_elem(q); p += n * X.st_size(e); q = e; }
       else if (w[0] === '.') { return k === K.INT ? { bit: +w.slice(1), q, p } : null; } else { if (k !== K.FB && k !== K.STRUCT) return null; const f = kids(q).get(w.toLowerCase()); if (!f || f.s === 3) return null; q = f.t; p += f.off; }
     } return X.st_kind(q) <= K.ENUM ? { q, p } : null;
@@ -408,6 +412,8 @@ function online() {
 }
 
 /* ---------- live values ---------- */
+/* The global variables of all lists; [name of the list, field] for each of them. */
+function globals() { const t = X?.st_global?.(); if (!t) return null; const N = S.gvlNames(U), F = new Map(fieldsOf(t).map(f => [f.n.toLowerCase(), f])), L = []; for (const [u, n] of N) for (const v of S.varsOf(u.decl)) { const f = v.s !== 'const' && F.get(v.n.toLowerCase()); if (f) L.push([n, f]); } return { t, p: X.st_gimg(), F, L }; }
 function fieldsOf(t) { const o = [], b = X.st_base(t); if (b) o.push(...fieldsOf(b)); for (let v = X.st_vars(t); v; v = X.st_next(v)) o.push({ n: str(X.st_vname(v)), t: X.st_vtype(v), off: X.st_voff(v), s: X.st_vsec(v) }); return o; }
 function makeRows() {
   tree.classList.remove('old'); rows = []; const add = (n, t, p, d, par) => {
@@ -415,7 +421,7 @@ function makeRows() {
     const kids = k === K.FB || k === K.STRUCT ? fieldsOf(t).filter(f => k === K.STRUCT || f.s === 1 || f.s === 2).map(f => [f.n, f.t, p + f.off]) : k === K.ARRAY && X.st_dims(t) === 1 ? Array.from({ length: Math.min(32, X.st_hi(t, 0) - X.st_lo(t, 0) + 1) }, (_, i) => [`[${X.st_lo(t, 0) + i}]`, X.st_elem(t), p + i * X.st_size(X.st_elem(t))]) : [];
     if (kids.length && d < 4) { r.kids = true; if (k === K.ARRAY && kids.length <= 8 && d === 0) r.open = true; kids.forEach(c => add(c[0], c[1], c[2], d + 1, r)); }
   };
-  fieldsOf(X.st_type(0)).filter(f => f.s < 3).forEach(f => add(f.n, f.t, obj + f.off, 0, null));
+  fieldsOf(X.st_type(0)).filter(f => f.s < 3).forEach(f => add(f.n, f.t, obj + f.off, 0, null)); { const g = globals(); if (g) g.L.filter(([, f]) => f.s !== 3).forEach(([n, f]) => add(n + '.' + f.n, f.t, g.p + f.off, 0, null)); }
   tree.innerHTML = rows.length ? `<table><thead><tr><th>${T.name}</th><th>${T.value}</th><th>${T.hist}</th></tr></thead><tbody></tbody></table>` : `<p>${T.none}</p>`; const tb = tree.querySelector('tbody'); if (!tb) return;
   for (const r of rows) {
     const e = document.createElement('tr'), pad = `style="padding-left:${10 + r.d * 16}px"`; r.el = e;
