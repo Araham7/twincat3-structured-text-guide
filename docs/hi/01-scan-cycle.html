@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC scan cycle kya hai</title>
+<meta name="description" content="PLC me while(1) aur delay() kyun nahi hote: TwinCAT 3 ka scan cycle, diagram ke saath, unke liye jinhe C aati hai.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/01-scan-cycle.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/01-scan-cycle.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/01-scan-cycle.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/01-scan-cycle.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PLC scan cycle kya hai">
+<meta property="og:description" content="PLC me while(1) aur delay() kyun nahi hote: TwinCAT 3 ka scan cycle, diagram ke saath, unke liye jinhe C aati hai.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/01-scan-cycle.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"PLC scan cycle kya hai","description":"PLC me while(1) aur delay() kyun nahi hote: TwinCAT 3 ka scan cycle, diagram ke saath, unke liye jinhe C aati hai.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/01-scan-cycle.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"PLC scan cycle kya hai"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/01-scan-cycle.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="1-sabse-bada-mindset-change-scan-cycle">1. Sabse bada mindset change: Scan Cycle</h1>
+<aside><a class="go" href="../#hi/01-scan-cycle">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p>C me <code>main()</code> ek baar chalta hai aur tum khud <code>while(1)</code> likhte ho. PLC me <strong>runtime tumhare program ko baar-baar call karta hai</strong>, fixed time par (jaise har 10 ms).</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/7d274c3d.svg" width="240" height="458" loading="lazy" alt="Task start, har 10 ms; Inputs read karo; MAIN program upar se neeche tak ek baar chalao; Outputs write karo; Agle cycle ka wait"></p>
+<p>C me socho to TwinCAT andar se kuch aisa karta hai:</p>
+<pre><code><span class="k">while</span> (<span class="n">1</span>) {
+    read_inputs();
+    MAIN();  <span class="g">            </span><span class="c">// sirf ye part tum likhte ho</span>
+    write_outputs();
+    wait_for_next_tick();
+}</code></pre>
+<h2 id="iske-4-seedhe-matlab">Iske 4 seedhe matlab</h2>
+<ol>
+<li><strong><code>while(1)</code> kabhi mat likho.</strong> Cycle khatam hi nahi hoga aur PLC atak jayega.</li>
+<li><strong><code>delay()</code> ya <code>sleep()</code> nahi hota.</strong> Time ke liye timer (<code>TON</code>) use karte hain, jise har cycle call karke poochte hain &quot;time ho gaya kya?&quot;</li>
+<li><strong>PROGRAM ke variables apni value yaad rakhte hain</strong> agle cycle tak. C ke <code>static</code> variables jaise.</li>
+<li><strong>Input cycle ke beech me nahi badalta.</strong> Cycle ke start me jo value padhi gayi, poore cycle me wahi rehti hai.</li>
+</ol>
+<h2 id="example-led-blink">Example: LED blink</h2>
+<p>Arduino/C style (PLC me <strong>galat</strong>):</p>
+<pre><code><span class="k">while</span> (<span class="n">1</span>) {
+    led = !led;
+    delay(<span class="n">500</span>);
+}</code></pre>
+<p>ST style (<strong>sahi</strong>):</p>
+<pre><code><span class="k">PROGRAM</span> MAIN
+<span class="k">VAR</span>
+    fbTimer : <span class="t">TON</span>;
+    bLed    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTimer(IN := <span class="k">NOT</span> fbTimer.Q, PT := <span class="n">T#500MS</span>);
+
+<span class="k">IF</span> fbTimer.Q <span class="k">THEN</span>
+    bLed := <span class="k">NOT</span> bLed;
+<span class="k">END_IF</span></code></pre>
+<p>Yahan koi cheez ruk nahi rahi. Har 10 ms me program aata hai, timer check karta hai aur nikal jata hai. Agar ye concept samajh aa gaya, to aadha PLC programming aa gaya.</p>
+<blockquote>
+<p><strong>Yaad rakho:</strong> C me tum sochte ho &quot;ye karo, phir ye karo&quot;. PLC me sochte ho &quot;<strong>abhi is waqt</strong> kya hona chahiye?&quot;</p>
+</blockquote>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/01-scan-cycle/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><span></span><a href="02-setup-and-first-program.html"><small>Agla</small>2. TwinCAT 3 setup aur pehla program</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

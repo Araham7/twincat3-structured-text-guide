@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error handling in TwinCAT 3: division by zero, __TRY, watchdog</title>
+<meta name="description" content="Avoid the errors that stop a PLC: division by zero, array index out of range, null pointers, endless loops, __TRY and __CATCH.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/26-error-handling.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/26-error-handling.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/26-error-handling.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/26-error-handling.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Error handling in TwinCAT 3: division by zero, __TRY, watchdog">
+<meta property="og:description" content="Avoid the errors that stop a PLC: division by zero, array index out of range, null pointers, endless loops, __TRY and __CATCH.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/26-error-handling.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Error handling in TwinCAT 3: division by zero, __TRY, watchdog","description":"Avoid the errors that stop a PLC: division by zero, array index out of range, null pointers, endless loops, __TRY and __CATCH.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/26-error-handling.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Error handling in TwinCAT 3: division by zero, __TRY, watchdog"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/26-error-handling.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="26-error-handling">26. Error handling</h1>
+<aside><a class="go" href="../#en/26-error-handling">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<h2 id="things-that-crash-a-plc">Things that crash a PLC</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Division by zero</td>
+<td>Check before dividing</td>
+</tr>
+<tr>
+<td>Null pointer</td>
+<td><code>IF p &lt;&gt; 0 AND_THEN ...</code></td>
+</tr>
+<tr>
+<td>Array out of bounds</td>
+<td><code>CheckBounds</code> + limit check</td>
+</tr>
+<tr>
+<td>Infinite loop</td>
+<td>Use FOR; add a maximum count to WHILE</td>
+</tr>
+</tbody></table></div>
+<p>A crash means the PLC program stops. On a running machine, that is serious.</p>
+<h2 id="standard-error-pattern">Standard error pattern</h2>
+<p>Beckhoff&#39;s FBs follow a pattern like <code>bBusy</code>, <code>bError</code>, <code>nErrId</code>. Use the same pattern in your own FBs:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Cylinder
+<span class="k">VAR_INPUT</span>
+    bExtend     : <span class="t">BOOL</span>;
+    bSensorOut  : <span class="t">BOOL</span>;
+    bReset      : <span class="t">BOOL</span>;
+    tTimeout    : <span class="t">TIME</span> := <span class="n">T#3S</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bValve : <span class="t">BOOL</span>;
+    bDone  : <span class="t">BOOL</span>;
+    bBusy  : <span class="t">BOOL</span>;
+    bError : <span class="t">BOOL</span>;
+    nErrId : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTimeout : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cErrTimeout : <span class="t">UDINT</span> := <span class="n">16#8001</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bValve := bExtend <span class="k">AND</span> <span class="k">NOT</span> bError;
+bDone  := bValve <span class="k">AND</span> bSensorOut;
+bBusy  := bValve <span class="k">AND</span> <span class="k">NOT</span> bSensorOut;
+
+fbTimeout(IN := bBusy, PT := tTimeout);
+<span class="k">IF</span> fbTimeout.Q <span class="k">THEN</span>
+    bError := <span class="n">TRUE</span>;
+    nErrId := cErrTimeout;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> bReset <span class="k">AND</span> <span class="k">NOT</span> bExtend <span class="k">THEN</span>
+    bError := <span class="n">FALSE</span>;
+    nErrId := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<h2 id="try-catch">Try-catch</h2>
+<pre><code><span class="k">PROGRAM</span> P_TryCatch
+<span class="k">VAR</span>
+    exc     : __SYSTEM.ExceptionCode;
+    nA      : <span class="t">INT</span> := <span class="n">10</span>;
+    nB      : <span class="t">INT</span> := <span class="n">0</span>;
+    nResult : <span class="t">INT</span>;
+    nErrors : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">__TRY</span>
+    nResult := nA / nB;
+<span class="k">__CATCH</span>(exc)
+    nErrors := nErrors + <span class="n">1</span>;
+    nResult := <span class="n">0</span>;
+<span class="k">__FINALLY</span>
+    ;  <span class="g">                             </span><span class="c">// always runs</span>
+<span class="k">__ENDTRY</span></code></pre>
+<p>Check your version: this is available from <strong>Build 4024</strong> on 32-bit runtimes and from <strong>Build 4026</strong> on 64-bit runtimes. Do not use it instead of writing checks; treat it as the last safety net.</p>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/26-error-handling/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="25-multi-tasking.html"><small>Previous</small>25. Multi-tasking</a><a href="27-motion-control.html"><small>Next</small>27. Motion control basics</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

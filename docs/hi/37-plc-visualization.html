@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 PLC visualization (HMI) beginners ke liye</title>
+<meta name="description" content="TwinCAT 3 me operator screen banao: PLC HMI (TF1800), buttons, lamps, sliders aur elements ko variables se jodna.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/37-plc-visualization.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/37-plc-visualization.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 PLC visualization (HMI) beginners ke liye">
+<meta property="og:description" content="TwinCAT 3 me operator screen banao: PLC HMI (TF1800), buttons, lamps, sliders aur elements ko variables se jodna.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/37-plc-visualization.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 PLC visualization (HMI) beginners ke liye","description":"TwinCAT 3 me operator screen banao: PLC HMI (TF1800), buttons, lamps, sliders aur elements ko variables se jodna.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/37-plc-visualization.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 PLC visualization (HMI) beginners ke liye"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/37-plc-visualization.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="37-plc-visualization-hmi">37. PLC Visualization (HMI)</h1>
+<aside><a class="go" href="../#hi/37-plc-visualization">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#twincat-3-me-visualization-banana">TwinCAT 3 me visualization banana</a></li>
+<li><a href="#toolbox-ke-elements">ToolBox ke elements</a></li>
+<li><a href="#sabse-zaroori-properties">Sabse zaroori properties</a></li>
+<li><a href="#achhi-aadatein">Achhi aadatein</a></li>
+<li><a href="#exercise-motor-ka-page">Exercise: motor ka page</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>HMI (human machine interface) wo screen hai jisse operator machine chalata hai. TwinCAT 3 me ise banane ke do tareeke hain:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>PLC HMI (ye chapter)</th>
+<th>TwinCAT HMI (TE2000)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kahan banate hain</td>
+<td>PLC project ke andar, ek object ki tarah</td>
+<td>alag HMI project me</td>
+</tr>
+<tr>
+<td>Kis par bana hai</td>
+<td>PLC project ki visualization</td>
+<td>HTML5 aur JavaScript</td>
+</tr>
+<tr>
+<td>Kiske liye achha</td>
+<td>chhoti machines, service page, apna code test karna</td>
+<td>modern pages, kai devices ke liye</td>
+</tr>
+</tbody></table></div>
+<p>PLC HMI ki practice yahin kar sakte ho. <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/37-plc-visualization">Digital book</a> ka editor TwinCAT ke editor jaisa hi chalta hai, naam bhi wahi hain.</p>
+<h2 id="twincat-3-me-visualization-banana">TwinCAT 3 me visualization banana</h2>
+<ol>
+<li>PLC project ke <code>VISUs</code> folder par right-click karo, phir <strong>Add &gt; Visualization...</strong></li>
+<li>Pehli visualization ke saath TwinCAT khud <strong>Visualization Manager</strong> aur zaroori libraries jod deta hai.</li>
+<li>Visualization editor khulta hai. Elements <strong>ToolBox</strong> me hain, chune hue element ki settings <strong>Properties</strong> me.</li>
+<li>Element ko page par kheencho aur variable se jodo, jaise <code>MAIN.bStart</code>.</li>
+<li><strong>Activate Configuration</strong>, <strong>Login</strong>, <strong>Start</strong>. Ab editor wala page hi chalne lagta hai: ise <strong>integrated visualization</strong> kehte hain.</li>
+</ol>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Tareeka</th>
+<th>Kahan chalta hai</th>
+<th>Visualization Manager ke neeche kya jodna hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrated visualization</td>
+<td>development environment me</td>
+<td>kuch nahi</td>
+</tr>
+<tr>
+<td>PLC HMI</td>
+<td>control computer ya kisi aur computer par</td>
+<td><strong>TargetVisualization</strong> (TF1800)</td>
+</tr>
+<tr>
+<td>PLC HMI Web</td>
+<td>web browser me</td>
+<td><strong>WebVisualization</strong> (TF1810)</td>
+</tr>
+</tbody></table></div>
+<p>Digital book me bhi waisa hi hai: <strong>+ Object jodo &gt; Visualization (HMI)</strong>, page banao, <strong>Run</strong> dabao. Dobara badalne ke liye <strong>Roko</strong> dabao.</p>
+<blockquote>
+<p><strong>Note:</strong> book ka editor simple rakha gaya hai. Ek program ka ek page aur aam elements. Dialog, ek page se doosre par jaana, user management, alarm table aur recipe sirf TwinCAT me hain. Yahan bana page TwinCAT me copy nahi hota.</p>
+</blockquote>
+<h2 id="toolbox-ke-elements">ToolBox ke elements</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Kaam</th>
+<th>Main setting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rectangle, Rounded rectangle, Ellipse</td>
+<td>area, status, text</td>
+<td>Texts, Color variables</td>
+</tr>
+<tr>
+<td>Line</td>
+<td>pipe aur connection</td>
+<td>Color variables</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>fixed text</td>
+<td>Texts</td>
+</tr>
+<tr>
+<td>Text field</td>
+<td>value dikhana aur daalna</td>
+<td>Text variable, Write a variable</td>
+</tr>
+<tr>
+<td>Button</td>
+<td>start, stop, reset</td>
+<td>Input configuration</td>
+</tr>
+<tr>
+<td>Checkbox</td>
+<td>option ON/OFF</td>
+<td>Variable (BOOL)</td>
+</tr>
+<tr>
+<td>Slider</td>
+<td>number set karna</td>
+<td>Variable, Scale start, Scale end</td>
+</tr>
+<tr>
+<td>Lamp</td>
+<td>BOOL dikhana</td>
+<td>Variable (BOOL), Image = rang</td>
+</tr>
+<tr>
+<td>Dip, Power, Rocker switch</td>
+<td>BOOL badalna, wahi rehta hai</td>
+<td>Variable (BOOL)</td>
+</tr>
+<tr>
+<td>Push switch, Push switch LED</td>
+<td>button ya switch</td>
+<td>Variable (BOOL)</td>
+</tr>
+<tr>
+<td>Bar display, Meter</td>
+<td>number dikhana</td>
+<td>Value, Scale start, Scale end</td>
+</tr>
+<tr>
+<td>Trend</td>
+<td>value ka graph</td>
+<td>Variable</td>
+</tr>
+</tbody></table></div>
+<h2 id="sabse-zaroori-properties">Sabse zaroori properties</h2>
+<p><strong>Position:</strong> X, Y, Width aur Height pixels me. X = 0, Y = 0 upar left corner hai.</p>
+<p><strong>Texts &gt; Text:</strong> likha hua text. Isme value ke liye placeholder ho sakta hai.</p>
+<p><strong>Text variables &gt; Text variable:</strong> iski value placeholder ki jagah aati hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Matlab</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>%s</code></td>
+<td>koi bhi value text me</td>
+<td><code>TRUE</code>, <code>12.5</code></td>
+</tr>
+<tr>
+<td><code>%d</code></td>
+<td>poora number</td>
+<td><code>42</code></td>
+</tr>
+<tr>
+<td><code>%.1f</code></td>
+<td>1 decimal wala number</td>
+<td><code>12.5</code></td>
+</tr>
+<tr>
+<td><code>%05d</code></td>
+<td>aage zero wala number</td>
+<td><code>00042</code></td>
+</tr>
+<tr>
+<td><code>%x</code></td>
+<td>hexadecimal</td>
+<td><code>ff</code></td>
+</tr>
+</tbody></table></div>
+<p>Yaani text <code>Speed: %.0f rpm</code> aur text variable <code>MAIN.fSpeed</code> ho to <code>Speed: 1450 rpm</code> dikhega.</p>
+<p><strong>Colors aur Color variables &gt; Color change:</strong> ye BOOL TRUE ho to element <strong>alarm color</strong> me dikhta hai, warna normal color me. Fault dikhane ke liye achha hai.</p>
+<p><strong>Absolute movement:</strong> program chalte waqt element ko hilata aur ghumata hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Kya karta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Movement: X</td>
+<td>element ko itne pixel right le jata hai</td>
+</tr>
+<tr>
+<td>Movement: Y</td>
+<td>neeche le jata hai. Negative value se upar</td>
+</tr>
+<tr>
+<td>Interior rotation</td>
+<td>element ko uske <strong>Center</strong> ke around ghumata hai, degrees me</td>
+</tr>
+</tbody></table></div>
+<p>Lift, gate, barrier ya fan page par aise hi chalte hain. Examples <a href="38-hmi-projects.html">chapter 38</a> me hain.</p>
+<p><strong>State variables:</strong> <code>Invisibility</code> ka BOOL TRUE ho to element chhup jata hai. <code>Input disabled</code> use gray kar deta hai aur wo chalta nahi.</p>
+<p><strong>Input configuration:</strong> operator element use kare to kya ho.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Kya karta hai</th>
+<th>Kahan use karein</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Keys: Variable</td>
+<td>dabane tak TRUE, chhodne par FALSE</td>
+<td>Start, Stop, Reset, jogging</td>
+</tr>
+<tr>
+<td>Keys: FALSE when pressed</td>
+<td>iska ulta</td>
+<td>normally closed stop button</td>
+</tr>
+<tr>
+<td>Toggle a variable</td>
+<td>har click par TRUE/FALSE badle</td>
+<td>light, automatic mode</td>
+</tr>
+<tr>
+<td>Write a variable</td>
+<td>number pad kholta hai</td>
+<td>setpoint. Min aur Max zaroor rakho</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Dhyan do:</strong> screen ka stop button sirf normal rokne ke liye hai. Emergency stop hamesha asli, wire wala button hona chahiye jo safety system me ho. Screen hang ho sakti hai, connection toot sakta hai.</p>
+</blockquote>
+<h2 id="achhi-aadatein">Achhi aadatein</h2>
+<ul>
+<li>HMI ke variables alag rakho. <code>GVL_Hmi</code> jaisi global list me sab ek jagah rehte hain.</li>
+<li>HMI se output kabhi seedha mat likho. HMI sirf request likhe (<code>bStart</code>), faisla program kare.</li>
+<li>Start aur Stop ke liye <strong>Keys</strong> use karo, Toggle nahi. Toggle me bhool se Start TRUE reh jata hai.</li>
+<li>Operator ki har value program me bhi check karo, <code>LIMIT</code> se.</li>
+<li>Rang ka matlab hona chahiye: gray = band, green = chal raha hai, red = fault. Sab kuch rangeen hoga to fault kisi ko nahi dikhega.</li>
+</ul>
+<h2 id="exercise-motor-ka-page">Exercise: motor ka page</h2>
+<p><img loading="lazy" width="640" height="400" src="../book/machines/hmi.svg" alt="Motor ka HMI page"></p>
+<p>Neeche ke taiyaar program ke liye ye page banao: Start aur Stop button, setpoint ke liye slider aur number field, &quot;running&quot; ka lamp, speed ka meter, aur running time. 1200 rpm se upar hi warning dikhe.</p>
+<p><strong>Is order me karo:</strong></p>
+<ol>
+<li>Do <strong>Button</strong>. Dono me <code>Keys: Variable</code> me <code>bStart</code> ya <code>bStop</code> daalo.</li>
+<li>Ek <strong>Lamp</strong>, variable <code>bRunning</code>. Run dabao aur test karo.</li>
+<li><strong>Slider</strong> 0 se 1500 tak, <code>fSetpoint</code> ke saath, aur <strong>Meter</strong> <code>fSpeed</code> ke saath.</li>
+<li><strong>Rectangle</strong>, text <code>%.1f s</code>, text variable <code>fRunTime</code>.</li>
+<li>Warning ke liye <strong>Rectangle</strong>: <code>Invisibility</code> = <code>NOT P_MotorHmi.bFast</code>.</li>
+</ol>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_MotorHmi
+<span class="k">VAR</span>
+    <span class="c">// From the HMI</span>
+    bStart    : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// button</span>
+    bStop     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// button</span>
+    fSetpoint : <span class="t">LREAL</span> := <span class="n">750.0</span>;  <span class="g">   </span><span class="c">// slider, 0 to 1500 rpm</span>
+    <span class="c">// To the HMI</span>
+    bRunning  : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// lamp</span>
+    fSpeed    : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// meter, rpm</span>
+    fRunTime  : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// text, seconds</span>
+    bFast     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// warning</span>
+    <span class="c">// Own variables</span>
+    fTarget   : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bStop <span class="k">THEN</span>
+    bRunning := <span class="n">FALSE</span>;
+<span class="k">ELSIF</span> bStart <span class="k">THEN</span>
+    bRunning := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Simulated motor: changes by at most 5 rpm per 10 ms cycle</span>
+fTarget := SEL(bRunning, <span class="n">0.0</span>, fSetpoint);
+fSpeed  := fSpeed + LIMIT(-<span class="n">5.0</span>, fTarget - fSpeed, <span class="n">5.0</span>);
+
+<span class="k">IF</span> fSpeed &gt; <span class="n">1.0</span> <span class="k">THEN</span>
+    fRunTime := fRunTime + <span class="n">0.01</span>;
+<span class="k">END_IF</span>
+bFast := fSpeed &gt;= <span class="n">1200.0</span>;</code></pre>
+<p>Digital book me <strong>Run</strong> is program ko bane-banaye page ke saath kholta hai. Roko dabao aur elements par click karke dekho ki wo kaise jude hain.</p>
+</details><h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/37-plc-visualization/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="36-simulated-machines.html"><small>Pichla</small>36. Nakli machines: apne code se chalao</a><a href="38-hmi-projects.html"><small>Agla</small>38. 30 ready HMI projects</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

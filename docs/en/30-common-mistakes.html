@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 mistakes C programmers make in Structured Text</title>
+<meta name="description" content="The 15 most common mistakes when C programmers write TwinCAT 3 Structured Text, each with the wrong and the correct code.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/30-common-mistakes.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/30-common-mistakes.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/30-common-mistakes.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/30-common-mistakes.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="15 mistakes C programmers make in Structured Text">
+<meta property="og:description" content="The 15 most common mistakes when C programmers write TwinCAT 3 Structured Text, each with the wrong and the correct code.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/30-common-mistakes.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"15 mistakes C programmers make in Structured Text","description":"The 15 most common mistakes when C programmers write TwinCAT 3 Structured Text, each with the wrong and the correct code.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/30-common-mistakes.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"15 mistakes C programmers make in Structured Text"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/30-common-mistakes.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="30-top-15-mistakes-c-programmers-make">30. Top 15 mistakes C programmers make</h1>
+<aside><a class="go" href="../#en/30-common-mistakes">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Mistake</th>
+<th>Correct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>while(1)</code> or a wait loop</td>
+<td>State machine</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Assigning with <code>a = 5;</code></td>
+<td><code>a := 5;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Assuming <code>INT</code> is 32-bit</td>
+<td><code>DINT</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Assuming <code>AND</code> works like <code>&amp;&amp;</code></td>
+<td><code>AND_THEN</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Calling an FB inside an <code>IF</code></td>
+<td>Call it every cycle, control it through its inputs</td>
+</tr>
+<tr>
+<td>6</td>
+<td>No edge detection on a button</td>
+<td><code>R_TRIG</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Expecting <code>REAL_TO_INT</code> to truncate</td>
+<td><code>TRUNC</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Putting the TRUE value first in <code>SEL</code></td>
+<td><code>SEL(cond, falseVal, trueVal)</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Using <code>p + 1</code> for the next element</td>
+<td><code>p + SIZEOF(type)</code> or <code>p[1]</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Declaring a <code>TON</code> inside a method</td>
+<td>Put it in the FB&#39;s <code>VAR</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Writing one output in two places</td>
+<td>Only one place</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Treating <code>REPEAT UNTIL</code> like do-while</td>
+<td>The condition is reversed</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Thinking <code>FOR i := 0 TO 10</code> runs 10 times</td>
+<td>It runs 11 times</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Not setting <code>Execute</code> back to FALSE</td>
+<td>Reset it after Done</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Assigning a pointer only once at startup</td>
+<td>Assign it every cycle</td>
+</tr>
+</tbody></table></div>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/30-common-mistakes/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="29-naming-and-coding-style.html"><small>Previous</small>29. Naming and coding style</a><a href="31-practice-exercises.html"><small>Next</small>31. 100 practice exercises with solutions</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

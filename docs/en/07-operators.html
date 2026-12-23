@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured Text operators: MOD, AND_THEN, SHL, S=, R= and all others</title>
+<meta name="description" content="All operators of TwinCAT 3 Structured Text one by one with examples: arithmetic, comparison, AND_THEN, XOR, SHL, ROL, SEL, LIMIT, MUX.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/07-operators.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/07-operators.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/07-operators.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/07-operators.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Structured Text operators: MOD, AND_THEN, SHL, S=, R= and all others">
+<meta property="og:description" content="All operators of TwinCAT 3 Structured Text one by one with examples: arithmetic, comparison, AND_THEN, XOR, SHL, ROL, SEL, LIMIT, MUX.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/07-operators.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Structured Text operators: MOD, AND_THEN, SHL, S=, R= and all others","description":"All operators of TwinCAT 3 Structured Text one by one with examples: arithmetic, comparison, AND_THEN, XOR, SHL, ROL, SEL, LIMIT, MUX.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/07-operators.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Structured Text operators: MOD, AND_THEN, SHL, S=, R= and all others"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/07-operators.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="7-operators-one-by-one">7. Operators, one by one</h1>
+<aside><a class="go" href="../#en/07-operators">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#1-assignment-operators">Assignment operators</a></li>
+<li><a href="#2-arithmetic-operators">Arithmetic operators</a></li>
+<li><a href="#3-comparison-operators">Comparison operators</a></li>
+<li><a href="#4-logic-operators">Logic operators</a></li>
+<li><a href="#5-bit-operators">Bit operators</a></li>
+<li><a href="#6-selection-operators">Selection operators</a></li>
+<li><a href="#7-precedence-which-one-is-calculated-first">Precedence: which one is calculated first?</a></li>
+<li><a href="#8-practice">Practice</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>An <strong>operator</strong> is a symbol or word that does something with values. In <code>nA + nB</code>, the operator is <code>+</code>, and <code>nA</code> and <code>nB</code> are the <strong>operands</strong>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Operators</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Assignment</td>
+<td><code>:=</code> <code>S=</code> <code>R=</code></td>
+<td>Which value goes into the variable?</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>MOD</code> <code>EXPT</code></td>
+<td>What is the result of the calculation?</td>
+</tr>
+<tr>
+<td>Comparison</td>
+<td><code>=</code> <code>&lt;&gt;</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td>
+<td>Is it true or not?</td>
+</tr>
+<tr>
+<td>Logic</td>
+<td><code>NOT</code> <code>AND</code> <code>OR</code> <code>XOR</code> <code>AND_THEN</code> <code>OR_ELSE</code></td>
+<td>How do several conditions combine?</td>
+</tr>
+<tr>
+<td>Bit</td>
+<td><code>AND</code> <code>OR</code> <code>XOR</code> <code>NOT</code> <code>SHL</code> <code>SHR</code> <code>ROL</code> <code>ROR</code></td>
+<td>What happens to the individual bits?</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td><code>SEL</code> <code>MUX</code> <code>MIN</code> <code>MAX</code> <code>LIMIT</code></td>
+<td>Which of these values do I take?</td>
+</tr>
+</tbody></table></div>
+<p>Every operator below is explained in the same way:</p>
+<ul>
+<li><strong>What it does</strong> in one or two lines</li>
+<li><strong>Syntax</strong>, how to write it</li>
+<li><strong>Step by step</strong> or a <strong>result table</strong></li>
+<li><strong>On a machine</strong>, a real use</li>
+<li><strong>Careful</strong>, the usual mistake</li>
+</ul>
+<hr>
+<h2 id="1-assignment-operators">1. Assignment operators</h2>
+<p>They put a value <strong>into</strong> a variable.</p>
+<h3 id="assign"><code>:=</code> (assign)</h3>
+<p><strong>What it does:</strong> Calculates the <strong>right</strong> side and stores the result in the variable on the <strong>left</strong>.</p>
+<p><strong>Syntax:</strong> <code>variable := value;</code> · <strong>In C:</strong> <code>=</code></p>
+<p>Think of the variable as a box. <code>:=</code> throws out the old content and puts the new value in.</p>
+<pre><code>nCount := <span class="n">5</span>;
+nCount := nCount + <span class="n">1</span>;</code></pre>
+<p><strong>Step by step,</strong> of <code>nCount := nCount + 1</code></p>
+<ol>
+<li>Read the old value: 5</li>
+<li>Add 1: 5 + 1 = 6</li>
+<li>Store 6 in <code>nCount</code></li>
+</ol>
+<p>In maths, &quot;x = x + 1&quot; is nonsense. In a program it means &quot;the <strong>new</strong> x is the <strong>old</strong> x plus 1&quot;.</p>
+<p><strong>On a machine:</strong> switch a motor on and give it a speed.</p>
+<pre><code>bMotorOn := <span class="n">TRUE</span>;
+fSpeed   := <span class="n">750.0</span>;</code></pre>
+<p>The right side can also be a question. The answer (TRUE or FALSE) goes into the variable:</p>
+<pre><code>bTooHot := fTemp &gt; <span class="n">80.0</span>;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <code>nCount = 5;</code> does not assign anything. It only compares. Always write <code>:=</code>.</p>
+</blockquote>
+<h3 id="s-set-switch-on-and-hold"><code>S=</code> (set: switch on and hold)</h3>
+<p><strong>What it does:</strong> If the right side is TRUE, the variable becomes TRUE and <strong>stays</strong> TRUE. If the right side is FALSE, <strong>nothing happens</strong>.</p>
+<p><strong>Syntax:</strong> <code>bVariable S= bCondition;</code> · <strong>In C:</strong> none</p>
+<p>It is short for this:</p>
+<pre><code><span class="k">IF</span> bCondition <span class="k">THEN</span>
+    bVariable := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<p><strong>The difference between <code>:=</code> and <code>S=</code>:</strong></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Time</th>
+<th><code>bFault</code></th>
+<th><code>bLamp1 := bFault</code></th>
+<th><code>bLamp2 S= bFault</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Before</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>Fault comes</td>
+<td>TRUE</td>
+<td>TRUE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>Fault goes</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong> (remembered)</td>
+</tr>
+</tbody></table></div>
+<p><strong>On a machine:</strong> a fault lasts for one second at night. In the morning the operator must still see the alarm lamp.</p>
+<pre><code>bAlarmLamp S= bOverheated;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <code>S=</code> never switches anything off. Without a matching <code>R=</code>, the variable stays TRUE until the PLC restarts.</p>
+</blockquote>
+<h3 id="r-reset-switch-off"><code>R=</code> (reset: switch off)</h3>
+<p><strong>What it does:</strong> The opposite of <code>S=</code>. If the right side is TRUE, the variable becomes FALSE. If it is FALSE, nothing happens.</p>
+<p><strong>Syntax:</strong> <code>bVariable R= bCondition;</code></p>
+<pre><code>bAlarmLamp S= bOverheated;
+bAlarmLamp R= bResetButton;</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th><code>bOverheated</code></th>
+<th><code>bResetButton</code></th>
+<th><code>bAlarmLamp</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Start</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>Too hot</td>
+<td>TRUE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>Cooled down</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong> (held)</td>
+</tr>
+<tr>
+<td>Reset pressed</td>
+<td>FALSE</td>
+<td>TRUE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>Still hot <strong>and</strong> reset pressed</td>
+<td>TRUE</td>
+<td>TRUE</td>
+<td>FALSE (<code>R=</code> comes last)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Careful:</strong> <strong>The order matters.</strong> The program runs from top to bottom, so the last line wins. For anything that must be able to stop, write <code>R=</code> <strong>after</strong> <code>S=</code>.</p>
+</blockquote>
+<p><strong>Summary:</strong></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Right side TRUE</th>
+<th>Right side FALSE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>:=</code></td>
+<td>becomes TRUE</td>
+<td>becomes FALSE</td>
+</tr>
+<tr>
+<td><code>S=</code></td>
+<td>becomes TRUE</td>
+<td>stays as it is</td>
+</tr>
+<tr>
+<td><code>R=</code></td>
+<td>becomes FALSE</td>
+<td>stays as it is</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-arithmetic-operators">2. Arithmetic operators</h2>
+<p>They calculate with numbers. In the short examples, <code>nA</code> is 17 and <code>nB</code> is 5.</p>
+<h3 id="add"><code>+</code> (add)</h3>
+<p><strong>What it does:</strong> Adds two values.</p>
+<p><strong>Syntax:</strong> <code>result := a + b;</code></p>
+<pre><code>nR := nA + nB;  <span class="g">                </span><span class="c">// 17 + 5 = 22</span>
+nR := nA + nB + <span class="n">10</span>;  <span class="g">           </span><span class="c">// 32</span>
+tR := <span class="n">T#5S</span> + <span class="n">T#500MS</span>;  <span class="g">         </span><span class="c">// T#5S500MS</span></code></pre>
+<p><strong>On a machine:</strong> count the boxes of two conveyors together.</p>
+<pre><code>nTotalBoxes := nBoxesLine1 + nBoxesLine2;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> The result must fit into the variable. <code>INT</code> ends at 32767, so 32000 + 1000 stored in an <code>INT</code> gives -32536 instead of 33000, without any error. Use <code>DINT</code> for larger numbers. Also, <code>+</code> does not join text; use <code>CONCAT</code> for that.</p>
+</blockquote>
+<h3 id="--subtract"><code>-</code> (subtract)</h3>
+<p><strong>What it does:</strong> Takes the right value away from the left one. In front of a single value it changes the sign.</p>
+<p><strong>Syntax:</strong> <code>result := a - b;</code> or <code>result := -a;</code></p>
+<pre><code>nR := nA - nB;  <span class="g">                </span><span class="c">// 17 - 5 = 12</span>
+nR := nB - nA;  <span class="g">                </span><span class="c">// 5 - 17 = -12</span>
+nR := -nA;  <span class="g">                    </span><span class="c">// -17</span></code></pre>
+<p><strong>On a machine:</strong> how many parts are still missing?</p>
+<pre><code>nRemaining := nTargetParts - nDoneParts;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> Unsigned types (<code>UINT</code>, <code>UDINT</code>) cannot be negative. 3 - 5 in a <code>UINT</code> gives 65534. If the result can be negative, use <code>INT</code> or <code>DINT</code>.</p>
+</blockquote>
+<h3 id="multiply"><code>*</code> (multiply)</h3>
+<p><strong>What it does:</strong> Multiplies two values.</p>
+<p><strong>Syntax:</strong> <code>result := a * b;</code></p>
+<pre><code>nR := nA * nB;  <span class="g">                </span><span class="c">// 17 * 5 = 85</span>
+fR := <span class="n">2.5</span> * <span class="n">4.0</span>;  <span class="g">              </span><span class="c">// 10.0</span></code></pre>
+<p><strong>On a machine:</strong> distance = speed × time.</p>
+<pre><code>fDistance := fSpeed * fSeconds;  <span class="g">       </span><span class="c">// 50.0 mm/s * 3.0 s = 150.0 mm</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> Products grow quickly. 300 * 200 = 60000 does not fit into an <code>INT</code>. Convert first: <code>INT_TO_DINT(nA) * INT_TO_DINT(nB)</code>.</p>
+</blockquote>
+<h3 id="divide"><code>/</code> (divide)</h3>
+<p><strong>What it does:</strong> Divides the left value by the right one. The result depends on the <strong>type</strong>:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+<th>Result</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integer</td>
+<td><code>17 / 5</code></td>
+<td><code>3</code></td>
+<td>the decimal part is cut off</td>
+</tr>
+<tr>
+<td>Integer</td>
+<td><code>19 / 5</code></td>
+<td><code>3</code></td>
+<td>cut off, <strong>not</strong> rounded</td>
+</tr>
+<tr>
+<td><code>REAL</code>, <code>LREAL</code></td>
+<td><code>17.0 / 5.0</code></td>
+<td><code>3.4</code></td>
+<td>the decimal part stays</td>
+</tr>
+</tbody></table></div>
+<p><strong>Syntax:</strong> <code>result := a / b;</code></p>
+<p><strong>On a machine:</strong> percentage of good parts. The order of the calculation matters!</p>
+<pre><code><span class="c">// nGood = 45, nTotal = 50</span>
+nPercent := nGood / nTotal * <span class="n">100</span>;  <span class="g">     </span><span class="c">// WRONG: 45 / 50 = 0, and 0 * 100 = 0</span>
+nPercent := nGood * <span class="n">100</span> / nTotal;  <span class="g">     </span><span class="c">// CORRECT: 4500 / 50 = 90</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <strong>Dividing by zero always causes an exception in TwinCAT and stops the task</strong>, for integers and for decimals. Check first:</p>
+</blockquote>
+<pre><code><span class="k">IF</span> nTotal &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+    nPercent := nGood * <span class="n">100</span> / nTotal;
+<span class="k">ELSE</span>
+    nPercent := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<h3 id="mod-remainder"><code>MOD</code> (remainder)</h3>
+<p><strong>What it does:</strong> Divides two integers and gives what is <strong>left over</strong>.</p>
+<p><strong>Syntax:</strong> <code>result := a MOD b;</code> · <strong>In C:</strong> <code>%</code></p>
+<p><strong>Step by step,</strong> of <code>17 MOD 5</code></p>
+<ol>
+<li>How many times does 5 fit into 17? 3 times</li>
+<li>3 * 5 = 15</li>
+<li>Left over: 17 - 15 = <strong>2</strong></li>
+</ol>
+<p>Watch how the result counts in a circle. It never reaches 5:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th><code>n</code></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>n MOD 5</code></td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td><strong>0</strong></td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<p><strong>On a machine:</strong> three common uses:</p>
+<pre><code>bEven     := (nParts <span class="k">MOD</span> <span class="n">2</span>) = <span class="n">0</span>;  <span class="g">              </span><span class="c">// even or odd</span>
+bBoxFull  := (nParts &gt; <span class="n">0</span>) <span class="k">AND</span> ((nParts <span class="k">MOD</span> <span class="n">12</span>) = <span class="n">0</span>);  <span class="g">  </span><span class="c">// every 12th part</span>
+nIndex    := (nIndex + <span class="n">1</span>) <span class="k">MOD</span> <span class="n">10</span>;  <span class="g">             </span><span class="c">// 0, 1, ... 9, 0, 1, ...</span></code></pre>
+<p>Turning 3725 seconds into hours, minutes and seconds:</p>
+<pre><code>nHours   := nTotalSec / <span class="n">3600</span>;  <span class="g">                 </span><span class="c">// 1</span>
+nMinutes := (nTotalSec <span class="k">MOD</span> <span class="n">3600</span>) / <span class="n">60</span>;  <span class="g">        </span><span class="c">// 125 / 60 = 2</span>
+nSeconds := nTotalSec <span class="k">MOD</span> <span class="n">60</span>;  <span class="g">                 </span><span class="c">// 5</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <code>MOD</code> works only with integers, and <code>MOD 0</code> is a division by zero.</p>
+</blockquote>
+<h3 id="expt-power"><code>EXPT</code> (power)</h3>
+<p><strong>What it does:</strong> Multiplies a value by itself several times.</p>
+<p><strong>Syntax:</strong> <code>result := EXPT(base, exponent);</code> · <strong>In C:</strong> <code>pow()</code></p>
+<pre><code>fR := EXPT(<span class="n">2.0</span>, <span class="n">3.0</span>);  <span class="g">         </span><span class="c">// 2 * 2 * 2 = 8.0</span>
+fR := EXPT(<span class="n">10.0</span>, <span class="n">2.0</span>);  <span class="g">        </span><span class="c">// 100.0</span></code></pre>
+<p><strong>On a machine:</strong> area of a round tank with a diameter of 10.0.</p>
+<pre><code>fArea := <span class="n">3.14159</span> * EXPT(fDiameter / <span class="n">2.0</span>, <span class="n">2.0</span>);  <span class="c">// about 78.54</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> There is no <code>^</code> for powers in ST. <code>^</code> belongs to pointers. For a simple square, <code>fX * fX</code> is enough.</p>
+</blockquote>
+<h3 id="abs-and-sqrt"><code>ABS</code> and <code>SQRT</code></h3>
+<p>Strictly speaking these are functions, but you use them just as often.</p>
+<p><strong>What it does:</strong> <code>ABS</code> removes the minus sign (how big, no matter in which direction). <code>SQRT</code> gives the square root.</p>
+<pre><code>nR := ABS(-<span class="n">17</span>);  <span class="g">               </span><span class="c">// 17</span>
+nR := ABS(<span class="n">17</span>);  <span class="g">                </span><span class="c">// 17</span>
+fR := SQRT(<span class="n">16.0</span>);  <span class="g">             </span><span class="c">// 4.0, because 4 * 4 = 16</span></code></pre>
+<p><strong>On a machine:</strong> is the axis close enough to its target? It may be a little too far or a little too short.</p>
+<pre><code>bInPosition := ABS(fTarget - fActual) &lt; <span class="n">0.5</span>;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> The square root of a negative number does not exist. Check <code>fX &gt;= 0.0</code> first.</p>
+</blockquote>
+<hr>
+<h2 id="3-comparison-operators">3. Comparison operators</h2>
+<p>They ask a question about two values. <strong>The answer is always a BOOL</strong>: TRUE (yes) or FALSE (no).</p>
+<p>All six at a glance, compared with 80:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th><code>nTemp</code></th>
+<th><code>= 80</code></th>
+<th><code>&lt;&gt; 80</code></th>
+<th><code>&lt; 80</code></th>
+<th><code>&gt; 80</code></th>
+<th><code>&lt;= 80</code></th>
+<th><code>&gt;= 80</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>79</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+<td><strong>TRUE</strong></td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>80</td>
+<td><strong>TRUE</strong></td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>81</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+</tbody></table></div>
+<p>Look at the middle row: only the value 80 itself shows the difference between <code>&lt;</code> and <code>&lt;=</code>.</p>
+<h3 id="equal-to"><code>=</code> (equal to)</h3>
+<p><strong>What it does:</strong> TRUE if both values are exactly the same.</p>
+<p><strong>Syntax:</strong> <code>a = b</code> · <strong>In C:</strong> <code>==</code></p>
+<pre><code><span class="k">IF</span> nRecipe = <span class="n">3</span> <span class="k">THEN</span>
+    sProduct := <span class="s">'Bottle'</span>;
+<span class="k">END_IF</span>
+
+bIsReady := sState = <span class="s">'READY'</span>;  <span class="g">         </span><span class="c">// also works with text</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> two traps:</p>
+</blockquote>
+<ol>
+<li><strong>Decimals:</strong> <code>0.1 + 0.2</code> is not exactly <code>0.3</code>. Use <code>ABS(fA - fB) &lt; 0.001</code>.</li>
+<li><strong>Counters:</strong> <code>IF nCount = 100</code> misses the moment if the counter jumps from 99 to 101. <code>&gt;=</code> is safer.</li>
+</ol>
+<h3 id="not-equal-to"><code>&lt;&gt;</code> (not equal to)</h3>
+<p><strong>What it does:</strong> The opposite of <code>=</code>. TRUE if the values are different.</p>
+<p><strong>Syntax:</strong> <code>a &lt;&gt; b</code> · <strong>In C:</strong> <code>!=</code></p>
+<p><strong>On a machine:</strong> has something changed since the last cycle?</p>
+<pre><code>bChanged   := nRecipe &lt;&gt; nRecipeOld;
+nRecipeOld := nRecipe;  <span class="g">                </span><span class="c">// remember it for the next cycle</span></code></pre>
+<p>Another very common use is the check before a division: <code>IF nTotal &lt;&gt; 0 THEN</code>.</p>
+<h3 id="less-than"><code>&lt;</code> (less than)</h3>
+<p><strong>What it does:</strong> TRUE if the left value is smaller. <strong>Equal does not count.</strong></p>
+<p><strong>Syntax:</strong> <code>a &lt; b</code></p>
+<p><strong>On a machine:</strong> switch the pump on when the tank is nearly empty.</p>
+<pre><code><span class="k">IF</span> fLevel &lt; <span class="n">20.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<h3 id="greater-than"><code>&gt;</code> (greater than)</h3>
+<p><strong>What it does:</strong> TRUE if the left value is larger. <strong>Equal does not count.</strong></p>
+<p><strong>Syntax:</strong> <code>a &gt; b</code></p>
+<p><strong>On a machine:</strong> overtemperature.</p>
+<pre><code>bOverTemp := fTemp &gt; <span class="n">80.0</span>;  <span class="g">            </span><span class="c">// 80.0 is still OK, 80.1 is not</span></code></pre>
+<blockquote>
+<p><strong>Memory aid:</strong> the open side always points to the larger value: <code>5 &lt; 9</code> and <code>9 &gt; 5</code>.</p>
+</blockquote>
+<h3 id="less-than-or-equal"><code>&lt;=</code> (less than or equal)</h3>
+<p><strong>What it does:</strong> TRUE if the left value is smaller <strong>or the same</strong>.</p>
+<p><strong>Syntax:</strong> <code>a &lt;= b</code></p>
+<p><strong>On a machine:</strong> at most 50 kg may be loaded. Exactly 50 is allowed.</p>
+<pre><code>bLoadOk := fWeight &lt;= <span class="n">50.0</span>;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> Write <code>&lt;=</code>, never <code>=&lt;</code>.</p>
+</blockquote>
+<h3 id="greater-than-or-equal"><code>&gt;=</code> (greater than or equal)</h3>
+<p><strong>What it does:</strong> TRUE if the left value is larger <strong>or the same</strong>.</p>
+<p><strong>Syntax:</strong> <code>a &gt;= b</code></p>
+<p><strong>On a machine:</strong> the box is full once 12 parts are in it.</p>
+<pre><code><span class="k">IF</span> nParts &gt;= <span class="n">12</span> <span class="k">THEN</span>
+    bBoxFull := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<h3 id="checking-a-range">Checking a range</h3>
+<p>&quot;Is the temperature between 10 and 90?&quot; needs <strong>two</strong> comparisons joined with <code>AND</code>:</p>
+<pre><code>bInRange  := (fTemp &gt;= <span class="n">10.0</span>) <span class="k">AND</span> (fTemp &lt;= <span class="n">90.0</span>);
+bOutside  := (fTemp &lt; <span class="n">10.0</span>) <span class="k">OR</span> (fTemp &gt; <span class="n">90.0</span>);</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <code>10 &lt; fTemp &lt; 90</code> does not work in ST.</p>
+</blockquote>
+<hr>
+<h2 id="4-logic-operators">4. Logic operators</h2>
+<p>They combine BOOL values (yes/no answers) into one answer. The tables below are <strong>truth tables</strong>: every possible input and its result.</p>
+<h3 id="not-opposite"><code>NOT</code> (opposite)</h3>
+<p><strong>What it does:</strong> Turns the answer around.</p>
+<p><strong>Syntax:</strong> <code>NOT a</code> · <strong>In C:</strong> <code>!</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>A</th>
+<th>NOT A</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>FALSE</td>
+</tr>
+</tbody></table></div>
+<p><strong>On a machine:</strong> stop the machine if the door is <strong>not</strong> closed.</p>
+<pre><code><span class="k">IF</span> <span class="k">NOT</span> bDoorClosed <span class="k">THEN</span>
+    bMotor := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+bLed := <span class="k">NOT</span> bLed;  <span class="g">                     </span><span class="c">// toggle: on becomes off, off becomes on</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <code>NOT</code> applies only to what comes directly after it. <code>NOT bA AND bB</code> means <code>(NOT bA) AND bB</code>. If you want to turn everything around, use brackets: <code>NOT (bA AND bB)</code>.</p>
+</blockquote>
+<h3 id="and-all-must-be-true"><code>AND</code> (all must be TRUE)</h3>
+<p><strong>What it does:</strong> TRUE only if <strong>every</strong> condition is TRUE. A single FALSE makes the result FALSE.</p>
+<p><strong>Syntax:</strong> <code>a AND b</code> · <strong>In C:</strong> <code>&amp;&amp;</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>A AND B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>FALSE</td>
+<td>TRUE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>TRUE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+</tbody></table></div>
+<p>In electrical terms: switches in <strong>series</strong>. Current flows only if all of them are closed.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/8f969993.svg" width="802" height="57" loading="lazy" alt="24 V; Switch A; Switch B; Lamp"></p>
+<p><strong>On a machine:</strong> the press moves only if all three conditions are met.</p>
+<pre><code>bPress := bStart <span class="k">AND</span> bDoorClosed <span class="k">AND</span> bOilOk;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <code>AND</code> in ST always looks at <strong>both</strong> sides, unlike <code>&amp;&amp;</code> in C. If the right side is only safe when the left side is TRUE, use <code>AND_THEN</code>.</p>
+</blockquote>
+<h3 id="or-at-least-one-true"><code>OR</code> (at least one TRUE)</h3>
+<p><strong>What it does:</strong> TRUE if <strong>one or more</strong> conditions are TRUE. It is FALSE only when all are FALSE.</p>
+<p><strong>Syntax:</strong> <code>a OR b</code> · <strong>In C:</strong> <code>||</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>A OR B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>FALSE</td>
+<td>TRUE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>TRUE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+</tbody></table></div>
+<p>In electrical terms: switches in <strong>parallel</strong>. One closed switch is enough.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/b1206291.svg" width="596" height="132" loading="lazy" alt="24 V; Switch A; Lamp; Switch B"></p>
+<p><strong>On a machine:</strong> one common alarm for several faults.</p>
+<pre><code>bAlarm := bOverTemp <span class="k">OR</span> bLowOil <span class="k">OR</span> bMotorTrip;</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> You cannot shorten the comparison. <code>IF nMode = 1 OR 2</code> is wrong. Write <code>IF (nMode = 1) OR (nMode = 2) THEN</code>.</p>
+</blockquote>
+<h3 id="xor-exactly-one-true"><code>XOR</code> (exactly one TRUE)</h3>
+<p><strong>What it does:</strong> <em>Exclusive OR.</em> TRUE if the two values are <strong>different</strong>.</p>
+<p><strong>Syntax:</strong> <code>a XOR b</code> · <strong>In C:</strong> <code>!=</code> on two bools</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>A XOR B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>FALSE</td>
+<td>TRUE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>TRUE</td>
+<td>FALSE</td>
+</tr>
+</tbody></table></div>
+<p><strong><code>OR</code> or <code>XOR</code>?</strong> Only the last row differs. &quot;Tea or coffee, you may have both&quot; is <code>OR</code>. &quot;Tea or coffee, only one&quot; is <code>XOR</code>.</p>
+<p><strong>On a machine:</strong> a valve has one sensor for &quot;open&quot; and one for &quot;closed&quot;. Exactly one of them must be TRUE. If both are TRUE or both are FALSE, the valve is moving or a sensor is broken.</p>
+<pre><code>bValvePositionOk := bSensorOpen <span class="k">XOR</span> bSensorClosed;
+bStairLamp       := bSwitchDown <span class="k">XOR</span> bSwitchUp;  <span class="g">    </span><span class="c">// staircase light with two switches</span></code></pre>
+<h3 id="and_then-and-that-stops-early"><code>AND_THEN</code> (AND that stops early)</h3>
+<p><strong>What it does:</strong> Same truth table as <code>AND</code>. But if the left side is FALSE, the result is already certain, so the right side is <strong>not evaluated</strong>.</p>
+<p><strong>Syntax:</strong> <code>a AND_THEN b</code> · <strong>In C:</strong> <code>&amp;&amp;</code></p>
+<p><strong>Step by step,</strong> with <code>nIndex</code> = 50 and an array that ends at 9:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Left side</th>
+<th>Right side</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AND</code></td>
+<td>FALSE</td>
+<td><strong>is read anyway</strong>: element 50 does not exist</td>
+<td>reads foreign memory</td>
+</tr>
+<tr>
+<td><code>AND_THEN</code></td>
+<td>FALSE</td>
+<td>skipped</td>
+<td>FALSE, safe</td>
+</tr>
+</tbody></table></div>
+<pre><code><span class="k">IF</span> ((nIndex &gt;= <span class="n">0</span>) <span class="k">AND</span> (nIndex &lt;= <span class="n">9</span>)) <span class="k">AND_THEN</span> (aData[nIndex] &gt; <span class="n">100</span>) <span class="k">THEN</span>
+    bFound := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> (pData &lt;&gt; <span class="n">0</span>) <span class="k">AND_THEN</span> (pData^ &gt; <span class="n">10</span>) <span class="k">THEN</span>  <span class="g">   </span><span class="c">// pointer check</span>
+    bOk := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<p><strong>When to use it:</strong> when the left side is a <strong>safety check</strong> for the right side.</p>
+<h3 id="or_else-or-that-stops-early"><code>OR_ELSE</code> (OR that stops early)</h3>
+<p><strong>What it does:</strong> Same truth table as <code>OR</code>. If the left side is TRUE, the right side is not evaluated.</p>
+<p><strong>Syntax:</strong> <code>a OR_ELSE b</code> · <strong>In C:</strong> <code>||</code></p>
+<p><strong>On a machine:</strong> no parts yet, <strong>or</strong> too many bad ones: do not start packing. With a normal <code>OR</code>, <code>nTotal</code> = 0 would cause a division by zero.</p>
+<pre><code><span class="k">IF</span> (nTotal = <span class="n">0</span>) <span class="k">OR_ELSE</span> (nBad * <span class="n">100</span> / nTotal &gt; <span class="n">5</span>) <span class="k">THEN</span>
+    bPackingAllowed := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<h3 id="combining-not-with-and-and-or">Combining <code>NOT</code> with <code>AND</code> and <code>OR</code></h3>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>It means</th>
+<th>Same as</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NOT (bA AND bB)</code></td>
+<td>not both</td>
+<td><code>NOT bA OR NOT bB</code></td>
+</tr>
+<tr>
+<td><code>NOT (bA OR bB)</code></td>
+<td>neither of them</td>
+<td><code>NOT bA AND NOT bB</code></td>
+</tr>
+</tbody></table></div>
+<p>When you move <code>NOT</code> into the brackets, <code>AND</code> becomes <code>OR</code> and <code>OR</code> becomes <code>AND</code>.</p>
+<h3 id="all-together-startstop-with-self-holding">All together: start/stop with self-holding</h3>
+<p>This is the most famous line in PLC programming:</p>
+<pre><code>bMotor := (bStart <span class="k">OR</span> bMotor) <span class="k">AND</span> <span class="k">NOT</span> bStop;</code></pre>
+<p>Take it apart:</p>
+<ol>
+<li><code>bStart OR bMotor</code>: start is pressed, <strong>or</strong> the motor is already running</li>
+<li><code>NOT bStop</code>: stop is <strong>not</strong> pressed</li>
+<li><code>AND</code>: both must be true</li>
+</ol>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th><code>bStart</code></th>
+<th><code>bStop</code></th>
+<th><code>bMotor</code> before</th>
+<th><code>bMotor</code> after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nothing pressed</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>Start pressed</td>
+<td>TRUE</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td><strong>TRUE</strong></td>
+</tr>
+<tr>
+<td>Start released</td>
+<td>FALSE</td>
+<td>FALSE</td>
+<td>TRUE</td>
+<td><strong>TRUE</strong> (holds itself)</td>
+</tr>
+<tr>
+<td>Stop pressed</td>
+<td>FALSE</td>
+<td>TRUE</td>
+<td>TRUE</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>Both pressed</td>
+<td>TRUE</td>
+<td>TRUE</td>
+<td>FALSE</td>
+<td>FALSE (stop wins)</td>
+</tr>
+</tbody></table></div>
+<p>Here <code>bStop</code> is TRUE while the button is pressed. Real stop buttons are usually wired the other way round (NC contact), so that a broken wire also stops the motor.</p>
+<hr>
+<h2 id="5-bit-operators">5. Bit operators</h2>
+<p>A <code>BYTE</code> is a row of 8 switches, numbered from right to left:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>byA</code> = <code>2#1100_1010</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>On <code>BYTE</code>, <code>WORD</code>, <code>DWORD</code> and <code>LWORD</code>, the words <code>AND</code>, <code>OR</code>, <code>XOR</code> and <code>NOT</code> work on <strong>every column separately</strong>. 1 means TRUE and 0 means FALSE, and the truth tables are the ones you already know.</p>
+<p>The second value is often called a <strong>mask</strong>. It says which bits you mean. In the examples the mask is <code>2#0000_1111</code>: the four bits on the right.</p>
+<h3 id="and-on-bits-keep-only-some-bits"><code>AND</code> on bits: keep only some bits</h3>
+<p><strong>What it does:</strong> Mask 1 = the bit stays as it is. Mask 0 = the bit becomes 0. · <strong>In C:</strong> <code>&amp;</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>byA</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>mask</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>AND</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td><strong>0</strong></td>
+<td><strong>1</strong></td>
+<td><strong>0</strong></td>
+</tr>
+</tbody></table></div>
+<pre><code>byR := byA <span class="k">AND</span> <span class="n">2#0000_1111</span>;  <span class="g">           </span><span class="c">// 2#0000_1010</span></code></pre>
+<p><strong>On a machine:</strong> two bytes are packed into one <code>WORD</code>. Take out the lower one.</p>
+<pre><code>wLow := wData <span class="k">AND</span> <span class="n">16#00FF</span>;  <span class="g">            </span><span class="c">// 16#12AB -&gt; 16#00AB</span></code></pre>
+<p><strong>Switching bits off:</strong> use <code>AND</code> with a 0 at that position.</p>
+<pre><code>byLamps := byLamps <span class="k">AND</span> <span class="n">2#1111_1110</span>;  <span class="g">   </span><span class="c">// lamp 0 off, the others stay</span></code></pre>
+<h3 id="or-on-bits-switch-bits-on"><code>OR</code> on bits: switch bits on</h3>
+<p><strong>What it does:</strong> Mask 1 = the bit becomes 1. Mask 0 = the bit stays as it is. · <strong>In C:</strong> <code>|</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>byA</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>mask</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>OR</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+</tr>
+</tbody></table></div>
+<pre><code>byR     := byA <span class="k">OR</span> <span class="n">2#0000_1111</span>;  <span class="g">        </span><span class="c">// 2#1100_1111</span>
+byLamps := byLamps <span class="k">OR</span> <span class="n">2#0000_0100</span>;  <span class="g">    </span><span class="c">// lamp 2 on, the others stay</span></code></pre>
+<h3 id="xor-on-bits-flip-bits"><code>XOR</code> on bits: flip bits</h3>
+<p><strong>What it does:</strong> Mask 1 = the bit is flipped. Mask 0 = the bit stays as it is. · <strong>In C:</strong> <code>^</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>byA</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>mask</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>XOR</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+<td><strong>1</strong></td>
+<td><strong>0</strong></td>
+<td><strong>1</strong></td>
+</tr>
+</tbody></table></div>
+<pre><code>byR := byA <span class="k">XOR</span> <span class="n">2#0000_1111</span>;  <span class="g">           </span><span class="c">// 2#1100_0101</span></code></pre>
+<p><strong>On a machine:</strong> which of the 8 inputs changed since the last cycle? Different bits give a 1.</p>
+<pre><code>byChanged := byInputs <span class="k">XOR</span> byInputsOld;
+byInputsOld := byInputs;</code></pre>
+<h3 id="not-on-bits-flip-all-bits"><code>NOT</code> on bits: flip all bits</h3>
+<p><strong>What it does:</strong> Every 0 becomes 1 and every 1 becomes 0. No mask is needed. · <strong>In C:</strong> <code>~</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>byA</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>NOT</strong></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<pre><code>byR := <span class="k">NOT</span> byA;  <span class="g">                       </span><span class="c">// 2#0011_0101</span></code></pre>
+<p><strong>Which one do I need?</strong></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>I want to...</th>
+<th>Operator</th>
+<th>Mask has a 1 at</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>read some bits</td>
+<td><code>AND</code></td>
+<td>the bits I want to read</td>
+</tr>
+<tr>
+<td>switch bits off</td>
+<td><code>AND</code></td>
+<td>all bits that must <strong>stay</strong></td>
+</tr>
+<tr>
+<td>switch bits on</td>
+<td><code>OR</code></td>
+<td>the bits I want on</td>
+</tr>
+<tr>
+<td>flip bits</td>
+<td><code>XOR</code></td>
+<td>the bits I want to flip</td>
+</tr>
+</tbody></table></div>
+<h3 id="shl-shift-left"><code>SHL</code> (shift left)</h3>
+<p><strong>What it does:</strong> Moves all bits to the left. Zeros come in on the right. Bits that fall out on the left are <strong>lost</strong>.</p>
+<p><strong>Syntax:</strong> <code>result := SHL(value, places);</code> · <strong>In C:</strong> <code>&lt;&lt;</code></p>
+<pre><code>0000 0101     5
+0000 1010    10     SHL 1
+0001 0100    20     SHL 2
+0010 1000    40     SHL 3</code></pre>
+<p>Each place to the left <strong>doubles</strong> the value, as long as no 1 falls out.</p>
+<pre><code>byR := <span class="n">2#0000_0101</span>;
+byR := SHL(byR, <span class="n">2</span>);  <span class="g">                   </span><span class="c">// 2#0001_0100 = 20</span></code></pre>
+<p><strong>On a machine:</strong> join two bytes into one <code>WORD</code>.</p>
+<pre><code><span class="c">// byHigh = 16#12, byLow = 16#AB</span>
+wData := SHL(BYTE_TO_WORD(byHigh), <span class="n">8</span>) <span class="k">OR</span> BYTE_TO_WORD(byLow);  <span class="g"> </span><span class="c">// 16#12AB</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> The <strong>input type</strong> decides how much room there is. That is why the byte is converted to <code>WORD</code> first:</p>
+</blockquote>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Input type</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SHL(byValue, 2)</code>, <code>byValue</code> = <code>16#45</code></td>
+<td><code>BYTE</code></td>
+<td><code>16#14</code> (a 1 was lost)</td>
+</tr>
+<tr>
+<td><code>SHL(wValue, 2)</code>, <code>wValue</code> = <code>16#0045</code></td>
+<td><code>WORD</code></td>
+<td><code>16#0114</code></td>
+</tr>
+</tbody></table></div>
+<p>Do not shift by more places than the type has bits. What happens then depends on the controller.</p>
+<h3 id="shr-shift-right"><code>SHR</code> (shift right)</h3>
+<p><strong>What it does:</strong> Moves all bits to the right. Zeros come in on the left. Bits that fall out on the right are lost.</p>
+<p><strong>Syntax:</strong> <code>result := SHR(value, places);</code> · <strong>In C:</strong> <code>&gt;&gt;</code></p>
+<pre><code>0010 1000    40
+0001 0100    20     SHR 1
+0000 1010    10     SHR 2
+0000 0101     5     SHR 3</code></pre>
+<p>Each place to the right <strong>halves</strong> the value.</p>
+<p><strong>On a machine:</strong> take the upper byte out of a <code>WORD</code>.</p>
+<pre><code>byHigh := WORD_TO_BYTE(SHR(wData, <span class="n">8</span>));  <span class="c">// 16#12AB -&gt; 16#12</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> Shift only <code>BYTE</code>, <code>WORD</code>, <code>DWORD</code> or <code>LWORD</code>. With signed types such as <code>INT</code>, the sign bit gives confusing results.</p>
+</blockquote>
+<h3 id="rol-rotate-left"><code>ROL</code> (rotate left)</h3>
+<p><strong>What it does:</strong> Like <code>SHL</code>, but nothing is lost. The bit that falls out on the left comes back in on the <strong>right</strong>, like a wheel.</p>
+<p><strong>Syntax:</strong> <code>result := ROL(value, places);</code></p>
+<pre><code>1000 0001
+0000 0011     ROL 1
+0000 0110     ROL 2</code></pre>
+<p><strong>On a machine:</strong> a running light: one of 8 lamps is on and moves every 500 ms.</p>
+<pre><code><span class="k">PROGRAM</span> P_RunningLight
+<span class="k">VAR</span>
+    fbStep  : <span class="t">TON</span>;
+    byLamps : <span class="t">BYTE</span> := <span class="n">2#0000_0001</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStep(IN := <span class="k">NOT</span> fbStep.Q, PT := <span class="n">T#500MS</span>);
+<span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+    byLamps := ROL(byLamps, <span class="n">1</span>);
+<span class="k">END_IF</span></code></pre>
+<h3 id="ror-rotate-right"><code>ROR</code> (rotate right)</h3>
+<p><strong>What it does:</strong> The same in the other direction. The bit that falls out on the right comes back in on the <strong>left</strong>.</p>
+<p><strong>Syntax:</strong> <code>result := ROR(value, places);</code></p>
+<pre><code>1000 0001
+1100 0000     ROR 1
+0110 0000     ROR 2</code></pre>
+<p>To make the running light go backwards, replace <code>ROL</code> with <code>ROR</code>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>Bit that falls out</th>
+<th>Bit that comes in</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SHL</code>, <code>SHR</code></td>
+<td>lost</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>ROL</code>, <code>ROR</code></td>
+<td>comes back</td>
+<td>the one that fell out</td>
+</tr>
+</tbody></table></div>
+<h3 id="0-1-2--a-single-bit"><code>.0</code>, <code>.1</code>, <code>.2</code> ... (a single bit)</h3>
+<p><strong>What it does:</strong> Reads or writes <strong>one</strong> bit. Write a dot and the bit number after the variable. Bit 0 is on the far right.</p>
+<p><strong>Syntax:</strong> <code>variable.number</code> · <strong>In C:</strong> <code>(w &gt;&gt; 3) &amp; 1</code></p>
+<pre><code>bFault     := wStatus.<span class="n">3</span>;  <span class="g">              </span><span class="c">// read bit 3</span>
+wControl.<span class="n">0</span> := <span class="n">TRUE</span>;  <span class="g">                   </span><span class="c">// switch bit 0 on</span>
+wControl.<span class="n">0</span> := <span class="n">FALSE</span>;  <span class="g">                  </span><span class="c">// switch bit 0 off</span>
+wControl.<span class="n">5</span> := <span class="k">NOT</span> wControl.<span class="n">5</span>;  <span class="g">         </span><span class="c">// flip bit 5</span></code></pre>
+<p><strong>For one bit, this is the easiest way.</strong> Use masks when you need several bits at once.</p>
+<blockquote>
+<p><strong>Careful:</strong> The number must be fixed. <code>wStatus.nBit</code> with a normal variable does not work.</p>
+</blockquote>
+<hr>
+<h2 id="6-selection-operators">6. Selection operators</h2>
+<p>They <strong>pick</strong> one value out of several. You could write the same with <code>IF</code> or <code>CASE</code>, but this is shorter.</p>
+<h3 id="sel-choose-1-of-2"><code>SEL</code> (choose 1 of 2)</h3>
+<p><strong>What it does:</strong> Looks at a BOOL and picks one of two values.</p>
+<p><strong>Syntax:</strong> <code>result := SEL(condition, valueIfFALSE, valueIfTRUE);</code> · <strong>In C:</strong> <code>c ? x : y</code></p>
+<pre><code>fSpeed := SEL(bFastMode, <span class="n">10.0</span>, <span class="n">50.0</span>);</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th><code>bFastMode</code></th>
+<th><code>fSpeed</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FALSE</td>
+<td>10.0 (the first value)</td>
+</tr>
+<tr>
+<td>TRUE</td>
+<td>50.0 (the second value)</td>
+</tr>
+</tbody></table></div>
+<p>The same with <code>IF</code>:</p>
+<pre><code><span class="k">IF</span> bFastMode <span class="k">THEN</span>
+    fSpeed := <span class="n">50.0</span>;
+<span class="k">ELSE</span>
+    fSpeed := <span class="n">10.0</span>;
+<span class="k">END_IF</span></code></pre>
+<blockquote>
+<p><strong>Careful:</strong> <strong>The FALSE value comes first</strong>, the opposite of <code>? :</code> in C. Memory aid: FALSE = 0 = first, TRUE = 1 = second.</p>
+</blockquote>
+<h3 id="mux-choose-1-of-many"><code>MUX</code> (choose 1 of many)</h3>
+<p><strong>What it does:</strong> Picks a value by its number. <strong>Counting starts at 0.</strong></p>
+<p><strong>Syntax:</strong> <code>result := MUX(number, value0, value1, value2, ...);</code></p>
+<pre><code>nTemp := MUX(nRecipe, <span class="n">180</span>, <span class="n">200</span>, <span class="n">220</span>);</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th><code>nRecipe</code></th>
+<th><code>nTemp</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>180</td>
+</tr>
+<tr>
+<td>1</td>
+<td>200</td>
+</tr>
+<tr>
+<td>2</td>
+<td>220</td>
+</tr>
+<tr>
+<td>3 or more</td>
+<td>220 (the last value)</td>
+</tr>
+</tbody></table></div>
+<p><strong>On a machine:</strong> an oven with three recipes, each with its own temperature.</p>
+<blockquote>
+<p><strong>Careful:</strong> A number that is too large gives you the last value <strong>without any error</strong>. Check the number first if that could be dangerous.</p>
+</blockquote>
+<h3 id="min-the-smaller-one"><code>MIN</code> (the smaller one)</h3>
+<p><strong>What it does:</strong> Compares two values and gives the <strong>smaller</strong> one.</p>
+<p><strong>Syntax:</strong> <code>result := MIN(a, b);</code></p>
+<pre><code>nR := MIN(<span class="n">17</span>, <span class="n">5</span>);  <span class="g">                     </span><span class="c">// 5</span>
+nR := MIN(MIN(<span class="n">17</span>, <span class="n">5</span>), <span class="n">9</span>);  <span class="g">             </span><span class="c">// 5, the smallest of three</span></code></pre>
+<p><strong>On a machine:</strong> the speed must never go <strong>above</strong> 1500, whatever is requested.</p>
+<pre><code>fSpeed := MIN(fRequested, <span class="n">1500.0</span>);  <span class="g">    </span><span class="c">// 2000.0 -&gt; 1500.0, 800.0 -&gt; 800.0</span></code></pre>
+<h3 id="max-the-larger-one"><code>MAX</code> (the larger one)</h3>
+<p><strong>What it does:</strong> Compares two values and gives the <strong>larger</strong> one.</p>
+<p><strong>Syntax:</strong> <code>result := MAX(a, b);</code></p>
+<pre><code>nR := MAX(<span class="n">17</span>, <span class="n">5</span>);  <span class="g">                     </span><span class="c">// 17</span></code></pre>
+<p><strong>On a machine:</strong> remember the highest temperature of the day (peak value).</p>
+<pre><code>fPeakTemp := MAX(fPeakTemp, fTemp);</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> this sounds the wrong way round, but it is correct: for an <strong>upper</strong> limit you need <code>MIN</code>, for a <strong>lower</strong> limit you need <code>MAX</code>.</p>
+</blockquote>
+<h3 id="limit-keep-within-limits"><code>LIMIT</code> (keep within limits)</h3>
+<p><strong>What it does:</strong> Keeps a value between a minimum and a maximum. It does the job of <code>MIN</code> and <code>MAX</code> in one step.</p>
+<p><strong>Syntax:</strong> <code>result := LIMIT(minimum, value, maximum);</code></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Result</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LIMIT(0, -5, 100)</code></td>
+<td>0</td>
+<td>too small, so the minimum</td>
+</tr>
+<tr>
+<td><code>LIMIT(0, 60, 100)</code></td>
+<td>60</td>
+<td>within the limits, unchanged</td>
+</tr>
+<tr>
+<td><code>LIMIT(0, 120, 100)</code></td>
+<td>100</td>
+<td>too large, so the maximum</td>
+</tr>
+</tbody></table></div>
+<p><strong>On a machine:</strong> the operator types 9999 on the HMI. The motor still gets a safe value.</p>
+<pre><code>fSetSpeed := LIMIT(<span class="n">0.0</span>, fHmiSpeed, <span class="n">1500.0</span>);</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> The value goes in the <strong>middle</strong>: minimum, value, maximum.</p>
+</blockquote>
+<hr>
+<h2 id="7-precedence-which-one-is-calculated-first">7. Precedence: which one is calculated first?</h2>
+<p>When a line has several operators, TwinCAT follows a fixed order. As in maths, multiplication comes before addition.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Operator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>( )</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Function call</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>EXPT</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>-</code> (minus sign), <code>NOT</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>*</code> <code>/</code> <code>MOD</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>+</code> <code>-</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>=</code> <code>&lt;&gt;</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>AND</code> <code>AND_THEN</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>XOR</code> <code>OR</code> <code>OR_ELSE</code></td>
+</tr>
+</tbody></table></div>
+<p>Operators on the same level are calculated from left to right.</p>
+<p><strong>Example 1:</strong> <code>2 + 3 * 4</code></p>
+<ol>
+<li><code>3 * 4 = 12</code></li>
+<li><code>2 + 12 = 14</code>, not 20</li>
+</ol>
+<p><strong>Example 2:</strong> <code>bA OR bB AND bC</code></p>
+<p><code>AND</code> comes before <code>OR</code>, so this means <code>bA OR (bB AND bC)</code>.</p>
+<p><strong>Example 3:</strong> <code>NOT bA AND bB</code></p>
+<p><code>NOT</code> comes first and applies only to <code>bA</code>, so this means <code>(NOT bA) AND bB</code>.</p>
+<blockquote>
+<p><strong>The simple rule:</strong> when in doubt, use brackets. They cost nothing and everyone can read the line.</p>
+</blockquote>
+<h2 id="8-practice">8. Practice</h2>
+<p>Work out the answers first, then open the solution. <code>nA</code> = 10, <code>nB</code> = 3, <code>bX</code> = TRUE, <code>bY</code> = FALSE.</p>
+<ol>
+<li><code>nA / nB</code></li>
+<li><code>nA MOD nB</code></li>
+<li><code>nA + nB * 2</code></li>
+<li><code>bX AND bY</code></li>
+<li><code>bX OR bY</code></li>
+<li><code>bX XOR bX</code></li>
+<li><code>NOT bX OR bY</code></li>
+<li><code>(nA &gt; 5) AND (nB &lt;&gt; 3)</code></li>
+<li><code>SEL(bX, 1, 2)</code></li>
+<li><code>LIMIT(0, nA, 8)</code></li>
+</ol>
+<details>
+<summary>Show solution</summary><div class="tb"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>3</code></td>
+<td>the decimal part is dropped</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>1</code></td>
+<td>10 = 3 * 3 + 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>16</code></td>
+<td>multiplication first</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>FALSE</code></td>
+<td>both must be TRUE</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>TRUE</code></td>
+<td>one is enough</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>FALSE</code></td>
+<td>both are the same</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>FALSE</code></td>
+<td>(FALSE) OR FALSE</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>FALSE</code></td>
+<td>TRUE AND FALSE</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>2</code></td>
+<td>condition is TRUE, so the second value</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>8</code></td>
+<td>10 is above the maximum</td>
+</tr>
+</tbody></table></div>
+</details><h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/07-operators/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="06-data-types.html"><small>Previous</small>6. Data types, one by one</a><a href="08-type-conversion.html"><small>Next</small>8. Type conversion</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

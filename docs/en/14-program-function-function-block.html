@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROGRAM vs FUNCTION vs FUNCTION_BLOCK in TwinCAT 3</title>
+<meta name="description" content="When to use PROGRAM, FUNCTION or FUNCTION_BLOCK in TwinCAT 3, what an instance is and which one has memory. With examples.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/14-program-function-function-block.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/14-program-function-function-block.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/14-program-function-function-block.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/14-program-function-function-block.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PROGRAM vs FUNCTION vs FUNCTION_BLOCK in TwinCAT 3">
+<meta property="og:description" content="When to use PROGRAM, FUNCTION or FUNCTION_BLOCK in TwinCAT 3, what an instance is and which one has memory. With examples.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/14-program-function-function-block.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"PROGRAM vs FUNCTION vs FUNCTION_BLOCK in TwinCAT 3","description":"When to use PROGRAM, FUNCTION or FUNCTION_BLOCK in TwinCAT 3, what an instance is and which one has memory. With examples.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/14-program-function-function-block.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"PROGRAM vs FUNCTION vs FUNCTION_BLOCK in TwinCAT 3"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/14-program-function-function-block.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="14-program-function-function_block">14. PROGRAM, FUNCTION, FUNCTION_BLOCK</h1>
+<aside><a class="go" href="../#en/14-program-function-function-block">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/32fcff4d.svg" width="588" height="249" loading="lazy" alt="Task, 10 ms; PROGRAM MAIN; FUNCTION no memory, returns a value; FB instance 1 its own memory; FB instance 2 its own separate memory"></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>FUNCTION</th>
+<th>FUNCTION_BLOCK</th>
+<th>PROGRAM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How many copies</td>
+<td>No instances</td>
+<td>As many as you want</td>
+<td>Only one</td>
+</tr>
+<tr>
+<td>Do variables keep their values?</td>
+<td><strong>No</strong></td>
+<td><strong>Yes</strong></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Return value</td>
+<td>Yes</td>
+<td>No (it has outputs)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>C equivalent</td>
+<td>Normal function</td>
+<td>Struct + function</td>
+<td><code>main</code> with static variables</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Scaling, math</td>
+<td>Motor, timer, valve</td>
+<td>MAIN</td>
+</tr>
+</tbody></table></div>
+<h2 id="function">FUNCTION</h2>
+<pre><code><span class="k">FUNCTION</span> F_Scale : <span class="t">LREAL</span>
+<span class="k">VAR_INPUT</span>
+    fIn     : <span class="t">LREAL</span>;
+    fInMin  : <span class="t">LREAL</span>;
+    fInMax  : <span class="t">LREAL</span>;
+    fOutMin : <span class="t">LREAL</span>;
+    fOutMax : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fInMax = fInMin <span class="k">THEN</span>
+    F_Scale := fOutMin;  <span class="g">           </span><span class="c">// avoid division by zero</span>
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+F_Scale := (fIn - fInMin) * (fOutMax - fOutMin) / (fInMax - fInMin) + fOutMin;</code></pre>
+<p>The return value is <strong>assigned to the function&#39;s name</strong>. <code>RETURN</code> only exits; it does not take a value.</p>
+<pre><code>fPressure := F_Scale(
+    fIn     := <span class="n">16384.0</span>,
+    fInMin  := <span class="n">0.0</span>,
+    fInMax  := <span class="n">32767.0</span>,
+    fOutMin := <span class="n">0.0</span>,
+    fOutMax := <span class="n">10.0</span>);</code></pre>
+<p>Passing parameters by name (<code>fIn := ...</code>) is best practice, because you cannot get the order wrong.</p>
+<h2 id="function_block">FUNCTION_BLOCK</h2>
+<p>In C you would write something like this:</p>
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> { <span class="k">bool</span> run; uint32_t hours; } Motor;
+<span class="k">void</span> Motor_Update(Motor *m, <span class="k">bool</span> start, <span class="k">bool</span> stop) { ... }</code></pre>
+<p>In an FB, the data and the code live together:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Motor
+<span class="k">VAR_INPUT</span>
+    bStart    : <span class="t">BOOL</span>;
+    bStopNC   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// NC button: TRUE = not pressed</span>
+    bOverload : <span class="t">BOOL</span>;
+    bReset    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bRun        : <span class="t">BOOL</span>;
+    bError      : <span class="t">BOOL</span>;
+    nStartCount : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbStartEdge : <span class="t">R_TRIG</span>;
+    fbResetEdge : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStartEdge(CLK := bStart);
+fbResetEdge(CLK := bReset);
+
+<span class="c">// Fault latch</span>
+<span class="k">IF</span> bOverload <span class="k">THEN</span>
+    bError := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fbResetEdge.Q <span class="k">THEN</span>
+    bError := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Start</span>
+<span class="k">IF</span> fbStartEdge.Q <span class="k">AND</span> bStopNC <span class="k">AND</span> <span class="k">NOT</span> bError <span class="k">AND</span> <span class="k">NOT</span> bRun <span class="k">THEN</span>
+    bRun        := <span class="n">TRUE</span>;
+    nStartCount := nStartCount + <span class="n">1</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Stop always comes last, so that it has the highest priority</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">OR</span> bError <span class="k">THEN</span>
+    bRun := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Using it:</p>
+<pre><code><span class="k">PROGRAM</span> P_Motors
+<span class="k">VAR</span>
+    fbPump     : FB_Motor;  <span class="g">        </span><span class="c">// instance 1</span>
+    fbFan      : FB_Motor;  <span class="g">        </span><span class="c">// instance 2, separate memory</span>
+    bPumpStart : <span class="t">BOOL</span>;
+    bPumpStop  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bPumpOut   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPump(bStart := bPumpStart, bStopNC := bPumpStop, bRun =&gt; bPumpOut);
+fbFan(bStart := fbPump.bRun, bStopNC := <span class="n">TRUE</span>);</code></pre>
+<ul>
+<li><code>:=</code> passes an input, <code>=&gt;</code> reads an output.</li>
+<li>You can also read an output later with <code>fbPump.bRun</code>.</li>
+<li><strong>The FB must be called every cycle.</strong> If you put the call inside an <code>IF</code>, its internal timers and edge detection stop updating as soon as the condition is false.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/14-program-function-function-block/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="13-strings.html"><small>Previous</small>13. Strings</a><a href="15-variable-scopes.html"><small>Next</small>15. Variable scopes: all the VAR types</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute</title>
+<meta name="description" content="First steps with NC motion control in TwinCAT 3: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute and a Structured Text state machine.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/27-motion-control.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute">
+<meta property="og:description" content="First steps with NC motion control in TwinCAT 3: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute and a Structured Text state machine.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute","description":"First steps with NC motion control in TwinCAT 3: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute and a Structured Text state machine.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/27-motion-control.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="27-motion-control-basics">27. Motion control basics</h1>
+<aside><a class="go" href="../#en/27-motion-control">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p>Add the <code>Tc2_MC2</code> library. It is based on the PLCopen standard.</p>
+<blockquote>
+<p><strong>Run it on a simulation axis first.</strong> Under MOTION, create an NC task, add an axis and do not link it to a drive. Before moving a real motor, make sure the limits, the E-stop and the safe area are in place.</p>
+</blockquote>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/80103d33.svg" width="240" height="503" loading="lazy" alt="ST code, Tc2_MC2 blocks; AXIS_REF; NC axis calculates the trajectory; EtherCAT; Servo drive; Motor + encoder"></p>
+<pre><code><span class="k">PROGRAM</span> P_Motion
+<span class="k">VAR</span>
+    Axis      : AXIS_REF;  <span class="g">         </span><span class="c">// link this to the NC axis</span>
+    fbPower   : MC_Power;
+    fbMove    : MC_MoveAbsolute;
+    fbReset   : MC_Reset;
+    bEnable   : <span class="t">BOOL</span>;
+    bReset    : <span class="t">BOOL</span>;
+    bCycle    : <span class="t">BOOL</span>;
+    nStep     : <span class="t">UINT</span>;
+    fTarget   : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis.ReadStatus();  <span class="g">                </span><span class="c">// every cycle, before anything else</span>
+
+fbPower(
+    Axis            := Axis,
+    Enable          := bEnable,
+    Enable_Positive := bEnable,
+    Enable_Negative := bEnable,
+    Override        := <span class="n">100.0</span>);
+
+fbReset(Axis := Axis, Execute := bReset);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// wait for start</span>
+        <span class="k">IF</span> bCycle <span class="k">AND</span> fbPower.Status <span class="k">THEN</span>
+            fTarget := <span class="n">100.0</span>;
+            nStep   := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">10</span>: <span class="c">// set Execute TRUE: the rising edge starts the move</span>
+        fbMove.Execute := <span class="n">TRUE</span>;
+        nStep := <span class="n">20</span>;
+
+    <span class="n">20</span>: <span class="c">// wait until it is complete</span>
+        <span class="k">IF</span> fbMove.Done <span class="k">THEN</span>
+            fbMove.Execute := <span class="n">FALSE</span>;
+            fTarget := SEL(fTarget &gt; <span class="n">50.0</span>, <span class="n">100.0</span>, <span class="n">0.0</span>);  <span class="g"> </span><span class="c">// alternate between 100 and 0</span>
+            nStep   := <span class="n">30</span>;
+        <span class="k">ELSIF</span> fbMove.Error <span class="k">OR</span> fbMove.CommandAborted <span class="k">THEN</span>
+            fbMove.Execute := <span class="n">FALSE</span>;
+            nStep := <span class="n">99</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">30</span>: <span class="c">// Execute was FALSE for one cycle, now the next move</span>
+        <span class="k">IF</span> bCycle <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">ELSE</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">99</span>: <span class="c">// error</span>
+        <span class="k">IF</span> bReset <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nStep := <span class="n">0</span>;
+<span class="k">END_CASE</span>
+
+<span class="c">// The FB call is OUTSIDE the CASE, every cycle</span>
+fbMove(Axis := Axis, Position := fTarget, Velocity := <span class="n">50.0</span>);</code></pre>
+<h2 id="the-rule-for-fbs-with-execute">The rule for FBs with Execute</h2>
+<ol>
+<li>The <strong>rising edge</strong> of <code>Execute</code> starts the command.</li>
+<li>Keep calling the FB until <code>Done</code>, <code>Error</code> or <code>CommandAborted</code> appears.</li>
+<li>Then call it <strong>at least once</strong> with <code>Execute := FALSE</code>; only then will the next command work.</li>
+</ol>
+<p>If your axis will not move a second time, check step 3 first.</p>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/27-motion-control/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="26-error-handling.html"><small>Previous</small>26. Error handling</a><a href="28-debugging.html"><small>Next</small>28. Debugging</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 naming conventions aur coding style</title>
+<meta name="description" content="TwinCAT 3 me naam kaise rakhein: bStart, nCount, fSpeed, FB_ jaise prefixes aur saaf Structured Text ke aasan rules.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/29-naming-and-coding-style.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/29-naming-and-coding-style.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/29-naming-and-coding-style.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/29-naming-and-coding-style.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 naming conventions aur coding style">
+<meta property="og:description" content="TwinCAT 3 me naam kaise rakhein: bStart, nCount, fSpeed, FB_ jaise prefixes aur saaf Structured Text ke aasan rules.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/29-naming-and-coding-style.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 naming conventions aur coding style","description":"TwinCAT 3 me naam kaise rakhein: bStart, nCount, fSpeed, FB_ jaise prefixes aur saaf Structured Text ke aasan rules.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/29-naming-and-coding-style.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 naming conventions aur coding style"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/29-naming-and-coding-style.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="29-naming-aur-coding-style">29. Naming aur coding style</h1>
+<aside><a class="go" href="../#hi/29-naming-and-coding-style">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p>Is guide me yahi convention use hua hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Matlab</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>b</code></td>
+<td>BOOL</td>
+<td><code>bRunning</code></td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>Integer</td>
+<td><code>nCount</code></td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>REAL / LREAL</td>
+<td><code>fSpeed</code></td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>STRING</td>
+<td><code>sName</code></td>
+</tr>
+<tr>
+<td><code>ws</code></td>
+<td>WSTRING</td>
+<td><code>wsText</code></td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>TIME</td>
+<td><code>tDelay</code></td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Array</td>
+<td><code>aData</code></td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>Pointer</td>
+<td><code>pBuffer</code></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td>Reference</td>
+<td><code>refMotor</code></td>
+</tr>
+<tr>
+<td><code>fb</code></td>
+<td>FB instance</td>
+<td><code>fbPump</code></td>
+</tr>
+<tr>
+<td><code>st</code></td>
+<td>Struct instance</td>
+<td><code>stConfig</code></td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td>Enum instance</td>
+<td><code>eState</code></td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td>Union instance</td>
+<td><code>uData</code></td>
+</tr>
+<tr>
+<td><code>ip</code></td>
+<td>Interface variable</td>
+<td><code>ipItem</code></td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Constant</td>
+<td><code>cMaxSpeed</code></td>
+</tr>
+<tr>
+<td><code>_</code></td>
+<td>FB ka private variable</td>
+<td><code>_bOpen</code></td>
+</tr>
+<tr>
+<td><code>FB_</code> <code>F_</code> <code>ST_</code> <code>E_</code> <code>I_</code> <code>U_</code></td>
+<td>Types</td>
+<td><code>FB_Motor</code>, <code>F_Scale</code></td>
+</tr>
+</tbody></table></div>
+<p>Is guide me raw bits wale <code>BYTE</code> aur <code>WORD</code> variables ke liye <code>by</code> aur <code>w</code> (<code>wStatus</code>) use kiya hai, taaki wo numbers se alag dikhein. Beckhoff ki apni convention me inke liye bhi <code>n</code> hai.</p>
+<h2 id="achhi-aadatein">Achhi aadatein</h2>
+<ul>
+<li>Ek FB, ek kaam.</li>
+<li>Magic numbers nahi, constants ya enums.</li>
+<li>Comment me <strong>kyun</strong> likho, <strong>kya</strong> to code bata raha hai.</li>
+<li>Project ko <strong>Git</strong> me rakho. TwinCAT files (<code>.TcPOU</code>, <code>.TcDUT</code>, <code>.TcGVL</code>) XML text hain.</li>
+<li>MAIN me logic nahi, sirf FB calls:</li>
+</ul>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/92e2df2b.svg" width="184" height="503" loading="lazy" alt="MAIN; Inputs read aur scale; Safety status aur interlocks; State machine; Devices: motors, valves, axes; Outputs write"></p>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/29-naming-and-coding-style/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="28-debugging.html"><small>Pichla</small>28. Debugging</a><a href="30-common-mistakes.html"><small>Agla</small>30. Top 15 galtiyan jo C programmers karte hain</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

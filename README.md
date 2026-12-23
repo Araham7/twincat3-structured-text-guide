@@ -13,6 +13,8 @@ Every chapter ends with a **quiz of 30 questions** (1140 in all): the book says 
 
 [![Cover of the digital book](docs/book/cover.png)](https://araham7.github.io/twincat3-structured-text-guide/)
 
+The chapters are also there as plain web pages: [English](https://araham7.github.io/twincat3-structured-text-guide/en/), [Hinglish](https://araham7.github.io/twincat3-structured-text-guide/hi/).
+
 ## ▶ Structured Text simulator in C
 
 The Run buttons use [`simulator/st.c`](simulator/README.md), a small Structured Text checker and simulator written in plain C for this guide. It also works on the command line. For learning only, not for real machines.

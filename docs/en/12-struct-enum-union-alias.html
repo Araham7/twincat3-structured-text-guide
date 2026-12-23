@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRUCT, ENUM, UNION and ALIAS in TwinCAT 3 (DUT)</title>
+<meta name="description" content="Create your own data types (DUT) in TwinCAT 3: STRUCT, ENUM, UNION and ALIAS with Structured Text examples.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/12-struct-enum-union-alias.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/12-struct-enum-union-alias.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/12-struct-enum-union-alias.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/12-struct-enum-union-alias.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="STRUCT, ENUM, UNION and ALIAS in TwinCAT 3 (DUT)">
+<meta property="og:description" content="Create your own data types (DUT) in TwinCAT 3: STRUCT, ENUM, UNION and ALIAS with Structured Text examples.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/12-struct-enum-union-alias.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"STRUCT, ENUM, UNION and ALIAS in TwinCAT 3 (DUT)","description":"Create your own data types (DUT) in TwinCAT 3: STRUCT, ENUM, UNION and ALIAS with Structured Text examples.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/12-struct-enum-union-alias.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"STRUCT, ENUM, UNION and ALIAS in TwinCAT 3 (DUT)"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/12-struct-enum-union-alias.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="12-struct-enum-union-alias">12. STRUCT, ENUM, UNION, ALIAS</h1>
+<aside><a class="go" href="../#en/12-struct-enum-union-alias">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p>These are all <strong>DUTs</strong>: right-click the DUTs folder and choose <strong>Add &gt; DUT</strong>.</p>
+<h2 id="struct">STRUCT</h2>
+<pre><code><span class="k">TYPE</span> ST_Motor :
+<span class="k">STRUCT</span>
+    sName       : <span class="t">STRING</span>(<span class="n">20</span>) := <span class="s">'Motor'</span>;
+    bEnable     : <span class="t">BOOL</span>;
+    fSetSpeed   : <span class="t">LREAL</span>;
+    fActSpeed   : <span class="t">LREAL</span>;
+    nErrorCode  : <span class="t">UDINT</span>;
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_StructDemo
+<span class="k">VAR</span>
+    stMotor1 : ST_Motor := (sName := <span class="s">'Pump'</span>, fSetSpeed := <span class="n">1200.0</span>);
+    aMotors  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> ST_Motor;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+stMotor1.bEnable     := <span class="n">TRUE</span>;
+aMotors[<span class="n">2</span>].fSetSpeed := <span class="n">800.0</span>;
+aMotors[<span class="n">3</span>]           := stMotor1;  <span class="g">     </span><span class="c">// copies the whole struct</span></code></pre>
+<p>You can also extend a struct:</p>
+<pre><code><span class="k">TYPE</span> ST_ServoMotor <span class="k">EXTENDS</span> ST_Motor :
+<span class="k">STRUCT</span>
+    fActPosition : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// also gets all members of ST_Motor</span>
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<h2 id="enum">ENUM</h2>
+<pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="c">{attribute 'strict'}</span>
+<span class="k">TYPE</span> E_MotorState :
+(
+    Idle     := <span class="n">0</span>,
+    Starting := <span class="n">10</span>,
+    Running  := <span class="n">20</span>,
+    Stopping := <span class="n">30</span>,
+    Error    := <span class="n">99</span>
+) <span class="t">UINT</span>;
+<span class="k">END_TYPE</span></code></pre>
+<ul>
+<li><code>qualified_only</code>: you must always write <code>E_MotorState.Idle</code>, which avoids name clashes.</li>
+<li><code>strict</code>: you cannot assign arbitrary numbers to the enum.</li>
+<li><code>UINT</code>: the base type.</li>
+<li>Leave gaps between the values (0, 10, 20) so that you can add new states in between later.</li>
+</ul>
+<h2 id="union">UNION</h2>
+<p>Same as in C: the same memory, viewed in different ways. Useful for splitting up communication data.</p>
+<pre><code><span class="k">TYPE</span> U_RealBytes :
+<span class="k">UNION</span>
+    fValue : <span class="t">REAL</span>;
+    aBytes : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BYTE</span>;
+<span class="k">END_UNION</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code>uData.fValue := <span class="n">12.5</span>;
+byFirst      := uData.aBytes[<span class="n">0</span>];  <span class="g">      </span><span class="c">// first byte of the float</span></code></pre>
+<h2 id="alias">ALIAS</h2>
+<pre><code><span class="k">TYPE</span> T_Position : <span class="t">LREAL</span>; <span class="k">END_TYPE</span>  <span class="g">     </span><span class="c">// typedef double T_Position;</span></code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/12-struct-enum-union-alias/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="11-arrays.html"><small>Previous</small>11. Arrays</a><a href="13-strings.html"><small>Next</small>13. Strings</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

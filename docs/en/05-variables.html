@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declaring variables in Structured Text (VAR)</title>
+<meta name="description" content="How to declare variables in TwinCAT 3: VAR blocks, start values, constants, naming rules and the usual prefixes, with examples.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/05-variables.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/05-variables.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/05-variables.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/05-variables.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Declaring variables in Structured Text (VAR)">
+<meta property="og:description" content="How to declare variables in TwinCAT 3: VAR blocks, start values, constants, naming rules and the usual prefixes, with examples.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/05-variables.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Declaring variables in Structured Text (VAR)","description":"How to declare variables in TwinCAT 3: VAR blocks, start values, constants, naming rules and the usual prefixes, with examples.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/05-variables.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Declaring variables in Structured Text (VAR)"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/05-variables.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="5-variables">5. Variables</h1>
+<aside><a class="go" href="../#en/05-variables">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p>In C you write <code>int x = 5;</code>. In ST <strong>the name comes first and the type after it</strong>:</p>
+<pre><code><span class="k">VAR</span>
+    nCount    : <span class="t">INT</span> := <span class="n">5</span>;  <span class="g">     </span><span class="c">// int16_t nCount = 5;</span>
+    fSpeed    : <span class="t">LREAL</span> := <span class="n">12.5</span>;  <span class="c">// double fSpeed = 12.5;</span>
+    bRunning  : <span class="t">BOOL</span>;  <span class="g">         </span><span class="c">// default FALSE</span>
+<span class="k">END_VAR</span></code></pre>
+<p>If you give no initial value, a variable starts as <strong>0 / FALSE / an empty string</strong>. You do not get garbage values as in C.</p>
+<h2 id="how-to-read-a-declaration">How to read a declaration</h2>
+<pre><code><span class="k">VAR</span>
+    fMotorSpeed : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g"> </span><span class="c">// rpm</span>
+<span class="k">END_VAR</span></code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Here</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Prefix</td>
+<td><code>f</code></td>
+<td>Tells you the data type (<code>f</code> = floating point)</td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>MotorSpeed</code></td>
+<td>Tells you what the variable is for</td>
+</tr>
+<tr>
+<td><code>:</code></td>
+<td><code>:</code></td>
+<td>Separates the name from the type</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>LREAL</code></td>
+<td>Data type</td>
+</tr>
+<tr>
+<td><code>:=</code> value</td>
+<td><code>100.0</code></td>
+<td>Initial value (optional)</td>
+</tr>
+<tr>
+<td><code>;</code></td>
+<td><code>;</code></td>
+<td>Ends the declaration (required)</td>
+</tr>
+<tr>
+<td>Comment</td>
+<td><code>// rpm</code></td>
+<td>Unit or purpose (optional, but useful)</td>
+</tr>
+</tbody></table></div>
+<h2 id="why-do-names-start-with-b-n-f">Why do names start with <code>b</code>, <code>n</code>, <code>f</code>...?</h2>
+<p>You will see names like <code>bRunning</code>, <code>nCount</code> and <code>fSpeed</code> everywhere in TwinCAT code. The first letters are a <strong>prefix that shows the data type</strong>. Beckhoff recommends this style in its PLC programming conventions, and this guide follows it too.</p>
+<p><strong>It is a convention, not a rule of the language.</strong> The compiler also accepts <code>Running</code> or <code>speed</code>. The prefix is there to help people:</p>
+<pre><code><span class="k">IF</span> bStart <span class="k">AND</span> (nCount &gt; <span class="n">10</span>) <span class="k">THEN</span>  <span class="g">  </span><span class="c">// you can see at once: BOOL, integer</span>
+    fSpeed := <span class="n">50.0</span>;  <span class="g">               </span><span class="c">// floating point</span>
+<span class="k">END_IF</span></code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>b</code></td>
+<td>BOOL</td>
+<td><code>bRunning : BOOL;</code></td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>Integers</td>
+<td><code>nCount : DINT;</code></td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>REAL, LREAL</td>
+<td><code>fSpeed : LREAL;</code></td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>STRING</td>
+<td><code>sName : STRING;</code></td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>TIME, LTIME</td>
+<td><code>tDelay : TIME;</code></td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>ARRAY</td>
+<td><code>aTemp : ARRAY[0..9] OF REAL;</code></td>
+</tr>
+<tr>
+<td><code>st</code></td>
+<td>STRUCT instance</td>
+<td><code>stMotor : ST_Motor;</code></td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td>ENUM instance</td>
+<td><code>eState : E_State;</code></td>
+</tr>
+<tr>
+<td><code>fb</code></td>
+<td>FUNCTION_BLOCK instance</td>
+<td><code>fbTimer : TON;</code></td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Constant</td>
+<td><code>cMaxSpeed : LREAL := 1500.0;</code></td>
+</tr>
+</tbody></table></div>
+<p>The full list is in <a href="29-naming-and-coding-style.html">Chapter 29: Naming and coding style</a>.</p>
+<p><strong>How to build a name:</strong></p>
+<ol>
+<li>Write the prefix in lowercase: <code>f</code></li>
+<li>Start each word after it with a capital letter: <code>MotorSpeed</code></li>
+<li>Put them together: <code>fMotorSpeed</code></li>
+</ol>
+<p><strong>Three notations are common in industry:</strong></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>BOOL</th>
+<th>INT</th>
+<th>REAL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hungarian</td>
+<td><code>bMotorRunning</code></td>
+<td><code>nCounter</code></td>
+<td><code>rSpeed</code></td>
+</tr>
+<tr>
+<td>Type and width</td>
+<td><code>xMotorRunning</code></td>
+<td><code>i16Counter</code></td>
+<td><code>f32Speed</code></td>
+</tr>
+<tr>
+<td>Suffix</td>
+<td><code>MotorRunning_Bool</code></td>
+<td><code>Counter_Int</code></td>
+<td><code>Speed_Real</code></td>
+</tr>
+</tbody></table></div>
+<p>All three are correct. Choose one for the whole project and never mix them. This guide uses Hungarian names as Beckhoff does, with <code>f</code> for <code>REAL</code> and <code>LREAL</code>.</p>
+<p>The code editor of the <a href="https://araham7.github.io/twincat3-structured-text-guide/">digital book</a> helps you: write <code>Start : BOOL</code> and it offers these three names. The one you choose is changed everywhere in the program. It also adds a start value, for example <code>:= FALSE</code>. TwinCAT itself does neither; there, a variable without a start value begins with 0, <code>FALSE</code> or an empty text.</p>
+<blockquote>
+<p><strong>Do not mix these up:</strong> <code>ST_Motor</code> (capital prefix with an underscore) is a <strong>type</strong>. <code>stMotor</code> (lowercase prefix) is a <strong>variable</strong> of that type. The same goes for <code>FB_Motor</code> and <code>fbMotor</code>, and for <code>E_State</code> and <code>eState</code>.</p>
+</blockquote>
+<p>You will also see other styles, for example <code>iCount</code> or <code>xStart</code>, in older projects and on other PLC brands. When you work in an existing project, follow the style it already uses.</p>
+<h2 id="rules-the-compiler-does-enforce">Rules the compiler does enforce</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Wrong</th>
+<th>Correct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Only letters, digits and <code>_</code></td>
+<td><code>motor-speed</code></td>
+<td><code>fMotorSpeed</code></td>
+</tr>
+<tr>
+<td>No digit at the start</td>
+<td><code>2ndMotor</code></td>
+<td><code>bMotor2</code></td>
+</tr>
+<tr>
+<td>No spaces</td>
+<td><code>motor speed</code></td>
+<td><code>fMotorSpeed</code></td>
+</tr>
+<tr>
+<td>No keywords as names</td>
+<td><code>INT</code>, <code>IF</code></td>
+<td><code>nValue</code></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Upper and lower case do not matter: <code>nCount</code> and <code>NCOUNT</code> are the same variable.</li>
+<li>Avoid <code>__</code> (double underscore) in names, because TwinCAT uses it internally.</li>
+</ul>
+<h2 id="constants">Constants</h2>
+<pre><code><span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxSpeed  : <span class="t">LREAL</span> := <span class="n">1500.0</span>;
+    cNumMotors : <span class="t">INT</span>   := <span class="n">4</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    aSpeed : <span class="t">ARRAY</span>[<span class="n">1</span>..cNumMotors] <span class="k">OF</span> <span class="t">LREAL</span>;  <span class="c">// array size from a constant</span>
+<span class="k">END_VAR</span></code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/05-variables/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="04-comments.html"><small>Previous</small>4. Comments</a><a href="06-data-types.html"><small>Next</small>6. Data types, one by one</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

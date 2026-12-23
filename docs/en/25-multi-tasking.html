@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiple tasks, cycle time and priority in TwinCAT 3</title>
+<meta name="description" content="Use several tasks in TwinCAT 3: cycle time, priority, exchanging data safely between tasks, with Structured Text examples.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/25-multi-tasking.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Multiple tasks, cycle time and priority in TwinCAT 3">
+<meta property="og:description" content="Use several tasks in TwinCAT 3: cycle time, priority, exchanging data safely between tasks, with Structured Text examples.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Multiple tasks, cycle time and priority in TwinCAT 3","description":"Use several tasks in TwinCAT 3: cycle time, priority, exchanging data safely between tasks, with Structured Text examples.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Multiple tasks, cycle time and priority in TwinCAT 3"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/25-multi-tasking.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="25-multi-tasking">25. Multi-tasking</h1>
+<aside><a class="go" href="../#en/25-multi-tasking">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p>A project can have several tasks:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Cycle</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fast</td>
+<td>1 ms</td>
+<td>Motion, force control</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>10 ms</td>
+<td>Machine logic</td>
+</tr>
+<tr>
+<td>Slow</td>
+<td>100 ms</td>
+<td>HMI, logging</td>
+</tr>
+</tbody></table></div>
+<p>In TwinCAT, a <strong>lower priority number means a higher priority</strong>.</p>
+<h2 id="race-condition">Race condition</h2>
+<p>If two tasks access the same data and at least one of them writes to it, you need protection, like a mutex in an RTOS:</p>
+<pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    fbLock   : FB_IecCriticalSection;  <span class="g">  </span><span class="c">// library Tc2_System</span>
+    stShared : ST_Motor;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">IF</span> GVL_Shared.fbLock.Enter() <span class="k">THEN</span>
+    stLocal := GVL_Shared.stShared;  <span class="g">    </span><span class="c">// copy quickly</span>
+    GVL_Shared.fbLock.Leave();
+<span class="k">END_IF</span>
+<span class="c">// do the long processing on stLocal, outside the lock</span></code></pre>
+<ul>
+<li>Keep as little code as possible inside the lock.</li>
+<li>Every <code>Enter()</code> must be followed by a <code>Leave()</code>; never <code>RETURN</code> in between.</li>
+<li>Do not hold two locks at once; that can cause a deadlock.</li>
+<li>Do not call the same FB instance from two tasks.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/25-multi-tasking/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="24-persistent-data.html"><small>Previous</small>24. Persistent data</a><a href="26-error-handling.html"><small>Next</small>26. Error handling</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

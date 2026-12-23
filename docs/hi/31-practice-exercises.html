@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100 Structured Text exercises, solutions ke saath</title>
+<meta name="description" content="Structured Text me 100 PLC programming exercises solutions ke saath, pehle IF se batch mixer tak. Online chalao aur check karo.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/31-practice-exercises.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/31-practice-exercises.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/31-practice-exercises.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/31-practice-exercises.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="100 Structured Text exercises, solutions ke saath">
+<meta property="og:description" content="Structured Text me 100 PLC programming exercises solutions ke saath, pehle IF se batch mixer tak. Online chalao aur check karo.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/31-practice-exercises.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"100 Structured Text exercises, solutions ke saath","description":"Structured Text me 100 PLC programming exercises solutions ke saath, pehle IF se batch mixer tak. Online chalao aur check karo.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/31-practice-exercises.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"100 Structured Text exercises, solutions ke saath"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/31-practice-exercises.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="31-100-practice-exercises-solutions-ke-saath">31. 100 practice exercises, solutions ke saath</h1>
+<aside><a class="go" href="../#hi/31-practice-exercises">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#level-1-easy-pehle-programs">Level 1 (Easy): Pehle programs</a>: 1-12</li>
+<li><a href="#level-2-easy-operators-bits-aur-case">Level 2 (Easy): Operators, bits aur CASE</a>: 13-24</li>
+<li><a href="#level-3-easy-se-medium-loops-aur-arrays">Level 3 (Easy se medium): Loops aur arrays</a>: 25-38</li>
+<li><a href="#level-4-medium-strings">Level 4 (Medium): Strings</a>: 39-46</li>
+<li><a href="#level-5-medium-edges-timers-aur-counters">Level 5 (Medium): Edges, timers aur counters</a>: 47-60</li>
+<li><a href="#level-6-medium-functions-function-blocks-aur-structures">Level 6 (Medium): Functions, function blocks aur structures</a>: 61-70</li>
+<li><a href="#level-7-medium-se-hard-state-machines-aur-asli-machines">Level 7 (Medium se hard): State machines aur asli machines</a>: 71-82</li>
+<li><a href="#level-8-hard-analog-values-aur-control">Level 8 (Hard): Analog values aur control</a>: 83-88</li>
+<li><a href="#level-9-hard-object-oriented-programming">Level 9 (Hard): Object-oriented programming</a>: 89-94</li>
+<li><a href="#level-10-hard-advanced">Level 10 (Hard): Advanced</a>: 95-100</li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>100 exercises, pehle <code>IF</code> se lekar poore batch mixer tak. Har level pichhle se mushkil hai.</p>
+<p><strong>Practice kaise karein:</strong></p>
+<ol>
+<li>Sawaal padho aur code khud likho, TwinCAT me ya <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/31-practice-exercises">digital book</a> me <strong>Khud likho</strong> button se. Kam se kam 10 minute koshish karo.</li>
+<li>Test karo: Run dabao, inputs badlo aur outputs dekho.</li>
+<li>Book me <strong>Check karo</strong> dabao. Wo tumhare code ko test bench ki tarah jaanchta hai aur batata hai kya galat hai. Diye gaye variable naam mat badlo. Sahi exercise par tick lag jata hai.</li>
+<li>Uske baad hi solution kholo aur compare karo. Tumhara solution alag dikh kar bhi sahi ho sakta hai.</li>
+</ol>
+<p>Roz do-teen exercises kaafi hain. Lagbhag chhe hafte me saare ho jayenge.</p>
+<blockquote>
+<p><strong>Solutions kaise check hue:</strong> har solution ek chhote Structured Text simulator me cycle by cycle chalaya gaya hai, test inputs aur expected results ke saath. TwinCAT me compile <strong>nahi</strong> kiya gaya, isliye galti mile to zaroor batao.</p>
+</blockquote>
+<h2 id="level-1-easy-pehle-programs">Level 1 (Easy): Pehle programs</h2>
+<p>Variables, simple maths aur <code>IF</code>.</p>
+<h3 id="1-lamp-aur-switch">1. Lamp aur switch</h3>
+<p>Switch ON ho to lamp ON rahe. Doosra lamp uska ulta dikhaye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Lamp
+<span class="k">VAR</span>
+    bSwitch  : <span class="t">BOOL</span>;
+    bLampOn  : <span class="t">BOOL</span>;
+    bLampOff : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bLampOn  := bSwitch;
+bLampOff := <span class="k">NOT</span> bSwitch;</code></pre>
+<p><code>IF</code> ki zaroorat nahi: BOOL seedha assign ho jata hai.</p>
+</details><h3 id="2-do-values-ki-adla-badli">2. Do values ki adla-badli</h3>
+<p><code>bSwap</code> TRUE ho to <code>nA</code> aur <code>nB</code> ki values ek baar aapas me badlo, phir <code>bSwap</code> ko wapas FALSE karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Swap
+<span class="k">VAR</span>
+    nA    : <span class="t">INT</span> := <span class="n">5</span>;
+    nB    : <span class="t">INT</span> := <span class="n">9</span>;
+    nHelp : <span class="t">INT</span>;
+    bSwap : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bSwap <span class="k">THEN</span>
+    nHelp := nA;
+    nA    := nB;
+    nB    := nHelp;
+    bSwap := <span class="n">FALSE</span>;  <span class="g">               </span><span class="c">// otherwise it would swap in every cycle</span>
+<span class="k">END_IF</span></code></pre>
+<p>Aakhri line na ho to values har cycle me badalti rahengi.</p>
+</details><h3 id="3-celsius-se-fahrenheit">3. Celsius se Fahrenheit</h3>
+<p>Temperature ko Celsius se Fahrenheit me badlo. Formula: F = C x 9 / 5 + 32.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Temperature
+<span class="k">VAR</span>
+    fCelsius    : <span class="t">REAL</span> := <span class="n">25.0</span>;
+    fFahrenheit : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fFahrenheit := fCelsius * <span class="n">9.0</span> / <span class="n">5.0</span> + <span class="n">32.0</span>;</code></pre>
+<p><code>9.0 / 5.0</code> likho, <code>9 / 5</code> nahi. <code>fCelsius * (9 / 5)</code> likhoge to integer division se 1 aayega.</p>
+</details><h3 id="4-gearbox-ki-speed">4. Gearbox ki speed</h3>
+<p>Motor <code>fMotorRpm</code> par ghoomta hai. Gearbox ratio 20:1 hai. Output speed nikalo, aur ye bhi ki output ka ek chakkar kitne second me hota hai. Motor ruka ho to bhi sahi chale.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Gearbox
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cRatio : <span class="t">REAL</span> := <span class="n">20.0</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fMotorRpm    : <span class="t">REAL</span> := <span class="n">1500.0</span>;
+    fOutputRpm   : <span class="t">REAL</span>;
+    fSecondsTurn : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fOutputRpm := fMotorRpm / cRatio;
+
+<span class="k">IF</span> fOutputRpm &gt; <span class="n">0.0</span> <span class="k">THEN</span>
+    fSecondsTurn := <span class="n">60.0</span> / fOutputRpm;
+<span class="k">ELSE</span>
+    fSecondsTurn := <span class="n">0.0</span>;  <span class="g">          </span><span class="c">// motor stopped: never divide by zero</span>
+<span class="k">END_IF</span></code></pre>
+<p>Zero se divide karne par PLC task ruk jata hai, isliye pehle check karo.</p>
+</details><h3 id="5-even-ya-odd">5. Even ya odd</h3>
+<p><code>nNumber</code> even ho to <code>bEven</code> TRUE karo. Negative numbers par bhi chalna chahiye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_EvenOdd
+<span class="k">VAR</span>
+    nNumber : <span class="t">INT</span> := <span class="n">7</span>;
+    bEven   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bEven := (nNumber <span class="k">MOD</span> <span class="n">2</span>) = <span class="n">0</span>;</code></pre>
+<p>Odd ke liye <code>MOD 2 = 1</code> mat check karo: <code>-7 MOD 2</code> ka result -1 hai.</p>
+</details><h3 id="6-do-me-se-bada-number">6. Do me se bada number</h3>
+<p><code>nA</code> aur <code>nB</code> me se bada nikalo, <code>MAX</code> use kiye bina. Barabar hon to wo bhi batao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Larger
+<span class="k">VAR</span>
+    nA      : <span class="t">INT</span> := <span class="n">12</span>;
+    nB      : <span class="t">INT</span> := <span class="n">30</span>;
+    nLarger : <span class="t">INT</span>;
+    bEqual  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> nA &gt; nB <span class="k">THEN</span>
+    nLarger := nA;
+<span class="k">ELSE</span>
+    nLarger := nB;
+<span class="k">END_IF</span>
+bEqual := nA = nB;</code></pre>
+<p>Asli code me <code>nLarger := MAX(nA, nB);</code> likhoge.</p>
+</details><h3 id="7-teen-me-se-sabse-bada">7. Teen me se sabse bada</h3>
+<p>Teen measured values me se sabse badi nikalo, sirf <code>IF</code> se.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_LargestOfThree
+<span class="k">VAR</span>
+    fA       : <span class="t">REAL</span> := <span class="n">1.5</span>;
+    fB       : <span class="t">REAL</span> := <span class="n">4.2</span>;
+    fC       : <span class="t">REAL</span> := <span class="n">3.9</span>;
+    fLargest : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fLargest := fA;  <span class="g">                   </span><span class="c">// assume the first one</span>
+<span class="k">IF</span> fB &gt; fLargest <span class="k">THEN</span>
+    fLargest := fB;
+<span class="k">END_IF</span>
+<span class="k">IF</span> fC &gt; fLargest <span class="k">THEN</span>
+    fLargest := fC;
+<span class="k">END_IF</span></code></pre>
+<p>&quot;Pehle ko bada maan lo, phir compare karo&quot; wala tareeka loop me 100 values par bhi chalta hai.</p>
+</details><h3 id="8-temperature-ka-status">8. Temperature ka status</h3>
+<p>10 degree se kam par 0 (thanda), 10 se 80 par 1 (OK), 80 se zyada aur 100 tak 2 (warning), 100 se zyada par 3 (alarm) dikhao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_TempStatus
+<span class="k">VAR</span>
+    fTemp   : <span class="t">REAL</span> := <span class="n">85.0</span>;
+    nStatus : <span class="t">USINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fTemp &gt; <span class="n">100.0</span> <span class="k">THEN</span>
+    nStatus := <span class="n">3</span>;  <span class="g">                 </span><span class="c">// alarm</span>
+<span class="k">ELSIF</span> fTemp &gt; <span class="n">80.0</span> <span class="k">THEN</span>
+    nStatus := <span class="n">2</span>;  <span class="g">                 </span><span class="c">// warning</span>
+<span class="k">ELSIF</span> fTemp &gt;= <span class="n">10.0</span> <span class="k">THEN</span>
+    nStatus := <span class="n">1</span>;  <span class="g">                 </span><span class="c">// OK</span>
+<span class="k">ELSE</span>
+    nStatus := <span class="n">0</span>;  <span class="g">                 </span><span class="c">// cold</span>
+<span class="k">END_IF</span></code></pre>
+<p>Order zaroori hai. Sabse badi limit se shuru karo, kyunki sirf pehli sahi branch chalti hai.</p>
+</details><h3 id="9-do-haath-wala-start">9. Do haath wala start</h3>
+<p>Press tabhi chale jab <strong>dono</strong> buttons dabe hon aur guard door band ho.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_TwoHand
+<span class="k">VAR</span>
+    bLeftButton  : <span class="t">BOOL</span>;
+    bRightButton : <span class="t">BOOL</span>;
+    bDoorClosed  : <span class="t">BOOL</span>;
+    bPress       : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bPress := bLeftButton <span class="k">AND</span> bRightButton <span class="k">AND</span> bDoorClosed;</code></pre>
+<p>Dhyan do: ye sirf <code>AND</code> ki practice hai. Asli press ke liye certified safety controller (jaise TwinSAFE) chahiye, normal PLC code kabhi nahi.</p>
+</details><h3 id="10-start-aur-stop-self-holding-ke-saath">10. Start aur stop, self-holding ke saath</h3>
+<p>Start dabane par motor ON ho aur ON hi rahe. Stop dabane par OFF ho. Stop button normally closed hai (TRUE = nahi daba). Stop ki priority zyada hai.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_StartStop
+<span class="k">VAR</span>
+    bStart  : <span class="t">BOOL</span>;
+    bStopNC : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">       </span><span class="c">// TRUE = not pressed</span>
+    bMotor  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bMotor := (bStart <span class="k">OR</span> bMotor) <span class="k">AND</span> bStopNC;</code></pre>
+<p>Ye PLC programming ki sabse zyada use hone wali line hai. Stop button ki wire toot jaye to bhi FALSE aata hai aur motor ruk jata hai.</p>
+</details><h3 id="11-seconds-se-ghante-minute-second">11. Seconds se ghante, minute, second</h3>
+<p>7384 seconds ko ghante, minute aur second me todo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_SplitTime
+<span class="k">VAR</span>
+    nTotal   : <span class="t">UDINT</span> := <span class="n">7384</span>;
+    nHours   : <span class="t">UDINT</span>;
+    nMinutes : <span class="t">UDINT</span>;
+    nSeconds : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nHours   := nTotal / <span class="n">3600</span>;
+nMinutes := (nTotal <span class="k">MOD</span> <span class="n">3600</span>) / <span class="n">60</span>;
+nSeconds := nTotal <span class="k">MOD</span> <span class="n">60</span>;</code></pre>
+<p>Result: 2 h, 3 min, 4 s. <code>/</code> poore hisse deta hai, <code>MOD</code> bacha hua.</p>
+</details><h3 id="12-leap-year">12. Leap year</h3>
+<p>Saal leap year hai agar 4 se divide ho, par 100 se nahi. Lekin 400 se divide ho to leap year hai.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_LeapYear
+<span class="k">VAR</span>
+    nYear : <span class="t">UINT</span> := <span class="n">2028</span>;
+    bLeap : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bLeap := ((nYear <span class="k">MOD</span> <span class="n">4</span> = <span class="n">0</span>) <span class="k">AND</span> (nYear <span class="k">MOD</span> <span class="n">100</span> &lt;&gt; <span class="n">0</span>)) <span class="k">OR</span> (nYear <span class="k">MOD</span> <span class="n">400</span> = <span class="n">0</span>);</code></pre>
+<p>Brackets se padhna aasaan hota hai, chahe har jagah zaroori na hon.</p>
+</details><h2 id="level-2-easy-operators-bits-aur-case">Level 2 (Easy): Operators, bits aur CASE</h2>
+<p><code>LIMIT</code>, <code>SEL</code>, <code>CASE</code>, bit access aur type conversion.</p>
+<h3 id="13-setpoint-ko-limit-karo">13. Setpoint ko limit karo</h3>
+<p>Operator koi bhi speed likh sakta hai. Aage sirf 0 se 3000 tak ki value do, aur value limit hui to dikhao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_LimitSetpoint
+<span class="k">VAR</span>
+    fRequested : <span class="t">LREAL</span> := <span class="n">3500.0</span>;
+    fSetpoint  : <span class="t">LREAL</span>;
+    bLimited   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fSetpoint := LIMIT(<span class="n">0.0</span>, fRequested, <span class="n">3000.0</span>);
+bLimited  := fSetpoint &lt;&gt; fRequested;</code></pre>
+<p>Order hai <code>LIMIT(minimum, value, maximum)</code>.</p>
+</details><h3 id="14-slow-ya-fast">14. Slow ya fast</h3>
+<p>Ek hi line me: door khula ho to 50 mm/s, warna 400 mm/s.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_SlowFast
+<span class="k">VAR</span>
+    bDoorOpen : <span class="t">BOOL</span>;
+    fSpeed    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fSpeed := SEL(bDoorOpen, <span class="n">400.0</span>, <span class="n">50.0</span>);</code></pre>
+<p><code>SEL</code> me <strong>FALSE</strong> wali value pehle aati hai. C ke <code>? :</code> se ulta.</p>
+</details><h3 id="15-din-ka-naam">15. Din ka naam</h3>
+<p>Day number (0 = Sunday ... 6 = Saturday) ko naam me badlo. Koi aur number ho to <code>&#39;???&#39;</code>.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_DayName
+<span class="k">VAR</span>
+    nDay : <span class="t">UINT</span> := <span class="n">2</span>;
+    sDay : <span class="t">STRING</span>(<span class="n">10</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">CASE</span> nDay <span class="k">OF</span>
+    <span class="n">0</span>: sDay := <span class="s">'Sunday'</span>;
+    <span class="n">1</span>: sDay := <span class="s">'Monday'</span>;
+    <span class="n">2</span>: sDay := <span class="s">'Tuesday'</span>;
+    <span class="n">3</span>: sDay := <span class="s">'Wednesday'</span>;
+    <span class="n">4</span>: sDay := <span class="s">'Thursday'</span>;
+    <span class="n">5</span>: sDay := <span class="s">'Friday'</span>;
+    <span class="n">6</span>: sDay := <span class="s">'Saturday'</span>;
+<span class="k">ELSE</span>
+    sDay := <span class="s">'???'</span>;
+<span class="k">END_CASE</span></code></pre>
+<p>ST me <code>break</code> nahi hota: ek branch chali, <code>CASE</code> khatam.</p>
+</details><h3 id="16-teen-me-se-do">16. Teen me se do</h3>
+<p>Teen sensors ek hi cheez naapte hain. Kam se kam do TRUE hon to result TRUE. Teeno same na hon to wo bhi dikhao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_TwoOutOfThree
+<span class="k">VAR</span>
+    bA        : <span class="t">BOOL</span>;
+    bB        : <span class="t">BOOL</span>;
+    bC        : <span class="t">BOOL</span>;
+    bResult   : <span class="t">BOOL</span>;
+    bDisagree : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bResult   := (bA <span class="k">AND</span> bB) <span class="k">OR</span> (bB <span class="k">AND</span> bC) <span class="k">OR</span> (bA <span class="k">AND</span> bC);
+bDisagree := (bA <span class="k">XOR</span> bB) <span class="k">OR</span> (bB <span class="k">XOR</span> bC);</code></pre>
+<p>Ise 2oo3 voting kehte hain. Ek sensor kharab ho to machine nahi rukti, par <code>bDisagree</code> batata hai ki use theek karo.</p>
+</details><h3 id="17-ek-ek-bit-padhna-aur-likhna">17. Ek-ek bit padhna aur likhna</h3>
+<p>Drive ek status word bhejta hai: bit 0 = ready, bit 3 = fault. Control word me bit 0 (enable) tabhi set karo jab ready ho aur fault na ho. Reset button daba ho to bit 7 (reset) set karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_DriveBits
+<span class="k">VAR</span>
+    wStatus  : <span class="t">WORD</span>;
+    wControl : <span class="t">WORD</span>;
+    bReset   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+wControl.<span class="n">0</span> := wStatus.<span class="n">0</span> <span class="k">AND</span> <span class="k">NOT</span> wStatus.<span class="n">3</span>;
+wControl.<span class="n">7</span> := bReset;</code></pre>
+<p><code>wStatus.3</code> matlab bit number 3, ginti 0 se. C me <code>(status &gt;&gt; 3) &amp; 1</code> likhte.</p>
+</details><h3 id="18-aath-signals-ek-byte-me">18. Aath signals ek byte me</h3>
+<p>Aath door contacts ek array me hain. Bhejne ke liye unhe ek <code>BYTE</code> me daalo, door 0 bit 0 me.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_PackBits
+<span class="k">VAR</span>
+    aDoor   : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">7</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    byDoors : <span class="t">BYTE</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+byDoors := <span class="n">0</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">7</span> <span class="k">DO</span>
+    <span class="k">IF</span> aDoor[i] <span class="k">THEN</span>
+        byDoors := byDoors <span class="k">OR</span> SHL(INT_TO_BYTE(<span class="n">1</span>), i);
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<p><code>byDoors.i</code> nahi chalta: dot ke baad bit number constant hona chahiye. Isliye 1 ko shift karke sahi jagah le jate hain.</p>
+</details><h3 id="19-word-ke-bytes-ulto">19. WORD ke bytes ulto</h3>
+<p>Modbus device high byte pehle bhejta hai. <code>16#1234</code> ko <code>16#3412</code> banao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_SwapBytes
+<span class="k">VAR</span>
+    wIn  : <span class="t">WORD</span> := <span class="n">16#1234</span>;
+    wOut : <span class="t">WORD</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+wOut := ROL(wIn, <span class="n">8</span>);</code></pre>
+<p>WORD ko 8 rotate karne par dono bytes badal jate hain, kuch khota nahi. <code>SHL(wIn, 8) OR SHR(wIn, 8)</code> bhi yahi karta hai.</p>
+</details><h3 id="20-safe-division">20. Safe division</h3>
+<p>Ek function likho jo divide kare, par zero se divide karne ki jagah default value lautaye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_SafeDiv : <span class="t">LREAL</span>
+<span class="k">VAR_INPUT</span>
+    fTop     : <span class="t">LREAL</span>;
+    fBottom  : <span class="t">LREAL</span>;
+    fDefault : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> ABS(fBottom) &gt; <span class="n">1.0E-9</span> <span class="k">THEN</span>
+    F_SafeDiv := fTop / fBottom;
+<span class="k">ELSE</span>
+    F_SafeDiv := fDefault;
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_SafeDivDemo
+<span class="k">VAR</span>
+    fDistance : <span class="t">LREAL</span> := <span class="n">100.0</span>;
+    fTime     : <span class="t">LREAL</span>;
+    fSpeed    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fSpeed := F_SafeDiv(fTop := fDistance, fBottom := fTime, fDefault := <span class="n">0.0</span>);</code></pre>
+<p><code>= 0.0</code> ki jagah bahut chhote number se compare karo, kyunki REAL values kam hi exactly zero hoti hain.</p>
+</details><h3 id="21-do-decimal-tak-round-karo">21. Do decimal tak round karo</h3>
+<p>12.34567 ko round karke 12.35 banao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Round
+<span class="k">VAR</span>
+    fValue   : <span class="t">LREAL</span> := <span class="n">12.34567</span>;
+    fRounded : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fRounded := DINT_TO_LREAL(LREAL_TO_DINT(fValue * <span class="n">100.0</span>)) / <span class="n">100.0</span>;</code></pre>
+<p><code>LREAL_TO_DINT</code> round karta hai, <code>TRUNC</code> kaat deta hai. Ye lagbhag 2.1 crore tak chalta hai; usse badi value ke liye <code>LINT</code> lo.</p>
+</details><h3 id="22-raw-analog-value-se-volts">22. Raw analog value se volts</h3>
+<p>EL3xxx terminal 0 se 10 V ke liye 0 se 32767 deta hai. Voltage nikalo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_RawToVolt
+<span class="k">VAR</span>
+    nRaw  : <span class="t">INT</span> := <span class="n">16384</span>;  <span class="g">         </span><span class="c">// in a real project: AT %I*</span>
+    fVolt : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fVolt := INT_TO_REAL(nRaw) * <span class="n">10.0</span> / <span class="n">32767.0</span>;</code></pre>
+<p>Pehle convert karo, phir calculate. Integer me <code>nRaw * 10 / 32767</code> karne par decimal wala hissa chala jata hai.</p>
+</details><h3 id="23-ghante-ke-hisaab-se-bijli-ka-rate">23. Ghante ke hisaab se bijli ka rate</h3>
+<p>Per unit rate: 22 se 5 baje tak 5.0, 18 se 21 tak 9.0, baaki time 7.0. <code>CASE</code> me range use karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Tariff
+<span class="k">VAR</span>
+    nHour  : <span class="t">UINT</span> := <span class="n">19</span>;  <span class="g">          </span><span class="c">// 0 to 23</span>
+    fPrice : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">CASE</span> nHour <span class="k">OF</span>
+    <span class="n">22</span>, <span class="n">23</span>, <span class="n">0</span>..<span class="n">5</span>: fPrice := <span class="n">5.0</span>;  <span class="g">  </span><span class="c">// night</span>
+    <span class="n">18</span>..<span class="n">21</span>:       fPrice := <span class="n">9.0</span>;  <span class="g">  </span><span class="c">// peak</span>
+<span class="k">ELSE</span>
+    fPrice := <span class="n">7.0</span>;  <span class="g">                </span><span class="c">// normal</span>
+<span class="k">END_CASE</span></code></pre>
+<p>Ek branch me single values aur ranges dono ho sakte hain, comma se alag.</p>
+</details><h3 id="24-percentage-ka-jaal">24. Percentage ka jaal</h3>
+<p>500 me se 450 parts achhe hain. Kisi ne <code>nHelp := nGood * 100;</code> likha jahan <code>nHelp</code> INT hai, phir <code>nPercent := nHelp / nTotal;</code>, aur -41 % aaya. Kyun, aur theek kaise karein?</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Percent
+<span class="k">VAR</span>
+    nGood    : <span class="t">INT</span> := <span class="n">450</span>;
+    nTotal   : <span class="t">INT</span> := <span class="n">500</span>;
+    nHelp    : <span class="t">DINT</span>;  <span class="g">              </span><span class="c">// DINT, not INT</span>
+    nPercent : <span class="t">DINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> nTotal &gt; <span class="n">0</span> <span class="k">THEN</span>
+    nHelp    := INT_TO_DINT(nGood) * <span class="n">100</span>;
+    nPercent := nHelp / nTotal;
+<span class="k">ELSE</span>
+    nPercent := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<p>450 x 100 = 45000, par INT 32767 par khatam. INT me save karne par 45000 ban jata hai -20536. Type itna bada lo ki <strong>beech ka sabse bada result</strong> bhi aa jaye.</p>
+</details><h2 id="level-3-easy-se-medium-loops-aur-arrays">Level 3 (Easy se medium): Loops aur arrays</h2>
+<p><code>FOR</code>, <code>WHILE</code>, search aur sort. Yaad rakho: poora loop <strong>ek hi</strong> PLC cycle me chalta hai.</p>
+<h3 id="25-1-se-n-tak-ka-sum">25. 1 se N tak ka sum</h3>
+<p>1 se <code>nN</code> tak ke saare numbers loop se jodo. Result ko formula N x (N + 1) / 2 se check karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Sum
+<span class="k">VAR</span>
+    nN      : <span class="t">DINT</span> := <span class="n">100</span>;
+    i       : <span class="t">DINT</span>;
+    nSum    : <span class="t">DINT</span>;
+    bCheck  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nSum := <span class="n">0</span>;  <span class="g">                        </span><span class="c">// important: variables keep their value</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> nN <span class="k">DO</span>
+    nSum := nSum + i;
+<span class="k">END_FOR</span>
+bCheck := nSum = nN * (nN + <span class="n">1</span>) / <span class="n">2</span>;</code></pre>
+<p><code>nSum := 0</code> na ho to sum har cycle me badhta jayega.</p>
+</details><h3 id="26-factorial">26. Factorial</h3>
+<p>N! nikalo (5! = 120). N negative ho ya result fit na ho to error do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_Factorial : <span class="t">ULINT</span>
+<span class="k">VAR_INPUT</span>
+    nN : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bError : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bError := nN &lt; <span class="n">0</span> <span class="k">OR</span> nN &gt; <span class="n">20</span>;  <span class="g">      </span><span class="c">// 21! does not fit into 64 bits</span>
+<span class="k">IF</span> bError <span class="k">THEN</span>
+    F_Factorial := <span class="n">0</span>;
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+F_Factorial := <span class="n">1</span>;
+<span class="k">FOR</span> i := <span class="n">2</span> <span class="k">TO</span> nN <span class="k">DO</span>
+    F_Factorial := F_Factorial * INT_TO_ULINT(i);
+<span class="k">END_FOR</span></code></pre>
+<p>N = 0 ya 1 par loop chalta hi nahi, aur result 1 sahi hai.</p>
+</details><h3 id="27-pahada">27. Pahada</h3>
+<p>Ek array me <code>nNumber</code> ka pahada bharo, x1 se x10 tak.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Table
+<span class="k">VAR</span>
+    nNumber : <span class="t">INT</span> := <span class="n">7</span>;
+    aTable  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">10</span>] <span class="k">OF</span> <span class="t">INT</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">10</span> <span class="k">DO</span>
+    aTable[i] := nNumber * i;
+<span class="k">END_FOR</span></code></pre>
+<p>Array 1 se bhi shuru ho sakta hai. Yahan isse code padhna aasaan hai.</p>
+</details><h3 id="28-array-ka-min-max-average">28. Array ka min, max, average</h3>
+<p>10 LREAL values ka min, max aur average nikalo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_ArrayStatistics
+<span class="k">VAR</span>
+    aData : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">9</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">5.0</span>, <span class="n">2.0</span>, <span class="n">9.0</span>, <span class="n">1.0</span>, <span class="n">7.0</span>, <span class="n">3.0</span>, <span class="n">8.0</span>, <span class="n">4.0</span>, <span class="n">6.0</span>, <span class="n">10.0</span>];
+    i     : <span class="t">INT</span>;
+    fMin  : <span class="t">LREAL</span>;
+    fMax  : <span class="t">LREAL</span>;
+    fSum  : <span class="t">LREAL</span>;
+    fAvg  : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fMin := aData[<span class="n">0</span>];
+fMax := aData[<span class="n">0</span>];
+fSum := <span class="n">0.0</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">9</span> <span class="k">DO</span>
+    fMin := MIN(fMin, aData[i]);
+    fMax := MAX(fMax, aData[i]);
+    fSum := fSum + aData[i];
+<span class="k">END_FOR</span>
+fAvg := fSum / <span class="n">10.0</span>;</code></pre>
+<p><code>fMin</code> ko pehle element se shuru karo, 0 se nahi. Warna minimum 0 aayega, jo array me hai hi nahi.</p>
+</details><h3 id="29-array-me-value-dhundho">29. Array me value dhundho</h3>
+<p>Array me <code>nWanted</code> ki position batao, na mile to -1. Milte hi ruk jao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Search
+<span class="k">VAR</span>
+    aIds    : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">7</span>] <span class="k">OF</span> <span class="t">DINT</span> := [<span class="n">101</span>, <span class="n">205</span>, <span class="n">309</span>, <span class="n">412</span>, <span class="n">518</span>, <span class="n">623</span>, <span class="n">777</span>, <span class="n">850</span>];
+    nWanted : <span class="t">DINT</span> := <span class="n">518</span>;
+    nFound  : <span class="t">INT</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nFound := -<span class="n">1</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">7</span> <span class="k">DO</span>
+    <span class="k">IF</span> aIds[i] = nWanted <span class="k">THEN</span>
+        nFound := i;
+        <span class="k">EXIT</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<p>&quot;Nahi mila&quot; wali value pehle set karo. <code>EXIT</code> C ke <code>break</code> jaisa hai.</p>
+</details><h3 id="30-array-ulta-karo">30. Array ulta karo</h3>
+<p>Doosra array banaye bina array ka order ulta karo. <code>bExecute</code> TRUE ho to ek baar karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_ReverseArray
+<span class="k">VAR</span>
+    aData    : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">6</span>] <span class="k">OF</span> <span class="t">INT</span> := [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>, <span class="n">7</span>];
+    bExecute : <span class="t">BOOL</span>;
+    nHelp    : <span class="t">INT</span>;
+    i        : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bExecute <span class="k">THEN</span>
+    <span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">2</span> <span class="k">DO</span>  <span class="g">            </span><span class="c">// only up to the middle</span>
+        nHelp        := aData[i];
+        aData[i]     := aData[<span class="n">6</span> - i];
+        aData[<span class="n">6</span> - i] := nHelp;
+    <span class="k">END_FOR</span>
+    bExecute := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Sirf beech tak jao. Poore array par jaoge to sab do baar swap hoga aur kuch nahi badlega.</p>
+</details><h3 id="31-limit-se-upar-ki-values-gino">31. Limit se upar ki values gino</h3>
+<p>8 temperatures me se kitne limit se upar hain gino, aur pehle wale ki position yaad rakho.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_CountHot
+<span class="k">VAR</span>
+    aTemp  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">8</span>] <span class="k">OF</span> <span class="t">REAL</span> := [<span class="n">40.0</span>, <span class="n">85.5</span>, <span class="n">60.0</span>, <span class="n">91.0</span>, <span class="n">30.0</span>, <span class="n">80.0</span>, <span class="n">99.9</span>, <span class="n">20.0</span>];
+    fLimit : <span class="t">REAL</span> := <span class="n">80.0</span>;
+    nHot   : <span class="t">INT</span>;
+    nFirst : <span class="t">INT</span>;  <span class="g">                 </span><span class="c">// 0 = none</span>
+    i      : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nHot   := <span class="n">0</span>;
+nFirst := <span class="n">0</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">8</span> <span class="k">DO</span>
+    <span class="k">IF</span> aTemp[i] &gt; fLimit <span class="k">THEN</span>
+        nHot := nHot + <span class="n">1</span>;
+        <span class="k">IF</span> nFirst = <span class="n">0</span> <span class="k">THEN</span>
+            nFirst := i;
+        <span class="k">END_IF</span>
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<p>Array 1 se shuru hai, isliye 0 ka matlab &quot;koi nahi&quot; rakh sakte hain.</p>
+</details><h3 id="32-bubble-sort">32. Bubble sort</h3>
+<p>Array ko chhote se bade order me lagao. Pehle se sorted ho to jaldi ruk jao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_BubbleSort
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cLast : <span class="t">INT</span> := <span class="n">7</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    aData    : <span class="t">ARRAY</span>[<span class="n">0</span>..cLast] <span class="k">OF</span> <span class="t">INT</span> := [<span class="n">42</span>, <span class="n">7</span>, <span class="n">19</span>, <span class="n">3</span>, <span class="n">88</span>, <span class="n">25</span>, <span class="n">7</span>, <span class="n">1</span>];
+    bSwapped : <span class="t">BOOL</span>;
+    nHelp    : <span class="t">INT</span>;
+    i        : <span class="t">INT</span>;
+    nEnd     : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nEnd := cLast - <span class="n">1</span>;
+<span class="k">REPEAT</span>
+    bSwapped := <span class="n">FALSE</span>;
+    <span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> nEnd <span class="k">DO</span>
+        <span class="k">IF</span> aData[i] &gt; aData[i + <span class="n">1</span>] <span class="k">THEN</span>
+            nHelp        := aData[i];
+            aData[i]     := aData[i + <span class="n">1</span>];
+            aData[i + <span class="n">1</span>] := nHelp;
+            bSwapped     := <span class="n">TRUE</span>;
+        <span class="k">END_IF</span>
+    <span class="k">END_FOR</span>
+    nEnd := nEnd - <span class="n">1</span>;  <span class="g">             </span><span class="c">// the largest value is already at the end</span>
+<span class="k">UNTIL</span> <span class="k">NOT</span> bSwapped
+<span class="k">END_REPEAT</span></code></pre>
+<p>Chhote arrays ke liye theek hai. 1000 values par ek cycle me lagbhag 5 lakh comparisons tak lag sakte hain, jo cycle time se zyada ho sakta hai.</p>
+</details><h3 id="33-doosri-sabse-badi-value">33. Doosri sabse badi value</h3>
+<p>Array me ek hi baar ghoom kar sabse badi aur doosri sabse badi <strong>alag</strong> value nikalo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_SecondLargest
+<span class="k">VAR</span>
+    aData    : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">5</span>] <span class="k">OF</span> <span class="t">INT</span> := [<span class="n">12</span>, <span class="n">45</span>, <span class="n">7</span>, <span class="n">45</span>, <span class="n">30</span>, <span class="n">22</span>];
+    nLargest : <span class="t">INT</span>;
+    nSecond  : <span class="t">INT</span>;
+    i        : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nLargest := -<span class="n">32768</span>;  <span class="g">               </span><span class="c">// smallest INT</span>
+nSecond  := -<span class="n">32768</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">5</span> <span class="k">DO</span>
+    <span class="k">IF</span> aData[i] &gt; nLargest <span class="k">THEN</span>
+        nSecond  := nLargest;  <span class="g">     </span><span class="c">// the old winner moves down</span>
+        nLargest := aData[i];
+    <span class="k">ELSIF</span> aData[i] &gt; nSecond <span class="k">AND</span> aData[i] &lt;&gt; nLargest <span class="k">THEN</span>
+        nSecond := aData[i];
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<p>Saari values same hon to <code>nSecond</code> -32768 hi rehta hai, matlab &quot;koi nahi hai&quot;.</p>
+</details><h3 id="34-shift-register-se-part-track-karo">34. Shift register se part track karo</h3>
+<p>Conveyor par 6 positions hain. Position 0 par camera batata hai ki part achha hai ya kharab. Har step pulse par saare parts ek position aage badhte hain. Position 5 par kharab part ko hawa se hataya jata hai.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_ShiftRegister
+<span class="k">VAR</span>
+    bStep     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// one pulse per conveyor step</span>
+    bBadPart  : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// camera at position 0</span>
+    aBad      : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">5</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    bBlowOut  : <span class="t">BOOL</span>;
+    fbStep    : <span class="t">R_TRIG</span>;
+    i         : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStep(CLK := bStep);
+<span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+    <span class="k">FOR</span> i := <span class="n">5</span> <span class="k">TO</span> <span class="n">1</span> <span class="k">BY</span> -<span class="n">1</span> <span class="k">DO</span>  <span class="g">      </span><span class="c">// from the end, or values are overwritten</span>
+        aBad[i] := aBad[i - <span class="n">1</span>];
+    <span class="k">END_FOR</span>
+    aBad[<span class="n">0</span>] := bBadPart;
+<span class="k">END_IF</span>
+bBlowOut := aBad[<span class="n">5</span>];</code></pre>
+<p>End se shuru ki taraf move karo. Aage se shuru karoge to pehli value har position me copy ho jayegi.</p>
+</details><h3 id="35-dword-me-kitne-1-hain">35. DWORD me kitne 1 hain</h3>
+<p>Ek DWORD me 32 alarm bits hain. Gino kitne alarm active hain.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_CountBits : <span class="t">INT</span>
+<span class="k">VAR_INPUT</span>
+    dwValue : <span class="t">DWORD</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    dwRest : <span class="t">DWORD</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+dwRest := dwValue;
+<span class="k">WHILE</span> dwRest &lt;&gt; <span class="n">0</span> <span class="k">DO</span>
+    <span class="k">IF</span> dwRest.<span class="n">0</span> <span class="k">THEN</span>
+        F_CountBits := F_CountBits + <span class="n">1</span>;
+    <span class="k">END_IF</span>
+    dwRest := SHR(dwRest, <span class="n">1</span>);
+<span class="k">END_WHILE</span></code></pre>
+<p>Loop hamesha khatam hota hai: zyada se zyada 32 shift ke baad sirf zero bachte hain. Function ka result har call me 0 se shuru hota hai.</p>
+</details><h3 id="36-prime-number">36. Prime number</h3>
+<p>Check karo ki number prime hai ya nahi.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_IsPrime : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    nNumber : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nTest : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> nNumber &lt; <span class="n">2</span> <span class="k">THEN</span>
+    F_IsPrime := <span class="n">FALSE</span>;
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+F_IsPrime := <span class="n">TRUE</span>;
+nTest := <span class="n">2</span>;
+<span class="k">WHILE</span> nTest &lt;= nNumber / nTest <span class="k">DO</span>  <span class="g"> </span><span class="c">// up to the square root</span>
+    <span class="k">IF</span> nNumber <span class="k">MOD</span> nTest = <span class="n">0</span> <span class="k">THEN</span>
+        F_IsPrime := <span class="n">FALSE</span>;
+        <span class="k">EXIT</span>;
+    <span class="k">END_IF</span>
+    nTest := nTest + <span class="n">1</span>;
+<span class="k">END_WHILE</span></code></pre>
+<p><code>nTest &lt;= nNumber / nTest</code> ka matlab wahi hai jo <code>nTest * nTest &lt;= nNumber</code> ka, par isme overflow nahi hota.</p>
+</details><h3 id="37-table-ki-har-row-ka-total">37. Table ki har row ka total</h3>
+<p>2D array me 3 machines (rows) ka 7 din (columns) ka production hai. Har machine ka total nikalo aur sabse achhi machine batao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Production
+<span class="k">VAR</span>
+    aParts : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>, <span class="n">1</span>..<span class="n">7</span>] <span class="k">OF</span> <span class="t">DINT</span> := [
+        <span class="n">10</span>, <span class="n">12</span>, <span class="n">11</span>, <span class="n">13</span>, <span class="n">12</span>, <span class="n">5</span>, <span class="n">0</span>,
+        <span class="n">20</span>, <span class="n">18</span>, <span class="n">22</span>, <span class="n">21</span>, <span class="n">19</span>, <span class="n">8</span>, <span class="n">0</span>,
+        <span class="n">15</span>, <span class="n">15</span>, <span class="n">14</span>, <span class="n">16</span>, <span class="n">15</span>, <span class="n">9</span>, <span class="n">3</span>];
+    aTotal   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">DINT</span>;
+    nBest    : <span class="t">INT</span>;
+    nMachine : <span class="t">INT</span>;
+    nDay     : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nBest := <span class="n">1</span>;
+<span class="k">FOR</span> nMachine := <span class="n">1</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    aTotal[nMachine] := <span class="n">0</span>;
+    <span class="k">FOR</span> nDay := <span class="n">1</span> <span class="k">TO</span> <span class="n">7</span> <span class="k">DO</span>
+        aTotal[nMachine] := aTotal[nMachine] + aParts[nMachine, nDay];
+    <span class="k">END_FOR</span>
+    <span class="k">IF</span> aTotal[nMachine] &gt; aTotal[nBest] <span class="k">THEN</span>
+        nBest := nMachine;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<p>Loop ke andar loop ho to <code>i</code> aur <code>j</code> se zyada saaf naam <code>nMachine</code> aur <code>nDay</code> hain.</p>
+</details><h3 id="38-greatest-common-divisor-gcd">38. Greatest common divisor (GCD)</h3>
+<p>Euclid ke tareeke se wo sabse bada number nikalo jo dono values ko divide kare.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_Gcd : <span class="t">UDINT</span>
+<span class="k">VAR_INPUT</span>
+    nA : <span class="t">UDINT</span>;
+    nB : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nX    : <span class="t">UDINT</span>;
+    nY    : <span class="t">UDINT</span>;
+    nRest : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nX := nA;
+nY := nB;
+<span class="k">WHILE</span> nY &lt;&gt; <span class="n">0</span> <span class="k">DO</span>
+    nRest := nX <span class="k">MOD</span> nY;
+    nX    := nY;
+    nY    := nRest;
+<span class="k">END_WHILE</span>
+F_Gcd := nX;</code></pre>
+<p>Gear ratio me kaam aata hai: 48:36 ka GCD 12 hai, isliye ratio 4:3.</p>
+</details><h2 id="level-4-medium-strings">Level 4 (Medium): Strings</h2>
+<p>Standard string functions 255 characters tak chalte hain. Position <strong>1</strong> se shuru hoti hai.</p>
+<h3 id="39-message-banao">39. Message banao</h3>
+<p>Motor number aur speed se text <code>Motor 3: 1450 rpm</code> banao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Message
+<span class="k">VAR</span>
+    nMotor : <span class="t">INT</span> := <span class="n">3</span>;
+    nSpeed : <span class="t">INT</span> := <span class="n">1450</span>;
+    sText  : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+sText := CONCAT(<span class="s">'Motor '</span>, INT_TO_STRING(nMotor));
+sText := CONCAT(sText, <span class="s">': '</span>);
+sText := CONCAT(sText, INT_TO_STRING(nSpeed));
+sText := CONCAT(sText, <span class="s">' rpm'</span>);</code></pre>
+<p><code>CONCAT</code> sirf do strings leta hai, isliye text step by step banao. Zyada values hon to <code>FB_FormatString</code> behtar hai.</p>
+</details><h3 id="40-product-code-check-karo">40. Product code check karo</h3>
+<p>Sahi code <code>CM-</code> se shuru hota hai aur exactly 8 characters ka hota hai, jaise <code>CM-04711</code>.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_IsValidCode : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    sCode : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_IsValidCode := LEN(sCode) = <span class="n">8</span> <span class="k">AND</span> LEFT(sCode, <span class="n">3</span>) = <span class="s">'CM-'</span>;</code></pre>
+<p>Strings <code>=</code> se compare hoti hain, <code>strcmp</code> nahi chahiye. Capital aur small letters alag maane jate hain.</p>
+</details><h3 id="41-key-aur-value-alag-karo">41. Key aur value alag karo</h3>
+<p><code>speed=1200</code> jaisi line ko key <code>speed</code> aur value <code>1200</code> me todo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_SplitKeyValue : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    sLine : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    sKey   : <span class="t">STRING</span>(<span class="n">80</span>);
+    sValue : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nPos : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nPos := FIND(sLine, <span class="s">'='</span>);
+<span class="k">IF</span> nPos &gt; <span class="n">1</span> <span class="k">THEN</span>  <span class="g">                  </span><span class="c">// found, and the key is not empty</span>
+    sKey   := LEFT(sLine, nPos - <span class="n">1</span>);
+    sValue := RIGHT(sLine, LEN(sLine) - nPos);
+    F_SplitKeyValue := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<p><code>FIND</code> ko text na mile to 0 aata hai. Tab function FALSE lautata hai, aur caller ko ye check karna chahiye.</p>
+</details><h3 id="42-text-ulta-karo">42. Text ulta karo</h3>
+<p><code>TwinCAT</code> ko <code>TACniwT</code> banao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_ReverseText : <span class="t">STRING</span>(<span class="n">80</span>)
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_ReverseText := <span class="s">''</span>;
+<span class="k">FOR</span> i := LEN(sText) <span class="k">TO</span> <span class="n">1</span> <span class="k">BY</span> -<span class="n">1</span> <span class="k">DO</span>
+    F_ReverseText := CONCAT(F_ReverseText, MID(sText, <span class="n">1</span>, i));
+<span class="k">END_FOR</span></code></pre>
+<p><code>MID(text, length, position)</code>: length <strong>pehle</strong> aati hai, position baad me.</p>
+</details><h3 id="43-character-gino">43. Character gino</h3>
+<p>Gino ki text me ek character kitni baar aata hai.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_CountChar : <span class="t">INT</span>
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">80</span>);
+    sChar : <span class="t">STRING</span>(<span class="n">1</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> LEN(sText) <span class="k">DO</span>
+    <span class="k">IF</span> MID(sText, <span class="n">1</span>, i) = sChar <span class="k">THEN</span>
+        F_CountChar := F_CountChar + <span class="n">1</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<p><code>;</code> ginne se pata chalta hai ki data ki line me kitne fields hain.</p>
+</details><h3 id="44-aage-zero-wala-number">44. Aage zero wala number</h3>
+<p>Serial number ke liye 7 ko <code>0007</code> aur 123 ko <code>0123</code> banao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_PadZero : <span class="t">STRING</span>(<span class="n">20</span>)
+<span class="k">VAR_INPUT</span>
+    nNumber : <span class="t">UDINT</span>;
+    nLength : <span class="t">INT</span>;  <span class="g">                </span><span class="c">// for example 4, at most 20</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_PadZero := UDINT_TO_STRING(nNumber);
+<span class="k">WHILE</span> LEN(F_PadZero) &lt; MIN(nLength, <span class="n">20</span>) <span class="k">DO</span>
+    F_PadZero := CONCAT(<span class="s">'0'</span>, F_PadZero);
+<span class="k">END_WHILE</span></code></pre>
+<p><code>MIN(nLength, 20)</code> na ho to 20 se badi length par <strong>endless loop</strong> ban jayega, kyunki string utni lambi ho hi nahi sakti.</p>
+</details><h3 id="45-position-wala-telegram-padho">45. Position wala telegram padho</h3>
+<p>Scanner <code>X12.5;Y7.25</code> bhejta hai. Dono numbers nikalo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_ReadXY : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    sTelegram : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fX : <span class="t">LREAL</span>;
+    fY : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nPos   : <span class="t">INT</span>;
+    sLeft  : <span class="t">STRING</span>(<span class="n">80</span>);
+    sRight : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nPos := FIND(sTelegram, <span class="s">';'</span>);
+<span class="k">IF</span> nPos = <span class="n">0</span> <span class="k">THEN</span>
+    <span class="k">RETURN</span>;  <span class="g">                       </span><span class="c">// result stays FALSE</span>
+<span class="k">END_IF</span>
+
+sLeft  := LEFT(sTelegram, nPos - <span class="n">1</span>);  <span class="g">                  </span><span class="c">// 'X12.5'</span>
+sRight := RIGHT(sTelegram, LEN(sTelegram) - nPos);  <span class="g">    </span><span class="c">// 'Y7.25'</span>
+
+<span class="k">IF</span> LEFT(sLeft, <span class="n">1</span>) = <span class="s">'X'</span> <span class="k">AND</span> LEFT(sRight, <span class="n">1</span>) = <span class="s">'Y'</span> <span class="k">THEN</span>
+    fX := STRING_TO_LREAL(RIGHT(sLeft, LEN(sLeft) - <span class="n">1</span>));
+    fY := STRING_TO_LREAL(RIGHT(sRight, LEN(sRight) - <span class="n">1</span>));
+    F_ReadXY := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Numbers par bharosa karne se pehle letters check karo. Kharab telegram se axis kabhi nahi hilna chahiye.</p>
+</details><h3 id="46-palindrome">46. Palindrome</h3>
+<p>Check karo ki text dono taraf se same padha jata hai ya nahi, jaise <code>LEVEL</code>.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_IsPalindrome : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nLeft  : <span class="t">INT</span>;
+    nRight : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_IsPalindrome := <span class="n">TRUE</span>;
+nLeft  := <span class="n">1</span>;
+nRight := LEN(sText);
+<span class="k">WHILE</span> nLeft &lt; nRight <span class="k">DO</span>
+    <span class="k">IF</span> MID(sText, <span class="n">1</span>, nLeft) &lt;&gt; MID(sText, <span class="n">1</span>, nRight) <span class="k">THEN</span>
+        F_IsPalindrome := <span class="n">FALSE</span>;
+        <span class="k">EXIT</span>;
+    <span class="k">END_IF</span>
+    nLeft  := nLeft + <span class="n">1</span>;
+    nRight := nRight - <span class="n">1</span>;
+<span class="k">END_WHILE</span></code></pre>
+<p>Do positions ek doosre ki taraf chalti hain. Yahi idea arrays par bhi chalta hai.</p>
+</details><h2 id="level-5-medium-edges-timers-aur-counters">Level 5 (Medium): Edges, timers aur counters</h2>
+<p>In examples me task har 10 ms me chalta hai. <code>R_TRIG</code>, <code>TON</code>, <code>TOF</code>, <code>CTU</code> aur <code>CTUD</code> <code>Tc2_Standard</code> se aate hain.</p>
+<h3 id="47-toggle-button">47. Toggle button</h3>
+<p>Ek button dabao to light ON, dobara dabao to OFF.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Toggle
+<span class="k">VAR</span>
+    fbEdge  : <span class="t">R_TRIG</span>;
+    bButton : <span class="t">BOOL</span>;
+    bLight  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbEdge(CLK := bButton);
+<span class="k">IF</span> fbEdge.Q <span class="k">THEN</span>
+    bLight := <span class="k">NOT</span> bLight;
+<span class="k">END_IF</span></code></pre>
+<p>Edge na ho to button dabe rehne par light har cycle me ON/OFF hoti rahegi.</p>
+</details><h3 id="48-blink-karne-wala-lamp">48. Blink karne wala lamp</h3>
+<p><code>bEnable</code> TRUE ho to lamp blink kare: 500 ms ON, 500 ms OFF. Ek hi timer use karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Blink
+<span class="k">VAR</span>
+    fbTimer : <span class="t">TON</span>;
+    bEnable : <span class="t">BOOL</span>;
+    bLamp   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTimer(IN := bEnable <span class="k">AND</span> <span class="k">NOT</span> fbTimer.Q, PT := <span class="n">T#500MS</span>);
+<span class="k">IF</span> <span class="k">NOT</span> bEnable <span class="k">THEN</span>
+    bLamp := <span class="n">FALSE</span>;
+<span class="k">ELSIF</span> fbTimer.Q <span class="k">THEN</span>
+    bLamp := <span class="k">NOT</span> bLamp;
+<span class="k">END_IF</span></code></pre>
+<p><code>NOT fbTimer.Q</code> se timer khud restart hota hai: poora hote hi <code>IN</code> ek cycle ke liye FALSE ho jata hai.</p>
+</details><h3 id="49-switch-ka-debounce">49. Switch ka debounce</h3>
+<p>Mechanical switch bounce karta hai. Naya state tabhi maano jab wo 50 ms tak stable rahe, dono taraf.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Debounce
+<span class="k">VAR_INPUT</span>
+    bRaw  : <span class="t">BOOL</span>;
+    tTime : <span class="t">TIME</span> := <span class="n">T#50MS</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bClean : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTimer : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTimer(IN := bRaw &lt;&gt; bClean, PT := tTime);
+<span class="k">IF</span> fbTimer.Q <span class="k">THEN</span>
+    bClean := bRaw;
+<span class="k">END_IF</span></code></pre>
+<p>Timer sirf tab chalta hai jab input aur output alag hon. Har bounce use reset kar deta hai.</p>
+</details><h3 id="50-heater-ke-baad-bhi-fan-chalta-rahe">50. Heater ke baad bhi fan chalta rahe</h3>
+<p>Fan heater ke saath chalu ho, aur heater band hone ke 30 s baad tak chalta rahe.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_FanRunOn
+<span class="k">VAR</span>
+    bHeater  : <span class="t">BOOL</span>;
+    bFan     : <span class="t">BOOL</span>;
+    fbRunOn  : <span class="t">TOF</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbRunOn(IN := bHeater, PT := <span class="n">T#30S</span>);
+bFan := fbRunOn.Q;</code></pre>
+<p><code>TOF</code> turant ON hota hai aur der se OFF. <code>TON</code> iska ulta hai.</p>
+</details><h3 id="51-seedhi-ki-light">51. Seedhi ki light</h3>
+<p>Do me se koi bhi button dabao to light 3 minute ke liye ON. Dobara dabao to 3 minute phir se shuru.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_StairLight
+<span class="k">VAR</span>
+    bButtonUp   : <span class="t">BOOL</span>;
+    bButtonDown : <span class="t">BOOL</span>;
+    bLight      : <span class="t">BOOL</span>;
+    fbLight     : <span class="t">TOF</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbLight(IN := bButtonUp <span class="k">OR</span> bButtonDown, PT := <span class="n">T#3M</span>);
+bLight := fbLight.Q;</code></pre>
+<p><code>TP</code> yahan nahi chalega: chalta hua <code>TP</code> naye press ko ignore karta hai.</p>
+</details><h3 id="52-har-second-kuch-karo">52. Har second kuch karo</h3>
+<p>Machine chal rahi ho to har second counter ek badhao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_EverySecond
+<span class="k">VAR</span>
+    bRunning : <span class="t">BOOL</span>;
+    fbTick   : <span class="t">TON</span>;
+    nSeconds : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTick(IN := bRunning <span class="k">AND</span> <span class="k">NOT</span> fbTick.Q, PT := <span class="n">T#1S</span>);
+<span class="k">IF</span> fbTick.Q <span class="k">THEN</span>
+    nSeconds := nSeconds + <span class="n">1</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Timer ko restart karne me do extra cycle lagte hain, isliye 10 ms task par ye lagbhag 2 % slow hai. Exact time ke liye system clock use karo.</p>
+</details><h3 id="53-ek-box-me-das-parts">53. Ek box me das parts</h3>
+<p>Sensor parts ginta hai. 10 parts ke baad &quot;box full&quot; dikhao. Operator box badal kar button dabata hai, jisse counter reset hota hai. Bhare hue boxes bhi gino.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_BoxCounter
+<span class="k">VAR</span>
+    bSensor  : <span class="t">BOOL</span>;
+    bNewBox  : <span class="t">BOOL</span>;
+    fbParts  : <span class="t">CTU</span>;
+    fbFull   : <span class="t">R_TRIG</span>;
+    bBoxFull : <span class="t">BOOL</span>;
+    nBoxes   : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbParts(CU := bSensor, RESET := bNewBox, PV := <span class="n">10</span>);
+bBoxFull := fbParts.Q;
+
+fbFull(CLK := bBoxFull);
+<span class="k">IF</span> fbFull.Q <span class="k">THEN</span>
+    nBoxes := nBoxes + <span class="n">1</span>;
+<span class="k">END_IF</span></code></pre>
+<p><code>CTU</code> me <code>bSensor</code> ka edge detection pehle se hai. <code>nBoxes</code> ke liye apna edge chahiye.</p>
+</details><h3 id="54-parking-garage">54. Parking garage</h3>
+<p>Garage me 50 jagah hain, ek entry sensor aur ek exit sensor. Khaali jagah dikhao aur bhar jaye to &quot;full&quot; sign ON karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Parking
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cSpaces : <span class="t">WORD</span> := <span class="n">50</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    bEntry   : <span class="t">BOOL</span>;
+    bExit    : <span class="t">BOOL</span>;
+    bReset   : <span class="t">BOOL</span>;
+    fbCars   : <span class="t">CTUD</span>;
+    nFree    : <span class="t">WORD</span>;
+    bFull    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbCars(CU := bEntry, CD := bExit, RESET := bReset, LOAD := <span class="n">FALSE</span>, PV := cSpaces);
+bFull := fbCars.QU;
+
+<span class="k">IF</span> fbCars.CV &lt; cSpaces <span class="k">THEN</span>
+    nFree := cSpaces - fbCars.CV;
+<span class="k">ELSE</span>
+    nFree := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Check isliye zaroori hai kyunki WORD negative nahi ho sakta. Counter 51 ho gaya to <code>50 - 51</code> ban jata 65535.</p>
+</details><h3 id="55-chhota-press-ya-lamba-press">55. Chhota press ya lamba press</h3>
+<p>Ek button, do kaam: 1 s ke andar chhoda = short press, 1 s ya zyada dabaya = long press. Dono ke liye ek cycle ka pulse do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_PressType
+<span class="k">VAR_INPUT</span>
+    bButton : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bShort : <span class="t">BOOL</span>;
+    bLong  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbHold     : <span class="t">TON</span>;
+    fbLongEdge : <span class="t">R_TRIG</span>;
+    fbRelease  : <span class="t">F_TRIG</span>;
+    bWasLong   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbHold(IN := bButton, PT := <span class="n">T#1S</span>);
+fbLongEdge(CLK := fbHold.Q);
+fbRelease(CLK := bButton);
+
+bLong  := fbLongEdge.Q;
+bShort := fbRelease.Q <span class="k">AND</span> <span class="k">NOT</span> bWasLong;
+
+<span class="k">IF</span> bLong <span class="k">THEN</span>
+    bWasLong := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> <span class="k">NOT</span> bButton <span class="k">THEN</span>
+    bWasLong := <span class="n">FALSE</span>;  <span class="g">            </span><span class="c">// ready for the next press</span>
+<span class="k">END_IF</span></code></pre>
+<p>Short press ka faisla <strong>chhodne</strong> par hi ho sakta hai. <code>bWasLong</code> se long press ke baad short press nahi ginta.</p>
+</details><h3 id="56-double-click">56. Double click</h3>
+<p>Button 400 ms ke andar do baar daba to ek pulse do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_DoubleClick
+<span class="k">VAR_INPUT</span>
+    bButton : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bDouble : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbPress  : <span class="t">R_TRIG</span>;
+    fbWindow : <span class="t">TON</span>;
+    bWaiting : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// first click received</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPress(CLK := bButton);
+fbWindow(IN := bWaiting, PT := <span class="n">T#400MS</span>);
+bDouble := <span class="n">FALSE</span>;
+
+<span class="k">IF</span> fbWindow.Q <span class="k">THEN</span>
+    bWaiting := <span class="n">FALSE</span>;  <span class="g">            </span><span class="c">// too late for the second click</span>
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> fbPress.Q <span class="k">THEN</span>
+    <span class="k">IF</span> bWaiting <span class="k">THEN</span>
+        bDouble  := <span class="n">TRUE</span>;
+        bWaiting := <span class="n">FALSE</span>;
+    <span class="k">ELSE</span>
+        bWaiting := <span class="n">TRUE</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<p>Upar <code>bDouble := FALSE;</code> aur sirf ek jagah TRUE, isse saaf ek cycle ka pulse milta hai.</p>
+</details><h3 id="57-operating-hours">57. Operating hours</h3>
+<p>Motor kul kitne ghante chala, gino, PLC restart hone par bhi yaad rahe. 2000 h ke baad service message dikhao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_OperatingHours
+<span class="k">VAR</span>
+    bMotor   : <span class="t">BOOL</span>;
+    fbMinute : <span class="t">TON</span>;
+    bService : <span class="t">BOOL</span>;
+    fHours   : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">PERSISTENT</span>
+    nMinutes : <span class="t">UDINT</span>;  <span class="g">             </span><span class="c">// survives a restart</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbMinute(IN := bMotor <span class="k">AND</span> <span class="k">NOT</span> fbMinute.Q, PT := <span class="n">T#1M</span>);
+<span class="k">IF</span> fbMinute.Q <span class="k">THEN</span>
+    nMinutes := nMinutes + <span class="n">1</span>;
+<span class="k">END_IF</span>
+
+fHours   := UDINT_TO_LREAL(nMinutes) / <span class="n">60.0</span>;
+bService := nMinutes &gt;= <span class="n">2000</span> * <span class="n">60</span>;</code></pre>
+<p>Ek minute se chhota run nahi ginta, kyunki motor rukte hi timer reset hota hai. Bahut saare chhote runs hon to seconds me gino.</p>
+</details><h3 id="58-encoder-zinda-hai">58. Encoder zinda hai?</h3>
+<p>Motor chal raha ho to encoder pulse kam se kam har 2 s me badalna chahiye. Na badle to fault do, jo reset tak rahe.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_PulseWatchdog
+<span class="k">VAR_INPUT</span>
+    bMotor : <span class="t">BOOL</span>;
+    bPulse : <span class="t">BOOL</span>;
+    bReset : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bFault : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    bOldPulse : <span class="t">BOOL</span>;
+    fbTimeout : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTimeout(IN := bMotor <span class="k">AND</span> (bPulse = bOldPulse), PT := <span class="n">T#2S</span>);
+bOldPulse := bPulse;
+
+<span class="k">IF</span> fbTimeout.Q <span class="k">THEN</span>
+    bFault := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> bReset <span class="k">THEN</span>
+    bFault := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Har badlav par <code>IN</code> ek cycle ke liye FALSE hota hai aur timer phir se shuru. Isse tooti wire aur toota belt pakda jata hai.</p>
+</details><h3 id="59-slow-pwm-se-heater-power">59. Slow PWM se heater power</h3>
+<p>Heater sirf ON ya OFF ho sakta hai. 10 s ki window me switch karke 0 se 100 % power do: 30 % matlab 3 s ON aur 7 s OFF.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_SlowPwm
+<span class="k">VAR_INPUT</span>
+    fPercent : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// 0 to 100</span>
+    tWindow  : <span class="t">TIME</span> := <span class="n">T#10S</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bOut : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbWindow : <span class="t">TON</span>;
+    tOn      : <span class="t">TIME</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbWindow(IN := <span class="k">NOT</span> fbWindow.Q, PT := tWindow);
+tOn  := LREAL_TO_TIME(TIME_TO_LREAL(tWindow) * LIMIT(<span class="n">0.0</span>, fPercent, <span class="n">100.0</span>) / <span class="n">100.0</span>);
+bOut := fbWindow.ET &lt; tOn;</code></pre>
+<p><code>ET</code> 0 se 10 s tak sawtooth ki tarah chalta hai, aur use ON time se compare karte hain. PID solid state relay ko aise hi chalata hai.</p>
+</details><h3 id="60-parts-per-minute">60. Parts per minute</h3>
+<p>Do parts ke beech ke time se current production rate dikhao. Ek minute tak part na aaye to 0 dikhao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_PartRate
+<span class="k">VAR</span>
+    bSensor  : <span class="t">BOOL</span>;
+    fbPart   : <span class="t">R_TRIG</span>;
+    fbWatch  : <span class="t">TON</span>;  <span class="g">               </span><span class="c">// used as a stopwatch</span>
+    fRate    : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// parts per minute</span>
+    bRunning : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// a first part has been seen</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPart(CLK := bSensor);
+
+<span class="k">IF</span> fbPart.Q <span class="k">THEN</span>
+    <span class="k">IF</span> bRunning <span class="k">AND</span> fbWatch.ET &gt; <span class="n">T#0S</span> <span class="k">THEN</span>
+        fRate := <span class="n">60000.0</span> / TIME_TO_LREAL(fbWatch.ET);
+    <span class="k">END_IF</span>
+    bRunning := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+fbWatch(IN := bRunning <span class="k">AND</span> <span class="k">NOT</span> fbPart.Q, PT := <span class="n">T#1M</span>);
+<span class="k">IF</span> fbWatch.Q <span class="k">THEN</span>
+    fRate    := <span class="n">0.0</span>;
+    bRunning := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<p><code>ET</code> ko naye part se reset hone se <strong>pehle</strong> padho. <code>TIME_TO_LREAL</code> milliseconds deta hai.</p>
+</details><h2 id="level-6-medium-functions-function-blocks-aur-structures">Level 6 (Medium): Functions, function blocks aur structures</h2>
+<p>Code ek baar likho, kai baar use karo.</p>
+<h3 id="61-koi-bhi-signal-scale-karo">61. Koi bhi signal scale karo</h3>
+<p>Ek function likho jo value ko ek range se doosri range me badle, jaise 0 se 32767 ko -50 se 150 degree me.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_ScaleRange : <span class="t">LREAL</span>
+<span class="k">VAR_INPUT</span>
+    fIn     : <span class="t">LREAL</span>;
+    fInMin  : <span class="t">LREAL</span>;
+    fInMax  : <span class="t">LREAL</span>;
+    fOutMin : <span class="t">LREAL</span>;
+    fOutMax : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fInMax = fInMin <span class="k">THEN</span>
+    F_ScaleRange := fOutMin;  <span class="g">      </span><span class="c">// wrong parameters, avoid a division by zero</span>
+<span class="k">ELSE</span>
+    F_ScaleRange := (fIn - fInMin) / (fInMax - fInMin) * (fOutMax - fOutMin) + fOutMin;
+<span class="k">END_IF</span></code></pre>
+<p>Step by step: pehle 0 se 1 banao, phir nayi width me phailao, phir shift karo.</p>
+</details><h3 id="62-value-tolerance-me-hai">62. Value tolerance me hai?</h3>
+<p>Measured value target ke aas-paas tolerance me ho to TRUE lautao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_InTolerance : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    fValue     : <span class="t">LREAL</span>;
+    fTarget    : <span class="t">LREAL</span>;
+    fTolerance : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_InTolerance := ABS(fValue - fTarget) &lt;= fTolerance;</code></pre>
+<p>REAL values hamesha aise hi compare karo. Measured values me <code>fValue = fTarget</code> lagbhag kabhi TRUE nahi hota.</p>
+</details><h3 id="63-telegram-ka-checksum">63. Telegram ka checksum</h3>
+<p>Buffer ke pehle <code>nLength</code> bytes ka XOR checksum nikalo. Buffer ki copy mat banao.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_XorChecksum : <span class="t">BYTE</span>
+<span class="k">VAR_INPUT</span>
+    nLength : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_IN_OUT</span>
+    aBuffer : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">63</span>] <span class="k">OF</span> <span class="t">BYTE</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> MIN(nLength, <span class="n">64</span>) - <span class="n">1</span> <span class="k">DO</span>
+    F_XorChecksum := F_XorChecksum <span class="k">XOR</span> aBuffer[i];
+<span class="k">END_FOR</span></code></pre>
+<p><code>VAR_IN_OUT</code> reference deta hai, isliye har call me 64 bytes copy nahi hote. <code>MIN</code> array ki limit bachata hai.</p>
+</details><h3 id="64-ek-function-kai-results">64. Ek function, kai results</h3>
+<p>Ek function sab theek ho to TRUE lautaye, aur saath me array ka minimum, maximum aur average bhi de.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_Statistics : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    nCount : <span class="t">INT</span>;  <span class="g">                 </span><span class="c">// how many values are valid</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_IN_OUT</span>
+    aData : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">99</span>] <span class="k">OF</span> <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fMin : <span class="t">LREAL</span>;
+    fMax : <span class="t">LREAL</span>;
+    fAvg : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i    : <span class="t">INT</span>;
+    fSum : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> nCount &lt; <span class="n">1</span> <span class="k">OR</span> nCount &gt; <span class="n">100</span> <span class="k">THEN</span>
+    <span class="k">RETURN</span>;  <span class="g">                       </span><span class="c">// result is FALSE</span>
+<span class="k">END_IF</span>
+
+fMin := aData[<span class="n">0</span>];
+fMax := aData[<span class="n">0</span>];
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> nCount - <span class="n">1</span> <span class="k">DO</span>
+    fMin := MIN(fMin, aData[i]);
+    fMax := MAX(fMax, aData[i]);
+    fSum := fSum + aData[i];
+<span class="k">END_FOR</span>
+fAvg         := fSum / INT_TO_LREAL(nCount);
+F_Statistics := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_StatisticsDemo
+<span class="k">VAR</span>
+    aTemp : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">99</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">20.0</span>, <span class="n">22.0</span>, <span class="n">27.0</span>];
+    bOk   : <span class="t">BOOL</span>;
+    fLow  : <span class="t">LREAL</span>;
+    fHigh : <span class="t">LREAL</span>;
+    fMean : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bOk := F_Statistics(
+    nCount := <span class="n">3</span>,
+    aData  := aTemp,
+    fMin   =&gt; fLow,
+    fMax   =&gt; fHigh,
+    fAvg   =&gt; fMean);</code></pre>
+<p>Input <code>:=</code> se aur output <code>=&gt;</code> se. Function me <code>fSum</code> har call me 0 se shuru hota hai; FB me nahi hota.</p>
+</details><h3 id="65-feedback-wala-motor">65. Feedback wala motor</h3>
+<p>Motor ka FB banao. ON karne ke baad contactor feedback 1 s me aana chahiye, warna fault do aur motor band karo. Fault reset tak rahe.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_MotorFeedback
+<span class="k">VAR_INPUT</span>
+    bOn       : <span class="t">BOOL</span>;
+    bFeedback : <span class="t">BOOL</span>;
+    bReset    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bContactor : <span class="t">BOOL</span>;
+    bRunning   : <span class="t">BOOL</span>;
+    bFault     : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTimeout : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bReset <span class="k">AND</span> <span class="k">NOT</span> bOn <span class="k">THEN</span>
+    bFault := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+bContactor := bOn <span class="k">AND</span> <span class="k">NOT</span> bFault;
+
+fbTimeout(IN := bContactor &lt;&gt; bFeedback, PT := <span class="n">T#1S</span>);
+<span class="k">IF</span> fbTimeout.Q <span class="k">THEN</span>
+    bFault     := <span class="n">TRUE</span>;
+    bContactor := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+bRunning := bContactor <span class="k">AND</span> bFeedback;</code></pre>
+<p><code>bContactor &lt;&gt; bFeedback</code> se chipka hua contactor bhi pakda jata hai, jo OFF karne ke baad bhi ON rehta hai. Reset tabhi chalta hai jab command OFF ho, taaki motor achanak na chale.</p>
+</details><h3 id="66-acknowledge-wala-alarm">66. Acknowledge wala alarm</h3>
+<p>Alarm naya ho to lamp blink kare, acknowledge ke baad steady ho, aur tabhi bujhe jab acknowledge ho <strong>aur</strong> wajah bhi khatam ho.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Alarm
+<span class="k">VAR_INPUT</span>
+    bCause : <span class="t">BOOL</span>;
+    bAck   : <span class="t">BOOL</span>;
+    bBlink : <span class="t">BOOL</span>;  <span class="g">                </span><span class="c">// common blink signal</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bLamp   : <span class="t">BOOL</span>;
+    bActive : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbNew  : <span class="t">R_TRIG</span>;
+    bAcked : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbNew(CLK := bCause);
+<span class="k">IF</span> fbNew.Q <span class="k">THEN</span>
+    bActive := <span class="n">TRUE</span>;
+    bAcked  := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> bAck <span class="k">AND</span> bActive <span class="k">THEN</span>
+    bAcked := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> bAcked <span class="k">AND</span> <span class="k">NOT</span> bCause <span class="k">THEN</span>
+    bActive := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+bLamp := bActive <span class="k">AND</span> (bAcked <span class="k">OR</span> bBlink);</code></pre>
+<p>Memory ki wajah se 10 ms ka fault bhi operator ke wapas aane tak dikhta rehta hai.</p>
+</details><h3 id="67-structure-me-recipes">67. Structure me recipes</h3>
+<p>Teen recipes rakho, naam, temperature aur mixing time ke saath. Chuni hui recipe load karo, par machine chalte waqt kabhi nahi.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">TYPE</span> ST_Recipe :
+<span class="k">STRUCT</span>
+    sName : <span class="t">STRING</span>(<span class="n">20</span>);
+    fTemp : <span class="t">REAL</span>;
+    tMix  : <span class="t">TIME</span>;
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_Recipes
+<span class="k">VAR</span>
+    aRecipe : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> ST_Recipe := [
+        (sName := <span class="s">'White'</span>,  fTemp := <span class="n">60.0</span>, tMix := <span class="n">T#30S</span>),
+        (sName := <span class="s">'Blue'</span>,   fTemp := <span class="n">75.0</span>, tMix := <span class="n">T#45S</span>),
+        (sName := <span class="s">'Yellow'</span>, fTemp := <span class="n">68.0</span>, tMix := <span class="n">T#1M20S</span>)];
+    stActive : ST_Recipe;
+    nSelect  : <span class="t">INT</span> := <span class="n">1</span>;
+    bLoad    : <span class="t">BOOL</span>;
+    bRunning : <span class="t">BOOL</span>;
+    bInvalid : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bInvalid := nSelect &lt; <span class="n">1</span> <span class="k">OR</span> nSelect &gt; <span class="n">3</span>;
+<span class="k">IF</span> bLoad <span class="k">AND</span> <span class="k">NOT</span> bRunning <span class="k">AND</span> <span class="k">NOT</span> bInvalid <span class="k">THEN</span>
+    stActive := aRecipe[nSelect];  <span class="g"> </span><span class="c">// copies the whole structure</span>
+<span class="k">END_IF</span></code></pre>
+<p>Ek assignment se saare fields copy ho jate hain. Copy hone ki wajah se recipe list badalne par chalta hua batch disturb nahi hota.</p>
+</details><h3 id="68-hysteresis-wala-thermostat">68. Hysteresis wala thermostat</h3>
+<p>19 degree se neeche heating ON, 21 se upar OFF. Beech me kuch na badle.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Thermostat
+<span class="k">VAR_INPUT</span>
+    fTemp       : <span class="t">LREAL</span>;
+    fSetpoint   : <span class="t">LREAL</span> := <span class="n">20.0</span>;
+    fHysteresis : <span class="t">LREAL</span> := <span class="n">1.0</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bHeating : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fTemp &lt; fSetpoint - fHysteresis <span class="k">THEN</span>
+    bHeating := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fTemp &gt; fSetpoint + fHysteresis <span class="k">THEN</span>
+    bHeating := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<p><code>ELSE</code> jaan-boojh kar nahi hai. Beech ki range me output apni purani value rakhta hai.</p>
+</details><h3 id="69-paanch-pumps-ek-loop">69. Paanch pumps, ek loop</h3>
+<p>Function block ke array se paanch same pumps chalao. Kitne chal rahe hain gino aur ek common fault do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Pump
+<span class="k">VAR_INPUT</span>
+    bOn       : <span class="t">BOOL</span>;
+    bOverload : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bRun   : <span class="t">BOOL</span>;
+    bFault : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bFault := bOverload;
+bRun   := bOn <span class="k">AND</span> <span class="k">NOT</span> bFault;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_FivePumps
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cPumps : <span class="t">INT</span> := <span class="n">5</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    aPump     : <span class="t">ARRAY</span>[<span class="n">1</span>..cPumps] <span class="k">OF</span> FB_Pump;
+    aOn       : <span class="t">ARRAY</span>[<span class="n">1</span>..cPumps] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aOverload : <span class="t">ARRAY</span>[<span class="n">1</span>..cPumps] <span class="k">OF</span> <span class="t">BOOL</span>;
+    nRunning  : <span class="t">INT</span>;
+    bAnyFault : <span class="t">BOOL</span>;
+    i         : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nRunning  := <span class="n">0</span>;
+bAnyFault := <span class="n">FALSE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> cPumps <span class="k">DO</span>
+    aPump[i](bOn := aOn[i], bOverload := aOverload[i]);
+    <span class="k">IF</span> aPump[i].bRun <span class="k">THEN</span>
+        nRunning := nRunning + <span class="n">1</span>;
+    <span class="k">END_IF</span>
+    bAnyFault := bAnyFault <span class="k">OR</span> aPump[i].bFault;
+<span class="k">END_FOR</span></code></pre>
+<p>20 pumps ke liye sirf <code>cPumps</code> badlo. FB ka sabse bada fayda yahi hai.</p>
+</details><h3 id="70-enum-se-mode-selector">70. Enum se mode selector</h3>
+<p>Ek button se modes badlo: Off, Manual, Automatic, Service aur wapas Off. Machine hil rahi ho tab nahi.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="c">{attribute 'strict'}</span>
+<span class="k">TYPE</span> E_Mode :
+(
+    Off       := <span class="n">0</span>,
+    Manual    := <span class="n">1</span>,
+    Automatic := <span class="n">2</span>,
+    Service   := <span class="n">3</span>
+) <span class="t">UINT</span>;
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_ModeSelector
+<span class="k">VAR</span>
+    eMode   : E_Mode := E_Mode.Off;
+    bButton : <span class="t">BOOL</span>;
+    bMoving : <span class="t">BOOL</span>;
+    fbPress : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPress(CLK := bButton);
+<span class="k">IF</span> fbPress.Q <span class="k">AND</span> <span class="k">NOT</span> bMoving <span class="k">THEN</span>
+    <span class="k">CASE</span> eMode <span class="k">OF</span>
+        E_Mode.Off:       eMode := E_Mode.Manual;
+        E_Mode.Manual:    eMode := E_Mode.Automatic;
+        E_Mode.Automatic: eMode := E_Mode.Service;
+    <span class="k">ELSE</span>
+        eMode := E_Mode.Off;
+    <span class="k">END_CASE</span>
+<span class="k">END_IF</span></code></pre>
+<p><code>strict</code> ki wajah se <code>eMode := eMode + 1</code> allowed nahi hai, isliye aisi value aa hi nahi sakti jo exist nahi karti.</p>
+</details><h2 id="level-7-medium-se-hard-state-machines-aur-asli-machines">Level 7 (Medium se hard): State machines aur asli machines</h2>
+<p>Pehle states kaagaz par banao. <code>bEntry</code> aur ek common timer wala pattern <a href="18-state-machine.html">Chapter 18</a> me hai.</p>
+<h3 id="71-pedestrian-button-wali-traffic-light">71. Pedestrian button wali traffic light</h3>
+<p>Pedestrian button dabne tak cars ko green (kam se kam 10 s). Phir yellow 3 s, red ke saath walk 8 s, road khaali hone ke liye red 3 s, aur wapas green.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_PedestrianLight
+<span class="k">VAR</span>
+    bButton  : <span class="t">BOOL</span>;
+    bRequest : <span class="t">BOOL</span>;
+    nStep    : <span class="t">UINT</span>;
+    nOld     : <span class="t">UINT</span>;
+    bEntry   : <span class="t">BOOL</span>;
+    fbStep   : <span class="t">TON</span>;
+    tStep    : <span class="t">TIME</span> := <span class="n">T#10S</span>;
+    bGreen   : <span class="t">BOOL</span>;
+    bYellow  : <span class="t">BOOL</span>;
+    bRed     : <span class="t">BOOL</span>;
+    bWalk    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bEntry := nStep &lt;&gt; nOld;
+nOld   := nStep;
+fbStep(IN := <span class="k">NOT</span> bEntry, PT := tStep);
+
+<span class="k">IF</span> bButton <span class="k">THEN</span>
+    bRequest := <span class="n">TRUE</span>;  <span class="g">             </span><span class="c">// remember the press</span>
+<span class="k">END_IF</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// cars green, at least 10 s</span>
+        tStep := <span class="n">T#10S</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">AND</span> bRequest <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// yellow</span>
+        tStep := <span class="n">T#3S</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// red, pedestrians walk</span>
+        tStep    := <span class="n">T#8S</span>;
+        bRequest := <span class="n">FALSE</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>: <span class="c">// everybody red, clear the road</span>
+        tStep := <span class="n">T#3S</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nStep := <span class="n">30</span>;  <span class="g">                  </span><span class="c">// safe state</span>
+<span class="k">END_CASE</span>
+
+bGreen  := nStep = <span class="n">0</span>;
+bYellow := nStep = <span class="n">10</span>;
+bRed    := nStep &gt;= <span class="n">20</span>;
+bWalk   := nStep = <span class="n">20</span>;</code></pre>
+<p>Request yaad rakhi jati hai, isliye chhota press bhi nahi khota. Unknown state me sab ke liye red.</p>
+</details><h3 id="72-tank-level-control">72. Tank level control</h3>
+<p>Pump 20 % par ON aur 80 % par OFF ho. Tank ko bhi simulate karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_TankLevel
+<span class="k">VAR</span>
+    fLevel : <span class="t">LREAL</span> := <span class="n">50.0</span>;  <span class="g">       </span><span class="c">// percent</span>
+    bPump  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fLevel &lt;= <span class="n">20.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fLevel &gt;= <span class="n">80.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Simulation: the pump fills the tank, the outlet drains it</span>
+<span class="k">IF</span> bPump <span class="k">THEN</span>
+    fLevel := fLevel + <span class="n">0.10</span>;
+<span class="k">END_IF</span>
+fLevel := LIMIT(<span class="n">0.0</span>, fLevel - <span class="n">0.04</span>, <span class="n">100.0</span>);</code></pre>
+<p>PLC ke andar hi machine simulate karne se logic desk par test ho jata hai, bina hardware ke.</p>
+</details><h3 id="73-star-delta-starter">73. Star-delta starter</h3>
+<p>Start par main aur star contactor ON. 5 s baad star OFF, 100 ms ka gap, phir delta ON. Star aur delta kabhi saath me ON nahi hone chahiye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_StarDelta
+<span class="k">VAR_INPUT</span>
+    bStart  : <span class="t">BOOL</span>;
+    bStopNC : <span class="t">BOOL</span>;
+    tStar   : <span class="t">TIME</span> := <span class="n">T#5S</span>;
+    tGap    : <span class="t">TIME</span> := <span class="n">T#100MS</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bMain  : <span class="t">BOOL</span>;
+    bStar  : <span class="t">BOOL</span>;
+    bDelta : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbStart : <span class="t">R_TRIG</span>;
+    fbTimer : <span class="t">TON</span>;
+    nStep   : <span class="t">UINT</span>;
+    nOld    : <span class="t">UINT</span>;
+    bEntry  : <span class="t">BOOL</span>;
+    tStep   : <span class="t">TIME</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStart(CLK := bStart);
+
+bEntry := nStep &lt;&gt; nOld;
+nOld   := nStep;
+fbTimer(IN := <span class="k">NOT</span> bEntry, PT := tStep);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// Off</span>
+        <span class="k">IF</span> fbStart.Q <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// Star</span>
+        tStep := tStar;
+        <span class="k">IF</span> fbTimer.Q <span class="k">AND</span> <span class="k">NOT</span> bEntry <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// Gap</span>
+        tStep := tGap;
+        <span class="k">IF</span> fbTimer.Q <span class="k">AND</span> <span class="k">NOT</span> bEntry <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>: <span class="c">// Delta</span>
+        ;
+<span class="k">ELSE</span>
+    nStep := <span class="n">0</span>;
+<span class="k">END_CASE</span>
+
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">THEN</span>
+    nStep := <span class="n">0</span>;  <span class="g">                   </span><span class="c">// stop has the highest priority</span>
+<span class="k">END_IF</span>
+
+bMain  := nStep &gt;= <span class="n">10</span>;
+bStar  := nStep = <span class="n">10</span>;
+bDelta := nStep = <span class="n">30</span>;</code></pre>
+<p>Asli panel me star aur delta contactor ke beech <strong>hardware interlock</strong> bhi zaroori hai. Sirf software par bharosa mat karo.</p>
+</details><h3 id="74-ek-button-wala-garage-door">74. Ek button wala garage door</h3>
+<p>Ek button: press = kholo, press = ruko, press = band karo, press = ruko. Limit switches par movement ruk jaye. Band hote waqt light barrier kate to wapas kholo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_GarageDoor
+<span class="k">VAR</span>
+    bButton   : <span class="t">BOOL</span>;
+    bIsOpen   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// upper limit switch</span>
+    bIsClosed : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// lower limit switch</span>
+    bBeamOk   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">     </span><span class="c">// FALSE = somebody is in the way</span>
+    fbPress   : <span class="t">R_TRIG</span>;
+    nStep     : <span class="t">UINT</span>;  <span class="g">             </span><span class="c">// 0 = stopped, 10 = opening, 20 = closing</span>
+    bLastUp   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// direction of the last movement</span>
+    bUp       : <span class="t">BOOL</span>;
+    bDown     : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPress(CLK := bButton);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// stopped</span>
+        <span class="k">IF</span> fbPress.Q <span class="k">THEN</span>
+            <span class="k">IF</span> bIsClosed <span class="k">OR</span> (<span class="k">NOT</span> bIsOpen <span class="k">AND</span> <span class="k">NOT</span> bLastUp) <span class="k">THEN</span>
+                nStep := <span class="n">10</span>;
+            <span class="k">ELSIF</span> bBeamOk <span class="k">THEN</span>
+                nStep := <span class="n">20</span>;
+            <span class="k">END_IF</span>
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// opening</span>
+        bLastUp := <span class="n">TRUE</span>;
+        <span class="k">IF</span> bIsOpen <span class="k">OR</span> fbPress.Q <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// closing</span>
+        bLastUp := <span class="n">FALSE</span>;
+        <span class="k">IF</span> <span class="k">NOT</span> bBeamOk <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;  <span class="g">          </span><span class="c">// open again at once</span>
+        <span class="k">ELSIF</span> bIsClosed <span class="k">OR</span> fbPress.Q <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nStep := <span class="n">0</span>;
+<span class="k">END_CASE</span>
+
+bUp   := nStep = <span class="n">10</span>;
+bDown := nStep = <span class="n">20</span>;</code></pre>
+<p><code>bLastUp</code> direction yaad rakhta hai, isliye beech me rukne ke baad door ulti taraf chalta hai.</p>
+</details><h3 id="75-bottle-filling-station">75. Bottle filling station</h3>
+<p>Conveyor bottle ko sensor tak lata hai aur rukta hai. 500 ms ruko, 3 s bharo, aakhri boondon ke liye 500 ms ruko, phir aage badhao. Bottles gino.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_BottleFilling
+<span class="k">VAR</span>
+    bRun      : <span class="t">BOOL</span>;
+    bBottle   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// bottle under the nozzle</span>
+    bConveyor : <span class="t">BOOL</span>;
+    bValve    : <span class="t">BOOL</span>;
+    nBottles  : <span class="t">UDINT</span>;
+    nStep     : <span class="t">UINT</span>;
+    nOld      : <span class="t">UINT</span>;
+    bEntry    : <span class="t">BOOL</span>;
+    fbStep    : <span class="t">TON</span>;
+    tStep     : <span class="t">TIME</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bEntry := nStep &lt;&gt; nOld;
+nOld   := nStep;
+fbStep(IN := <span class="k">NOT</span> bEntry, PT := tStep);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// transport until a bottle arrives</span>
+        <span class="k">IF</span> bRun <span class="k">AND</span> bBottle <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// settle</span>
+        tStep := <span class="n">T#500MS</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// fill</span>
+        tStep := <span class="n">T#3S</span>;
+        <span class="k">IF</span> <span class="k">NOT</span> bBottle <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;  <span class="g">           </span><span class="c">// bottle was taken away: close the valve</span>
+        <span class="k">ELSIF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>: <span class="c">// last drops</span>
+        tStep := <span class="n">T#500MS</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nBottles := nBottles + <span class="n">1</span>;
+            nStep    := <span class="n">40</span>;
+        <span class="k">END_IF</span>
+    <span class="n">40</span>: <span class="c">// move the full bottle out</span>
+        <span class="k">IF</span> <span class="k">NOT</span> bBottle <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nStep := <span class="n">0</span>;
+<span class="k">END_CASE</span>
+
+bConveyor := bRun <span class="k">AND</span> (nStep = <span class="n">0</span> <span class="k">OR</span> nStep = <span class="n">40</span>) <span class="k">AND</span> <span class="k">NOT</span> (nStep = <span class="n">0</span> <span class="k">AND</span> bBottle);
+bValve    := nStep = <span class="n">20</span>;</code></pre>
+<p>Step 40 zaroori hai. Na ho to wahi bottle baar-baar bharti rahegi.</p>
+</details><h3 id="76-timeout-wala-pneumatic-cylinder">76. Timeout wala pneumatic cylinder</h3>
+<p>Ek valve aur do end sensors wale cylinder ka FB likho. End position 2 s me na aaye, ya dono sensors ON hon, to error number do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Cylinder
+<span class="k">VAR_INPUT</span>
+    bExtend     : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// TRUE = out, FALSE = in</span>
+    bSensorOut  : <span class="t">BOOL</span>;
+    bSensorIn   : <span class="t">BOOL</span>;
+    bReset      : <span class="t">BOOL</span>;
+    tTimeout    : <span class="t">TIME</span> := <span class="n">T#2S</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bValve    : <span class="t">BOOL</span>;
+    bIsOut    : <span class="t">BOOL</span>;
+    bIsIn     : <span class="t">BOOL</span>;
+    nErrorId  : <span class="t">UINT</span>;  <span class="g">             </span><span class="c">// 0 = OK, 1 = not out, 2 = not in, 3 = sensors</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTimeout : <span class="t">TON</span>;
+    bInPlace  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bIsOut := bSensorOut <span class="k">AND</span> <span class="k">NOT</span> bSensorIn;
+bIsIn  := bSensorIn <span class="k">AND</span> <span class="k">NOT</span> bSensorOut;
+bValve := bExtend;
+
+bInPlace := SEL(bExtend, bIsIn, bIsOut);
+fbTimeout(IN := <span class="k">NOT</span> bInPlace, PT := tTimeout);
+
+<span class="k">IF</span> bReset <span class="k">THEN</span>
+    nErrorId := <span class="n">0</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> nErrorId = <span class="n">0</span> <span class="k">THEN</span>  <span class="g">              </span><span class="c">// keep the first error</span>
+    <span class="k">IF</span> bSensorOut <span class="k">AND</span> bSensorIn <span class="k">THEN</span>
+        nErrorId := <span class="n">3</span>;
+    <span class="k">ELSIF</span> fbTimeout.Q <span class="k">THEN</span>
+        nErrorId := SEL(bExtend, <span class="n">2</span>, <span class="n">1</span>);
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<p>Sirf ek &quot;error&quot; bit se number behtar hai: operator ko turant pata chalta hai kaunsa sensor dekhna hai.</p>
+</details><h3 id="77-conveyor-cascade">77. Conveyor cascade</h3>
+<p>Teen conveyors ret le jate hain: 1 deta hai 2 ko, 2 deta hai 3 ko. End se start karo (3, phir 2, phir 1), beech me 2 s. Aage se band karo (1, 2, 3), taaki ret jama na ho.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_ConveyorCascade
+<span class="k">VAR</span>
+    bRun      : <span class="t">BOOL</span>;
+    bMotor1   : <span class="t">BOOL</span>;
+    bMotor2   : <span class="t">BOOL</span>;
+    bMotor3   : <span class="t">BOOL</span>;
+    fbOn2     : <span class="t">TON</span>;
+    fbOn1     : <span class="t">TON</span>;
+    fbOff2    : <span class="t">TOF</span>;
+    fbOff3    : <span class="t">TOF</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbOn2(IN := bRun, PT := <span class="n">T#2S</span>);
+fbOn1(IN := bRun, PT := <span class="n">T#4S</span>);
+
+fbOff2(IN := fbOn2.Q, PT := <span class="n">T#2S</span>);
+fbOff3(IN := bRun, PT := <span class="n">T#4S</span>);
+
+bMotor1 := fbOn1.Q;  <span class="g">               </span><span class="c">// last to start, first to stop</span>
+bMotor2 := fbOff2.Q;
+bMotor3 := fbOff3.Q;  <span class="g">              </span><span class="c">// first to start, last to stop</span></code></pre>
+<p><code>TON</code> start ko der karta hai, <code>TOF</code> stop ko. Asli plant me 3 me fault aaye to 1 aur 2 ko turant roko.</p>
+</details><h3 id="78-vending-machine">78. Vending machine</h3>
+<p>Drink 25 rupaye ka hai. 5, 10 aur 20 ke coins chalte hain. Paise poore hon to drink do aur wapas dene wale paise dikhao. Cancel par paise wapas.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_VendingMachine
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cPrice : <span class="t">UINT</span> := <span class="n">25</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    bCoin5    : <span class="t">BOOL</span>;
+    bCoin10   : <span class="t">BOOL</span>;
+    bCoin20   : <span class="t">BOOL</span>;
+    bCancel   : <span class="t">BOOL</span>;
+    aEdge     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">R_TRIG</span>;
+    nCredit   : <span class="t">UINT</span>;
+    nChange   : <span class="t">UINT</span>;  <span class="g">             </span><span class="c">// money to give back</span>
+    bRelease  : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// one-cycle pulse</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bRelease := <span class="n">FALSE</span>;
+
+aEdge[<span class="n">1</span>](CLK := bCoin5);
+aEdge[<span class="n">2</span>](CLK := bCoin10);
+aEdge[<span class="n">3</span>](CLK := bCoin20);
+
+<span class="k">IF</span> aEdge[<span class="n">1</span>].Q <span class="k">THEN</span>
+    nCredit := nCredit + <span class="n">5</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> aEdge[<span class="n">2</span>].Q <span class="k">THEN</span>
+    nCredit := nCredit + <span class="n">10</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> aEdge[<span class="n">3</span>].Q <span class="k">THEN</span>
+    nCredit := nCredit + <span class="n">20</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> nCredit &gt;= cPrice <span class="k">THEN</span>
+    bRelease := <span class="n">TRUE</span>;
+    nChange  := nCredit - cPrice;
+    nCredit  := <span class="n">0</span>;
+<span class="k">ELSIF</span> bCancel <span class="k">AND</span> nCredit &gt; <span class="n">0</span> <span class="k">THEN</span>
+    nChange := nCredit;
+    nCredit := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Teen alag <code>IF</code>, <code>ELSIF</code> nahi: ek hi cycle me do coins aa sakte hain.</p>
+</details><h3 id="79-duty-aur-standby-pump">79. Duty aur standby pump</h3>
+<p>Do pumps kaam baantte hain. Har start par doosra pump chale, taaki dono barabar ghisen. Chalte pump me fault aaye to doosra turant chale.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_DutyStandby
+<span class="k">VAR</span>
+    bDemand   : <span class="t">BOOL</span>;
+    bFault1   : <span class="t">BOOL</span>;
+    bFault2   : <span class="t">BOOL</span>;
+    fbDemand  : <span class="t">R_TRIG</span>;
+    bUseTwo   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">     </span><span class="c">// the first start switches to pump 1</span>
+    bPump1    : <span class="t">BOOL</span>;
+    bPump2    : <span class="t">BOOL</span>;
+    bNoPump   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDemand(CLK := bDemand);
+<span class="k">IF</span> fbDemand.Q <span class="k">THEN</span>
+    bUseTwo := <span class="k">NOT</span> bUseTwo;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> bUseTwo <span class="k">AND</span> bFault2 <span class="k">AND</span> <span class="k">NOT</span> bFault1 <span class="k">THEN</span>
+    bUseTwo := <span class="n">FALSE</span>;
+<span class="k">ELSIF</span> <span class="k">NOT</span> bUseTwo <span class="k">AND</span> bFault1 <span class="k">AND</span> <span class="k">NOT</span> bFault2 <span class="k">THEN</span>
+    bUseTwo := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+bPump1  := bDemand <span class="k">AND</span> <span class="k">NOT</span> bUseTwo <span class="k">AND</span> <span class="k">NOT</span> bFault1;
+bPump2  := bDemand <span class="k">AND</span> bUseTwo <span class="k">AND</span> <span class="k">NOT</span> bFault2;
+bNoPump := bFault1 <span class="k">AND</span> bFault2;</code></pre>
+<p>Selection ek hi variable me hai. Isliye dono pumps galti se kabhi saath nahi chalenge.</p>
+</details><h3 id="80-teen-floor-ki-lift">80. Teen floor ki lift</h3>
+<p>3 floors ke call buttons yaad rakhe jate hain. Lift bulaye gaye floor par jati hai, door 3 s kholti hai, phir agli call. Pehle apni direction ki calls poori karti hai.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Lift
+<span class="k">VAR</span>
+    aButton : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aCall   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    nFloor  : <span class="t">INT</span> := <span class="n">1</span>;  <span class="g">           </span><span class="c">// from the floor sensors</span>
+    bUpward : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bAbove  : <span class="t">BOOL</span>;
+    bBelow  : <span class="t">BOOL</span>;
+    bDoor   : <span class="t">BOOL</span>;
+    bUp     : <span class="t">BOOL</span>;
+    bDown   : <span class="t">BOOL</span>;
+    fbDoor  : <span class="t">TON</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bAbove := <span class="n">FALSE</span>;
+bBelow := <span class="n">FALSE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    aCall[i] := aCall[i] <span class="k">OR</span> aButton[i];
+    <span class="k">IF</span> aCall[i] <span class="k">THEN</span>
+        bAbove := bAbove <span class="k">OR</span> (i &gt; nFloor);
+        bBelow := bBelow <span class="k">OR</span> (i &lt; nFloor);
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span>
+
+<span class="c">// Arrived: open the door and delete the call</span>
+<span class="k">IF</span> aCall[nFloor] <span class="k">THEN</span>
+    aCall[nFloor] := <span class="n">FALSE</span>;
+    bDoor := <span class="n">TRUE</span>;
+    fbDoor(IN := <span class="n">FALSE</span>);  <span class="g">          </span><span class="c">// start the 3 s from the beginning</span>
+<span class="k">END_IF</span>
+fbDoor(IN := bDoor, PT := <span class="n">T#3S</span>);
+<span class="k">IF</span> fbDoor.Q <span class="k">THEN</span>
+    bDoor := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Change direction only when nothing is left in the old one</span>
+<span class="k">IF</span> bUpward <span class="k">AND</span> <span class="k">NOT</span> bAbove <span class="k">AND</span> bBelow <span class="k">THEN</span>
+    bUpward := <span class="n">FALSE</span>;
+<span class="k">ELSIF</span> <span class="k">NOT</span> bUpward <span class="k">AND</span> <span class="k">NOT</span> bBelow <span class="k">AND</span> bAbove <span class="k">THEN</span>
+    bUpward := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+bUp   := <span class="k">NOT</span> bDoor <span class="k">AND</span> bUpward <span class="k">AND</span> bAbove;
+bDown := <span class="k">NOT</span> bDoor <span class="k">AND</span> <span class="k">NOT</span> bUpward <span class="k">AND</span> bBelow;</code></pre>
+<p>Dono outputs me <code>NOT bDoor</code> se lift khule door ke saath kabhi nahi chalti. Asli lift me iske liye certified safety parts zaroori hain.</p>
+</details><h3 id="81-table-se-washing-machine">81. Table se washing machine</h3>
+<p>Washing program ko table me rakho (har step ke outputs aur time) aur ek chhota sequencer use chalaye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">TYPE</span> ST_WashStep :
+<span class="k">STRUCT</span>
+    sName  : <span class="t">STRING</span>(<span class="n">12</span>);
+    bWater : <span class="t">BOOL</span>;
+    bHeat  : <span class="t">BOOL</span>;
+    bDrum  : <span class="t">BOOL</span>;
+    bDrain : <span class="t">BOOL</span>;
+    tTime  : <span class="t">TIME</span>;
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_WashingMachine
+<span class="k">VAR</span>
+    aStep : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">5</span>] <span class="k">OF</span> ST_WashStep := [
+        (sName := <span class="s">'Fill'</span>,  bWater := <span class="n">TRUE</span>,                 tTime := <span class="n">T#20S</span>),
+        (sName := <span class="s">'Wash'</span>,  bHeat := <span class="n">TRUE</span>,  bDrum := <span class="n">TRUE</span>,  tTime := <span class="n">T#60S</span>),
+        (sName := <span class="s">'Drain'</span>, bDrain := <span class="n">TRUE</span>,                 tTime := <span class="n">T#15S</span>),
+        (sName := <span class="s">'Rinse'</span>, bWater := <span class="n">TRUE</span>, bDrum := <span class="n">TRUE</span>,  tTime := <span class="n">T#30S</span>),
+        (sName := <span class="s">'Spin'</span>,  bDrum := <span class="n">TRUE</span>,  bDrain := <span class="n">TRUE</span>, tTime := <span class="n">T#40S</span>)];
+    bStart  : <span class="t">BOOL</span>;
+    fbStart : <span class="t">R_TRIG</span>;
+    nStep   : <span class="t">INT</span>;  <span class="g">                </span><span class="c">// 0 = idle</span>
+    stOut   : ST_WashStep;  <span class="g">        </span><span class="c">// the active outputs</span>
+    stOff   : ST_WashStep;  <span class="g">        </span><span class="c">// everything FALSE</span>
+    fbStep  : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStart(CLK := bStart);
+<span class="k">IF</span> nStep = <span class="n">0</span> <span class="k">AND</span> fbStart.Q <span class="k">THEN</span>
+    nStep := <span class="n">1</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> nStep &gt; <span class="n">0</span> <span class="k">THEN</span>
+    fbStep(IN := <span class="k">NOT</span> fbStep.Q, PT := aStep[nStep].tTime);
+    <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+        nStep := nStep + <span class="n">1</span>;
+        <span class="k">IF</span> nStep &gt; <span class="n">5</span> <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;  <span class="g">           </span><span class="c">// finished</span>
+        <span class="k">END_IF</span>
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> nStep &gt; <span class="n">0</span> <span class="k">THEN</span>
+    stOut := aStep[nStep];
+<span class="k">ELSE</span>
+    stOut := stOff;
+<span class="k">END_IF</span></code></pre>
+<p>Naya program matlab sirf naya data, naya code nahi. Bahut si asli machines apne sequence aise hi rakhti hain.</p>
+</details><h3 id="82-teen-baar-try-karo-phir-error">82. Teen baar try karo, phir error</h3>
+<p>Gripper kabhi-kabhi part nahi pakad pata. Band karo aur 1 s baad sensor check karo. Part na ho to 500 ms kholo aur phir try karo. 3 baar fail ho to error do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_GripRetry
+<span class="k">VAR_INPUT</span>
+    bExecute : <span class="t">BOOL</span>;
+    bPart    : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// sensor in the gripper</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bClose : <span class="t">BOOL</span>;
+    bDone  : <span class="t">BOOL</span>;
+    bError : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxTries : <span class="t">UINT</span> := <span class="n">3</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nStep  : <span class="t">UINT</span>;
+    nOld   : <span class="t">UINT</span>;
+    nTries : <span class="t">UINT</span>;
+    bEntry : <span class="t">BOOL</span>;
+    fbStep : <span class="t">TON</span>;
+    tStep  : <span class="t">TIME</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bEntry := nStep &lt;&gt; nOld;
+nOld   := nStep;
+fbStep(IN := <span class="k">NOT</span> bEntry, PT := tStep);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// wait for the command</span>
+        nTries := <span class="n">0</span>;
+        <span class="k">IF</span> bExecute <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// close and check</span>
+        tStep := <span class="n">T#1S</span>;
+        <span class="k">IF</span> bEntry <span class="k">THEN</span>
+            nTries := nTries + <span class="n">1</span>;
+        <span class="k">END_IF</span>
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            <span class="k">IF</span> bPart <span class="k">THEN</span>
+                nStep := <span class="n">30</span>;
+            <span class="k">ELSIF</span> nTries &gt;= cMaxTries <span class="k">THEN</span>
+                nStep := <span class="n">99</span>;
+            <span class="k">ELSE</span>
+                nStep := <span class="n">20</span>;
+            <span class="k">END_IF</span>
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// open and try again</span>
+        tStep := <span class="n">T#500MS</span>;
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>, <span class="n">99</span>: <span class="c">// done or error: wait until the command goes away</span>
+        <span class="k">IF</span> <span class="k">NOT</span> bExecute <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nStep := <span class="n">0</span>;
+<span class="k">END_CASE</span>
+
+bClose := nStep = <span class="n">10</span> <span class="k">OR</span> nStep = <span class="n">30</span>;
+bDone  := nStep = <span class="n">30</span>;
+bError := nStep = <span class="n">99</span>;</code></pre>
+<p><code>bExecute</code>, <code>bDone</code>, <code>bError</code>: PLCopen motion blocks bhi yahi handshake use karte hain.</p>
+</details><h2 id="level-8-hard-analog-values-aur-control">Level 8 (Hard): Analog values aur control</h2>
+<p>Filters, ramps aur controllers. Inhe hamesha <strong>fixed</strong> cycle time se call karna zaroori hai.</p>
+<h3 id="83-low-pass-filter">83. Low-pass filter</h3>
+<p>Shor wale signal ko time constant ke saath smooth karo. Pehle cycle me input seedha lo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_LowPass
+<span class="k">VAR_INPUT</span>
+    fIn        : <span class="t">LREAL</span>;
+    fTimeConst : <span class="t">LREAL</span> := <span class="n">0.5</span>;  <span class="g">    </span><span class="c">// seconds</span>
+    fCycle     : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">   </span><span class="c">// task cycle in seconds</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fOut : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    bStarted : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStarted <span class="k">THEN</span>
+    fOut     := fIn;
+    bStarted := <span class="n">TRUE</span>;
+<span class="k">ELSE</span>
+    fOut := fOut + (fIn - fOut) * fCycle / (fTimeConst + fCycle);
+<span class="k">END_IF</span></code></pre>
+<p>Ek time constant ke baad output step ka lagbhag 63 % poora karta hai, paanch ke baad lagbhag 99 %.</p>
+</details><h3 id="84-moving-average">84. Moving average</h3>
+<p>Pichhle 10 samples ka average lagataar do, har cycle me sab par loop chalaye bina.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_MovingAverage
+<span class="k">VAR_INPUT</span>
+    fIn : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fOut : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cSize : <span class="t">INT</span> := <span class="n">10</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    aBuffer : <span class="t">ARRAY</span>[<span class="n">0</span>..cSize - <span class="n">1</span>] <span class="k">OF</span> <span class="t">LREAL</span>;
+    nIndex  : <span class="t">INT</span>;
+    nFilled : <span class="t">INT</span>;
+    fSum    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fSum            := fSum - aBuffer[nIndex] + fIn;  <span class="g">  </span><span class="c">// remove the oldest, add the newest</span>
+aBuffer[nIndex] := fIn;
+nIndex          := (nIndex + <span class="n">1</span>) <span class="k">MOD</span> cSize;
+nFilled         := MIN(nFilled + <span class="n">1</span>, cSize);
+fOut            := fSum / INT_TO_LREAL(nFilled);</code></pre>
+<p>Ye ring buffer hai. Bahut lambe time tak chalne par floating point error jama ho sakta hai, isliye production me <code>fSum</code> ko kabhi-kabhi phir se calculate karo.</p>
+</details><h3 id="85-setpoint-ka-ramp">85. Setpoint ka ramp</h3>
+<p>Speed setpoint achanak nahi badalna chahiye. Target ki taraf zyada se zyada <code>fRate</code> unit per second se badho, upar aur neeche dono.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Ramp
+<span class="k">VAR_INPUT</span>
+    fTarget : <span class="t">LREAL</span>;
+    fRate   : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g">     </span><span class="c">// units per second</span>
+    fCycle  : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">      </span><span class="c">// seconds</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fOut     : <span class="t">LREAL</span>;
+    bReached : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fMaxStep : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fMaxStep := fRate * fCycle;
+fOut     := fOut + LIMIT(-fMaxStep, fTarget - fOut, fMaxStep);
+bReached := ABS(fTarget - fOut) &lt; <span class="n">0.0001</span>;</code></pre>
+<p>Poora ramp ek <code>LIMIT</code> hai. Target ke paas bacha hua step limit se chhota hota hai, isliye exactly wahin rukta hai.</p>
+</details><h3 id="86-4-se-20-ma-wire-break-ke-saath">86. 4 se 20 mA, wire break ke saath</h3>
+<p>4 se 20 mA ko 0 se 10 bar me badlo. 3.6 mA se kam matlab wire tooti, 21 mA se zyada matlab short circuit. Dono me aakhri sahi value rakho aur fault do.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_CurrentInput
+<span class="k">VAR_INPUT</span>
+    fMilliAmp : <span class="t">LREAL</span>;
+    fMaxValue : <span class="t">LREAL</span> := <span class="n">10.0</span>;  <span class="g">    </span><span class="c">// value at 20 mA</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fValue        : <span class="t">LREAL</span>;
+    bWireBreak    : <span class="t">BOOL</span>;
+    bShortCircuit : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bWireBreak    := fMilliAmp &lt; <span class="n">3.6</span>;
+bShortCircuit := fMilliAmp &gt; <span class="n">21.0</span>;
+
+<span class="k">IF</span> <span class="k">NOT</span> bWireBreak <span class="k">AND</span> <span class="k">NOT</span> bShortCircuit <span class="k">THEN</span>
+    fValue := (LIMIT(<span class="n">4.0</span>, fMilliAmp, <span class="n">20.0</span>) - <span class="n">4.0</span>) / <span class="n">16.0</span> * fMaxValue;
+<span class="k">END_IF</span></code></pre>
+<p>Isi liye 4 se 20 mA popular hai: 0 mA kabhi asli value nahi ho sakti, to tooti wire hamesha pakdi jati hai.</p>
+</details><h3 id="87-anti-windup-wala-pi-controller">87. Anti-windup wala PI controller</h3>
+<p>Limited output wala PI controller likho. Output limit par ho to integral part badhna ruk jaye. Simulated oven ke saath test karo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_PiController
+<span class="k">VAR_INPUT</span>
+    fSetpoint : <span class="t">LREAL</span>;
+    fActual   : <span class="t">LREAL</span>;
+    fKp       : <span class="t">LREAL</span> := <span class="n">4.0</span>;
+    fTi       : <span class="t">LREAL</span> := <span class="n">20.0</span>;  <span class="g">    </span><span class="c">// integral time in seconds</span>
+    fCycle    : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">    </span><span class="c">// seconds</span>
+    bEnable   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fOut : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// 0 to 100 %</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fError    : <span class="t">LREAL</span>;
+    fIntegral : <span class="t">LREAL</span>;
+    fRaw      : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bEnable <span class="k">THEN</span>
+    fIntegral := <span class="n">0.0</span>;
+    fOut      := <span class="n">0.0</span>;
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+fError := fSetpoint - fActual;
+fRaw   := fKp * fError + fIntegral;
+fOut   := LIMIT(<span class="n">0.0</span>, fRaw, <span class="n">100.0</span>);
+
+<span class="c">// Anti-windup: integrate only if it does not push further into the limit</span>
+<span class="k">IF</span> (fRaw &lt; <span class="n">100.0</span> <span class="k">OR</span> fError &lt; <span class="n">0.0</span>) <span class="k">AND</span> (fRaw &gt; <span class="n">0.0</span> <span class="k">OR</span> fError &gt; <span class="n">0.0</span>) <span class="k">THEN</span>
+    fIntegral := fIntegral + fKp * fError * fCycle / fTi;
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_OvenTest
+<span class="k">VAR</span>
+    fbPi  : FB_PiController;
+    fTemp : <span class="t">LREAL</span> := <span class="n">20.0</span>;  <span class="g">        </span><span class="c">// simulated oven</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPi(bEnable := <span class="n">TRUE</span>, fSetpoint := <span class="n">80.0</span>, fActual := fTemp);
+fTemp := fTemp + (fbPi.fOut * <span class="n">0.06</span> - (fTemp - <span class="n">20.0</span>) * <span class="n">0.05</span>) * <span class="n">0.01</span>;</code></pre>
+<p>Anti-windup na ho to oven garam hote waqt integral badhta rehta hai, aur temperature limit se kaafi upar chala jata hai.</p>
+</details><h3 id="88-table-se-value-nikalo">88. Table se value nikalo</h3>
+<p>Tank ka volume 5 heights par pata hai. Beech ki height ka volume linear interpolation se nikalo.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_Interpolate : <span class="t">LREAL</span>
+<span class="k">VAR_INPUT</span>
+    fX : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_IN_OUT</span>
+    aX : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span>;  <span class="g">    </span><span class="c">// must increase from point to point</span>
+    aY : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fX &lt;= aX[<span class="n">0</span>] <span class="k">THEN</span>
+    F_Interpolate := aY[<span class="n">0</span>];
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    <span class="k">IF</span> fX &lt;= aX[i] <span class="k">THEN</span>
+        F_Interpolate := aY[i - <span class="n">1</span>]
+            + (fX - aX[i - <span class="n">1</span>]) / (aX[i] - aX[i - <span class="n">1</span>]) * (aY[i] - aY[i - <span class="n">1</span>]);
+        <span class="k">RETURN</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span>
+F_Interpolate := aY[<span class="n">4</span>];  <span class="g">           </span><span class="c">// above the last point</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_TankVolume
+<span class="k">VAR</span>
+    aHeight : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">0.0</span>, <span class="n">0.5</span>, <span class="n">1.0</span>, <span class="n">1.5</span>, <span class="n">2.0</span>];  <span class="g">      </span><span class="c">// m</span>
+    aVolume : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">0.0</span>, <span class="n">120.0</span>, <span class="n">400.0</span>, <span class="n">680.0</span>, <span class="n">800.0</span>]; <span class="c">// litres</span>
+    fHeight : <span class="t">LREAL</span> := <span class="n">0.75</span>;
+    fVolume : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fVolume := F_Interpolate(fX := fHeight, aX := aHeight, aY := aVolume);</code></pre>
+<p>Table ke bahar function aakhri value deta hai. Naape hue points ke aage andaza nahi lagata.</p>
+</details><h2 id="level-9-hard-object-oriented-programming">Level 9 (Hard): Object-oriented programming</h2>
+<p>Methods aur properties FB par right click karke jodo. Property ke liye TwinCAT <code>Get</code> aur <code>Set</code> ki alag windows kholta hai; yahan dono ek block me hain. Detail: <a href="21-object-oriented-programming.html">Chapter 21</a>.</p>
+<h3 id="89-methods-aur-property-wala-counter">89. Methods aur property wala counter</h3>
+<p>Counter ka FB banao, methods <code>Increment</code> aur <code>Reset</code> ke saath, aur property <code>Limit</code> jo 0 na maane.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_LimitCounter
+<span class="k">VAR_OUTPUT</span>
+    bLimitReached : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _nCount : <span class="t">UDINT</span>;
+    _nLimit : <span class="t">UDINT</span> := <span class="n">100</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Increment : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> _nCount &lt; _nLimit <span class="k">THEN</span>
+    _nCount   := _nCount + <span class="n">1</span>;
+    Increment := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+bLimitReached := _nCount &gt;= _nLimit;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Reset
+<span class="c">// ---------- Implementation ----------</span>
+_nCount       := <span class="n">0</span>;
+bLimitReached := <span class="n">FALSE</span>;</code></pre>
+<pre><code><span class="k">PROPERTY</span> <span class="k">PUBLIC</span> Limit : <span class="t">UDINT</span>
+<span class="c">// ---------- Get ----------</span>
+Limit := _nLimit;
+<span class="c">// ---------- Set ----------</span>
+<span class="k">IF</span> Limit &gt; <span class="n">0</span> <span class="k">THEN</span>
+    _nLimit := Limit;
+<span class="k">END_IF</span>
+bLimitReached := _nCount &gt;= _nLimit;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_CounterTest
+<span class="k">VAR</span>
+    fbCounter : FB_LimitCounter;
+    fbEdge    : <span class="t">R_TRIG</span>;
+    bSensor   : <span class="t">BOOL</span>;
+    bFirst    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bFirst <span class="k">THEN</span>
+    fbCounter.Limit := <span class="n">3</span>;
+    bFirst := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+fbEdge(CLK := bSensor);
+<span class="k">IF</span> fbEdge.Q <span class="k">THEN</span>
+    fbCounter.Increment();
+<span class="k">END_IF</span></code></pre>
+<p>Property FB ko bachati hai: bahar se koi bekaar limit set nahi kar sakta.</p>
+</details><h3 id="90-ek-interface-do-tarah-ke-valve">90. Ek interface, do tarah ke valve</h3>
+<p>Solenoid valve turant khulta hai, motor valve ko 5 s lagte hain. Ek interface likho taaki baaki program ko pata na hona pade ki kaunsa valve laga hai.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">INTERFACE</span> I_Valve</code></pre>
+<pre><code><span class="k">METHOD</span> Open</code></pre>
+<pre><code><span class="k">METHOD</span> Close</code></pre>
+<pre><code><span class="k">METHOD</span> Cyclic</code></pre>
+<pre><code><span class="k">PROPERTY</span> IsOpen : <span class="t">BOOL</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_SolenoidValve <span class="k">IMPLEMENTS</span> I_Valve
+<span class="k">VAR</span>
+    _bOutput : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Open
+<span class="c">// ---------- Implementation ----------</span>
+_bOutput := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Close
+<span class="c">// ---------- Implementation ----------</span>
+_bOutput := <span class="n">FALSE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Cyclic
+<span class="c">// ---------- Implementation ----------</span>
+;  <span class="g">                                 </span><span class="c">// nothing to do every cycle</span></code></pre>
+<pre><code><span class="k">PROPERTY</span> <span class="k">PUBLIC</span> IsOpen : <span class="t">BOOL</span>
+<span class="c">// ---------- Get ----------</span>
+IsOpen := _bOutput;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_MotorValve <span class="k">IMPLEMENTS</span> I_Valve
+<span class="k">VAR</span>
+    _bOpenCommand : <span class="t">BOOL</span>;
+    _fbTravel     : <span class="t">TON</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Open
+<span class="c">// ---------- Implementation ----------</span>
+_bOpenCommand := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Close
+<span class="c">// ---------- Implementation ----------</span>
+_bOpenCommand := <span class="n">FALSE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Cyclic
+<span class="c">// ---------- Implementation ----------</span>
+_fbTravel(IN := _bOpenCommand, PT := <span class="n">T#5S</span>);</code></pre>
+<pre><code><span class="k">PROPERTY</span> <span class="k">PUBLIC</span> IsOpen : <span class="t">BOOL</span>
+<span class="c">// ---------- Get ----------</span>
+IsOpen := _fbTravel.Q;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_ValveDemo
+<span class="k">VAR</span>
+    fbSolenoid : FB_SolenoidValve;
+    fbMotor    : FB_MotorValve;
+    ipValve    : I_Valve;
+    bUseMotor  : <span class="t">BOOL</span>;
+    bOpen      : <span class="t">BOOL</span>;
+    bReady     : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bUseMotor <span class="k">THEN</span>
+    ipValve := fbMotor;
+<span class="k">ELSE</span>
+    ipValve := fbSolenoid;
+<span class="k">END_IF</span>
+
+<span class="c">// From here on, the code is the same for both types</span>
+<span class="k">IF</span> bOpen <span class="k">THEN</span>
+    ipValve.Open();
+<span class="k">ELSE</span>
+    ipValve.Close();
+<span class="k">END_IF</span>
+ipValve.Cyclic();
+bReady := ipValve.IsOpen;</code></pre>
+<p>Baad me hardware badla to sirf ek naya FB, machine logic ko chhedna nahi padta.</p>
+</details><h3 id="91-devices-ke-liye-abstract-base-class">91. Devices ke liye abstract base class</h3>
+<p>Saare devices me error handling same hai, par har ek alag cheez check karta hai. Common hissa ek abstract FB me rakho (Build 4024 ya naya).</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> <span class="k">ABSTRACT</span> FB_DeviceBase
+<span class="k">VAR_OUTPUT</span>
+    bError : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PROTECTED</span> <span class="k">ABSTRACT</span> IsHealthy : <span class="t">BOOL</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Check
+<span class="k">VAR_INPUT</span>
+    bReset : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> <span class="k">THIS</span>^.IsHealthy() <span class="k">THEN</span>
+    bError := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> bReset <span class="k">THEN</span>
+    bError := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_TempSensor <span class="k">EXTENDS</span> FB_DeviceBase
+<span class="k">VAR_INPUT</span>
+    fTemp : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PROTECTED</span> IsHealthy : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+IsHealthy := fTemp &gt; -<span class="n">50.0</span> <span class="k">AND</span> fTemp &lt; <span class="n">200.0</span>;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_PressureSwitch <span class="k">EXTENDS</span> FB_DeviceBase
+<span class="k">VAR_INPUT</span>
+    bPressureOk : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PROTECTED</span> IsHealthy : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+IsHealthy := bPressureOk;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_DeviceDemo
+<span class="k">VAR</span>
+    fbTemp     : FB_TempSensor;
+    fbPressure : FB_PressureSwitch;
+    fTemp      : <span class="t">LREAL</span> := <span class="n">25.0</span>;
+    bPressure  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset     : <span class="t">BOOL</span>;
+    bAnyError  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTemp.fTemp           := fTemp;
+fbPressure.bPressureOk := bPressure;
+
+fbTemp.Check(bReset := bReset);
+fbPressure.Check(bReset := bReset);
+bAnyError := fbTemp.bError <span class="k">OR</span> fbPressure.bError;</code></pre>
+<p><code>Check</code> base class me ek baar likha hai, par child wala <code>IsHealthy</code> call karta hai. Yahi polymorphism hai, C++ ke <code>virtual</code> function jaisa.</p>
+</details><h3 id="92-fifo-queue">92. FIFO queue</h3>
+<p>DINT values ki queue banao, <code>Push</code> aur <code>Pop</code> methods aur <code>Count</code> property ke saath.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_Fifo
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cSize : <span class="t">INT</span> := <span class="n">16</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _aData  : <span class="t">ARRAY</span>[<span class="n">0</span>..cSize - <span class="n">1</span>] <span class="k">OF</span> <span class="t">DINT</span>;
+    _nHead  : <span class="t">INT</span>;  <span class="g">                </span><span class="c">// Pop takes from here</span>
+    _nCount : <span class="t">INT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Push : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    nValue : <span class="t">DINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> _nCount &gt;= cSize <span class="k">THEN</span>
+    Push := <span class="n">FALSE</span>;  <span class="g">                </span><span class="c">// full</span>
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+_aData[(_nHead + _nCount) <span class="k">MOD</span> cSize] := nValue;
+_nCount := _nCount + <span class="n">1</span>;
+Push    := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Pop : <span class="t">BOOL</span>
+<span class="k">VAR_OUTPUT</span>
+    nValue : <span class="t">DINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> _nCount = <span class="n">0</span> <span class="k">THEN</span>
+    Pop := <span class="n">FALSE</span>;  <span class="g">                 </span><span class="c">// empty</span>
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+nValue  := _aData[_nHead];
+_nHead  := (_nHead + <span class="n">1</span>) <span class="k">MOD</span> cSize;
+_nCount := _nCount - <span class="n">1</span>;
+Pop     := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">PROPERTY</span> <span class="k">PUBLIC</span> Count : <span class="t">INT</span>
+<span class="c">// ---------- Get ----------</span>
+Count := _nCount;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_FifoDemo
+<span class="k">VAR</span>
+    fbFifo    : FB_Fifo;
+    bOk       : <span class="t">BOOL</span>;
+    nReceived : <span class="t">DINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bOk := fbFifo.Push(nValue := <span class="n">42</span>);
+bOk := fbFifo.Pop(nValue =&gt; nReceived);</code></pre>
+<p>Return value hamesha check karo, warna queue bharne par data chup-chaap kho jata hai.</p>
+</details><h3 id="93-poore-group-ko-start-aur-stop-karo">93. Poore group ko start aur stop karo</h3>
+<p>Alag-alag machines ko ek list me rakho. <code>StartAll</code> sabko start kare, aur <code>RunningCount</code> bataye kitni chal rahi hain. List ki khaali jagah se crash nahi hona chahiye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">INTERFACE</span> I_Machine</code></pre>
+<pre><code><span class="k">METHOD</span> Start</code></pre>
+<pre><code><span class="k">METHOD</span> Stop</code></pre>
+<pre><code><span class="k">PROPERTY</span> IsRunning : <span class="t">BOOL</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_SimpleMachine <span class="k">IMPLEMENTS</span> I_Machine
+<span class="k">VAR_INPUT</span>
+    bLocked : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// a locked machine does not start</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _bRunning : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Start
+<span class="c">// ---------- Implementation ----------</span>
+_bRunning := <span class="k">NOT</span> bLocked;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Stop
+<span class="c">// ---------- Implementation ----------</span>
+_bRunning := <span class="n">FALSE</span>;</code></pre>
+<pre><code><span class="k">PROPERTY</span> <span class="k">PUBLIC</span> IsRunning : <span class="t">BOOL</span>
+<span class="c">// ---------- Get ----------</span>
+IsRunning := _bRunning;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_MachineGroup
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMax : <span class="t">INT</span> := <span class="n">10</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _aMachine : <span class="t">ARRAY</span>[<span class="n">1</span>..cMax] <span class="k">OF</span> I_Machine;
+    _nCount   : <span class="t">INT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Add : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    ipMachine : I_Machine;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> ipMachine &lt;&gt; <span class="n">0</span> <span class="k">AND</span> _nCount &lt; cMax <span class="k">THEN</span>
+    _nCount            := _nCount + <span class="n">1</span>;
+    _aMachine[_nCount] := ipMachine;
+    Add                := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> StartAll
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    _aMachine[i].Start();
+<span class="k">END_FOR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> StopAll
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    _aMachine[i].Stop();
+<span class="k">END_FOR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> RunningCount : <span class="t">INT</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    <span class="k">IF</span> _aMachine[i].IsRunning <span class="k">THEN</span>
+        RunningCount := RunningCount + <span class="n">1</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_GroupDemo
+<span class="k">VAR</span>
+    fbSaw    : FB_SimpleMachine;
+    fbDrill  : FB_SimpleMachine;
+    fbGroup  : FB_MachineGroup;
+    bInit    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bStart   : <span class="t">BOOL</span>;
+    bStop    : <span class="t">BOOL</span>;
+    nRunning : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bInit <span class="k">THEN</span>
+    fbGroup.Add(fbSaw);
+    fbGroup.Add(fbDrill);
+    bInit := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> bStop <span class="k">THEN</span>
+    fbGroup.StopAll();
+<span class="k">ELSIF</span> bStart <span class="k">THEN</span>
+    fbGroup.StartAll();
+<span class="k">END_IF</span>
+nRunning := fbGroup.RunningCount();</code></pre>
+<p><code>Add</code> khaali interface (<code>0</code>) nahi leta, isliye loops kabhi aisi machine ko call nahi karte jo hai hi nahi.</p>
+</details><h3 id="94-logger-jodo">94. Logger jodo</h3>
+<p>Machine ka FB messages likhta hai, par use fark nahi padna chahiye ki wo kahan jate hain. Use interface se logger do, aur logger ke bina bhi chalna chahiye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">INTERFACE</span> I_Logger</code></pre>
+<pre><code><span class="k">METHOD</span> Log
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_MemoryLogger <span class="k">IMPLEMENTS</span> I_Logger
+<span class="k">VAR_OUTPUT</span>
+    sLast  : <span class="t">STRING</span>(<span class="n">80</span>);
+    nCount : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Log
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+sLast  := sText;
+nCount := nCount + <span class="n">1</span>;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Press
+<span class="k">VAR_INPUT</span>
+    bOn      : <span class="t">BOOL</span>;
+    ipLogger : I_Logger;  <span class="g">          </span><span class="c">// may stay empty</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _fbOn  : <span class="t">R_TRIG</span>;
+    _fbOff : <span class="t">F_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+_fbOn(CLK := bOn);
+_fbOff(CLK := bOn);
+
+<span class="k">IF</span> _fbOn.Q <span class="k">THEN</span>
+    <span class="k">THIS</span>^.Write(<span class="s">'Press started'</span>);
+<span class="k">ELSIF</span> _fbOff.Q <span class="k">THEN</span>
+    <span class="k">THIS</span>^.Write(<span class="s">'Press stopped'</span>);
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PRIVATE</span> Write
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> ipLogger &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+    ipLogger.Log(sText := sText);
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_LoggerDemo
+<span class="k">VAR</span>
+    fbLogger : FB_MemoryLogger;
+    fbPress  : FB_Press;
+    bOn      : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbPress(bOn := bOn, ipLogger := fbLogger);</code></pre>
+<p>Ise dependency injection kehte hain. Baad me file logger ya test logger laga sakte ho, <code>FB_Press</code> ko chhede bina.</p>
+</details><h2 id="level-10-hard-advanced">Level 10 (Hard): Advanced</h2>
+<p>Data structures, protocols, motion aur ek poori machine.</p>
+<h3 id="95-event-log-naya-sabse-upar">95. Event log, naya sabse upar</h3>
+<p>HMI ke liye aakhri 5 events rakho. Sabse naya hamesha position 1 par, sabse purana nikal jaye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">TYPE</span> ST_Event :
+<span class="k">STRUCT</span>
+    nNumber : <span class="t">UDINT</span>;
+    sText   : <span class="t">STRING</span>(<span class="n">40</span>);
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_EventLog
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cLines : <span class="t">INT</span> := <span class="n">5</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    aLine : <span class="t">ARRAY</span>[<span class="n">1</span>..cLines] <span class="k">OF</span> ST_Event;  <span class="g">     </span><span class="c">// show this on the HMI</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _nNumber : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Add
+<span class="k">VAR_INPUT</span>
+    sText : <span class="t">STRING</span>(<span class="n">40</span>);
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := cLines <span class="k">TO</span> <span class="n">2</span> <span class="k">BY</span> -<span class="n">1</span> <span class="k">DO</span>
+    aLine[i] := aLine[i - <span class="n">1</span>];
+<span class="k">END_FOR</span>
+_nNumber         := _nNumber + <span class="n">1</span>;
+aLine[<span class="n">1</span>].nNumber := _nNumber;
+aLine[<span class="n">1</span>].sText   := sText;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_EventDemo
+<span class="k">VAR</span>
+    fbLog   : FB_EventLog;
+    fbDoor  : <span class="t">R_TRIG</span>;
+    bDoor   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDoor(CLK := bDoor);
+<span class="k">IF</span> fbDoor.Q <span class="k">THEN</span>
+    fbLog.Add(<span class="s">'Door opened'</span>);
+<span class="k">END_IF</span></code></pre>
+<p>5 lines khiskana aasaan hai. Hazaaron entries hon to FIFO wale exercise jaisa ring buffer lo.</p>
+</details><h3 id="96-pointers-se-linked-list">96. Pointers se linked list</h3>
+<p>Nodes ko pointers se jodo aur saari values ka sum karo. List kharab ho to endless loop se bacho.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">TYPE</span> ST_Node :
+<span class="k">STRUCT</span>
+    nValue : <span class="t">DINT</span>;
+    pNext  : <span class="t">POINTER</span> <span class="k">TO</span> ST_Node;  <span class="g">  </span><span class="c">// 0 = end of the list</span>
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_LinkedList
+<span class="k">VAR</span>
+    aNode  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> ST_Node := [
+        (nValue := <span class="n">10</span>), (nValue := <span class="n">20</span>), (nValue := <span class="n">30</span>), (nValue := <span class="n">40</span>)];
+    pFirst : <span class="t">POINTER</span> <span class="k">TO</span> ST_Node;
+    pNode  : <span class="t">POINTER</span> <span class="k">TO</span> ST_Node;
+    nSum   : <span class="t">DINT</span>;
+    nSteps : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// Set the links again in every cycle: an Online Change can move variables</span>
+aNode[<span class="n">1</span>].pNext := ADR(aNode[<span class="n">3</span>]);
+aNode[<span class="n">3</span>].pNext := ADR(aNode[<span class="n">2</span>]);
+aNode[<span class="n">2</span>].pNext := ADR(aNode[<span class="n">4</span>]);
+aNode[<span class="n">4</span>].pNext := <span class="n">0</span>;
+pFirst         := ADR(aNode[<span class="n">1</span>]);
+
+nSum   := <span class="n">0</span>;
+nSteps := <span class="n">0</span>;
+pNode  := pFirst;
+<span class="k">WHILE</span> pNode &lt;&gt; <span class="n">0</span> <span class="k">AND</span> nSteps &lt; <span class="n">100</span> <span class="k">DO</span>
+    nSum   := nSum + pNode^.nValue;
+    pNode  := pNode^.pNext;
+    nSteps := nSteps + <span class="n">1</span>;
+<span class="k">END_WHILE</span></code></pre>
+<p><code>^</code> use karne se pehle pointer ko hamesha 0 se check karo. Galat pointer poora PLC rok sakta hai.</p>
+</details><h3 id="97-modbus-ka-crc-16">97. Modbus ka CRC-16</h3>
+<p>Modbus RTU wala CRC-16 nikalo (start value <code>16#FFFF</code>, polynomial <code>16#A001</code>).</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_Crc16Modbus : <span class="t">WORD</span>
+<span class="k">VAR_INPUT</span>
+    nLength : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_IN_OUT</span>
+    aData : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">255</span>] <span class="k">OF</span> <span class="t">BYTE</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    i    : <span class="t">INT</span>;
+    nBit : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_Crc16Modbus := <span class="n">16#FFFF</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> MIN(nLength, <span class="n">256</span>) - <span class="n">1</span> <span class="k">DO</span>
+    F_Crc16Modbus := F_Crc16Modbus <span class="k">XOR</span> BYTE_TO_WORD(aData[i]);
+    <span class="k">FOR</span> nBit := <span class="n">1</span> <span class="k">TO</span> <span class="n">8</span> <span class="k">DO</span>
+        <span class="k">IF</span> (F_Crc16Modbus <span class="k">AND</span> <span class="n">16#0001</span>) &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+            F_Crc16Modbus := SHR(F_Crc16Modbus, <span class="n">1</span>) <span class="k">XOR</span> <span class="n">16#A001</span>;
+        <span class="k">ELSE</span>
+            F_Crc16Modbus := SHR(F_Crc16Modbus, <span class="n">1</span>);
+        <span class="k">END_IF</span>
+    <span class="k">END_FOR</span>
+<span class="k">END_FOR</span></code></pre>
+<p>Test value: text <code>123456789</code> ka result <code>16#4B37</code> aana chahiye. CRC ko pehle hamesha ek jaani hui value se check karo.</p>
+</details><h3 id="98-binary-search">98. Binary search</h3>
+<p>1000 entries ki <strong>sorted</strong> table me article number zyada se zyada 10 comparisons me dhundho.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION</span> F_BinarySearch : <span class="t">INT</span>
+<span class="k">VAR_INPUT</span>
+    nWanted : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_IN_OUT</span>
+    aTable : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">999</span>] <span class="k">OF</span> <span class="t">UDINT</span>;  <span class="g">          </span><span class="c">// sorted from small to large</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nLow    : <span class="t">INT</span>;
+    nHigh   : <span class="t">INT</span> := <span class="n">999</span>;
+    nMiddle : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_BinarySearch := -<span class="n">1</span>;  <span class="g">             </span><span class="c">// not found</span>
+<span class="k">WHILE</span> nLow &lt;= nHigh <span class="k">DO</span>
+    nMiddle := (nLow + nHigh) / <span class="n">2</span>;
+    <span class="k">IF</span> aTable[nMiddle] = nWanted <span class="k">THEN</span>
+        F_BinarySearch := nMiddle;
+        <span class="k">RETURN</span>;
+    <span class="k">ELSIF</span> aTable[nMiddle] &lt; nWanted <span class="k">THEN</span>
+        nLow := nMiddle + <span class="n">1</span>;
+    <span class="k">ELSE</span>
+        nHigh := nMiddle - <span class="n">1</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_WHILE</span></code></pre>
+<p>Har step me aadhi table hat jati hai: 1000, 500, 250 ... Simple loop me 1000 comparisons tak lag sakte hain.</p>
+</details><h3 id="99-motion-profile">99. Motion profile</h3>
+<p>Limited speed aur acceleration wali move ki position banao: speed badhao, constant speed, speed kam karo, exactly target par ruko.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">FUNCTION_BLOCK</span> FB_MoveProfile
+<span class="k">VAR_INPUT</span>
+    fTarget : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// mm, change it only when bDone is TRUE</span>
+    fMaxVel : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g">     </span><span class="c">// mm/s</span>
+    fAcc    : <span class="t">LREAL</span> := <span class="n">200.0</span>;  <span class="g">     </span><span class="c">// mm/s2</span>
+    fCycle  : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">      </span><span class="c">// s</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fPos  : <span class="t">LREAL</span>;
+    fVel  : <span class="t">LREAL</span>;  <span class="g">                </span><span class="c">// speed without a sign</span>
+    bDone : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fRest      : <span class="t">LREAL</span>;
+    fBrakeVel  : <span class="t">LREAL</span>;
+    fDirection : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fRest      := ABS(fTarget - fPos);
+fDirection := SEL(fTarget &lt; fPos, <span class="n">1.0</span>, -<span class="n">1.0</span>);
+
+<span class="c">// The highest speed from which we can still stop in time</span>
+fBrakeVel := SQRT(<span class="n">2.0</span> * fAcc * fRest);
+fVel      := MIN(fVel + fAcc * fCycle, MIN(fMaxVel, fBrakeVel));
+
+<span class="k">IF</span> fVel * fCycle &gt;= fRest <span class="k">THEN</span>  <span class="g">    </span><span class="c">// the target is within the next step</span>
+    fPos  := fTarget;
+    fVel  := <span class="n">0.0</span>;
+    bDone := <span class="n">TRUE</span>;
+<span class="k">ELSE</span>
+    fPos  := fPos + fDirection * fVel * fCycle;
+    bDone := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>v² = 2 · a · s se. Asli axis ke liye <code>MC_MoveAbsolute</code> use karo; ye exercise dikhata hai ki andar kya hota hai.</p>
+</details><h3 id="100-poora-batch-mixer">100. Poora batch mixer</h3>
+<p>Sabse bada wala: recipe ke weight se liquid A bharo, phir B; mix karo; khaali karo; jitne batch order hue utni baar. Har step ka timeout ho, stop kabhi bhi chale, aur error ke baad reset chahiye.</p>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="c">{attribute 'strict'}</span>
+<span class="k">TYPE</span> E_Batch :
+(
+    Idle  := <span class="n">0</span>,
+    FillA := <span class="n">10</span>,
+    FillB := <span class="n">20</span>,
+    Mix   := <span class="n">30</span>,
+    Drain := <span class="n">40</span>,
+    Error := <span class="n">99</span>
+) <span class="t">UINT</span>;
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">TYPE</span> ST_BatchRecipe :
+<span class="k">STRUCT</span>
+    fWeightA : <span class="t">LREAL</span> := <span class="n">30.0</span>;  <span class="g">     </span><span class="c">// kg</span>
+    fWeightB : <span class="t">LREAL</span> := <span class="n">20.0</span>;  <span class="g">     </span><span class="c">// kg</span>
+    tMix     : <span class="t">TIME</span>  := <span class="n">T#10S</span>;
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_BatchMixer
+<span class="k">VAR_INPUT</span>
+    bStart    : <span class="t">BOOL</span>;
+    bStopNC   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// FALSE = stop</span>
+    bReset    : <span class="t">BOOL</span>;
+    nOrdered  : <span class="t">UINT</span> := <span class="n">1</span>;
+    stRecipe  : ST_BatchRecipe;
+    fWeight   : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// from the scale, kg</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bValveA  : <span class="t">BOOL</span>;
+    bValveB  : <span class="t">BOOL</span>;
+    bMixer   : <span class="t">BOOL</span>;
+    bDrain   : <span class="t">BOOL</span>;
+    bError   : <span class="t">BOOL</span>;
+    sError   : <span class="t">STRING</span>(<span class="n">40</span>);
+    nDone    : <span class="t">UINT</span>;  <span class="g">              </span><span class="c">// finished batches</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    eState   : E_Batch := E_Batch.Idle;
+    eOld     : E_Batch := E_Batch.Idle;
+    bEntry   : <span class="t">BOOL</span>;
+    fbStart  : <span class="t">R_TRIG</span>;
+    fbStep   : <span class="t">TON</span>;
+    tStep    : <span class="t">TIME</span> := <span class="n">T#60S</span>;
+    stActive : ST_BatchRecipe;  <span class="g">    </span><span class="c">// copy used by the running order</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStart(CLK := bStart);
+
+bEntry := eState &lt;&gt; eOld;
+eOld   := eState;
+fbStep(IN := <span class="k">NOT</span> bEntry, PT := tStep);
+
+<span class="k">CASE</span> eState <span class="k">OF</span>
+    E_Batch.Idle:
+        tStep := <span class="n">T#60S</span>;
+        <span class="k">IF</span> fbStart.Q <span class="k">AND</span> nOrdered &gt; <span class="n">0</span> <span class="k">THEN</span>
+            stActive := stRecipe;  <span class="g"> </span><span class="c">// later changes do not disturb the order</span>
+            nDone    := <span class="n">0</span>;
+            eState   := E_Batch.FillA;
+        <span class="k">END_IF</span>
+
+    E_Batch.FillA:
+        tStep := <span class="n">T#60S</span>;  <span class="g">           </span><span class="c">// here the time is a timeout</span>
+        <span class="k">IF</span> fWeight &gt;= stActive.fWeightA <span class="k">THEN</span>
+            eState := E_Batch.FillB;
+        <span class="k">ELSIF</span> fbStep.Q <span class="k">THEN</span>
+            sError := <span class="s">'Timeout: filling A'</span>;
+            eState := E_Batch.Error;
+        <span class="k">END_IF</span>
+
+    E_Batch.FillB:
+        tStep := <span class="n">T#60S</span>;
+        <span class="k">IF</span> fWeight &gt;= stActive.fWeightA + stActive.fWeightB <span class="k">THEN</span>
+            eState := E_Batch.Mix;
+        <span class="k">ELSIF</span> fbStep.Q <span class="k">THEN</span>
+            sError := <span class="s">'Timeout: filling B'</span>;
+            eState := E_Batch.Error;
+        <span class="k">END_IF</span>
+
+    E_Batch.Mix:
+        tStep := stActive.tMix;  <span class="g">   </span><span class="c">// here the time is the process time</span>
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            eState := E_Batch.Drain;
+        <span class="k">END_IF</span>
+
+    E_Batch.Drain:
+        tStep := <span class="n">T#60S</span>;
+        <span class="k">IF</span> fWeight &lt;= <span class="n">0.5</span> <span class="k">THEN</span>
+            nDone := nDone + <span class="n">1</span>;
+            <span class="k">IF</span> nDone &lt; nOrdered <span class="k">THEN</span>
+                eState := E_Batch.FillA;
+            <span class="k">ELSE</span>
+                eState := E_Batch.Idle;
+            <span class="k">END_IF</span>
+        <span class="k">ELSIF</span> fbStep.Q <span class="k">THEN</span>
+            sError := <span class="s">'Timeout: draining'</span>;
+            eState := E_Batch.Error;
+        <span class="k">END_IF</span>
+
+    E_Batch.Error:
+        <span class="k">IF</span> bReset <span class="k">THEN</span>
+            sError := <span class="s">''</span>;
+            eState := E_Batch.Idle;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    eState := E_Batch.Error;
+<span class="k">END_CASE</span>
+
+<span class="c">// Stop has priority over everything except an error</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">AND</span> eState &lt;&gt; E_Batch.Error <span class="k">AND</span> eState &lt;&gt; E_Batch.Idle <span class="k">THEN</span>
+    sError := <span class="s">'Stopped by operator'</span>;
+    eState := E_Batch.Error;
+<span class="k">END_IF</span>
+
+<span class="c">// Outputs only here, only from the state</span>
+bValveA := eState = E_Batch.FillA;
+bValveB := eState = E_Batch.FillB;
+bMixer  := eState = E_Batch.FillB <span class="k">OR</span> eState = E_Batch.Mix;
+bDrain  := eState = E_Batch.Drain;
+bError  := eState = E_Batch.Error;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_BatchDemo
+<span class="k">VAR</span>
+    fbMixer  : FB_BatchMixer;
+    bStart   : <span class="t">BOOL</span>;
+    bStopNC  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset   : <span class="t">BOOL</span>;
+    fWeight  : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// simulated scale</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbMixer(
+    bStart   := bStart,
+    bStopNC  := bStopNC,
+    bReset   := bReset,
+    nOrdered := <span class="n">2</span>,
+    fWeight  := fWeight);
+
+<span class="c">// Simulation: 5 kg/s in, 10 kg/s out</span>
+<span class="k">IF</span> fbMixer.bValveA <span class="k">OR</span> fbMixer.bValveB <span class="k">THEN</span>
+    fWeight := fWeight + <span class="n">0.05</span>;
+<span class="k">ELSIF</span> fbMixer.bDrain <span class="k">THEN</span>
+    fWeight := MAX(fWeight - <span class="n">0.10</span>, <span class="n">0.0</span>);
+<span class="k">END_IF</span></code></pre>
+<p>Ye akele likh liya to tum asli machines ke liye ready ho. Agla step: pause button aur HMI par ek page jodo. Conveyor ka poora project <a href="32-final-project.html">Chapter 32</a> me hai.</p>
+</details><h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/31-practice-exercises/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="30-common-mistakes.html"><small>Pichla</small>30. Top 15 galtiyan jo C programmers karte hain</a><a href="32-final-project.html"><small>Agla</small>32. Final project: Conveyor Sorting Station</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

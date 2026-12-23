@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 PLC HMI project examples for TwinCAT 3</title>
+<meta name="description" content="30 HMI example projects with Structured Text code: star-delta starter, tank, lift, traffic light, servo axis, OEE and more.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/38-hmi-projects.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/38-hmi-projects.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/38-hmi-projects.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/38-hmi-projects.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="30 PLC HMI project examples for TwinCAT 3">
+<meta property="og:description" content="30 HMI example projects with Structured Text code: star-delta starter, tank, lift, traffic light, servo axis, OEE and more.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/38-hmi-projects.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"30 PLC HMI project examples for TwinCAT 3","description":"30 HMI example projects with Structured Text code: star-delta starter, tank, lift, traffic light, servo axis, OEE and more.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/38-hmi-projects.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"30 PLC HMI project examples for TwinCAT 3"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/38-hmi-projects.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="38-30-ready-hmi-projects">38. 30 ready HMI projects</h1>
+<aside><a class="go" href="../#en/38-hmi-projects">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#easy-first-pages">Easy: first pages</a>: 1-7</li>
+<li><a href="#medium-timers-and-processes">Medium: timers and processes</a>: 8-16</li>
+<li><a href="#medium-to-hard-operation-and-data">Medium to hard: operation and data</a>: 17-23</li>
+<li><a href="#hard-control-and-complete-machines">Hard: control and complete machines</a>: 24-30</li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>30 finished HMI pages, from a single lamp to a complete packaging machine. Each one has its own program and works at once.</p>
+<p><strong>How to use them:</strong></p>
+<ol>
+<li>In the <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/38-hmi-projects">digital book</a> press <strong>Open the page</strong>. The page runs: press its buttons, move its sliders.</li>
+<li>Press <strong>Pause</strong> and click an element. <strong>Properties</strong> shows which variable it uses.</li>
+<li>Change something: a color, a limit, a new lamp. <strong>Original code</strong> brings back the start.</li>
+<li>Then press <strong>Build it yourself</strong>: the program is there, the page is empty.</li>
+</ol>
+<p>In TwinCAT, create a program with the same name, copy the code, and draw the page in a <strong>Visualization</strong> as in <a href="37-plc-visualization.html">chapter 37</a>.</p>
+<blockquote>
+<p><strong>Careful:</strong> the machines are simulated inside the programs, so that you can see something move. In a real plant these values come from inputs and drives, and safety needs its own safety system.</p>
+</blockquote>
+<blockquote>
+<p><strong>How they were checked:</strong> each page was operated by a script in the simulator of this book, with expected results. They were <strong>not</strong> compiled in TwinCAT itself.</p>
+</blockquote>
+<h2 id="easy-first-pages">Easy: first pages</h2>
+<h3 id="1-lamp-and-rocker-switch">1. Lamp and rocker switch</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/01.svg" alt="Lamp and rocker switch"></p>
+<p>Click the switch: the lamp goes on. The second lamp always shows the opposite. <strong>You learn:</strong> connecting an element with a BOOL.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Lamp
+<span class="k">VAR</span>
+    bSwitch  : <span class="t">BOOL</span>;
+    bLampOn  : <span class="t">BOOL</span>;
+    bLampOff : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bLampOn  := bSwitch;
+bLampOff := <span class="k">NOT</span> bSwitch;</code></pre>
+</details><h3 id="2-start-and-stop-button-with-a-fan">2. Start and Stop button with a fan</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/02.svg" alt="Start and Stop button with a fan"></p>
+<p>Press Start: the fan turns and keeps turning. Stop is a normally closed button: it gives FALSE while you press it. <strong>You learn:</strong> self-holding, <code>Keys: FALSE when pressed</code>, and <code>Interior rotation</code>.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Fan
+<span class="k">VAR</span>
+    bStart  : <span class="t">BOOL</span>;
+    bStopNC : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">  </span><span class="c">// normally closed</span>
+    bFan    : <span class="t">BOOL</span>;
+    nAngle  : <span class="t">INT</span>;  <span class="g">           </span><span class="c">// rotation in degrees</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bFan := (bStart <span class="k">OR</span> bFan) <span class="k">AND</span> bStopNC;
+
+<span class="k">IF</span> bFan <span class="k">THEN</span>
+    nAngle := (nAngle + <span class="n">5</span>) <span class="k">MOD</span> <span class="n">360</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h3 id="3-staircase-light">3. Staircase light</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/03.svg" alt="Staircase light"></p>
+<p>One switch at the bottom, one at the top. Each of them changes the light. <strong>You learn:</strong> <code>XOR</code> and drawing with lines.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Stairs
+<span class="k">VAR</span>
+    bSwitchDown : <span class="t">BOOL</span>;
+    bSwitchUp   : <span class="t">BOOL</span>;
+    bLight      : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bLight := bSwitchDown <span class="k">XOR</span> bSwitchUp;</code></pre>
+</details><h3 id="4-light-dimmer">4. Light dimmer</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/04.svg" alt="Light dimmer"></p>
+<p>Switch on and move the slider. More lamps light up, and the bar shows the power. <strong>You learn:</strong> slider, bar display and an array of lamps.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Dimmer
+<span class="k">VAR</span>
+    bOn     : <span class="t">BOOL</span>;
+    nBright : <span class="t">INT</span> := <span class="n">60</span>;  <span class="g">              </span><span class="c">// 0 to 100 %</span>
+    fPower  : <span class="t">LREAL</span>;  <span class="g">                  </span><span class="c">// W</span>
+    aLamp   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">5</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">5</span> <span class="k">DO</span>
+    aLamp[i] := bOn <span class="k">AND</span> nBright &gt; (i - <span class="n">1</span>) * <span class="n">20</span>;
+<span class="k">END_FOR</span>
+fPower := SEL(bOn, <span class="n">0.0</span>, INT_TO_LREAL(nBright) * <span class="n">0.6</span>);</code></pre>
+</details><h3 id="5-running-light">5. Running light</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/05.svg" alt="Running light"></p>
+<p>Eight lamps, three patterns, and a slider for the speed. <strong>You learn:</strong> one page for many array elements, and buttons that show the active mode.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Running
+<span class="k">VAR</span>
+    aMode  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">     </span><span class="c">// buttons</span>
+    nMode  : <span class="t">INT</span> := <span class="n">1</span>;
+    aIsOn  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">     </span><span class="c">// color of the buttons</span>
+    nSpeed : <span class="t">INT</span> := <span class="n">6</span>;  <span class="g">                </span><span class="c">// 1 to 10</span>
+    aLamp  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">8</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    nWait  : <span class="t">INT</span>;
+    nPos   : <span class="t">INT</span> := <span class="n">1</span>;
+    nDir   : <span class="t">INT</span> := <span class="n">1</span>;
+    i      : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    <span class="k">IF</span> aMode[i] <span class="k">THEN</span> nMode := i; <span class="k">END_IF</span>
+    aIsOn[i] := nMode = i;
+<span class="k">END_FOR</span>
+
+nWait := nWait + <span class="n">1</span>;
+<span class="k">IF</span> nWait &gt;= <span class="n">44</span> - <span class="n">4</span> * nSpeed <span class="k">THEN</span>
+    nWait := <span class="n">0</span>;
+    nPos := nPos + nDir;
+    <span class="k">IF</span> nMode = <span class="n">2</span> <span class="k">THEN</span>  <span class="g">                 </span><span class="c">// to and fro</span>
+        <span class="k">IF</span> nPos &gt;= <span class="n">8</span> <span class="k">THEN</span> nDir := -<span class="n">1</span>; <span class="k">ELSIF</span> nPos &lt;= <span class="n">1</span> <span class="k">THEN</span> nDir := <span class="n">1</span>; <span class="k">END_IF</span>
+        nPos := LIMIT(<span class="n">1</span>, nPos, <span class="n">8</span>);
+    <span class="k">ELSE</span>
+        nDir := <span class="n">1</span>;
+        <span class="k">IF</span> nPos &gt; <span class="n">8</span> <span class="k">THEN</span> nPos := <span class="n">1</span>; <span class="k">END_IF</span>
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">8</span> <span class="k">DO</span>
+    aLamp[i] := (i = nPos) <span class="k">OR</span> (nMode = <span class="n">3</span> <span class="k">AND</span> i &lt;= nPos);
+<span class="k">END_FOR</span></code></pre>
+</details><h3 id="6-quiz-buzzer">6. Quiz buzzer</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/06.svg" alt="Quiz buzzer"></p>
+<p>Three players. Only the first one who presses gets the lamp. <strong>Right</strong> gives a point, <strong>Next</strong> clears the round. <strong>You learn:</strong> locking the others out.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Quiz
+<span class="k">VAR</span>
+    aBuzzer : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aLamp   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aPoints : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">INT</span>;
+    bRight  : <span class="t">BOOL</span>;
+    bNext   : <span class="t">BOOL</span>;
+    nFirst  : <span class="t">INT</span>;  <span class="g">                    </span><span class="c">// 0 = nobody yet</span>
+    bWait   : <span class="t">BOOL</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    <span class="k">IF</span> aBuzzer[i] <span class="k">AND</span> nFirst = <span class="n">0</span> <span class="k">THEN</span>
+        nFirst := i;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span>
+
+<span class="k">IF</span> bRight <span class="k">AND</span> nFirst &gt; <span class="n">0</span> <span class="k">THEN</span>
+    aPoints[nFirst] := aPoints[nFirst] + <span class="n">1</span>;
+    nFirst := <span class="n">0</span>;
+<span class="k">ELSIF</span> bNext <span class="k">THEN</span>
+    nFirst := <span class="n">0</span>;
+<span class="k">END_IF</span>
+
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    aLamp[i] := nFirst = i;
+<span class="k">END_FOR</span>
+bWait := nFirst = <span class="n">0</span>;</code></pre>
+</details><h3 id="7-stopwatch">7. Stopwatch</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/07.svg" alt="Stopwatch"></p>
+<p>Start, stop, lap and reset. <strong>You learn:</strong> <code>%02d</code> for leading zeros, and edges with <code>R_TRIG</code> so that one press counts once.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Stopwatch
+<span class="k">VAR</span>
+    bStartStop : <span class="t">BOOL</span>;
+    bLap       : <span class="t">BOOL</span>;
+    bReset     : <span class="t">BOOL</span>;
+    bRunning   : <span class="t">BOOL</span>;
+    nMinutes   : <span class="t">INT</span>;
+    nSeconds   : <span class="t">INT</span>;
+    nHundreds  : <span class="t">INT</span>;
+    aLap       : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">LREAL</span>;  <span class="c">// s</span>
+    nTicks     : <span class="t">DINT</span>;  <span class="g">                </span><span class="c">// 1 tick = 10 ms</span>
+    fbStart    : <span class="t">R_TRIG</span>;
+    fbLap      : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStart(CLK := bStartStop);
+fbLap(CLK := bLap);
+
+<span class="k">IF</span> fbStart.Q <span class="k">THEN</span> bRunning := <span class="k">NOT</span> bRunning; <span class="k">END_IF</span>
+<span class="k">IF</span> bRunning <span class="k">THEN</span> nTicks := nTicks + <span class="n">1</span>; <span class="k">END_IF</span>
+
+<span class="k">IF</span> fbLap.Q <span class="k">AND</span> bRunning <span class="k">THEN</span>
+    aLap[<span class="n">3</span>] := aLap[<span class="n">2</span>];
+    aLap[<span class="n">2</span>] := aLap[<span class="n">1</span>];
+    aLap[<span class="n">1</span>] := DINT_TO_LREAL(nTicks) / <span class="n">100.0</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> bReset <span class="k">AND</span> <span class="k">NOT</span> bRunning <span class="k">THEN</span>
+    nTicks := <span class="n">0</span>;
+    aLap[<span class="n">1</span>] := <span class="n">0.0</span>; aLap[<span class="n">2</span>] := <span class="n">0.0</span>; aLap[<span class="n">3</span>] := <span class="n">0.0</span>;
+<span class="k">END_IF</span>
+
+nMinutes  := DINT_TO_INT(nTicks / <span class="n">6000</span>);
+nSeconds  := DINT_TO_INT((nTicks / <span class="n">100</span>) <span class="k">MOD</span> <span class="n">60</span>);
+nHundreds := DINT_TO_INT(nTicks <span class="k">MOD</span> <span class="n">100</span>);</code></pre>
+</details><h2 id="medium-timers-and-processes">Medium: timers and processes</h2>
+<h3 id="8-traffic-light-with-pedestrians">8. Traffic light with pedestrians</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/08.svg" alt="Traffic light with pedestrians"></p>
+<p>Cars have green until a person presses the button. <strong>You learn:</strong> a step sequence with <code>CASE</code> and <code>TON</code>, and a countdown on the page.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Traffic
+<span class="k">VAR</span>
+    bButton    : <span class="t">BOOL</span>;
+    bRequest   : <span class="t">BOOL</span>;
+    bCarRed    : <span class="t">BOOL</span>;
+    bCarYellow : <span class="t">BOOL</span>;
+    bCarGreen  : <span class="t">BOOL</span>;
+    bWalkRed   : <span class="t">BOOL</span>;
+    bWalkGreen : <span class="t">BOOL</span>;
+    nLeft      : <span class="t">INT</span>;  <span class="g">                 </span><span class="c">// seconds left in this step</span>
+    nStep      : <span class="t">INT</span>;
+    tStep      : <span class="t">TIME</span>;
+    fbTimer    : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bButton <span class="k">AND</span> nStep &lt;&gt; <span class="n">3</span> <span class="k">THEN</span> bRequest := <span class="n">TRUE</span>; <span class="k">END_IF</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>: tStep := <span class="n">T#3S</span>;  <span class="g">                 </span><span class="c">// cars green</span>
+    <span class="n">1</span>: tStep := <span class="n">T#2S</span>;  <span class="g">                 </span><span class="c">// yellow</span>
+    <span class="n">2</span>: tStep := <span class="n">T#1S</span>;  <span class="g">                 </span><span class="c">// all red</span>
+    <span class="n">3</span>: tStep := <span class="n">T#5S</span>; bRequest := <span class="n">FALSE</span>; <span class="c">// people walk</span>
+    <span class="n">4</span>: tStep := <span class="n">T#2S</span>;  <span class="g">                 </span><span class="c">// all red, then red + yellow</span>
+<span class="k">END_CASE</span>
+
+fbTimer(IN := <span class="n">TRUE</span>, PT := tStep);
+nLeft := TIME_TO_INT((tStep - fbTimer.ET) / <span class="n">1000</span>);
+<span class="k">IF</span> fbTimer.Q <span class="k">AND</span> (nStep &lt;&gt; <span class="n">0</span> <span class="k">OR</span> bRequest) <span class="k">THEN</span>
+    nStep := (nStep + <span class="n">1</span>) <span class="k">MOD</span> <span class="n">5</span>;
+    fbTimer(IN := <span class="n">FALSE</span>);
+<span class="k">END_IF</span>
+
+bCarGreen  := nStep = <span class="n">0</span>;
+bCarYellow := nStep = <span class="n">1</span> <span class="k">OR</span> nStep = <span class="n">4</span>;
+bCarRed    := nStep &gt;= <span class="n">2</span>;
+bWalkGreen := nStep = <span class="n">3</span>;
+bWalkRed   := <span class="k">NOT</span> bWalkGreen;</code></pre>
+</details><h3 id="9-motor-forward-and-reverse">9. Motor forward and reverse</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/09.svg" alt="Motor forward and reverse"></p>
+<p>The other direction is only possible after Stop, when the motor stands still. <strong>You learn:</strong> interlocking, and a meter with negative values.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Reverse
+<span class="k">VAR</span>
+    bForward : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// buttons</span>
+    bReverse : <span class="t">BOOL</span>;
+    bStopNC  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bRunF    : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// contactors</span>
+    bRunR    : <span class="t">BOOL</span>;
+    bBlocked : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// wait until the motor stands still</span>
+    fSpeed   : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// rpm</span>
+    nAngle   : <span class="t">INT</span>;
+    fTarget  : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bRunF := (bForward <span class="k">OR</span> bRunF) <span class="k">AND</span> bStopNC <span class="k">AND</span> <span class="k">NOT</span> bRunR <span class="k">AND</span> fSpeed &gt; -<span class="n">10.0</span>;
+bRunR := (bReverse <span class="k">OR</span> bRunR) <span class="k">AND</span> bStopNC <span class="k">AND</span> <span class="k">NOT</span> bRunF <span class="k">AND</span> fSpeed &lt; <span class="n">10.0</span>;
+bBlocked := <span class="k">NOT</span> bRunF <span class="k">AND</span> <span class="k">NOT</span> bRunR <span class="k">AND</span> ABS(fSpeed) &gt;= <span class="n">10.0</span>;
+
+fTarget := <span class="n">0.0</span>;
+<span class="k">IF</span> bRunF <span class="k">THEN</span> fTarget := <span class="n">1500.0</span>; <span class="k">ELSIF</span> bRunR <span class="k">THEN</span> fTarget := -<span class="n">1500.0</span>; <span class="k">END_IF</span>
+fSpeed := fSpeed + LIMIT(-<span class="n">6.0</span>, fTarget - fSpeed, <span class="n">6.0</span>);
+nAngle := (nAngle + <span class="n">360</span> + LREAL_TO_INT(fSpeed / <span class="n">150.0</span>)) <span class="k">MOD</span> <span class="n">360</span>;</code></pre>
+</details><h3 id="10-star-delta-starter">10. Star-delta starter</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/10.svg" alt="Star-delta starter"></p>
+<p>The motor starts in star, changes to delta after 4 s, and never has both contactors on. <strong>You learn:</strong> a safe pause between two outputs, and showing the current.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_StarDelta
+<span class="k">VAR</span>
+    bStart    : <span class="t">BOOL</span>;
+    bStopNC   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bMain     : <span class="t">BOOL</span>;  <span class="g">                 </span><span class="c">// K1</span>
+    bDelta    : <span class="t">BOOL</span>;  <span class="g">                 </span><span class="c">// K2</span>
+    bStar     : <span class="t">BOOL</span>;  <span class="g">                 </span><span class="c">// K3</span>
+    fSpeed    : <span class="t">LREAL</span>;  <span class="g">                </span><span class="c">// %</span>
+    fCurrent  : <span class="t">LREAL</span>;  <span class="g">                </span><span class="c">// A</span>
+    fbStar    : <span class="t">TON</span>;
+    fbPause   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bMain := (bStart <span class="k">OR</span> bMain) <span class="k">AND</span> bStopNC;
+
+fbStar(IN := bMain, PT := <span class="n">T#4S</span>);
+fbPause(IN := fbStar.Q, PT := <span class="n">T#100MS</span>);
+bStar  := bMain <span class="k">AND</span> <span class="k">NOT</span> fbStar.Q <span class="k">AND</span> <span class="k">NOT</span> bDelta;
+bDelta := fbPause.Q <span class="k">AND</span> <span class="k">NOT</span> bStar;
+
+<span class="c">// Simulated motor</span>
+<span class="k">IF</span> bDelta <span class="k">THEN</span>
+    fSpeed := fSpeed + (<span class="n">100.0</span> - fSpeed) * <span class="n">0.01</span>;
+<span class="k">ELSIF</span> bStar <span class="k">THEN</span>
+    fSpeed := fSpeed + (<span class="n">85.0</span> - fSpeed) * <span class="n">0.007</span>;
+<span class="k">ELSE</span>
+    fSpeed := fSpeed * <span class="n">0.995</span>;
+<span class="k">END_IF</span>
+fCurrent := <span class="n">0.0</span>;
+<span class="k">IF</span> bStar <span class="k">THEN</span>
+    fCurrent := <span class="n">8.0</span> + (<span class="n">100.0</span> - fSpeed) * <span class="n">0.25</span>;
+<span class="k">ELSIF</span> bDelta <span class="k">THEN</span>
+    fCurrent := <span class="n">15.0</span> + (<span class="n">100.0</span> - fSpeed) * <span class="n">2.0</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h3 id="11-tank-with-pump-and-valve">11. Tank with pump and valve</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/11.svg" alt="Tank with pump and valve"></p>
+<p>In automatic mode the pump fills from 20 % up to 80 %. Open the valve and watch. <strong>You learn:</strong> two-point control, manual and automatic mode, pipes with <code>Color change</code>.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Tank
+<span class="k">VAR</span>
+    bAuto   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bManual : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// pump on in manual mode</span>
+    bValve  : <span class="t">BOOL</span>;
+    bPump   : <span class="t">BOOL</span>;
+    fLevel  : <span class="t">LREAL</span> := <span class="n">35.0</span>;  <span class="g">          </span><span class="c">// %</span>
+    bLow    : <span class="t">BOOL</span>;
+    bHigh   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bAuto <span class="k">THEN</span>
+    <span class="k">IF</span> fLevel &lt; <span class="n">20.0</span> <span class="k">THEN</span>
+        bPump := <span class="n">TRUE</span>;
+    <span class="k">ELSIF</span> fLevel &gt; <span class="n">80.0</span> <span class="k">THEN</span>
+        bPump := <span class="n">FALSE</span>;
+    <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    bPump := bManual <span class="k">AND</span> fLevel &lt; <span class="n">95.0</span>; <span class="c">// protection stays active</span>
+<span class="k">END_IF</span>
+
+<span class="c">// Simulated tank</span>
+fLevel := fLevel + SEL(bPump, <span class="n">0.0</span>, <span class="n">0.12</span>) - SEL(bValve, <span class="n">0.0</span>, <span class="n">0.07</span>);
+fLevel := LIMIT(<span class="n">0.0</span>, fLevel, <span class="n">100.0</span>);
+
+bLow  := fLevel &lt; <span class="n">20.0</span>;
+bHigh := fLevel &gt; <span class="n">80.0</span>;</code></pre>
+</details><h3 id="12-two-pumps-that-take-turns">12. Two pumps that take turns</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/12.svg" alt="Two pumps that take turns"></p>
+<p>The pumps change at every start. With a lot of water both run, and if one has a fault, the other takes over. <strong>You learn:</strong> lead and standby pump.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_TwoPumps
+<span class="k">VAR</span>
+    fInflow : <span class="t">LREAL</span> := <span class="n">45.0</span>;  <span class="g">          </span><span class="c">// %</span>
+    bFault1 : <span class="t">BOOL</span>;
+    bFault2 : <span class="t">BOOL</span>;
+    bPump1  : <span class="t">BOOL</span>;
+    bPump2  : <span class="t">BOOL</span>;
+    fLevel  : <span class="t">LREAL</span> := <span class="n">50.0</span>;  <span class="g">          </span><span class="c">// %</span>
+    fHours1 : <span class="t">LREAL</span>;  <span class="g">                  </span><span class="c">// running time, s</span>
+    fHours2 : <span class="t">LREAL</span>;
+    nLead   : <span class="t">INT</span> := <span class="n">2</span>;
+    bNeed   : <span class="t">BOOL</span>;
+    bBoth   : <span class="t">BOOL</span>;
+    bAlarm  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fLevel &gt;= <span class="n">60.0</span> <span class="k">AND</span> <span class="k">NOT</span> bNeed <span class="k">THEN</span>
+    bNeed := <span class="n">TRUE</span>;
+    nLead := SEL(nLead = <span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>);  <span class="g">    </span><span class="c">// the other pump leads now</span>
+<span class="k">ELSIF</span> fLevel &lt;= <span class="n">20.0</span> <span class="k">THEN</span>
+    bNeed := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+bBoth := bNeed <span class="k">AND</span> (bBoth <span class="k">OR</span> fLevel &gt;= <span class="n">85.0</span>);
+
+bPump1 := bNeed <span class="k">AND</span> <span class="k">NOT</span> bFault1 <span class="k">AND</span> (nLead = <span class="n">1</span> <span class="k">OR</span> bBoth <span class="k">OR</span> bFault2);
+bPump2 := bNeed <span class="k">AND</span> <span class="k">NOT</span> bFault2 <span class="k">AND</span> (nLead = <span class="n">2</span> <span class="k">OR</span> bBoth <span class="k">OR</span> bFault1);
+bAlarm := fLevel &gt; <span class="n">90.0</span> <span class="k">OR</span> (bFault1 <span class="k">AND</span> bFault2);
+
+<span class="c">// Simulated sump</span>
+fLevel := fLevel + fInflow * <span class="n">0.002</span> - SEL(bPump1, <span class="n">0.0</span>, <span class="n">0.14</span>) - SEL(bPump2, <span class="n">0.0</span>, <span class="n">0.14</span>);
+fLevel := LIMIT(<span class="n">0.0</span>, fLevel, <span class="n">100.0</span>);
+<span class="k">IF</span> bPump1 <span class="k">THEN</span> fHours1 := fHours1 + <span class="n">0.01</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> bPump2 <span class="k">THEN</span> fHours2 := fHours2 + <span class="n">0.01</span>; <span class="k">END_IF</span></code></pre>
+</details><h3 id="13-room-heating-with-trend">13. Room heating with trend</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/13.svg" alt="Room heating with trend"></p>
+<p>Set the temperature and open the window. The trend shows how the heater keeps switching. <strong>You learn:</strong> hysteresis, and the Trend element.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Heating
+<span class="k">VAR</span>
+    fSet     : <span class="t">LREAL</span> := <span class="n">21.0</span>;  <span class="g">         </span><span class="c">// degrees C</span>
+    bWindow  : <span class="t">BOOL</span>;
+    bHeater  : <span class="t">BOOL</span>;
+    fTemp    : <span class="t">LREAL</span> := <span class="n">17.0</span>;
+    fOutside : <span class="t">LREAL</span> := <span class="n">5.0</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fTemp &lt; fSet - <span class="n">0.5</span> <span class="k">THEN</span>
+    bHeater := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fTemp &gt; fSet + <span class="n">0.5</span> <span class="k">THEN</span>
+    bHeater := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Simulated room</span>
+fTemp := fTemp + SEL(bHeater, <span class="n">0.0</span>, <span class="n">0.05</span>)
+       - (fTemp - fOutside) * SEL(bWindow, <span class="n">0.001</span>, <span class="n">0.0022</span>);</code></pre>
+</details><h3 id="14-parking-garage">14. Parking garage</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/14.svg" alt="Parking garage"></p>
+<p>Cars drive in and out, the barrier opens, and a full garage stays closed. <strong>You learn:</strong> counting with edges, and a barrier that turns around its <strong>Center</strong>.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Parking
+<span class="k">VAR</span>
+    bIn     : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// car at the entrance</span>
+    bOut    : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// car at the exit</span>
+    nCars   : <span class="t">INT</span> := <span class="n">7</span>;
+    nFree   : <span class="t">INT</span>;
+    bFull   : <span class="t">BOOL</span>;
+    aPlace  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">10</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">   </span><span class="c">// TRUE = taken</span>
+    nAngle  : <span class="t">INT</span>;  <span class="g">                    </span><span class="c">// barrier, 0 to -80 degrees</span>
+    fbIn    : <span class="t">R_TRIG</span>;
+    fbOut   : <span class="t">R_TRIG</span>;
+    fbOpen  : <span class="t">TOF</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbIn(CLK := bIn <span class="k">AND</span> <span class="k">NOT</span> bFull);
+fbOut(CLK := bOut);
+<span class="k">IF</span> fbIn.Q <span class="k">THEN</span> nCars := nCars + <span class="n">1</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> fbOut.Q <span class="k">AND</span> nCars &gt; <span class="n">0</span> <span class="k">THEN</span> nCars := nCars - <span class="n">1</span>; <span class="k">END_IF</span>
+
+fbOpen(IN := fbIn.Q <span class="k">OR</span> fbOut.Q, PT := <span class="n">T#2S</span>);
+nAngle := nAngle + LIMIT(-<span class="n">2</span>, SEL(fbOpen.Q, <span class="n">0</span>, -<span class="n">80</span>) - nAngle, <span class="n">2</span>);
+
+nFree := <span class="n">10</span> - nCars;
+bFull := nCars &gt;= <span class="n">10</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">10</span> <span class="k">DO</span>
+    aPlace[i] := i &lt;= nCars;
+<span class="k">END_FOR</span></code></pre>
+</details><h3 id="15-sliding-gate">15. Sliding gate</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/15.svg" alt="Sliding gate"></p>
+<p>Open the gate. It closes by itself after 4 s, but never while something is in the light barrier. <strong>You learn:</strong> <code>Movement: X</code>, and safe automatic closing.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Gate
+<span class="k">VAR</span>
+    bOpen    : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// buttons</span>
+    bClose   : <span class="t">BOOL</span>;
+    bBarrier : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// TRUE = something is in the way</span>
+    fPos     : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// 0 = closed, 100 = open</span>
+    nX       : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// movement in pixels</span>
+    bMoving  : <span class="t">BOOL</span>;
+    sState   : <span class="t">STRING</span> := <span class="s">'Closed'</span>;
+    nDir     : <span class="t">INT</span>;
+    fbWait   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbWait(IN := fPos &gt;= <span class="n">100.0</span> <span class="k">AND</span> <span class="k">NOT</span> bBarrier, PT := <span class="n">T#4S</span>);
+
+<span class="k">IF</span> bOpen <span class="k">OR</span> (nDir &lt; <span class="n">0</span> <span class="k">AND</span> bBarrier) <span class="k">THEN</span>
+    nDir := <span class="n">1</span>;
+<span class="k">ELSIF</span> (bClose <span class="k">OR</span> fbWait.Q) <span class="k">AND</span> <span class="k">NOT</span> bBarrier <span class="k">THEN</span>
+    nDir := -<span class="n">1</span>;
+<span class="k">END_IF</span>
+
+fPos := LIMIT(<span class="n">0.0</span>, fPos + INT_TO_LREAL(nDir) * <span class="n">0.4</span>, <span class="n">100.0</span>);
+<span class="k">IF</span> fPos &lt;= <span class="n">0.0</span> <span class="k">THEN</span>
+    nDir := MAX(nDir, <span class="n">0</span>); sState := <span class="s">'Closed'</span>;
+<span class="k">ELSIF</span> fPos &gt;= <span class="n">100.0</span> <span class="k">THEN</span>
+    nDir := MIN(nDir, <span class="n">0</span>); sState := <span class="s">'Open'</span>;
+<span class="k">ELSIF</span> nDir &gt; <span class="n">0</span> <span class="k">THEN</span>
+    sState := <span class="s">'Opening'</span>;
+<span class="k">ELSE</span>
+    sState := <span class="s">'Closing'</span>;
+<span class="k">END_IF</span>
+bMoving := nDir &lt;&gt; <span class="n">0</span>;
+nX := LREAL_TO_INT(fPos * -<span class="n">2.6</span>);</code></pre>
+</details><h3 id="16-conveyor-with-counter">16. Conveyor with counter</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/16.svg" alt="Conveyor with counter"></p>
+<p>Every part that passes the sensor is counted. After 5 parts the belt waits for a new box. <strong>You learn:</strong> a moving element, and a batch counter.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Conveyor
+<span class="k">VAR</span>
+    bRun      : <span class="t">BOOL</span>;  <span class="g">                 </span><span class="c">// switch</span>
+    fSpeed    : <span class="t">LREAL</span> := <span class="n">60.0</span>;  <span class="g">        </span><span class="c">// %</span>
+    bBelt     : <span class="t">BOOL</span>;
+    bSensor   : <span class="t">BOOL</span>;
+    nInBox    : <span class="t">INT</span>;
+    nBoxes    : <span class="t">INT</span>;
+    bChange   : <span class="t">BOOL</span>;  <span class="g">                 </span><span class="c">// the box is being changed</span>
+    nX        : <span class="t">INT</span>;  <span class="g">                  </span><span class="c">// position of the part</span>
+    fPos      : <span class="t">LREAL</span>;
+    fbCount   : <span class="t">R_TRIG</span>;
+    fbChange  : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bBelt := bRun <span class="k">AND</span> <span class="k">NOT</span> bChange;
+<span class="k">IF</span> bBelt <span class="k">THEN</span>
+    fPos := fPos + fSpeed * <span class="n">0.06</span>;
+    <span class="k">IF</span> fPos &gt; <span class="n">460.0</span> <span class="k">THEN</span> fPos := <span class="n">0.0</span>; <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+nX := LREAL_TO_INT(fPos);
+
+bSensor := fPos &gt; <span class="n">340.0</span> <span class="k">AND</span> fPos &lt; <span class="n">390.0</span>;
+fbCount(CLK := bSensor);
+<span class="k">IF</span> fbCount.Q <span class="k">THEN</span> nInBox := nInBox + <span class="n">1</span>; <span class="k">END_IF</span>
+
+<span class="k">IF</span> nInBox &gt;= <span class="n">5</span> <span class="k">AND</span> fPos &lt; <span class="n">100.0</span> <span class="k">THEN</span> bChange := <span class="n">TRUE</span>; <span class="k">END_IF</span>
+fbChange(IN := bChange, PT := <span class="n">T#2S</span>);
+<span class="k">IF</span> fbChange.Q <span class="k">THEN</span>
+    bChange := <span class="n">FALSE</span>;
+    nInBox := <span class="n">0</span>;
+    nBoxes := nBoxes + <span class="n">1</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h2 id="medium-to-hard-operation-and-data">Medium to hard: operation and data</h2>
+<h3 id="17-alarm-panel">17. Alarm panel</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/17.svg" alt="Alarm panel"></p>
+<p>Switch on a fault: the lamp blinks and the horn sounds. After <strong>Acknowledge</strong> the lamp stays on until the fault is gone. The first fault is written down. <strong>You learn:</strong> how real alarm systems behave.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Alarm
+<span class="k">VAR</span>
+    aFault : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">     </span><span class="c">// from the machine</span>
+    aOld   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aNew   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">     </span><span class="c">// not acknowledged yet</span>
+    aLamp  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aText  : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">STRING</span> := [<span class="s">'No fault'</span>, <span class="s">'Overload'</span>, <span class="s">'Door open'</span>, <span class="s">'Air pressure'</span>, <span class="s">'Temperature'</span>];
+    bAck   : <span class="t">BOOL</span>;
+    bHorn  : <span class="t">BOOL</span>;
+    nFirst : <span class="t">INT</span>;
+    sFirst : <span class="t">STRING</span>;
+    nBlink : <span class="t">INT</span>;
+    bAny   : <span class="t">BOOL</span>;
+    i      : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nBlink := (nBlink + <span class="n">1</span>) <span class="k">MOD</span> <span class="n">50</span>;
+bAny := <span class="n">FALSE</span>;
+
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    <span class="k">IF</span> aFault[i] <span class="k">AND</span> <span class="k">NOT</span> aOld[i] <span class="k">THEN</span>
+        aNew[i] := <span class="n">TRUE</span>;
+        bHorn := <span class="n">TRUE</span>;
+        <span class="k">IF</span> nFirst = <span class="n">0</span> <span class="k">THEN</span> nFirst := i; <span class="k">END_IF</span>
+    <span class="k">END_IF</span>
+    aOld[i] := aFault[i];
+    <span class="k">IF</span> bAck <span class="k">THEN</span> aNew[i] := <span class="n">FALSE</span>; <span class="k">END_IF</span>
+
+    aLamp[i] := (aNew[i] <span class="k">AND</span> nBlink &lt; <span class="n">25</span>) <span class="k">OR</span> (aFault[i] <span class="k">AND</span> <span class="k">NOT</span> aNew[i]);
+    bAny := bAny <span class="k">OR</span> aFault[i] <span class="k">OR</span> aNew[i];
+<span class="k">END_FOR</span>
+
+<span class="k">IF</span> bAck <span class="k">THEN</span> bHorn := <span class="n">FALSE</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> <span class="k">NOT</span> bAny <span class="k">THEN</span> nFirst := <span class="n">0</span>; <span class="k">END_IF</span>
+sFirst := aText[nFirst];</code></pre>
+</details><h3 id="18-door-lock-with-pin">18. Door lock with PIN</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/18.svg" alt="Door lock with PIN"></p>
+<p>The code is <strong>2468</strong>. After three wrong tries the keypad is locked for 10 s. <strong>You learn:</strong> ten buttons on one array, <code>Input disabled</code>, and hiding what is typed.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Lock
+<span class="k">VAR</span>
+    aKey     : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">9</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aOld     : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">9</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    bClear   : <span class="t">BOOL</span>;
+    sShow    : <span class="t">STRING</span>;  <span class="g">                </span><span class="c">// one star for each digit</span>
+    bOpen    : <span class="t">BOOL</span>;
+    bLocked  : <span class="t">BOOL</span>;
+    nTries   : <span class="t">INT</span> := <span class="n">3</span>;
+    nInput   : <span class="t">INT</span>;
+    nDigits  : <span class="t">INT</span>;
+    fbOpen   : <span class="t">TOF</span>;
+    fbLocked : <span class="t">TON</span>;
+    i        : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cPin     : <span class="t">INT</span> := <span class="n">2468</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">9</span> <span class="k">DO</span>
+    <span class="k">IF</span> aKey[i] <span class="k">AND</span> <span class="k">NOT</span> aOld[i] <span class="k">AND</span> <span class="k">NOT</span> bLocked <span class="k">AND</span> nDigits &lt; <span class="n">4</span> <span class="k">THEN</span>
+        nInput := nInput * <span class="n">10</span> + i;
+        nDigits := nDigits + <span class="n">1</span>;
+    <span class="k">END_IF</span>
+    aOld[i] := aKey[i];
+<span class="k">END_FOR</span>
+
+fbOpen(IN := <span class="n">FALSE</span>, PT := <span class="n">T#5S</span>);
+<span class="k">IF</span> nDigits = <span class="n">4</span> <span class="k">THEN</span>
+    <span class="k">IF</span> nInput = cPin <span class="k">THEN</span>
+        fbOpen(IN := <span class="n">TRUE</span>);
+        nTries := <span class="n">3</span>;
+    <span class="k">ELSE</span>
+        nTries := nTries - <span class="n">1</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+<span class="k">IF</span> nDigits = <span class="n">4</span> <span class="k">OR</span> bClear <span class="k">THEN</span>
+    nInput := <span class="n">0</span>;
+    nDigits := <span class="n">0</span>;
+<span class="k">END_IF</span>
+bOpen := fbOpen.Q;
+
+fbLocked(IN := nTries &lt;= <span class="n">0</span>, PT := <span class="n">T#10S</span>);
+<span class="k">IF</span> fbLocked.Q <span class="k">THEN</span> nTries := <span class="n">3</span>; <span class="k">END_IF</span>
+bLocked := nTries &lt;= <span class="n">0</span>;
+sShow := LEFT(<span class="s">'****'</span>, nDigits);</code></pre>
+</details><h3 id="19-lift-with-four-floors">19. Lift with four floors</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/19.svg" alt="Lift with four floors"></p>
+<p>Call the lift to several floors. It drives to the nearest call, opens the door, and goes on. <strong>You learn:</strong> <code>Movement: Y</code>, and storing requests in an array.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Lift
+<span class="k">VAR</span>
+    aButton : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    aCall   : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">    </span><span class="c">// stored requests</span>
+    bDoor   : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// TRUE = open</span>
+    bMoving : <span class="t">BOOL</span>;
+    nFloor  : <span class="t">INT</span>;
+    nY      : <span class="t">INT</span>;  <span class="g">                    </span><span class="c">// movement in pixels, up = negative</span>
+    fPos    : <span class="t">LREAL</span>;  <span class="g">                  </span><span class="c">// 0.0 to 3.0 floors</span>
+    nTarget : <span class="t">INT</span> := -<span class="n">1</span>;
+    nStep   : <span class="t">INT</span>;
+    fbDoor  : <span class="t">TON</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    <span class="k">IF</span> aButton[i] <span class="k">THEN</span> aCall[i] := <span class="n">TRUE</span>; <span class="k">END_IF</span>
+<span class="k">END_FOR</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// look for the nearest call</span>
+        nTarget := -<span class="n">1</span>;
+        <span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+            <span class="k">IF</span> aCall[i] <span class="k">AND</span> (nTarget &lt; <span class="n">0</span> <span class="k">OR</span> ABS(i - nFloor) &lt; ABS(nTarget - nFloor)) <span class="k">THEN</span>
+                nTarget := i;
+            <span class="k">END_IF</span>
+        <span class="k">END_FOR</span>
+        <span class="k">IF</span> nTarget &gt;= <span class="n">0</span> <span class="k">THEN</span> nStep := <span class="n">1</span>; <span class="k">END_IF</span>
+
+    <span class="n">1</span>:  <span class="c">// drive</span>
+        fPos := fPos + LIMIT(-<span class="n">0.01</span>, INT_TO_LREAL(nTarget) - fPos, <span class="n">0.01</span>);
+        <span class="k">IF</span> ABS(fPos - INT_TO_LREAL(nTarget)) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nStep := <span class="n">2</span>; <span class="k">END_IF</span>
+
+    <span class="n">2</span>:  <span class="c">// door open</span>
+        aCall[nTarget] := <span class="n">FALSE</span>;
+        <span class="k">IF</span> fbDoor.Q <span class="k">THEN</span> nStep := <span class="n">0</span>; <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbDoor(IN := nStep = <span class="n">2</span>, PT := <span class="n">T#2S</span>);
+bDoor   := nStep = <span class="n">2</span>;
+bMoving := nStep = <span class="n">1</span>;
+nFloor  := LREAL_TO_INT(fPos);
+nY      := LREAL_TO_INT(fPos * -<span class="n">82.0</span>);</code></pre>
+</details><h3 id="20-washing-machine">20. Washing machine</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/20.svg" alt="Washing machine"></p>
+<p>Choose the temperature, close the door, press Start. The door stays locked while there is water inside. <strong>You learn:</strong> a program with steps, and a drum that changes direction.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Washer
+<span class="k">VAR</span>
+    bStart   : <span class="t">BOOL</span>;
+    bDoor    : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// TRUE = closed</span>
+    bLocked  : <span class="t">BOOL</span>;
+    fSet     : <span class="t">LREAL</span> := <span class="n">40.0</span>;  <span class="g">         </span><span class="c">// degrees C</span>
+    fWater   : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// %</span>
+    fTemp    : <span class="t">LREAL</span> := <span class="n">18.0</span>;
+    nAngle   : <span class="t">INT</span>;
+    nStep    : <span class="t">INT</span>;
+    sStep    : <span class="t">STRING</span> := <span class="s">'Ready'</span>;
+    fDone    : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// progress in %</span>
+    nTime    : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// cycles in this step</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nTime := nTime + <span class="n">1</span>;
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="k">IF</span> bStart <span class="k">AND</span> bDoor <span class="k">THEN</span> nStep := <span class="n">1</span>; fDone := <span class="n">0.0</span>; <span class="k">END_IF</span>
+    <span class="n">1</span>:  sStep := <span class="s">'Fill with water'</span>;
+        fWater := fWater + <span class="n">0.3</span>;
+        <span class="k">IF</span> fWater &gt;= <span class="n">60.0</span> <span class="k">THEN</span> nStep := <span class="n">2</span>; nTime := <span class="n">0</span>; <span class="k">END_IF</span>
+    <span class="n">2</span>:  sStep := <span class="s">'Heat and wash'</span>;
+        fTemp := fTemp + SEL(fTemp &lt; fSet, <span class="n">0.0</span>, <span class="n">0.08</span>);
+        nAngle := nAngle + SEL((nTime <span class="k">MOD</span> <span class="n">300</span>) &lt; <span class="n">150</span>, -<span class="n">3</span>, <span class="n">3</span>);
+        <span class="k">IF</span> fTemp &gt;= fSet <span class="k">AND</span> nTime &gt; <span class="n">600</span> <span class="k">THEN</span> nStep := <span class="n">3</span>; <span class="k">END_IF</span>
+    <span class="n">3</span>:  sStep := <span class="s">'Pump out'</span>;
+        fWater := MAX(fWater - <span class="n">0.4</span>, <span class="n">0.0</span>);
+        <span class="k">IF</span> fWater &lt;= <span class="n">0.0</span> <span class="k">THEN</span> nStep := <span class="n">4</span>; nTime := <span class="n">0</span>; <span class="k">END_IF</span>
+    <span class="n">4</span>:  sStep := <span class="s">'Spin'</span>;
+        nAngle := nAngle + MIN(nTime / <span class="n">20</span>, <span class="n">23</span>);
+        fTemp := fTemp + (<span class="n">18.0</span> - fTemp) * <span class="n">0.005</span>;
+        <span class="k">IF</span> nTime &gt; <span class="n">500</span> <span class="k">THEN</span> nStep := <span class="n">0</span>; sStep := <span class="s">'Finished'</span>; <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+nAngle := (nAngle + <span class="n">360</span>) <span class="k">MOD</span> <span class="n">360</span>;
+bLocked := nStep &gt; <span class="n">0</span>;
+
+<span class="k">IF</span> bLocked <span class="k">THEN</span> fDone := MIN(fDone + <span class="n">0.04</span>, INT_TO_LREAL(nStep) * <span class="n">25.0</span>); <span class="k">END_IF</span>
+<span class="k">IF</span> nStep = <span class="n">0</span> <span class="k">AND</span> sStep = <span class="s">'Finished'</span> <span class="k">THEN</span> fDone := <span class="n">100.0</span>; <span class="k">END_IF</span></code></pre>
+</details><h3 id="21-mixer-with-recipes">21. Mixer with recipes</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/21.svg" alt="Mixer with recipes"></p>
+<p>Choose a recipe and press Start. The mixer doses both liquids, stirs, and empties. <strong>You learn:</strong> recipes as an array of structures.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">TYPE</span> ST_Recipe :
+<span class="k">STRUCT</span>
+    sName  : <span class="t">STRING</span>;
+    fWater : <span class="t">LREAL</span>;  <span class="g">                   </span><span class="c">// kg</span>
+    fSyrup : <span class="t">LREAL</span>;  <span class="g">                   </span><span class="c">// kg</span>
+    nStir  : <span class="t">INT</span>;  <span class="g">                     </span><span class="c">// s</span>
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span>
+
+<span class="k">PROGRAM</span> P_Mixer
+<span class="k">VAR</span>
+    aSelect  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;  <span class="g">   </span><span class="c">// buttons</span>
+    aActive  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> <span class="t">BOOL</span>;
+    bStart   : <span class="t">BOOL</span>;
+    aRecipe  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">3</span>] <span class="k">OF</span> ST_Recipe := [
+        (sName := <span class="s">'Lemonade'</span>, fWater := <span class="n">60.0</span>, fSyrup := <span class="n">15.0</span>, nStir := <span class="n">3</span>),
+        (sName := <span class="s">'Cola'</span>,     fWater := <span class="n">50.0</span>, fSyrup := <span class="n">30.0</span>, nStir := <span class="n">5</span>),
+        (sName := <span class="s">'Ice tea'</span>,  fWater := <span class="n">70.0</span>, fSyrup := <span class="n">8.0</span>,  nStir := <span class="n">2</span>)];
+    stNow    : ST_Recipe;
+    nRecipe  : <span class="t">INT</span> := <span class="n">1</span>;
+    nStep    : <span class="t">INT</span>;
+    fWeight  : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// kg</span>
+    bWater   : <span class="t">BOOL</span>;
+    bSyrup   : <span class="t">BOOL</span>;
+    bStir    : <span class="t">BOOL</span>;
+    bEmpty   : <span class="t">BOOL</span>;
+    bBusy    : <span class="t">BOOL</span>;
+    nBatches : <span class="t">INT</span>;
+    nAngle   : <span class="t">INT</span>;
+    fbStir   : <span class="t">TON</span>;
+    i        : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">3</span> <span class="k">DO</span>
+    <span class="k">IF</span> aSelect[i] <span class="k">AND</span> nStep = <span class="n">0</span> <span class="k">THEN</span> nRecipe := i; <span class="k">END_IF</span>
+    aActive[i] := nRecipe = i;
+<span class="k">END_FOR</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  stNow := aRecipe[nRecipe];
+        <span class="k">IF</span> bStart <span class="k">THEN</span> nStep := <span class="n">1</span>; <span class="k">END_IF</span>
+    <span class="n">1</span>:  <span class="k">IF</span> fWeight &gt;= stNow.fWater <span class="k">THEN</span> nStep := <span class="n">2</span>; <span class="k">END_IF</span>
+    <span class="n">2</span>:  <span class="k">IF</span> fWeight &gt;= stNow.fWater + stNow.fSyrup <span class="k">THEN</span> nStep := <span class="n">3</span>; <span class="k">END_IF</span>
+    <span class="n">3</span>:  <span class="k">IF</span> fbStir.Q <span class="k">THEN</span> nStep := <span class="n">4</span>; <span class="k">END_IF</span>
+    <span class="n">4</span>:  <span class="k">IF</span> fWeight &lt;= <span class="n">0.0</span> <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+            nBatches := nBatches + <span class="n">1</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbStir(IN := nStep = <span class="n">3</span>, PT := INT_TO_TIME(stNow.nStir * <span class="n">1000</span>));
+bWater := nStep = <span class="n">1</span>;
+bSyrup := nStep = <span class="n">2</span>;
+bStir  := nStep = <span class="n">3</span>;
+bEmpty := nStep = <span class="n">4</span>;
+bBusy  := nStep &gt; <span class="n">0</span>;
+
+<span class="c">// Simulated vessel</span>
+<span class="k">IF</span> bWater <span class="k">THEN</span> fWeight := fWeight + <span class="n">0.25</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> bSyrup <span class="k">THEN</span> fWeight := fWeight + <span class="n">0.10</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> bEmpty <span class="k">THEN</span> fWeight := MAX(fWeight - <span class="n">0.35</span>, <span class="n">0.0</span>); <span class="k">END_IF</span>
+<span class="k">IF</span> bStir <span class="k">THEN</span> nAngle := (nAngle + <span class="n">8</span>) <span class="k">MOD</span> <span class="n">360</span>; <span class="k">END_IF</span></code></pre>
+</details><h3 id="22-greenhouse">22. Greenhouse</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/22.svg" alt="Greenhouse"></p>
+<p>Move the sun. The roof window opens with the temperature, the plants get water when the soil is dry, and lamps help in the dark. <strong>You learn:</strong> several small controls on one page.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Greenhouse
+<span class="k">VAR</span>
+    fSun     : <span class="t">LREAL</span> := <span class="n">60.0</span>;  <span class="g">         </span><span class="c">// %</span>
+    fMaxTemp : <span class="t">LREAL</span> := <span class="n">24.0</span>;  <span class="g">         </span><span class="c">// degrees C</span>
+    fTemp    : <span class="t">LREAL</span> := <span class="n">20.0</span>;
+    fSoil    : <span class="t">LREAL</span> := <span class="n">45.0</span>;  <span class="g">         </span><span class="c">// moisture in %</span>
+    fWindow  : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// 0 to 100 % open</span>
+    nAngle   : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// window in degrees</span>
+    bWater   : <span class="t">BOOL</span>;
+    bLamps   : <span class="t">BOOL</span>;
+    bTooHot  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// Window: 25 % for each degree above the limit</span>
+fWindow := fWindow + (LIMIT(<span class="n">0.0</span>, (fTemp - fMaxTemp) * <span class="n">25.0</span>, <span class="n">100.0</span>) - fWindow) * <span class="n">0.02</span>;
+nAngle  := LREAL_TO_INT(fWindow * -<span class="n">0.4</span>);
+
+<span class="k">IF</span> fSoil &lt; <span class="n">30.0</span> <span class="k">THEN</span> bWater := <span class="n">TRUE</span>; <span class="k">ELSIF</span> fSoil &gt; <span class="n">60.0</span> <span class="k">THEN</span> bWater := <span class="n">FALSE</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> fSun &lt; <span class="n">20.0</span> <span class="k">THEN</span> bLamps := <span class="n">TRUE</span>; <span class="k">ELSIF</span> fSun &gt; <span class="n">30.0</span> <span class="k">THEN</span> bLamps := <span class="n">FALSE</span>; <span class="k">END_IF</span>
+bTooHot := fTemp &gt; fMaxTemp + <span class="n">5.0</span>;
+
+<span class="c">// Simulated greenhouse</span>
+fTemp := fTemp + (<span class="n">14.0</span> + fSun * <span class="n">0.22</span> - fWindow * <span class="n">0.08</span> - fTemp) * <span class="n">0.005</span>;
+fSoil := LIMIT(<span class="n">0.0</span>, fSoil + SEL(bWater, <span class="n">0.0</span>, <span class="n">0.08</span>) - <span class="n">0.008</span> - fSun * <span class="n">0.0002</span>, <span class="n">100.0</span>);</code></pre>
+</details><h3 id="23-energy-monitor">23. Energy monitor</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/23.svg" alt="Energy monitor"></p>
+<p>Switch the loads on. Above the limit the page warns, and after 3 s the program switches the charger off. <strong>You learn:</strong> values of three phases, and load shedding.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Energy
+<span class="k">VAR</span>
+    bHeater  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">          </span><span class="c">// switches</span>
+    bMotor   : <span class="t">BOOL</span>;
+    bCharger : <span class="t">BOOL</span>;
+    fLimit   : <span class="t">LREAL</span> := <span class="n">9.0</span>;  <span class="g">          </span><span class="c">// kW</span>
+    fL1      : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// A</span>
+    fL2      : <span class="t">LREAL</span>;
+    fL3      : <span class="t">LREAL</span>;
+    fPower   : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// kW</span>
+    fEnergy  : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// kWh, 1 s = 1 min</span>
+    fCost    : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// Rs</span>
+    bOver    : <span class="t">BOOL</span>;
+    bShed    : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// the charger was switched off</span>
+    fbOver   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cPrice   : <span class="t">LREAL</span> := <span class="n">8.0</span>;  <span class="g">          </span><span class="c">// Rs per kWh</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fL1 := fL1 + (<span class="n">1.0</span> + SEL(bHeater, <span class="n">0.0</span>, <span class="n">12.0</span>) + SEL(bMotor, <span class="n">0.0</span>, <span class="n">6.0</span>) - fL1) * <span class="n">0.05</span>;
+fL2 := fL2 + (<span class="n">2.0</span> + SEL(bMotor, <span class="n">0.0</span>, <span class="n">6.0</span>) - fL2) * <span class="n">0.05</span>;
+fL3 := fL3 + (<span class="n">0.5</span> + SEL(bMotor, <span class="n">0.0</span>, <span class="n">6.0</span>) + SEL(bCharger, <span class="n">0.0</span>, <span class="n">14.0</span>) - fL3) * <span class="n">0.05</span>;
+
+fPower  := (fL1 + fL2 + fL3) * <span class="n">230.0</span> / <span class="n">1000.0</span>;
+fEnergy := fEnergy + fPower * <span class="n">0.01</span> / <span class="n">60.0</span>;
+fCost   := fEnergy * cPrice;
+
+bOver := fPower &gt; fLimit;
+fbOver(IN := bOver, PT := <span class="n">T#3S</span>);
+<span class="k">IF</span> fbOver.Q <span class="k">AND</span> bCharger <span class="k">THEN</span>
+    bCharger := <span class="n">FALSE</span>;
+    bShed := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> bCharger <span class="k">THEN</span>
+    bShed := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h2 id="hard-control-and-complete-machines">Hard: control and complete machines</h2>
+<h3 id="24-pi-controller-with-trend">24. PI controller with trend</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/24.svg" alt="PI controller with trend"></p>
+<p>Change the setpoint, Kp and Ti, then add a load. Try Kp = 8 and Ti = 0.3 to see it swing. <strong>You learn:</strong> tuning a controller on the screen.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Control
+<span class="k">VAR</span>
+    fSet    : <span class="t">LREAL</span> := <span class="n">50.0</span>;  <span class="g">          </span><span class="c">// %</span>
+    fKp     : <span class="t">LREAL</span> := <span class="n">2.0</span>;
+    fTi     : <span class="t">LREAL</span> := <span class="n">2.0</span>;  <span class="g">           </span><span class="c">// s</span>
+    bLoad   : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// disturbance</span>
+    fActual : <span class="t">LREAL</span>;  <span class="g">                  </span><span class="c">// %</span>
+    fOut    : <span class="t">LREAL</span>;  <span class="g">                  </span><span class="c">// %</span>
+    fError  : <span class="t">LREAL</span>;
+    fI      : <span class="t">LREAL</span>;
+    fValve  : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fError := fSet - fActual;
+fI     := fI + fKp * fError * <span class="n">0.01</span> / MAX(fTi, <span class="n">0.1</span>);
+fI     := LIMIT(<span class="n">0.0</span>, fI, <span class="n">100.0</span>);  <span class="g">      </span><span class="c">// no windup</span>
+fOut   := LIMIT(<span class="n">0.0</span>, fKp * fError + fI, <span class="n">100.0</span>);
+
+<span class="c">// Simulated process: a slow valve and a slow pipe</span>
+fValve  := fValve + (fOut - fValve) * <span class="n">0.03</span>;
+fActual := fActual + (fValve * <span class="n">1.3</span> - SEL(bLoad, <span class="n">0.0</span>, <span class="n">25.0</span>) - fActual) * <span class="n">0.01</span>;
+fActual := MAX(fActual, <span class="n">0.0</span>);</code></pre>
+</details><h3 id="25-bottle-filling">25. Bottle filling</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/25.svg" alt="Bottle filling"></p>
+<p>The bottle drives under the nozzle, is filled, and drives on. Set the amount while it runs. <strong>You learn:</strong> a machine cycle with positions and a filling amount.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Filling
+<span class="k">VAR</span>
+    bRun    : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// switch</span>
+    fAmount : <span class="t">LREAL</span> := <span class="n">500.0</span>;  <span class="g">         </span><span class="c">// ml</span>
+    fFill   : <span class="t">LREAL</span>;  <span class="g">                  </span><span class="c">// ml in this bottle</span>
+    bValve  : <span class="t">BOOL</span>;
+    bBelt   : <span class="t">BOOL</span>;
+    bFull   : <span class="t">BOOL</span>;
+    nBottles : <span class="t">INT</span>;
+    nX      : <span class="t">INT</span>;  <span class="g">                    </span><span class="c">// position of the bottle</span>
+    fPos    : <span class="t">LREAL</span>;
+    nStep   : <span class="t">INT</span>;
+    fbDrip  : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bBelt  := <span class="n">FALSE</span>;
+bValve := <span class="n">FALSE</span>;
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// new bottle to the nozzle</span>
+        bBelt := bRun;
+        <span class="k">IF</span> fPos &gt;= <span class="n">200.0</span> <span class="k">THEN</span> nStep := <span class="n">1</span>; <span class="k">END_IF</span>
+    <span class="n">1</span>:  <span class="c">// fill</span>
+        bValve := bRun;
+        <span class="k">IF</span> bValve <span class="k">THEN</span> fFill := fFill + <span class="n">2.5</span>; <span class="k">END_IF</span>
+        <span class="k">IF</span> fFill &gt;= fAmount <span class="k">THEN</span> bFull := <span class="n">TRUE</span>; nStep := <span class="n">2</span>; <span class="k">END_IF</span>
+    <span class="n">2</span>:  <span class="c">// let it drip</span>
+        <span class="k">IF</span> fbDrip.Q <span class="k">THEN</span> nStep := <span class="n">3</span>; <span class="k">END_IF</span>
+    <span class="n">3</span>:  <span class="c">// away</span>
+        bBelt := bRun;
+        <span class="k">IF</span> fPos &gt;= <span class="n">430.0</span> <span class="k">THEN</span>
+            nBottles := nBottles + <span class="n">1</span>;
+            fPos := <span class="n">0.0</span>; fFill := <span class="n">0.0</span>; bFull := <span class="n">FALSE</span>;
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbDrip(IN := nStep = <span class="n">2</span>, PT := <span class="n">T#500MS</span>);
+<span class="k">IF</span> bBelt <span class="k">THEN</span> fPos := fPos + <span class="n">2.0</span>; <span class="k">END_IF</span>
+nX := LREAL_TO_INT(fPos);</code></pre>
+</details><h3 id="26-servo-axis">26. Servo axis</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/26.svg" alt="Servo axis"></p>
+<p>Switch on, press Home, then jog or move to a position. Without homing no positioning is possible. <strong>You learn:</strong> the page of a real axis. The motion is simulated here; in TwinCAT you use the <code>MC_</code> blocks.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Axis
+<span class="k">VAR</span>
+    bEnable  : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// switch</span>
+    bHome    : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// buttons</span>
+    bJogP    : <span class="t">BOOL</span>;
+    bJogN    : <span class="t">BOOL</span>;
+    bMove    : <span class="t">BOOL</span>;
+    fTarget  : <span class="t">LREAL</span> := <span class="n">80.0</span>;  <span class="g">         </span><span class="c">// mm, 0 to 100</span>
+    fSpeed   : <span class="t">LREAL</span> := <span class="n">40.0</span>;  <span class="g">         </span><span class="c">// mm/s</span>
+    fPos     : <span class="t">LREAL</span> := <span class="n">30.0</span>;  <span class="g">         </span><span class="c">// mm</span>
+    fVel     : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// mm/s</span>
+    bHomed   : <span class="t">BOOL</span>;
+    bBusy    : <span class="t">BOOL</span>;
+    nX       : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// carriage in pixels</span>
+    sState   : <span class="t">STRING</span>;
+    nStep    : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// 0 idle, 1 homing, 2 moving</span>
+    fWish    : <span class="t">LREAL</span>;
+    fDist    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cAcc     : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g">        </span><span class="c">// mm/s2</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bEnable <span class="k">THEN</span>
+    nStep := <span class="n">0</span>;
+<span class="k">ELSIF</span> nStep = <span class="n">0</span> <span class="k">THEN</span>
+    <span class="k">IF</span> bHome <span class="k">THEN</span>
+        nStep := <span class="n">1</span>; bHomed := <span class="n">FALSE</span>;
+    <span class="k">ELSIF</span> bMove <span class="k">AND</span> bHomed <span class="k">THEN</span>
+        nStep := <span class="n">2</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+fWish := <span class="n">0.0</span>;
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="k">IF</span> bEnable <span class="k">AND</span> bJogP <span class="k">AND</span> fPos &lt; <span class="n">95.0</span> <span class="k">THEN</span> fWish := <span class="n">20.0</span>; <span class="k">END_IF</span>
+        <span class="k">IF</span> bEnable <span class="k">AND</span> bJogN <span class="k">AND</span> fPos &gt; <span class="n">5.0</span> <span class="k">THEN</span> fWish := -<span class="n">20.0</span>; <span class="k">END_IF</span>
+    <span class="n">1</span>:  fDist := <span class="n">0.0</span> - fPos;
+    <span class="n">2</span>:  fDist := fTarget - fPos;
+<span class="k">END_CASE</span>
+<span class="k">IF</span> nStep &gt; <span class="n">0</span> <span class="k">THEN</span>  <span class="g"> </span><span class="c">// brake in time: v = SQRT(2 * a * s)</span>
+    fWish := MIN(SQRT(<span class="n">2.0</span> * cAcc * <span class="n">0.8</span> * ABS(fDist)), SEL(nStep = <span class="n">1</span>, fSpeed, <span class="n">25.0</span>));
+    <span class="k">IF</span> fDist &lt; <span class="n">0.0</span> <span class="k">THEN</span> fWish := -fWish; <span class="k">END_IF</span>
+    <span class="k">IF</span> ABS(fDist) &lt; <span class="n">0.05</span> <span class="k">THEN</span>
+        fPos := fPos + fDist; fVel := <span class="n">0.0</span>; fWish := <span class="n">0.0</span>;
+        bHomed := <span class="n">TRUE</span>;
+        nStep := <span class="n">0</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+fVel := fVel + LIMIT(-cAcc * <span class="n">0.01</span>, fWish - fVel, cAcc * <span class="n">0.01</span>);
+fPos := LIMIT(<span class="n">0.0</span>, fPos + fVel * <span class="n">0.01</span>, <span class="n">100.0</span>);
+nX   := LREAL_TO_INT(fPos * <span class="n">4.6</span>);
+bBusy := nStep &gt; <span class="n">0</span> <span class="k">OR</span> ABS(fVel) &gt; <span class="n">0.1</span>;
+
+<span class="k">IF</span> <span class="k">NOT</span> bEnable <span class="k">THEN</span> sState := <span class="s">'Switched off'</span>;
+<span class="k">ELSIF</span> nStep = <span class="n">1</span> <span class="k">THEN</span> sState := <span class="s">'Homing'</span>;
+<span class="k">ELSIF</span> nStep = <span class="n">2</span> <span class="k">THEN</span> sState := <span class="s">'Moving'</span>;
+<span class="k">ELSIF</span> bBusy <span class="k">THEN</span> sState := <span class="s">'Jogging'</span>;
+<span class="k">ELSIF</span> <span class="k">NOT</span> bHomed <span class="k">THEN</span> sState := <span class="s">'Ready, not homed'</span>;
+<span class="k">ELSE</span> sState := <span class="s">'Ready'</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h3 id="27-drilling-station">27. Drilling station</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/27.svg" alt="Drilling station"></p>
+<p>Press Start: clamp, drill down, wait, up, open. <strong>You learn:</strong> a cylinder and a spindle that move on the page, and the time of one cycle.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Drill
+<span class="k">VAR</span>
+    bStart   : <span class="t">BOOL</span>;
+    fDepth   : <span class="t">LREAL</span> := <span class="n">60.0</span>;  <span class="g">         </span><span class="c">// mm, 20 to 80</span>
+    bClamp   : <span class="t">BOOL</span>;
+    bSpindle : <span class="t">BOOL</span>;
+    bReady   : <span class="t">BOOL</span>;
+    nY       : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// spindle</span>
+    nClamp   : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// clamp</span>
+    nAngle   : <span class="t">INT</span>;
+    nParts   : <span class="t">INT</span>;
+    fCycle   : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// time of the last cycle, s</span>
+    fZ       : <span class="t">LREAL</span>;
+    fTime    : <span class="t">LREAL</span>;
+    nStep    : <span class="t">INT</span>;
+    fbWait   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fTime := fTime + <span class="n">0.01</span>;
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="k">IF</span> bStart <span class="k">THEN</span> nStep := <span class="n">1</span>; fTime := <span class="n">0.0</span>; <span class="k">END_IF</span>
+    <span class="n">1</span>:  bClamp := <span class="n">TRUE</span>;
+        <span class="k">IF</span> nClamp &gt;= <span class="n">30</span> <span class="k">THEN</span> nStep := <span class="n">2</span>; <span class="k">END_IF</span>
+    <span class="n">2</span>:  bSpindle := <span class="n">TRUE</span>;  <span class="g">             </span><span class="c">// fast to the part, then slowly</span>
+        fZ := fZ + SEL(fZ &gt; <span class="n">18.0</span>, <span class="n">0.6</span>, <span class="n">0.25</span>);
+        <span class="k">IF</span> fZ &gt;= fDepth <span class="k">THEN</span> nStep := <span class="n">3</span>; <span class="k">END_IF</span>
+    <span class="n">3</span>:  <span class="k">IF</span> fbWait.Q <span class="k">THEN</span> nStep := <span class="n">4</span>; <span class="k">END_IF</span>
+    <span class="n">4</span>:  fZ := MAX(fZ - <span class="n">0.8</span>, <span class="n">0.0</span>);
+        <span class="k">IF</span> fZ &lt;= <span class="n">0.0</span> <span class="k">THEN</span> bSpindle := <span class="n">FALSE</span>; bClamp := <span class="n">FALSE</span>; nStep := <span class="n">5</span>; <span class="k">END_IF</span>
+    <span class="n">5</span>:  <span class="k">IF</span> nClamp &lt;= <span class="n">0</span> <span class="k">THEN</span>
+            nParts := nParts + <span class="n">1</span>;
+            fCycle := fTime;
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbWait(IN := nStep = <span class="n">3</span>, PT := <span class="n">T#300MS</span>);
+nClamp := LIMIT(<span class="n">0</span>, nClamp + SEL(bClamp, -<span class="n">1</span>, <span class="n">1</span>), <span class="n">30</span>);
+nY     := LREAL_TO_INT(fZ);
+<span class="k">IF</span> bSpindle <span class="k">THEN</span> nAngle := (nAngle + <span class="n">25</span>) <span class="k">MOD</span> <span class="n">360</span>; <span class="k">END_IF</span>
+bReady := nStep = <span class="n">0</span>;</code></pre>
+</details><h3 id="28-pick-and-place">28. Pick and place</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/28.svg" alt="Pick and place"></p>
+<p>The gripper takes the part from the left and puts it on the right, then the other way. <strong>You learn:</strong> two directions of movement, and a part that moves together with the gripper.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Gripper
+<span class="k">VAR</span>
+    bRun    : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// switch</span>
+    bStepOn : <span class="t">BOOL</span>;  <span class="g">                   </span><span class="c">// button: one step in manual mode</span>
+    bGrip   : <span class="t">BOOL</span>;
+    nX      : <span class="t">INT</span>;  <span class="g">                    </span><span class="c">// gripper</span>
+    nY      : <span class="t">INT</span>;
+    nPartX  : <span class="t">INT</span>;  <span class="g">                    </span><span class="c">// part</span>
+    nPartY  : <span class="t">INT</span>;
+    nMoves  : <span class="t">INT</span>;
+    nStep   : <span class="t">INT</span>;
+    sStep   : <span class="t">STRING</span>;
+    bLeft   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">           </span><span class="c">// where the part is</span>
+    nTo     : <span class="t">INT</span>;
+    fbStep  : <span class="t">R_TRIG</span>;
+    fbWait  : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStep(CLK := bStepOn);
+fbWait(IN := <span class="k">NOT</span> fbWait.Q, PT := <span class="n">T#300MS</span>);  <span class="c">// short pause for the gripper</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  sStep := <span class="s">'Wait'</span>;
+        <span class="k">IF</span> bRun <span class="k">OR</span> fbStep.Q <span class="k">THEN</span> nStep := <span class="n">1</span>; <span class="k">END_IF</span>
+    <span class="n">1</span>:  sStep := <span class="s">'To the part'</span>;
+        nTo := SEL(bLeft, <span class="n">340</span>, <span class="n">0</span>);
+        nX := nX + LIMIT(-<span class="n">3</span>, nTo - nX, <span class="n">3</span>);
+        <span class="k">IF</span> nX = nTo <span class="k">THEN</span> nStep := <span class="n">2</span>; <span class="k">END_IF</span>
+    <span class="n">2</span>:  sStep := <span class="s">'Down'</span>;
+        nY := nY + <span class="n">1</span>;
+        <span class="k">IF</span> nY &gt;= <span class="n">100</span> <span class="k">THEN</span> nStep := <span class="n">3</span>; <span class="k">END_IF</span>
+    <span class="n">3</span>:  sStep := <span class="s">'Close the gripper'</span>;
+        bGrip := <span class="n">TRUE</span>;
+        <span class="k">IF</span> fbWait.Q <span class="k">THEN</span> nStep := <span class="n">4</span>; <span class="k">END_IF</span>
+    <span class="n">4</span>:  sStep := <span class="s">'Up'</span>;
+        nY := nY - <span class="n">1</span>;
+        <span class="k">IF</span> nY &lt;= <span class="n">0</span> <span class="k">THEN</span> nStep := <span class="n">5</span>; <span class="k">END_IF</span>
+    <span class="n">5</span>:  sStep := <span class="s">'To the other side'</span>;
+        nTo := SEL(bLeft, <span class="n">0</span>, <span class="n">340</span>);
+        nX := nX + LIMIT(-<span class="n">3</span>, nTo - nX, <span class="n">3</span>);
+        <span class="k">IF</span> nX = nTo <span class="k">THEN</span> nStep := <span class="n">6</span>; <span class="k">END_IF</span>
+    <span class="n">6</span>:  sStep := <span class="s">'Down'</span>;
+        nY := nY + <span class="n">1</span>;
+        <span class="k">IF</span> nY &gt;= <span class="n">100</span> <span class="k">THEN</span> nStep := <span class="n">7</span>; <span class="k">END_IF</span>
+    <span class="n">7</span>:  sStep := <span class="s">'Open the gripper'</span>;
+        bGrip := <span class="n">FALSE</span>;
+        <span class="k">IF</span> fbWait.Q <span class="k">THEN</span> nStep := <span class="n">8</span>; <span class="k">END_IF</span>
+    <span class="n">8</span>:  sStep := <span class="s">'Up'</span>;
+        nY := nY - <span class="n">1</span>;
+        <span class="k">IF</span> nY &lt;= <span class="n">0</span> <span class="k">THEN</span>
+            bLeft := <span class="k">NOT</span> bLeft;
+            nMoves := nMoves + <span class="n">1</span>;
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+<span class="k">IF</span> bGrip <span class="k">THEN</span>  <span class="g">                         </span><span class="c">// the part hangs on the gripper</span>
+    nPartX := nX;
+    nPartY := nY - <span class="n">100</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h3 id="29-production-dashboard-oee">29. Production dashboard (OEE)</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/29.svg" alt="Production dashboard (OEE)"></p>
+<p>Stop the machine, slow it down, or raise the scrap: the OEE falls. <strong>OEE = availability x performance x quality.</strong> <strong>You learn:</strong> key figures from simple counters.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Oee
+<span class="k">VAR</span>
+    bStopped : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// switch: machine stands still</span>
+    fSpeed   : <span class="t">LREAL</span> := <span class="n">90.0</span>;  <span class="g">         </span><span class="c">// % of the rated speed</span>
+    nScrap   : <span class="t">INT</span> := <span class="n">5</span>;  <span class="g">              </span><span class="c">// % bad parts</span>
+    nGood    : <span class="t">INT</span>;
+    nBad     : <span class="t">INT</span>;
+    fAvail   : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g">        </span><span class="c">// %</span>
+    fPerf    : <span class="t">LREAL</span> := <span class="n">100.0</span>;
+    fQual    : <span class="t">LREAL</span> := <span class="n">100.0</span>;
+    fOee     : <span class="t">LREAL</span> := <span class="n">100.0</span>;
+    bReset   : <span class="t">BOOL</span>;
+    fRun     : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// s</span>
+    fStop    : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// s</span>
+    fPart    : <span class="t">LREAL</span>;
+    nRandom  : <span class="t">UDINT</span> := <span class="n">7</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cIdeal   : <span class="t">LREAL</span> := <span class="n">0.25</span>;  <span class="g">         </span><span class="c">// s for one part at 100 %</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bStopped <span class="k">THEN</span>
+    fStop := fStop + <span class="n">0.01</span>;
+<span class="k">ELSE</span>
+    fRun  := fRun + <span class="n">0.01</span>;
+    fPart := fPart + <span class="n">0.01</span> / cIdeal * fSpeed / <span class="n">100.0</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> fPart &gt;= <span class="n">1.0</span> <span class="k">THEN</span>  <span class="g">                  </span><span class="c">// one part is finished</span>
+    fPart := fPart - <span class="n">1.0</span>;
+    nRandom := (nRandom * <span class="n">1103</span> + <span class="n">12345</span>) <span class="k">MOD</span> <span class="n">65536</span>;
+    <span class="k">IF</span> UDINT_TO_INT(nRandom / <span class="n">16</span> <span class="k">MOD</span> <span class="n">100</span>) &lt; nScrap <span class="k">THEN</span>
+        nBad := nBad + <span class="n">1</span>;
+    <span class="k">ELSE</span>
+        nGood := nGood + <span class="n">1</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> fRun &gt; <span class="n">0.5</span> <span class="k">AND</span> nGood + nBad &gt; <span class="n">0</span> <span class="k">THEN</span>
+    fAvail := fRun / (fRun + fStop) * <span class="n">100.0</span>;
+    fPerf  := MIN(INT_TO_LREAL(nGood + nBad) * cIdeal / fRun * <span class="n">100.0</span>, <span class="n">100.0</span>);
+    fQual  := INT_TO_LREAL(nGood) / INT_TO_LREAL(nGood + nBad) * <span class="n">100.0</span>;
+    fOee   := fAvail * fPerf * fQual / <span class="n">10000.0</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> bReset <span class="k">THEN</span>
+    nGood := <span class="n">0</span>; nBad := <span class="n">0</span>; fRun := <span class="n">0.0</span>; fStop := <span class="n">0.0</span>; fPart := <span class="n">0.0</span>;
+<span class="k">END_IF</span></code></pre>
+</details><h3 id="30-complete-packaging-machine">30. Complete packaging machine</h3>
+<p><img loading="lazy" width="640" height="400" src="../book/hmi/30.svg" alt="Complete packaging machine"></p>
+<p>Start, stop, automatic and jog, emergency stop, door, alarm text, stack light and counter. Open the door while it runs, close it, press Reset, then Start. <strong>You learn:</strong> everything together, like on a real operator panel.</p>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">TYPE</span> E_State : (Stopped, Starting, Running, Finished, Fault); <span class="k">END_TYPE</span>
+
+<span class="k">PROGRAM</span> P_Machine
+<span class="k">VAR</span>
+    <span class="c">// From the panel</span>
+    bAuto    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bStart   : <span class="t">BOOL</span>;
+    bStopNC  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset   : <span class="t">BOOL</span>;
+    bJog     : <span class="t">BOOL</span>;
+    bEStopOk : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">          </span><span class="c">// FALSE = emergency stop pressed</span>
+    bDoorOk  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">          </span><span class="c">// FALSE = door open</span>
+    nTarget  : <span class="t">INT</span> := <span class="n">20</span>;
+    fSpeed   : <span class="t">LREAL</span> := <span class="n">70.0</span>;  <span class="g">         </span><span class="c">// %</span>
+    <span class="c">// To the panel</span>
+    bRed     : <span class="t">BOOL</span>;
+    bYellow  : <span class="t">BOOL</span>;
+    bGreen   : <span class="t">BOOL</span>;
+    bBelt    : <span class="t">BOOL</span>;
+    bPress   : <span class="t">BOOL</span>;
+    nCount   : <span class="t">INT</span>;
+    fPercent : <span class="t">LREAL</span>;
+    nX       : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// box</span>
+    nY       : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// press</span>
+    sState   : <span class="t">STRING</span>;
+    sAlarm   : <span class="t">STRING</span>;
+    <span class="c">// Own variables</span>
+    eState   : E_State;
+    fPos     : <span class="t">LREAL</span>;
+    bDone    : <span class="t">BOOL</span>;  <span class="g">                  </span><span class="c">// this box is closed</span>
+    fbStart  : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bEStopOk <span class="k">THEN</span>
+    eState := E_State.Fault; sAlarm := <span class="s">'Emergency stop pressed'</span>;
+<span class="k">ELSIF</span> <span class="k">NOT</span> bDoorOk <span class="k">AND</span> (bBelt <span class="k">OR</span> bPress) <span class="k">THEN</span>
+    eState := E_State.Fault; sAlarm := <span class="s">'Door opened while running'</span>;
+<span class="k">END_IF</span>
+
+fbStart(IN := eState = E_State.Starting, PT := <span class="n">T#1S500MS</span>);
+<span class="k">CASE</span> eState <span class="k">OF</span>
+    E_State.Stopped:
+        sState := <span class="s">'Stopped'</span>; sAlarm := <span class="s">''</span>;
+        <span class="k">IF</span> <span class="k">NOT</span> bDoorOk <span class="k">THEN</span>
+            sAlarm := <span class="s">'Close the door'</span>;
+        <span class="k">ELSIF</span> bAuto <span class="k">AND</span> bStart <span class="k">THEN</span>
+            eState := E_State.Starting;
+        <span class="k">END_IF</span>
+    E_State.Starting:
+        sState := <span class="s">'Warning: starts now'</span>;
+        <span class="k">IF</span> fbStart.Q <span class="k">THEN</span> eState := E_State.Running; <span class="k">END_IF</span>
+        <span class="k">IF</span> <span class="k">NOT</span> bDoorOk <span class="k">THEN</span> eState := E_State.Stopped; <span class="k">END_IF</span>
+    E_State.Running:
+        sState := <span class="s">'Automatic'</span>;
+        <span class="k">IF</span> nCount &gt;= nTarget <span class="k">THEN</span> eState := E_State.Finished; <span class="k">END_IF</span>
+        <span class="k">IF</span> <span class="k">NOT</span> bAuto <span class="k">THEN</span> eState := E_State.Stopped; <span class="k">END_IF</span>
+    E_State.Finished:
+        sState := <span class="s">'Order finished'</span>;
+        <span class="k">IF</span> bReset <span class="k">THEN</span> nCount := <span class="n">0</span>; eState := E_State.Stopped; <span class="k">END_IF</span>
+    E_State.Fault:
+        sState := <span class="s">'Fault'</span>;
+        <span class="k">IF</span> bReset <span class="k">AND</span> bEStopOk <span class="k">AND</span> bDoorOk <span class="k">THEN</span> eState := E_State.Stopped; <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">AND</span> eState &lt;= E_State.Running <span class="k">THEN</span> eState := E_State.Stopped; <span class="k">END_IF</span>
+
+<span class="c">// Belt and press</span>
+bPress := eState = E_State.Running <span class="k">AND</span> fPos &gt;= <span class="n">200.0</span> <span class="k">AND</span> <span class="k">NOT</span> bDone;
+bBelt  := (eState = E_State.Running <span class="k">AND</span> <span class="k">NOT</span> bPress <span class="k">AND</span> nY &lt;= <span class="n">0</span>)
+       <span class="k">OR</span> (eState = E_State.Stopped <span class="k">AND</span> <span class="k">NOT</span> bAuto <span class="k">AND</span> bJog <span class="k">AND</span> bDoorOk);
+<span class="k">IF</span> bPress <span class="k">THEN</span>
+    nY := nY + <span class="n">2</span>;
+    <span class="k">IF</span> nY &gt;= <span class="n">50</span> <span class="k">THEN</span> bDone := <span class="n">TRUE</span>; <span class="k">END_IF</span>
+<span class="k">ELSIF</span> nY &gt; <span class="n">0</span> <span class="k">AND</span> eState &lt;&gt; E_State.Fault <span class="k">THEN</span>
+    nY := nY - <span class="n">2</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> bBelt <span class="k">THEN</span> fPos := fPos + fSpeed * <span class="n">0.05</span>; <span class="k">END_IF</span>
+<span class="k">IF</span> fPos &gt;= <span class="n">400.0</span> <span class="k">THEN</span>
+    fPos := <span class="n">0.0</span>;
+    <span class="k">IF</span> bDone <span class="k">THEN</span> nCount := nCount + <span class="n">1</span>; <span class="k">END_IF</span>
+    bDone := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+nX := LREAL_TO_INT(fPos);
+
+bRed    := eState = E_State.Fault;
+bYellow := eState = E_State.Starting <span class="k">OR</span> eState = E_State.Finished;
+bGreen  := eState = E_State.Running;
+fPercent := INT_TO_LREAL(nCount) * <span class="n">100.0</span> / INT_TO_LREAL(MAX(nTarget, <span class="n">1</span>));</code></pre>
+</details><h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/38-hmi-projects/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="37-plc-visualization.html"><small>Previous</small>37. PLC visualization (HMI)</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

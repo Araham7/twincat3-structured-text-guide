@@ -10,3 +10,5 @@ done
 j=$(for f in english-docs/*.md hinglish-docs/*.md book/diagrams/index.json book/quiz/*.json; do printf '"%s":"%s",' "$f" "$(sha1sum "$f" | cut -c1-8)"; done)
 sed -i "s#\(id=\"files\">\).*\(</script>\)#\1{${j%,}}\2#" index.html
 grep -o 'book/[a-z.]*?v=[0-9a-f]*' index.html
+# one plain page for every chapter and sitemap.xml, for search engines
+if command -v node >/dev/null; then (cd .. && node make-pages.js); else echo 'node is missing: docs/en, docs/hi and docs/sitemap.xml were not renewed'; fi

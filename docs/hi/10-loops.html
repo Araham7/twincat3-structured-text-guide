@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured Text me FOR, WHILE aur REPEAT loops</title>
+<meta name="description" content="TwinCAT 3 me FOR, WHILE aur REPEAT loops examples ke saath, EXIT aur CONTINUE, aur lamba loop PLC ko kyun rok sakta hai.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/10-loops.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/10-loops.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/10-loops.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/10-loops.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Structured Text me FOR, WHILE aur REPEAT loops">
+<meta property="og:description" content="TwinCAT 3 me FOR, WHILE aur REPEAT loops examples ke saath, EXIT aur CONTINUE, aur lamba loop PLC ko kyun rok sakta hai.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/10-loops.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Structured Text me FOR, WHILE aur REPEAT loops","description":"TwinCAT 3 me FOR, WHILE aur REPEAT loops examples ke saath, EXIT aur CONTINUE, aur lamba loop PLC ko kyun rok sakta hai.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/10-loops.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"Structured Text me FOR, WHILE aur REPEAT loops"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/10-loops.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="10-loops">10. Loops</h1>
+<aside><a class="go" href="../#hi/10-loops">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<h2 id="for">FOR</h2>
+<pre><code><span class="c">// C: for (int i = 0; i &lt;= 9; i++)</span>
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">9</span> <span class="k">DO</span>  <span class="g">            </span><span class="c">// 9 bhi include hai!</span>
+    aData[i] := i * <span class="n">2</span>;
+<span class="k">END_FOR</span>
+
+<span class="k">FOR</span> i := <span class="n">10</span> <span class="k">TO</span> <span class="n">0</span> <span class="k">BY</span> -<span class="n">2</span> <span class="k">DO</span>  <span class="g">     </span><span class="c">// 10, 8, 6, 4, 2, 0</span>
+    nSum := nSum + i;
+<span class="k">END_FOR</span></code></pre>
+<blockquote>
+<p><strong>Infinite loop trap:</strong> End value counter type ki maximum value ke barabar nahi honi chahiye. Agar <code>b : BYTE</code> hai to <code>FOR b := 0 TO 255</code> kabhi khatam nahi hoga, kyunki 255 + 1 wapas 0 ban jata hai. Bada type lo, jaise <code>INT</code>.</p>
+</blockquote>
+<h2 id="while-aur-repeat">WHILE aur REPEAT</h2>
+<pre><code><span class="k">WHILE</span> nIndex &lt; <span class="n">100</span> <span class="k">AND</span> <span class="k">NOT</span> bFound <span class="k">DO</span>
+    bFound := aData[nIndex] = nTarget;
+    nIndex := nIndex + <span class="n">1</span>;
+<span class="k">END_WHILE</span>
+
+<span class="k">REPEAT</span>
+    nTry := nTry + <span class="n">1</span>;
+<span class="k">UNTIL</span> nTry &gt;= <span class="n">5</span>  <span class="g">               </span><span class="c">// TRUE hone par RUKTA hai</span>
+<span class="k">END_REPEAT</span></code></pre>
+<p>C ka <code>do-while</code> condition true rehne tak <strong>chalta</strong> hai, ST ka <code>REPEAT-UNTIL</code> condition true hone par <strong>rukta</strong> hai. Bilkul ulta.</p>
+<h2 id="exit-aur-continue">EXIT aur CONTINUE</h2>
+<pre><code><span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">99</span> <span class="k">DO</span>
+    <span class="k">IF</span> aData[i] &lt; <span class="n">0</span> <span class="k">THEN</span>
+        <span class="k">CONTINUE</span>;  <span class="g">             </span><span class="c">// is wale ko skip</span>
+    <span class="k">END_IF</span>
+    <span class="k">IF</span> aData[i] = nTarget <span class="k">THEN</span>
+        nFoundAt := i;
+        <span class="k">EXIT</span>;  <span class="g">                 </span><span class="c">// C ka break</span>
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<h2 id="plc-me-loop-ka-golden-rule">PLC me loop ka golden rule</h2>
+<p><strong>Loop poora ek hi cycle ke andar chalta hai.</strong> Isliye loop kabhi kisi input ya timer ka wait nahi kar sakta:</p>
+<pre><code><span class="c">// GALAT: bSensor cycle ke beech me update hi nahi hota, PLC hang</span>
+<span class="k">WHILE</span> <span class="k">NOT</span> bSensor <span class="k">DO</span>
+    ;
+<span class="k">END_WHILE</span>
+
+<span class="c">// SAHI: har cycle check karo</span>
+<span class="k">IF</span> bSensor <span class="k">THEN</span>
+    eState := E_State.Next;
+<span class="k">END_IF</span></code></pre>
+<p>Loop sirf data process karne ke liye hai (array, buffer, search), wait karne ke liye nahi.</p>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/10-loops/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="09-if-and-case.html"><small>Pichla</small>9. IF aur CASE</a><a href="11-arrays.html"><small>Agla</small>11. Arrays</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

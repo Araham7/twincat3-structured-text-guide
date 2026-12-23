@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC project: conveyor sorting station</title>
+<meta name="description" content="TwinCAT 3 ka poora example project: conveyor sorting station, state machine, timers, counters aur nakli sensors ke saath.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/32-final-project.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/32-final-project.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/32-final-project.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/32-final-project.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PLC project: conveyor sorting station">
+<meta property="og:description" content="TwinCAT 3 ka poora example project: conveyor sorting station, state machine, timers, counters aur nakli sensors ke saath.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/32-final-project.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"PLC project: conveyor sorting station","description":"TwinCAT 3 ka poora example project: conveyor sorting station, state machine, timers, counters aur nakli sensors ke saath.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/32-final-project.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"PLC project: conveyor sorting station"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/32-final-project.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="32-final-project-conveyor-sorting-station">32. Final project: Conveyor Sorting Station</h1>
+<aside><a class="go" href="../#hi/32-final-project">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#kaam">Kaam</a></li>
+<li><a href="#step-1-enum">Step 1: Enum</a></li>
+<li><a href="#step-2-station-fb">Step 2: Station FB</a></li>
+<li><a href="#step-3-main">Step 3: MAIN</a></li>
+<li><a href="#kaise-test-karein">Kaise test karein</a></li>
+<li><a href="#ab-ise-upgrade-karo">Ab ise upgrade karo</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Ab tak ka sab ek project me. Bina hardware ke chal jayega, inputs ko online view se write karke test karo.</p>
+<h2 id="kaam">Kaam</h2>
+<p>Conveyor par parts aate hain. Sensor height napta hai. Lamba part pusher se reject hota hai, chhota aage jata hai. Dono ki ginti hoti hai.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/e9e9a43b.svg" width="677" height="761" loading="lazy" alt="Idle; Start; Running; Part sensor ON; Measuring, 300 ms; Height theek; Good count + 1; Height zyada; Pushing; Part sensor OFF; Pusher bahar pahuncha; Retracting; Pusher wapas aaya; Timeout; Error; Timeout; Timeout; Reset"></p>
+<h2 id="step-1-enum">Step 1: Enum</h2>
+<pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="c">{attribute 'strict'}</span>
+<span class="k">TYPE</span> E_Station :
+(
+    Idle       := <span class="n">0</span>,
+    Running    := <span class="n">10</span>,
+    Measuring  := <span class="n">20</span>,
+    Good       := <span class="n">30</span>,
+    Pushing    := <span class="n">40</span>,
+    Retracting := <span class="n">50</span>,
+    Error      := <span class="n">99</span>
+) <span class="t">UINT</span>;
+<span class="k">END_TYPE</span></code></pre>
+<h2 id="step-2-station-fb">Step 2: Station FB</h2>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_SortingStation
+<span class="k">VAR_INPUT</span>
+    bStart       : <span class="t">BOOL</span>;
+    bStopNC      : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = theek</span>
+    bReset       : <span class="t">BOOL</span>;
+    bPartSensor  : <span class="t">BOOL</span>;
+    bPusherOut   : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// pusher bahar wala sensor</span>
+    bPusherHome  : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// pusher andar wala sensor</span>
+    fHeight      : <span class="t">LREAL</span>;  <span class="g">         </span><span class="c">// mm</span>
+    fMaxHeight   : <span class="t">LREAL</span> := <span class="n">50.0</span>;  <span class="g"> </span><span class="c">// mm</span>
+    tTimeout     : <span class="t">TIME</span> := <span class="n">T#3S</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bConveyor : <span class="t">BOOL</span>;
+    bPusher   : <span class="t">BOOL</span>;
+    bError    : <span class="t">BOOL</span>;
+    eState    : E_Station;
+    nGood     : <span class="t">UDINT</span>;
+    nReject   : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    eStateOld   : E_Station;
+    bEntry      : <span class="t">BOOL</span>;
+    fbStep      : <span class="t">TON</span>;
+    tStep       : <span class="t">TIME</span>;
+    bStepDone   : <span class="t">BOOL</span>;
+    fbStartEdge : <span class="t">R_TRIG</span>;
+    fbResetEdge : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStartEdge(CLK := bStart);
+fbResetEdge(CLK := bReset);
+
+<span class="c">// Step timer</span>
+bEntry    := eState &lt;&gt; eStateOld;
+eStateOld := eState;
+fbStep(IN := <span class="k">NOT</span> bEntry, PT := tStep);
+bStepDone := fbStep.Q <span class="k">AND</span> <span class="k">NOT</span> bEntry;
+
+<span class="k">CASE</span> eState <span class="k">OF</span>
+    E_Station.Idle:
+        <span class="k">IF</span> fbStartEdge.Q <span class="k">AND</span> bStopNC <span class="k">THEN</span>
+            eState := E_Station.Running;
+        <span class="k">END_IF</span>
+
+    E_Station.Running:
+        <span class="k">IF</span> bPartSensor <span class="k">THEN</span>
+            eState := E_Station.Measuring;
+        <span class="k">END_IF</span>
+
+    E_Station.Measuring:
+        tStep := <span class="n">T#300MS</span>;  <span class="g">         </span><span class="c">// part ke stable hone ka time</span>
+        <span class="k">IF</span> bStepDone <span class="k">THEN</span>
+            <span class="k">IF</span> fHeight &gt; fMaxHeight <span class="k">THEN</span>
+                eState := E_Station.Pushing;
+            <span class="k">ELSE</span>
+                eState := E_Station.Good;
+            <span class="k">END_IF</span>
+        <span class="k">END_IF</span>
+
+    E_Station.Good:
+        tStep := tTimeout;
+        <span class="k">IF</span> bEntry <span class="k">THEN</span>
+            nGood := nGood + <span class="n">1</span>;
+        <span class="k">END_IF</span>
+        <span class="k">IF</span> <span class="k">NOT</span> bPartSensor <span class="k">THEN</span>
+            eState := E_Station.Running;
+        <span class="k">ELSIF</span> bStepDone <span class="k">THEN</span>
+            eState := E_Station.Error;  <span class="g">    </span><span class="c">// part atak gaya</span>
+        <span class="k">END_IF</span>
+
+    E_Station.Pushing:
+        tStep := tTimeout;
+        <span class="k">IF</span> bEntry <span class="k">THEN</span>
+            nReject := nReject + <span class="n">1</span>;
+        <span class="k">END_IF</span>
+        <span class="k">IF</span> bPusherOut <span class="k">THEN</span>
+            eState := E_Station.Retracting;
+        <span class="k">ELSIF</span> bStepDone <span class="k">THEN</span>
+            eState := E_Station.Error;
+        <span class="k">END_IF</span>
+
+    E_Station.Retracting:
+        tStep := tTimeout;
+        <span class="k">IF</span> bPusherHome <span class="k">THEN</span>
+            eState := E_Station.Running;
+        <span class="k">ELSIF</span> bStepDone <span class="k">THEN</span>
+            eState := E_Station.Error;
+        <span class="k">END_IF</span>
+
+    E_Station.Error:
+        <span class="k">IF</span> fbResetEdge.Q <span class="k">THEN</span>
+            eState := E_Station.Idle;
+        <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    eState := E_Station.Error;
+<span class="k">END_CASE</span>
+
+<span class="c">// Stop har state se kaam kare, lekin Error ko na chhupaye</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">AND</span> eState &lt;&gt; E_Station.Error <span class="k">THEN</span>
+    eState := E_Station.Idle;
+<span class="k">END_IF</span>
+
+<span class="c">// Outputs ek hi jagah</span>
+bConveyor := (eState = E_Station.Running) <span class="k">OR</span> (eState = E_Station.Good);
+bPusher   := eState = E_Station.Pushing;
+bError    := eState = E_Station.Error;</code></pre>
+<h2 id="step-3-main">Step 3: MAIN</h2>
+<pre><code><span class="k">PROGRAM</span> MAIN
+<span class="k">VAR</span>
+    fbStation   : FB_SortingStation;
+    bStart      : <span class="t">BOOL</span>;
+    bStopNC     : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset      : <span class="t">BOOL</span>;
+    bPartSensor : <span class="t">BOOL</span>;
+    fHeight     : <span class="t">LREAL</span> := <span class="n">40.0</span>;
+
+    <span class="c">// Pusher simulation</span>
+    fbSimOut    : <span class="t">TON</span>;
+    fbSimHome   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// Pusher 500 ms me bahar, 500 ms me andar</span>
+fbSimOut(IN := fbStation.bPusher, PT := <span class="n">T#500MS</span>);
+fbSimHome(IN := <span class="k">NOT</span> fbStation.bPusher, PT := <span class="n">T#500MS</span>);
+
+fbStation(
+    bStart      := bStart,
+    bStopNC     := bStopNC,
+    bReset      := bReset,
+    bPartSensor := bPartSensor,
+    bPusherOut  := fbSimOut.Q,
+    bPusherHome := fbSimHome.Q,
+    fHeight     := fHeight);</code></pre>
+<h2 id="kaise-test-karein">Kaise test karein</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Kya karo</th>
+<th>Kya dikhna chahiye</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>bStart</code> TRUE phir FALSE</td>
+<td>State <code>Running</code>, conveyor ON</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>bPartSensor</code> TRUE, height 40</td>
+<td>300 ms baad <code>nGood</code> = 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3 s ke andar <code>bPartSensor</code> FALSE</td>
+<td>Wapas <code>Running</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>fHeight</code> 60, <code>bPartSensor</code> TRUE</td>
+<td>Pusher chale, <code>nReject</code> = 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Pusher wapas aane se pehle <code>bPartSensor</code> FALSE</td>
+<td><code>Running</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Height 40 ka part, sensor TRUE hi chhod do</td>
+<td>3 s baad <code>Error</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>bReset</code> TRUE</td>
+<td><code>Idle</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ab-ise-upgrade-karo">Ab ise upgrade karo</h2>
+<ol>
+<li>PLC Visualization me HMI banao: start/stop buttons, counts, state text.</li>
+<li><code>nGood</code> aur <code>nReject</code> ko persistent banao.</li>
+<li>Pusher ko alag <code>FB_Cylinder</code> se chalao (<a href="26-error-handling.html">Chapter 26</a> wala).</li>
+<li><code>I_Pusher</code> interface banao, ek real aur ek simulation implementation ke saath.</li>
+<li>Conveyor ko <code>Tc2_MC2</code> ke simulation axis se chalao.</li>
+</ol>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/32-final-project/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="31-practice-exercises.html"><small>Pichla</small>31. 100 practice exercises, solutions ke saath</a><a href="33-learning-plan.html"><small>Agla</small>33. 8-week learning plan</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

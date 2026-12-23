@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 me OOP: METHOD, PROPERTY, INTERFACE</title>
+<meta name="description" content="Structured Text me OOP: FUNCTION_BLOCK class ki tarah, METHOD, PROPERTY, INTERFACE, EXTENDS, IMPLEMENTS, C++ se compare karke.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/21-object-oriented-programming.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/21-object-oriented-programming.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/21-object-oriented-programming.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/21-object-oriented-programming.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 me OOP: METHOD, PROPERTY, INTERFACE">
+<meta property="og:description" content="Structured Text me OOP: FUNCTION_BLOCK class ki tarah, METHOD, PROPERTY, INTERFACE, EXTENDS, IMPLEMENTS, C++ se compare karke.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/21-object-oriented-programming.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me OOP: METHOD, PROPERTY, INTERFACE","description":"Structured Text me OOP: FUNCTION_BLOCK class ki tarah, METHOD, PROPERTY, INTERFACE, EXTENDS, IMPLEMENTS, C++ se compare karke.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/21-object-oriented-programming.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me OOP: METHOD, PROPERTY, INTERFACE"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/21-object-oriented-programming.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="21-object-oriented-programming">21. Object-Oriented Programming</h1>
+<aside><a class="go" href="../#hi/21-object-oriented-programming">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#class-aur-object-c-ke-saath-side-by-side">Class aur object: C++ ke saath side-by-side</a></li>
+<li><a href="#method">Method</a></li>
+<li><a href="#property">Property</a></li>
+<li><a href="#access-modifiers">Access modifiers</a></li>
+<li><a href="#this">THIS^</a></li>
+<li><a href="#interface-asli-power-yahan-hai">Interface: asli power yahan hai</a></li>
+<li><a href="#inheritance">Inheritance</a></li>
+<li><a href="#abstract-vs-interface">Abstract vs Interface</a></li>
+<li><a href="#oop-mini-project-multi-motor-system">OOP mini project: Multi-Motor System</a></li>
+<li><a href="#oop-ki-common-galtiyan">OOP ki common galtiyan</a></li>
+<li><a href="#oop-kab-use-karein">OOP kab use karein?</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>FUNCTION_BLOCK hi TwinCAT ki <strong>class</strong> hai. C++ dekha ho to mapping ye hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>C++</th>
+<th>TwinCAT ST</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>class</code></td>
+<td><code>FUNCTION_BLOCK</code></td>
+</tr>
+<tr>
+<td>Object</td>
+<td>FB instance</td>
+</tr>
+<tr>
+<td>Member function</td>
+<td><code>METHOD</code></td>
+</tr>
+<tr>
+<td>Getter / setter</td>
+<td><code>PROPERTY</code></td>
+</tr>
+<tr>
+<td>Constructor</td>
+<td><code>FB_init</code></td>
+</tr>
+<tr>
+<td>Destructor</td>
+<td><code>FB_exit</code></td>
+</tr>
+<tr>
+<td><code>this-&gt;</code></td>
+<td><code>THIS^</code></td>
+</tr>
+<tr>
+<td>Inheritance <code>: public Base</code></td>
+<td><code>EXTENDS FB_Base</code></td>
+</tr>
+<tr>
+<td>Base class call</td>
+<td><code>SUPER^</code></td>
+</tr>
+<tr>
+<td>Pure virtual class</td>
+<td><code>INTERFACE</code></td>
+</tr>
+<tr>
+<td>Interface implement</td>
+<td><code>IMPLEMENTS I_Name</code></td>
+</tr>
+<tr>
+<td>Abstract</td>
+<td><code>ABSTRACT</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="class-aur-object-c-ke-saath-side-by-side">Class aur object: C++ ke saath side-by-side</h2>
+<p>C++:</p>
+<pre><code><span class="k">class</span> Counter {
+<span class="k">private</span>:
+    <span class="k">unsigned</span> <span class="k">int</span> value = <span class="n">0</span>;
+<span class="k">public</span>:
+    <span class="k">void</span> Increment(<span class="k">unsigned</span> <span class="k">int</span> step) { value += step; }
+    <span class="k">unsigned</span> <span class="k">int</span> GetValue() <span class="k">const</span>     { <span class="k">return</span> value; }
+};
+
+Counter parts;  <span class="g">            </span><span class="c">// object</span>
+parts.Increment(<span class="n">1</span>);</code></pre>
+<p>ST me class ka har hissa project tree me <strong>alag object</strong> hota hai:</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/39d2012a.svg" width="386" height="266" loading="lazy" alt="FB_Counter class aur uske variables; METHOD Increment; PROPERTY Value; Get"></p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Counter
+<span class="k">VAR</span>
+    _nValue : <span class="t">UDINT</span>;  <span class="g">              </span><span class="c">// private data</span>
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Increment
+<span class="k">VAR_INPUT</span>
+    nStep : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+_nValue := _nValue + nStep;</code></pre>
+<p>Property <code>Value : UDINT</code> ke <code>Get</code> me:</p>
+<pre><code>Value := _nValue;</code></pre>
+<p>Use:</p>
+<pre><code><span class="k">PROGRAM</span> P_CounterDemo
+<span class="k">VAR</span>
+    fbParts : FB_Counter;  <span class="g">         </span><span class="c">// object 1</span>
+    fbScrap : FB_Counter;  <span class="g">         </span><span class="c">// object 2, alag data</span>
+    fbEdge  : <span class="t">R_TRIG</span>;
+    bSensor : <span class="t">BOOL</span>;
+    nTotal  : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbEdge(CLK := bSensor);
+<span class="k">IF</span> fbEdge.Q <span class="k">THEN</span>
+    fbParts.Increment(nStep := <span class="n">1</span>);
+<span class="k">END_IF</span>
+nTotal := fbParts.Value;</code></pre>
+<p><strong>C++ se ek bada fark:</strong> ST ke FB ki apni <strong>body</strong> bhi hoti hai, jo <code>fbParts();</code> likhne par chalti hai. Method call karne se body <strong>nahi</strong> chalti, aur body call karne se methods nahi chalte.</p>
+<h2 id="method">Method</h2>
+<p>FB par right click, <strong>Add &gt; Method</strong>.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Valve
+<span class="k">VAR</span>
+    _bOpen      : <span class="t">BOOL</span>;
+    _nOpenCount : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Open : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInterlockOk : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bInterlockOk <span class="k">THEN</span>
+    Open := <span class="n">FALSE</span>;
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> <span class="k">NOT</span> _bOpen <span class="k">THEN</span>
+    _nOpenCount := _nOpenCount + <span class="n">1</span>;
+<span class="k">END_IF</span>
+_bOpen := <span class="n">TRUE</span>;
+Open   := <span class="n">TRUE</span>;</code></pre>
+<pre><code>bSuccess := fbValve.Open(bInterlockOk := <span class="n">TRUE</span>);</code></pre>
+<blockquote>
+<p>Method ke <code>VAR</code> har call par reset hote hain. Isliye method ke andar <code>TON</code> declare karoge to timer kabhi chalega nahi. Timer ko FB ke <code>VAR</code> me rakho.</p>
+</blockquote>
+<h2 id="property">Property</h2>
+<p>FB par right click, <strong>Add &gt; Property</strong>. <code>Get</code> aur <code>Set</code> do alag parts bante hain. Naam <code>OpenCount</code>, type <code>UDINT</code>, aur <code>Get</code> ke andar:</p>
+<pre><code>OpenCount := _nOpenCount;</code></pre>
+<p><code>Set</code> part delete kar do to property read-only ho jati hai. Use: <code>nTotal := fbValve.OpenCount;</code></p>
+<p><strong><code>Set</code> ka asli fayda validation hai.</strong> Property <code>Speed : LREAL</code> ke <code>Set</code> me:</p>
+<pre><code>_fSetSpeed := LIMIT(<span class="n">0.0</span>, Speed, <span class="n">1500.0</span>);  <span class="g">  </span><span class="c">// galat value andar aa hi nahi sakti</span></code></pre>
+<p><code>Get</code> me:</p>
+<pre><code>Speed := _fSetSpeed;</code></pre>
+<p>Bahar se variable jaisa dikhta hai, par andar code chalta hai:</p>
+<pre><code>fbFan.Speed := <span class="n">9999.0</span>;  <span class="g">            </span><span class="c">// Set chala, 1500.0 store hua</span>
+fActual     := fbFan.Speed;  <span class="g">       </span><span class="c">// Get chala, 1500.0 mila</span></code></pre>
+<h2 id="access-modifiers">Access modifiers</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Kaun call kar sakta hai</th>
+<th>C++ me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PUBLIC</code></td>
+<td>Sab (kuch na likho to yahi)</td>
+<td><code>public</code></td>
+</tr>
+<tr>
+<td><code>PRIVATE</code></td>
+<td>Sirf wahi FB</td>
+<td><code>private</code></td>
+</tr>
+<tr>
+<td><code>PROTECTED</code></td>
+<td>Wahi FB aur uske children</td>
+<td><code>protected</code></td>
+</tr>
+<tr>
+<td><code>INTERNAL</code></td>
+<td>Sirf same library/namespace</td>
+<td>Seedha equivalent nahi</td>
+</tr>
+<tr>
+<td><code>FINAL</code></td>
+<td>Access nahi, override karna band karta hai</td>
+<td><code>final</code></td>
+</tr>
+</tbody></table></div>
+<p>Ye <strong>methods aur properties</strong> par lagte hain, ek-ek variable par nahi. Variables ke liye rule section se tay hota hai:</p>
+<ul>
+<li><code>VAR_INPUT</code> / <code>VAR_OUTPUT</code>: bahar ki duniya ke liye</li>
+<li><code>VAR</code>: andar ka data. Child FB ise use kar sakta hai, isliye ye C++ ke <code>protected</code> jaisa hai</li>
+</ul>
+<pre><code><span class="k">METHOD</span> <span class="k">PRIVATE</span> CheckLimits : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    fValue : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+CheckLimits := (fValue &gt;= <span class="n">0.0</span>) <span class="k">AND</span> (fValue &lt;= <span class="n">1500.0</span>);</code></pre>
+<p><strong>Encapsulation ka rule:</strong> data ko <code>VAR</code> me chhupao, bahar sirf method aur property do. Tab <code>_bError</code> jaisi cheez koi bahar se galti se nahi badal sakta.</p>
+<h2 id="this">THIS^</h2>
+<p><code>THIS</code> apne hi instance ka pointer hai. Do jagah kaam aata hai.</p>
+<p><strong>1. Naam clash:</strong> method ke parameter aur FB ke variable ka naam same ho:</p>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> SetLimit
+<span class="k">VAR_INPUT</span>
+    fLimit : <span class="t">LREAL</span>;  <span class="g">               </span><span class="c">// FB me bhi fLimit naam ka variable hai</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">THIS</span>^.fLimit := fLimit;  <span class="g">           </span><span class="c">// C++: this-&gt;fLimit = fLimit;</span></code></pre>
+<p><strong>2. Khud ko kisi aur ko dena:</strong></p>
+<pre><code>fbGroup.Add(ipItem := <span class="k">THIS</span>^);  <span class="g">     </span><span class="c">// C++: group.Add(*this);</span></code></pre>
+<p>Baaki jagah <code>THIS^</code> likhna optional hai: <code>Stop();</code> aur <code>THIS^.Stop();</code> same hain.</p>
+<h2 id="interface-asli-power-yahan-hai">Interface: asli power yahan hai</h2>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/fc797437.svg" width="588" height="334" loading="lazy" alt="INTERFACE I_Actuator Start, Stop, IsRunning; FB_DolMotor direct online motor; FB_VfdMotor VFD drive motor; FB_SimMotor testing ke liye simulation; MAIN sirf interface ko jaanta hai"></p>
+<p>Interface ek <strong>vaada (contract)</strong> hai: &quot;jo bhi FB mujhe implement karega, uske paas ye methods honge&quot;. Interface me code nahi hota, sirf naam aur parameters.</p>
+<p>C++ me:</p>
+<pre><code><span class="k">class</span> IActuator {
+<span class="k">public</span>:
+    <span class="k">virtual</span> <span class="k">bool</span> Start() = <span class="n">0</span>;
+    <span class="k">virtual</span> <span class="k">bool</span> Stop()  = <span class="n">0</span>;
+};</code></pre>
+<p>ST me: <strong>Add &gt; Interface</strong>, naam <code>I_Actuator</code>, phir uske andar ye add karo:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Naam</th>
+<th>Return type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Method</td>
+<td><code>Start</code></td>
+<td><code>BOOL</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td><code>Stop</code></td>
+<td><code>BOOL</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td><code>Reset</code></td>
+<td><code>BOOL</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td><code>Cyclic</code></td>
+<td>koi nahi</td>
+</tr>
+<tr>
+<td>Property (sirf Get)</td>
+<td><code>IsRunning</code></td>
+<td><code>BOOL</code></td>
+</tr>
+<tr>
+<td>Property (sirf Get)</td>
+<td><code>HasError</code></td>
+<td><code>BOOL</code></td>
+</tr>
+</tbody></table></div>
+<p><code>FB_DolMotor</code> aur <code>FB_VfdMotor</code> ka poora code neeche mini project me hai. Pehle dekho ki interface se fayda kya milta hai:</p>
+<pre><code><span class="k">PROGRAM</span> P_Interfaces
+<span class="k">VAR</span>
+    fbDol      : FB_DolMotor;
+    fbVfd      : FB_VfdMotor;
+    aActuators : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">2</span>] <span class="k">OF</span> I_Actuator;
+    i          : <span class="t">INT</span>;
+    bStopAll   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+aActuators[<span class="n">1</span>] := fbDol;
+aActuators[<span class="n">2</span>] := fbVfd;
+
+<span class="k">IF</span> bStopAll <span class="k">THEN</span>
+    <span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">2</span> <span class="k">DO</span>
+        <span class="k">IF</span> aActuators[i] &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>  <span class="g">    </span><span class="c">// null check zaroori</span>
+            aActuators[i].Stop();  <span class="g">     </span><span class="c">// sahi FB ka Stop chalega</span>
+        <span class="k">END_IF</span>
+    <span class="k">END_FOR</span>
+<span class="k">END_IF</span></code></pre>
+<p>Fayda: VFD hata kar servo lagao to sirf ek naya FB likhna padega, baaki code ko pata bhi nahi chalega.</p>
+<h2 id="inheritance">Inheritance</h2>
+<pre><code><span class="k">FUNCTION_BLOCK</span> <span class="k">ABSTRACT</span> FB_DeviceBase
+<span class="k">VAR</span>
+    _bError   : <span class="t">BOOL</span>;
+    _nErrorId : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Reset : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+_bError   := <span class="n">FALSE</span>;
+_nErrorId := <span class="n">0</span>;
+Reset     := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Pump <span class="k">EXTENDS</span> FB_DeviceBase
+<span class="k">VAR</span>
+    _fFlow : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span></code></pre>
+<p>Child me <code>Reset</code> override karna:</p>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Reset : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+_fFlow := <span class="n">0.0</span>;
+Reset  := <span class="k">SUPER</span>^.Reset();  <span class="g">         </span><span class="c">// parent wala bhi chalao</span></code></pre>
+<p>Child ki body me parent ki body automatically nahi chalti. Chahiye to <code>SUPER^();</code> likho.</p>
+<h2 id="abstract-vs-interface">Abstract vs Interface</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>INTERFACE</code></th>
+<th><code>ABSTRACT</code> FB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Andar code</td>
+<td>Nahi</td>
+<td>Ho sakta hai</td>
+</tr>
+<tr>
+<td>Andar variables</td>
+<td>Nahi</td>
+<td>Haan</td>
+</tr>
+<tr>
+<td>Instance bana sakte ho</td>
+<td>Nahi</td>
+<td>Nahi</td>
+</tr>
+<tr>
+<td>Ek FB kitne le sakta hai</td>
+<td>Kai (<code>IMPLEMENTS I_A, I_B</code>)</td>
+<td>Sirf ek (<code>EXTENDS</code>)</td>
+</tr>
+<tr>
+<td>Kab</td>
+<td>&quot;Ye kya kar sakta hai&quot; batana ho</td>
+<td>Children me common code share karna ho</td>
+</tr>
+</tbody></table></div>
+<p>Abstract method me sirf declaration hota hai, code child likhta hai. <code>ABSTRACT</code> keyword ke liye TwinCAT 3.1 Build 4024 ya naya chahiye.</p>
+<hr>
+<h2 id="oop-mini-project-multi-motor-system">OOP mini project: Multi-Motor System</h2>
+<p>Ab upar ka sab ek saath. Ek machine me <strong>pump</strong> (direct relay motor) aur <strong>fan</strong> (VFD, speed control) hai. Dono ko ek hi group se start, stop aur reset karna hai, bina ye jaane ki kaun kis type ka hai.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/abbc6e47.svg" width="386" height="475" loading="lazy" alt="I_Actuator interface; FB_ActuatorBase abstract, common code; FB_DolMotor relay output; FB_VfdMotor speed + ramp; FB_ActuatorGroup array of I_Actuator; P_MultiMotor"></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Yahan kahan hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interface</td>
+<td><code>I_Actuator</code></td>
+</tr>
+<tr>
+<td>Abstraction</td>
+<td><code>FB_ActuatorBase</code> ka abstract <code>Cyclic</code></td>
+</tr>
+<tr>
+<td>Inheritance</td>
+<td><code>FB_DolMotor</code>, <code>FB_VfdMotor</code></td>
+</tr>
+<tr>
+<td>Encapsulation</td>
+<td><code>_bError</code> sirf <code>SetError</code> aur <code>Reset</code> se badalta hai</td>
+</tr>
+<tr>
+<td>Polymorphism</td>
+<td>Group ka loop</td>
+</tr>
+<tr>
+<td>Composition</td>
+<td>Group ke andar actuators</td>
+</tr>
+</tbody></table></div>
+<h3 id="step-1-interface">Step 1: Interface</h3>
+<p><code>I_Actuator</code> wahi hai jo upar table me banaya.</p>
+<h3 id="step-2-abstract-base-fb">Step 2: Abstract base FB</h3>
+<pre><code><span class="k">FUNCTION_BLOCK</span> <span class="k">ABSTRACT</span> FB_ActuatorBase <span class="k">IMPLEMENTS</span> I_Actuator
+<span class="k">VAR</span>
+    _bCmdRun  : <span class="t">BOOL</span>;
+    _bError   : <span class="t">BOOL</span>;
+    _nErrorId : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Start : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> _bError <span class="k">THEN</span>
+    Start := <span class="n">FALSE</span>;  <span class="g">               </span><span class="c">// error me start mana hai</span>
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+_bCmdRun := <span class="n">TRUE</span>;
+Start    := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Stop : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+_bCmdRun := <span class="n">FALSE</span>;
+Stop     := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Reset : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+_bError   := <span class="n">FALSE</span>;
+_nErrorId := <span class="n">0</span>;
+Reset     := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PROTECTED</span> SetError
+<span class="k">VAR_INPUT</span>
+    nErrorId : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+_bError   := <span class="n">TRUE</span>;
+_nErrorId := nErrorId;
+_bCmdRun  := <span class="n">FALSE</span>;  <span class="g">               </span><span class="c">// error aate hi run command hatao</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> <span class="k">ABSTRACT</span> Cyclic</code></pre>
+<p>Property <code>IsRunning : BOOL</code> ka <code>Get</code>:</p>
+<pre><code>IsRunning := _bCmdRun;</code></pre>
+<p>Property <code>HasError : BOOL</code> ka <code>Get</code>:</p>
+<pre><code>HasError := _bError;</code></pre>
+<h3 id="step-3-dol-motor">Step 3: DOL motor</h3>
+<p><code>Start</code>, <code>Stop</code>, <code>Reset</code> dobara nahi likhne pade, parent se mil gaye:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_DolMotor <span class="k">EXTENDS</span> FB_ActuatorBase
+<span class="k">VAR_INPUT</span>
+    bOverload : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bRelay : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Cyclic
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bOverload <span class="k">THEN</span>
+    SetError(nErrorId := <span class="n">16#1001</span>);
+<span class="k">END_IF</span>
+bRelay := _bCmdRun;</code></pre>
+<h3 id="step-4-vfd-motor">Step 4: VFD motor</h3>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_VfdMotor <span class="k">EXTENDS</span> FB_ActuatorBase
+<span class="k">VAR_INPUT</span>
+    bDriveFault   : <span class="t">BOOL</span>;
+    fStepPerCycle : <span class="t">LREAL</span> := <span class="n">5.0</span>;  <span class="g"> </span><span class="c">// ramp, rpm per cycle</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bEnable   : <span class="t">BOOL</span>;
+    nSpeedRaw : <span class="t">INT</span>;  <span class="g">              </span><span class="c">// drive ko jaane wali value</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _fSetSpeed : <span class="t">LREAL</span>;
+    _fRamp     : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxSpeed : <span class="t">LREAL</span> := <span class="n">1500.0</span>;
+<span class="k">END_VAR</span></code></pre>
+<p>Property <code>Speed : LREAL</code>, <code>Set</code> me:</p>
+<pre><code>_fSetSpeed := LIMIT(<span class="n">0.0</span>, Speed, cMaxSpeed);</code></pre>
+<p><code>Get</code> me:</p>
+<pre><code>Speed := _fSetSpeed;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Cyclic
+<span class="k">VAR</span>
+    fTarget : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// har call par fresh, isliye yahan theek hai</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bDriveFault <span class="k">THEN</span>
+    SetError(nErrorId := <span class="n">16#2001</span>);
+<span class="k">END_IF</span>
+
+fTarget := SEL(_bCmdRun, <span class="n">0.0</span>, _fSetSpeed);
+
+<span class="c">// Ramp up / ramp down</span>
+<span class="k">IF</span> _fRamp &lt; fTarget <span class="k">THEN</span>
+    _fRamp := MIN(_fRamp + fStepPerCycle, fTarget);
+<span class="k">ELSE</span>
+    _fRamp := MAX(_fRamp - fStepPerCycle, fTarget);
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> _bError <span class="k">THEN</span>
+    _fRamp := <span class="n">0.0</span>;  <span class="g">                </span><span class="c">// fault me ramp nahi, seedha band</span>
+<span class="k">END_IF</span>
+
+bEnable   := _bCmdRun <span class="k">OR</span> (_fRamp &gt; <span class="n">0.0</span>);
+nSpeedRaw := LREAL_TO_INT(_fRamp / cMaxSpeed * <span class="n">32767.0</span>);  <span class="c">// scaling apne drive ke manual se</span></code></pre>
+<p>Dono motors ka <code>Cyclic</code> bilkul alag hai, par bahar se call ek jaisa. <strong>Yahi polymorphism hai.</strong></p>
+<h3 id="step-5-group">Step 5: Group</h3>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_ActuatorGroup
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxItems : <span class="t">INT</span> := <span class="n">10</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    _aItems : <span class="t">ARRAY</span>[<span class="n">1</span>..cMaxItems] <span class="k">OF</span> I_Actuator;
+    _nCount : <span class="t">INT</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Add : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    ipItem : I_Actuator;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> ipItem = <span class="n">0</span> <span class="k">OR</span> _nCount &gt;= cMaxItems <span class="k">THEN</span>
+    Add := <span class="n">FALSE</span>;
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+_nCount          := _nCount + <span class="n">1</span>;
+_aItems[_nCount] := ipItem;
+Add              := <span class="n">TRUE</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> StartAll
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    _aItems[i].Start();
+<span class="k">END_FOR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> StopAll
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    _aItems[i].Stop();
+<span class="k">END_FOR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> ResetAll
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    _aItems[i].Reset();
+<span class="k">END_FOR</span></code></pre>
+<pre><code><span class="k">METHOD</span> <span class="k">PUBLIC</span> Cyclic
+<span class="k">VAR</span>
+    i : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    _aItems[i].Cyclic();
+<span class="k">END_FOR</span></code></pre>
+<p>Property <code>AnyError : BOOL</code> ka <code>Get</code> (is <code>Get</code> ke <code>VAR</code> me <code>i : INT;</code> declare karo):</p>
+<pre><code>AnyError := <span class="n">FALSE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> _nCount <span class="k">DO</span>
+    <span class="k">IF</span> _aItems[i].HasError <span class="k">THEN</span>
+        AnyError := <span class="n">TRUE</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_FOR</span></code></pre>
+<h3 id="step-6-program">Step 6: Program</h3>
+<pre><code><span class="k">PROGRAM</span> P_MultiMotor
+<span class="k">VAR</span>
+    fbPump      : FB_DolMotor;
+    fbFan       : FB_VfdMotor;
+    fbGroup     : FB_ActuatorGroup;
+    bInitDone   : <span class="t">BOOL</span>;
+
+    bStart      : <span class="t">BOOL</span>;
+    bStop       : <span class="t">BOOL</span>;
+    bReset      : <span class="t">BOOL</span>;
+    bPumpTrip   : <span class="t">BOOL</span>;
+    bAlarm      : <span class="t">BOOL</span>;
+
+    fbStartEdge : <span class="t">R_TRIG</span>;
+    fbResetEdge : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// Ek hi baar register karo</span>
+<span class="k">IF</span> <span class="k">NOT</span> bInitDone <span class="k">THEN</span>
+    fbGroup.Add(ipItem := fbPump);
+    fbGroup.Add(ipItem := fbFan);
+    fbFan.Speed := <span class="n">1200.0</span>;
+    bInitDone   := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+fbPump.bOverload := bPumpTrip;
+
+fbStartEdge(CLK := bStart);
+fbResetEdge(CLK := bReset);
+
+<span class="k">IF</span> fbResetEdge.Q <span class="k">THEN</span>
+    fbGroup.ResetAll();
+<span class="k">END_IF</span>
+<span class="k">IF</span> fbStartEdge.Q <span class="k">THEN</span>
+    fbGroup.StartAll();
+<span class="k">END_IF</span>
+
+bAlarm := fbGroup.AnyError;
+<span class="k">IF</span> bStop <span class="k">OR</span> bAlarm <span class="k">THEN</span>
+    fbGroup.StopAll();  <span class="g">            </span><span class="c">// stop aakhir me, priority sabse upar</span>
+<span class="k">END_IF</span>
+
+fbGroup.Cyclic();  <span class="g">                 </span><span class="c">// har cycle zaroori</span></code></pre>
+<p><code>P_MultiMotor</code> ko <code>MAIN</code> se call karo: <code>P_MultiMotor();</code></p>
+<h3 id="kaise-test-karein">Kaise test karein</h3>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Kya karo</th>
+<th>Kya dikhna chahiye</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>bStart</code> TRUE phir FALSE</td>
+<td><code>fbPump.bRelay</code> TRUE, <code>fbFan.nSpeedRaw</code> dheere-dheere badhe</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>bStop</code> TRUE phir FALSE</td>
+<td>Relay OFF, fan ramp down</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Dobara start, phir <code>bPumpTrip</code> TRUE</td>
+<td>Pump turant band, <code>bAlarm</code> TRUE, fan ramp down</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>bPumpTrip</code> TRUE rakh kar <code>bReset</code></td>
+<td>Alarm wapas aa jaye, fault abhi hai</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>bPumpTrip</code> FALSE, phir <code>bReset</code> TRUE</td>
+<td><code>bAlarm</code> FALSE</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>bStart</code></td>
+<td>Dono phir chalu</td>
+</tr>
+</tbody></table></div>
+<h3 id="khud-karo">Khud karo</h3>
+<ol>
+<li><code>FB_SimMotor</code> banao jo sirf <code>_bCmdRun</code> follow kare aur koi output na de. Group me add karo. <strong>Dekho ki <code>FB_ActuatorGroup</code> me ek line bhi nahi badalni padi.</strong></li>
+<li><code>FB_VfdMotor</code> me <code>Stop</code> override karo jo <code>SUPER^.Stop()</code> call kare aur stops ginta rahe.</li>
+<li><code>I_SpeedControl</code> naam ka doosra interface banao jisme <code>Speed</code> property ho, aur ise sirf <code>FB_VfdMotor</code> par lagao.</li>
+</ol>
+<h2 id="oop-ki-common-galtiyan">OOP ki common galtiyan</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Galti</th>
+<th>Kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Cyclic()</code> har cycle call nahi kiya</td>
+<td>Outputs update nahi hote</td>
+</tr>
+<tr>
+<td>Interface variable khali hai aur method call kiya</td>
+<td>PLC crash. Pehle <code>&lt;&gt; 0</code> check karo</td>
+</tr>
+<tr>
+<td><code>Add</code> ko har cycle call kiya</td>
+<td>List turant bhar jati hai</td>
+</tr>
+<tr>
+<td>Method ke <code>VAR</code> me timer ya counter rakha</td>
+<td>Har call par reset</td>
+</tr>
+<tr>
+<td>Child me parent ka method override kiya, <code>SUPER^</code> bhool gaye</td>
+<td>Parent ka kaam chhoot gaya</td>
+</tr>
+<tr>
+<td>Method call kiya aur socha body bhi chalegi</td>
+<td>Body alag se call karni padti hai</td>
+</tr>
+</tbody></table></div>
+<h2 id="oop-kab-use-karein">OOP kab use karein?</h2>
+<ul>
+<li><strong>Haan:</strong> Same type ke bahut devices, reusable library, simulation vs real hardware.</li>
+<li><strong>Nahi:</strong> Chhoti machine jahan 3 motors hain. Simple FB kaafi hai.</li>
+<li>2 level se zyada inheritance mat banao. Interface aur composition (FB ke andar FB) zyada saaf rehta hai.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/21-object-oriented-programming/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="20-pointers-and-references.html"><small>Pichla</small>20. Pointers aur references</a><a href="22-fb-init-and-online-change.html"><small>Agla</small>22. FB_init, FB_exit aur Online Change</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

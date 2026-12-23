@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 Structured Text ke saare keywords (180)</title>
+<meta name="description" content="TwinCAT 3 Structured Text ke 180 keywords aur reserved words ki list, har ek ka matlab aur chhota example.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/34-keywords.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/34-keywords.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 Structured Text ke saare keywords (180)">
+<meta property="og:description" content="TwinCAT 3 Structured Text ke 180 keywords aur reserved words ki list, har ek ka matlab aur chhota example.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/34-keywords.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 Structured Text ke saare keywords (180)","description":"TwinCAT 3 Structured Text ke 180 keywords aur reserved words ki list, har ek ka matlab aur chhota example.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/34-keywords.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 Structured Text ke saare keywords (180)"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/34-keywords.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="34-saare-keywords-ek-jagah">34. Saare keywords ek jagah</h1>
+<aside><a class="go" href="../#hi/34-keywords">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#keywords-ke-rules">Keywords ke rules</a></li>
+<li><a href="#a-se-z-list">A se Z list</a></li>
+<li><a href="#program-ke-building-blocks">Program ke building blocks</a></li>
+<li><a href="#variable-declaration">Variable declaration</a></li>
+<li><a href="#data-types">Data types</a></li>
+<li><a href="#fixed-values">Fixed values</a></li>
+<li><a href="#decisions-aur-loops">Decisions aur loops</a></li>
+<li><a href="#logic-aur-bit-operators">Logic aur bit operators</a></li>
+<li><a href="#selection-operators">Selection operators</a></li>
+<li><a href="#maths">Maths</a></li>
+<li><a href="#memory-aur-address">Memory aur address</a></li>
+<li><a href="#object-oriented-programming">Object-Oriented Programming</a></li>
+<li><a href="#error-handling-aur-information">Error handling aur information</a></li>
+<li><a href="#graphical-languages-ke-words">Graphical languages ke words</a></li>
+<li><a href="#instruction-list-il-ke-keywords">Instruction List (IL) ke keywords</a></li>
+<li><a href="#baaki-reserved-words">Baaki reserved words</a></li>
+<li><a href="#conversion-words">Conversion words</a></li>
+<li><a href="#keyword-nahi-par-ye-naam-mat-rakhna">Keyword nahi, par ye naam mat rakhna</a></li>
+<li><a href="#asli-program-me-keywords">Asli program me keywords</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p><strong>Keyword</strong> wo word hai jiska TwinCAT me pehle se ek fixed matlab hai, jaise <code>IF</code> ya <code>BOOL</code>. Is chapter me sab ek jagah hain: <strong>180 words</strong>, har ek ka matlab, chhota example, aur jahan guide me aur bataya hai us chapter ka link. Aakhri column me <code>-</code> ka matlab hai ki wo word sirf yahin bataya gaya hai.</p>
+<p>Isme Beckhoff ki official keyword list ka har word hai, aur language ke baaki words bhi jo TwinCAT code me milenge (jaise OOP wale words aur <code>__</code> se shuru hone wale operators).</p>
+<blockquote>
+<p><strong>Koi ek word dhundhna hai?</strong> Computer par <strong>Ctrl+F</strong> dabao, phone par browser menu me <strong>Find in page</strong>.</p>
+</blockquote>
+<hr>
+<h2 id="keywords-ke-rules">Keywords ke rules</h2>
+<ol>
+<li><strong>Keyword ko variable ka naam nahi bana sakte.</strong> TwinCAT uske neeche laal lehardar line dikhata hai.</li>
+<li><strong>Keywords capital letters me likho:</strong> <code>IF</code>, <code>if</code> nahi. Ye Beckhoff ka rule hai, aur code padhna aasaan hota hai.</li>
+<li><strong>Apne naam <code>__</code> se shuru mat karo</strong> (do underscore). TwinCAT ise apne words ke liye use karta hai.</li>
+</ol>
+<blockquote>
+<p><strong>Dhyan do:</strong> kuch keywords bahut chhote hain aur galti se use ho jate hain: <code>S</code>, <code>R</code>, <code>ST</code>, <code>LD</code>, <code>LE</code>, <code>AT</code>, <code>BY</code>, <code>DO</code>, <code>OF</code>, <code>TO</code>, <code>DT</code>. &quot;Radius&quot; ke liye <code>R</code> naam ka variable nahi chalega. <code>fRadius</code> likho.</p>
+</blockquote>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Galat</th>
+<th>Kyun</th>
+<th>Sahi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>R : REAL;</code></td>
+<td><code>R</code> keyword hai</td>
+<td><code>fRadius : REAL;</code></td>
+</tr>
+<tr>
+<td><code>Time : TIME;</code></td>
+<td>capital ya small letter se fark nahi padta</td>
+<td><code>tDelay : TIME;</code></td>
+</tr>
+<tr>
+<td><code>Max : INT;</code></td>
+<td><code>MAX</code> operator hai</td>
+<td><code>nMax : INT;</code></td>
+</tr>
+</tbody></table></div>
+<p><a href="05-variables.html">Naming prefix</a> (<code>b</code>, <code>n</code>, <code>f</code>...) use karoge to ye problem lagbhag kabhi nahi aayegi.</p>
+<h2 id="a-se-z-list">A se Z list</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>Keywords</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td><code>ABS</code>, <code>ABSTRACT</code>, <code>ACOS</code>, <code>ACTION</code>, <code>ADD</code>, <code>ADR</code>, <code>AND</code>, <code>ANDN</code>, <code>AND_THEN</code>, <code>ANY</code>, <code>ARRAY</code>, <code>ASIN</code>, <code>AT</code>, <code>ATAN</code></td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td><code>BIT</code>, <code>BITADR</code>, <code>BOOL</code>, <code>BY</code>, <code>BYTE</code></td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td><code>CAL</code>, <code>CALC</code>, <code>CALCN</code>, <code>CASE</code>, <code>CONSTANT</code>, <code>CONTINUE</code>, <code>COS</code></td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td><code>DATE</code>, <code>DATE_AND_TIME</code>, <code>DINT</code>, <code>DIV</code>, <code>DO</code>, <code>DT</code>, <code>DWORD</code></td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td><code>ELSE</code>, <code>ELSIF</code>, <code>END_ACTION</code>, <code>END_CASE</code>, <code>END_FOR</code>, <code>END_FUNCTION</code>, <code>END_FUNCTION_BLOCK</code>, <code>END_IF</code>, <code>END_PROGRAM</code>, <code>END_REPEAT</code>, <code>END_STRUCT</code>, <code>END_TYPE</code>, <code>END_UNION</code>, <code>END_VAR</code>, <code>END_WHILE</code>, <code>EQ</code>, <code>EXIT</code>, <code>EXP</code>, <code>EXPT</code>, <code>EXTENDS</code></td>
+</tr>
+<tr>
+<td><strong>F</strong></td>
+<td><code>FALSE</code>, <code>FINAL</code>, <code>FOR</code>, <code>FUNCTION</code>, <code>FUNCTION_BLOCK</code></td>
+</tr>
+<tr>
+<td><strong>G</strong></td>
+<td><code>GE</code>, <code>GT</code></td>
+</tr>
+<tr>
+<td><strong>I</strong></td>
+<td><code>IF</code>, <code>IMPLEMENTS</code>, <code>INDEXOF</code>, <code>INT</code>, <code>INTERFACE</code>, <code>INTERNAL</code></td>
+</tr>
+<tr>
+<td><strong>J</strong></td>
+<td><code>JMP</code>, <code>JMPC</code>, <code>JMPCN</code></td>
+</tr>
+<tr>
+<td><strong>L</strong></td>
+<td><code>LD</code>, <code>LDATE</code>, <code>LDN</code>, <code>LDT</code>, <code>LE</code>, <code>LIMIT</code>, <code>LINT</code>, <code>LN</code>, <code>LOG</code>, <code>LREAL</code>, <code>LT</code>, <code>LTIME</code>, <code>LTOD</code>, <code>LWORD</code></td>
+</tr>
+<tr>
+<td><strong>M</strong></td>
+<td><code>MAX</code>, <code>METHOD</code>, <code>MIN</code>, <code>MOD</code>, <code>MOVE</code>, <code>MUL</code>, <code>MUX</code></td>
+</tr>
+<tr>
+<td><strong>N</strong></td>
+<td><code>NE</code>, <code>NOT</code></td>
+</tr>
+<tr>
+<td><strong>O</strong></td>
+<td><code>OF</code>, <code>OR</code>, <code>ORN</code>, <code>OR_ELSE</code></td>
+</tr>
+<tr>
+<td><strong>P</strong></td>
+<td><code>PARAMS</code>, <code>PERSISTENT</code>, <code>POINTER</code>, <code>PRIVATE</code>, <code>PROGRAM</code>, <code>PROPERTY</code>, <code>PROTECTED</code>, <code>PUBLIC</code>, <code>PVOID</code></td>
+</tr>
+<tr>
+<td><strong>R</strong></td>
+<td><code>R</code>, <code>READ_ONLY</code>, <code>READ_WRITE</code>, <code>REAL</code>, <code>REFERENCE</code>, <code>REPEAT</code>, <code>RET</code>, <code>RETAIN</code>, <code>RETC</code>, <code>RETCN</code>, <code>RETURN</code>, <code>ROL</code>, <code>ROR</code></td>
+</tr>
+<tr>
+<td><strong>S</strong></td>
+<td><code>S</code>, <code>SEL</code>, <code>SHL</code>, <code>SHR</code>, <code>SIN</code>, <code>SINT</code>, <code>SIZEOF</code>, <code>SQRT</code>, <code>ST</code>, <code>STN</code>, <code>STRING</code>, <code>STRUCT</code>, <code>SUB</code>, <code>SUPER</code></td>
+</tr>
+<tr>
+<td><strong>T</strong></td>
+<td><code>TAN</code>, <code>THEN</code>, <code>THIS</code>, <code>TIME</code>, <code>TIME_OF_DAY</code>, <code>TO</code>, <code>TOD</code>, <code>TRUE</code>, <code>TRUNC</code>, <code>TRUNC_INT</code>, <code>TYPE</code></td>
+</tr>
+<tr>
+<td><strong>U</strong></td>
+<td><code>UDINT</code>, <code>UINT</code>, <code>ULINT</code>, <code>UNION</code>, <code>UNTIL</code>, <code>USINT</code></td>
+</tr>
+<tr>
+<td><strong>V</strong></td>
+<td><code>VAR</code>, <code>VAR_CONFIG</code>, <code>VAR_EXTERNAL</code>, <code>VAR_GLOBAL</code>, <code>VAR_INPUT</code>, <code>VAR_INST</code>, <code>VAR_IN_OUT</code>, <code>VAR_OUTPUT</code>, <code>VAR_STAT</code>, <code>VAR_TEMP</code></td>
+</tr>
+<tr>
+<td><strong>W</strong></td>
+<td><code>WHILE</code>, <code>WORD</code>, <code>WSTRING</code></td>
+</tr>
+<tr>
+<td><strong>X</strong></td>
+<td><code>XOR</code>, <code>XORN</code>, <code>XSIZEOF</code></td>
+</tr>
+<tr>
+<td><strong><code>__</code></strong></td>
+<td><code>__CATCH</code>, <code>__DELETE</code>, <code>__ENDTRY</code>, <code>__FINALLY</code>, <code>__ISVALIDREF</code>, <code>__NEW</code>, <code>__POSITION</code>, <code>__POUNAME</code>, <code>__QUERYINTERFACE</code>, <code>__QUERYPOINTER</code>, <code>__TRY</code>, <code>__UXINT</code>, <code>__VARINFO</code>, <code>__XINT</code>, <code>__XWORD</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="program-ke-building-blocks">Program ke building blocks</h2>
+<p>Inse program, function aur types bante hain. TwinCAT me ye zyadatar right click &gt; <strong>Add</strong> se bante hain, aur pehli line TwinCAT khud likh deta hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PROGRAM</code></td>
+<td>Ek program. Sirf ek hi hota hai aur values yaad rakhta hai.</td>
+<td><code>PROGRAM MAIN</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td><code>FUNCTION</code></td>
+<td>Kuch calculate karke value lautata hai. Kuch yaad nahi rakhta.</td>
+<td><code>FUNCTION F_Scale : LREAL</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td><code>FUNCTION_BLOCK</code></td>
+<td>Apni memory wala block. Iske kai instance bana sakte ho.</td>
+<td><code>FUNCTION_BLOCK FB_Motor</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td><code>TYPE</code>, <code>END_TYPE</code></td>
+<td>Apna data type banata hai.</td>
+<td><code>TYPE T_Pos : LREAL; END_TYPE</code></td>
+<td><a href="12-struct-enum-union-alias.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td><code>STRUCT</code>, <code>END_STRUCT</code></td>
+<td>Kai variables ek type me bandhe hue.</td>
+<td><code>STRUCT ... END_STRUCT</code></td>
+<td><a href="12-struct-enum-union-alias.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td><code>UNION</code>, <code>END_UNION</code></td>
+<td>Kai variables jo same memory share karte hain.</td>
+<td><code>UNION ... END_UNION</code></td>
+<td><a href="12-struct-enum-union-alias.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td><code>RETURN</code></td>
+<td>Current POU se turant bahar nikalta hai.</td>
+<td><code>IF bError THEN RETURN; END_IF</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="variable-declaration">Variable declaration</h2>
+<p>Ye batate hain ki variable <strong>kahan</strong> rehta hai aur value <strong>kab tak</strong> yaad rakhta hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VAR</code></td>
+<td>Local variables ki list ki shuruaat.</td>
+<td><code>VAR nCount : INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>END_VAR</code></td>
+<td>Har variable list ka end.</td>
+<td><code>END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_INPUT</code></td>
+<td>Bahar se andar aane wali values.</td>
+<td><code>VAR_INPUT bStart : BOOL; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_OUTPUT</code></td>
+<td>Bahar jane wali values.</td>
+<td><code>VAR_OUTPUT bDone : BOOL; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_IN_OUT</code></td>
+<td>Caller ke variable par seedha kaam karta hai, copy nahi banti.</td>
+<td><code>VAR_IN_OUT aData : ARRAY[0..9] OF INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_GLOBAL</code></td>
+<td>Global variables, aam taur par GVL me.</td>
+<td><code>VAR_GLOBAL nTotal : UDINT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_TEMP</code></td>
+<td>Har cycle me naye sire se shuru.</td>
+<td><code>VAR_TEMP nHelp : INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_STAT</code></td>
+<td>Saare instances me shared, C ke <code>static</code> jaisa.</td>
+<td><code>VAR_STAT nInstances : INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_INST</code></td>
+<td>Method ka variable jo FB instance me value yaad rakhta hai.</td>
+<td><code>VAR_INST fbTimer : TON; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_EXTERNAL</code></td>
+<td>Global variable ko POU me dikhata hai. TwinCAT me zaroorat nahi, global waise hi dikhte hain.</td>
+<td><code>VAR_EXTERNAL nTotal : UDINT; END_VAR</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>VAR_CONFIG</code></td>
+<td><code>%I*</code> ya <code>%Q*</code> wale variables ko fixed address deta hai. Aam taur par TwinCAT khud kar deta hai.</td>
+<td><code>VAR_CONFIG ... END_VAR</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>CONSTANT</code></td>
+<td>Value kabhi nahi badal sakti.</td>
+<td><code>VAR CONSTANT cMax : INT := 10; END_VAR</code></td>
+<td><a href="05-variables.html">Chapter 5</a></td>
+</tr>
+<tr>
+<td><code>PERSISTENT</code></td>
+<td>Normal restart ke baad bhi value bachti hai.</td>
+<td><code>VAR PERSISTENT nParts : UDINT; END_VAR</code></td>
+<td><a href="24-persistent-data.html">Chapter 24</a></td>
+</tr>
+<tr>
+<td><code>RETAIN</code></td>
+<td>Value special non-volatile memory (NOVRAM) me rehti hai. Iske liye sahi hardware chahiye.</td>
+<td><code>VAR RETAIN nParts : UDINT; END_VAR</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>AT</code></td>
+<td>Variable ko address se jodta hai, jaise input ya output.</td>
+<td><code>bStart AT %I* : BOOL;</code></td>
+<td><a href="17-io-mapping.html">Chapter 17</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="data-types">Data types</h2>
+<p>Ye batate hain ki variable me <strong>kis tarah ki value</strong> hai. <a href="06-data-types.html">Chapter 6</a> me har ek detail me hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOOL</code></td>
+<td><code>TRUE</code> ya <code>FALSE</code></td>
+<td><code>bRun : BOOL;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>BIT</code></td>
+<td>Sirf ek bit, sirf <code>STRUCT</code> ya FB ke andar</td>
+<td><code>bFlag : BIT;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>BYTE</code></td>
+<td>8 bits</td>
+<td><code>byLamps : BYTE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>WORD</code></td>
+<td>16 bits</td>
+<td><code>wStatus : WORD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DWORD</code></td>
+<td>32 bits</td>
+<td><code>dwFlags : DWORD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LWORD</code></td>
+<td>64 bits</td>
+<td><code>lwFlags : LWORD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>SINT</code></td>
+<td>Poora number, 8 bit, -128 se 127</td>
+<td><code>nTemp : SINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>USINT</code></td>
+<td>Poora number, 8 bit, 0 se 255</td>
+<td><code>nPercent : USINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>INT</code></td>
+<td>Poora number, 16 bit, -32768 se 32767</td>
+<td><code>nRaw : INT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>UINT</code></td>
+<td>Poora number, 16 bit, 0 se 65535</td>
+<td><code>nPort : UINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DINT</code></td>
+<td>Poora number, 32 bit, negative bhi</td>
+<td><code>nPos : DINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>UDINT</code></td>
+<td>Poora number, 32 bit, negative nahi</td>
+<td><code>nTotal : UDINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LINT</code></td>
+<td>Poora number, 64 bit, negative bhi</td>
+<td><code>nBig : LINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>ULINT</code></td>
+<td>Poora number, 64 bit, negative nahi</td>
+<td><code>nStamp : ULINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>REAL</code></td>
+<td>Decimal number, lagbhag 7 digits</td>
+<td><code>fTemp : REAL;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LREAL</code></td>
+<td>Decimal number, lagbhag 15 digits</td>
+<td><code>fPos : LREAL;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>STRING</code></td>
+<td>Text, single quotes me</td>
+<td><code>sName : STRING(20);</code></td>
+<td><a href="13-strings.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td><code>WSTRING</code></td>
+<td>Unicode text, double quotes me</td>
+<td><code>wsText : WSTRING;</code></td>
+<td><a href="13-strings.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td><code>TIME</code></td>
+<td>Kitni der, 1 ms ke step me</td>
+<td><code>tDelay : TIME := T#5S;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LTIME</code></td>
+<td>Kitni der, 1 ns ke step me</td>
+<td><code>tPulse : LTIME;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>Tareekh</td>
+<td><code>dDay : DATE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>TOD</code>, <code>TIME_OF_DAY</code></td>
+<td>Ghadi ka time</td>
+<td><code>tdStart : TOD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DT</code>, <code>DATE_AND_TIME</code></td>
+<td>Tareekh aur ghadi ka time</td>
+<td><code>dtError : DT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LDATE</code>, <code>LTOD</code>, <code>LDT</code></td>
+<td>64-bit version, Build 4026 se</td>
+<td><code>dtNow : LDT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>ARRAY</code></td>
+<td>Same type ki kai values ek line me</td>
+<td><code>aData : ARRAY[0..9] OF INT;</code></td>
+<td><a href="11-arrays.html">Chapter 11</a></td>
+</tr>
+<tr>
+<td><code>OF</code></td>
+<td><code>ARRAY</code> (aur <code>CASE</code>) ke saath aata hai</td>
+<td><code>ARRAY[0..9] OF INT</code></td>
+<td><a href="11-arrays.html">Chapter 11</a></td>
+</tr>
+<tr>
+<td><code>POINTER</code></td>
+<td>Variable ka address rakhta hai</td>
+<td><code>pData : POINTER TO INT;</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>REFERENCE</code></td>
+<td>Variable ka doosra naam</td>
+<td><code>refData : REFERENCE TO INT;</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>TO</code></td>
+<td><code>POINTER</code>, <code>REFERENCE</code> aur <code>FOR</code> ke saath aata hai</td>
+<td><code>POINTER TO INT</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>ANY</code></td>
+<td>Koi bhi type lene wala input (sirf function ya method ke <code>VAR_INPUT</code> me)</td>
+<td><code>anyValue : ANY;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>PVOID</code></td>
+<td>Bina fixed type ka pointer, C ke <code>void*</code> jaisa</td>
+<td><code>pAny : PVOID;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__XINT</code>, <code>__UXINT</code>, <code>__XWORD</code></td>
+<td>Controller ke hisaab se 32 ya 64 bit</td>
+<td><code>nSize : __UXINT;</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="fixed-values">Fixed values</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TRUE</code></td>
+<td>Haan, ON, 1</td>
+<td><code>bRun := TRUE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>FALSE</code></td>
+<td>Nahi, OFF, 0</td>
+<td><code>bRun := FALSE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="decisions-aur-loops">Decisions aur loops</h2>
+<p>Ye tay karte hain ki <strong>kaunsi lines chalengi</strong> aur <strong>kitni baar</strong>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>IF</code></td>
+<td>Condition shuru karta hai.</td>
+<td><code>IF bStart THEN</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>THEN</code></td>
+<td>Condition sahi ho to kya karna hai.</td>
+<td><code>IF bStart THEN</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>ELSIF</code></td>
+<td>Pehli galat ho to agli condition.</td>
+<td><code>ELSIF nMode = 2 THEN</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>ELSE</code></td>
+<td>Baaki sab ke liye.</td>
+<td><code>ELSE</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>END_IF</code></td>
+<td><code>IF</code> khatam.</td>
+<td><code>END_IF</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>CASE</code></td>
+<td>Value ke hisaab se kai branch me se ek chunta hai.</td>
+<td><code>CASE nState OF</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>END_CASE</code></td>
+<td><code>CASE</code> khatam.</td>
+<td><code>END_CASE</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>FOR</code></td>
+<td>Counter wala loop.</td>
+<td><code>FOR i := 0 TO 9 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>BY</code></td>
+<td><code>FOR</code> loop ka step.</td>
+<td><code>FOR i := 0 TO 10 BY 2 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>DO</code></td>
+<td><code>FOR</code> aur <code>WHILE</code> ki body shuru.</td>
+<td><code>WHILE nI &lt; 10 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>END_FOR</code></td>
+<td><code>FOR</code> loop khatam.</td>
+<td><code>END_FOR</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>WHILE</code></td>
+<td><strong>Jab tak</strong> condition true hai, tab tak repeat.</td>
+<td><code>WHILE nI &lt; 10 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>END_WHILE</code></td>
+<td><code>WHILE</code> loop khatam.</td>
+<td><code>END_WHILE</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>REPEAT</code></td>
+<td>Loop jo kam se kam ek baar chalta hai.</td>
+<td><code>REPEAT</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>UNTIL</code></td>
+<td>Condition true hote hi <code>REPEAT</code> loop rok deta hai.</td>
+<td><code>UNTIL nI &gt;= 10</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>END_REPEAT</code></td>
+<td><code>REPEAT</code> loop khatam.</td>
+<td><code>END_REPEAT</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>EXIT</code></td>
+<td>Loop se bahar, C ke <code>break</code> jaisa.</td>
+<td><code>EXIT;</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>CONTINUE</code></td>
+<td>Loop ke agle round par jata hai.</td>
+<td><code>CONTINUE;</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="logic-aur-bit-operators">Logic aur bit operators</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AND</code></td>
+<td>Sab true hon to true. Bits par bhi chalta hai.</td>
+<td><code>bA AND bB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>OR</code></td>
+<td>Kam se kam ek true ho to true. Bits par bhi.</td>
+<td><code>bA OR bB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>XOR</code></td>
+<td>Dono alag hon to true. Bits par bhi.</td>
+<td><code>bA XOR bB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>NOT</code></td>
+<td>Value ulti kar deta hai. Bits par bhi.</td>
+<td><code>NOT bA</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>AND_THEN</code></td>
+<td><code>AND</code> jo left false hone par right side nahi dekhta.</td>
+<td><code>(p &lt;&gt; 0) AND_THEN (p^ &gt; 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>OR_ELSE</code></td>
+<td><code>OR</code> jo left true hone par right side nahi dekhta.</td>
+<td><code>(n = 0) OR_ELSE (100 / n &gt; 5)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SHL</code></td>
+<td>Bits left khiskata hai.</td>
+<td><code>SHL(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SHR</code></td>
+<td>Bits right khiskata hai.</td>
+<td><code>SHR(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>ROL</code></td>
+<td>Bits left ghumata hai, kuch khota nahi.</td>
+<td><code>ROL(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>ROR</code></td>
+<td>Bits right ghumata hai, kuch khota nahi.</td>
+<td><code>ROR(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="selection-operators">Selection operators</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SEL</code></td>
+<td>2 me se 1 value. FALSE wali pehle aati hai.</td>
+<td><code>SEL(bFast, 10, 50)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MUX</code></td>
+<td>Number se kai me se 1 value.</td>
+<td><code>MUX(nIdx, 10, 20, 30)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MIN</code></td>
+<td>Chhoti value.</td>
+<td><code>MIN(5, 9)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MAX</code></td>
+<td>Badi value.</td>
+<td><code>MAX(5, 9)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>LIMIT</code></td>
+<td>Value ko minimum aur maximum ke beech rakhta hai.</td>
+<td><code>LIMIT(0, nX, 100)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="maths">Maths</h2>
+<p>Angle hamesha <strong>radians</strong> me hota hai, C jaisa.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MOD</code></td>
+<td>Divide ke baad bacha hua.</td>
+<td><code>17 MOD 5</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>EXPT</code></td>
+<td>Power: 2.0 ki power 3.0 = 8.0.</td>
+<td><code>EXPT(2.0, 3.0)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>ABS</code></td>
+<td>Minus sign hatata hai.</td>
+<td><code>ABS(-5)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SQRT</code></td>
+<td>Square root.</td>
+<td><code>SQRT(16.0)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SIN</code></td>
+<td>Sine.</td>
+<td><code>SIN(fAngle)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>COS</code></td>
+<td>Cosine.</td>
+<td><code>COS(fAngle)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TAN</code></td>
+<td>Tangent.</td>
+<td><code>TAN(fAngle)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ASIN</code></td>
+<td>Ulta sine: ratio se wapas angle.</td>
+<td><code>ASIN(0.5)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ACOS</code></td>
+<td>Ulta cosine.</td>
+<td><code>ACOS(0.5)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ATAN</code></td>
+<td>Ulta tangent.</td>
+<td><code>ATAN(1.0)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>LN</code></td>
+<td>Natural log (base e).</td>
+<td><code>LN(fX)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>LOG</code></td>
+<td>Base 10 wala log.</td>
+<td><code>LOG(100.0)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>EXP</code></td>
+<td>e ki power x.</td>
+<td><code>EXP(1.0)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TRUNC</code></td>
+<td>Decimal hissa kaat deta hai, result <code>DINT</code>.</td>
+<td><code>TRUNC(2.7)</code></td>
+<td><a href="08-type-conversion.html">Chapter 8</a></td>
+</tr>
+<tr>
+<td><code>TRUNC_INT</code></td>
+<td>Decimal hissa kaat deta hai, result <code>INT</code>.</td>
+<td><code>TRUNC_INT(2.7)</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="memory-aur-address">Memory aur address</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ADR</code></td>
+<td>Variable ka address, C ke <code>&amp;x</code> jaisa.</td>
+<td><code>pData := ADR(nValue);</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>BITADR</code></td>
+<td>Fixed address wale variable ka bit offset. Kam hi chahiye.</td>
+<td><code>BITADR(bInput)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SIZEOF</code></td>
+<td>Bytes me size.</td>
+<td><code>SIZEOF(aData)</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>XSIZEOF</code></td>
+<td><code>SIZEOF</code> jaisa</td>
+<td><code> result type controller ke hisaab se (32 ya 64 bit).;XSIZEOF(aData)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>INDEXOF</code></td>
+<td>Purana operator. TwinCAT 3 me iski jagah <code>ADR</code> hai.</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__NEW</code></td>
+<td>Chalte program me memory banata hai, <code>malloc</code> jaisa.</td>
+<td><code>pBuf := __NEW(INT, 100);</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>__DELETE</code></td>
+<td><code>__NEW</code> wali memory chhodta hai aur pointer 0 karta hai.</td>
+<td><code>__DELETE(pBuf);</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>__ISVALIDREF</code></td>
+<td>Check karta hai ki reference valid hai ya nahi.</td>
+<td><code>__ISVALIDREF(refMotor)</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="object-oriented-programming">Object-Oriented Programming</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>METHOD</code></td>
+<td>FB ka apna function.</td>
+<td><code>METHOD PUBLIC Start : BOOL</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PROPERTY</code></td>
+<td>Variable jaisa dikhta hai, par <code>Get</code> aur <code>Set</code> code chalata hai.</td>
+<td><code>PROPERTY Speed : LREAL</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>INTERFACE</code></td>
+<td>Vaada: FB me kaunse methods hone chahiye.</td>
+<td><code>INTERFACE I_Actuator</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>IMPLEMENTS</code></td>
+<td>FB interface ka vaada poora karta hai.</td>
+<td><code>FUNCTION_BLOCK FB_A IMPLEMENTS I_A</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>EXTENDS</code></td>
+<td>Doosre FB, struct ya interface se inherit karta hai.</td>
+<td><code>FUNCTION_BLOCK FB_B EXTENDS FB_A</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>THIS</code></td>
+<td>Apne hi instance ka pointer.</td>
+<td><code>THIS^.Stop();</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>SUPER</code></td>
+<td>Parent FB ka pointer.</td>
+<td><code>SUPER^.Reset();</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PUBLIC</code></td>
+<td>Sab call kar sakte hain.</td>
+<td><code>METHOD PUBLIC Start</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PRIVATE</code></td>
+<td>Sirf wahi FB call kar sakta hai.</td>
+<td><code>METHOD PRIVATE Check</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PROTECTED</code></td>
+<td>FB aur uske children call kar sakte hain.</td>
+<td><code>METHOD PROTECTED SetError</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>INTERNAL</code></td>
+<td>Sirf same library ke andar.</td>
+<td><code>METHOD INTERNAL Help</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>FINAL</code></td>
+<td>Override ya extend nahi ho sakta.</td>
+<td><code>METHOD FINAL Stop</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>ABSTRACT</code></td>
+<td>Apna code nahi</td>
+<td><code> child ko likhna padta hai.;METHOD ABSTRACT Cyclic</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>__QUERYINTERFACE</code></td>
+<td>Runtime par poochta hai ki object me doosra interface bhi hai kya.</td>
+<td><code>__QUERYINTERFACE(ipA, ipB)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__QUERYPOINTER</code></td>
+<td>Interface ke peeche wale FB ka pointer deta hai.</td>
+<td><code>__QUERYPOINTER(ipA, pFb)</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="error-handling-aur-information">Error handling aur information</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>__TRY</code></td>
+<td>Us code ki shuruaat jo fail ho sakta hai.</td>
+<td><code>__TRY</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__CATCH</code></td>
+<td>Exception aaye to chalta hai.</td>
+<td><code>__CATCH(exc)</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__FINALLY</code></td>
+<td>Har haal me chalta hai.</td>
+<td><code>__FINALLY</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__ENDTRY</code></td>
+<td>Block khatam.</td>
+<td><code>__ENDTRY</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__VARINFO</code></td>
+<td>Variable ki jaankari, jaise naam aur type.</td>
+<td><code>__VARINFO(nCount)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__POUNAME</code></td>
+<td>Current POU ka naam text me (Build 4026 se).</td>
+<td><code>sName := __POUNAME();</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__POSITION</code></td>
+<td>Code me position (line number) (Build 4026 se).</td>
+<td><code>sPos := __POSITION();</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="graphical-languages-ke-words">Graphical languages ke words</h2>
+<p>Ye FBD, LD aur IL ke liye hain. <strong>ST me symbol use karte hain.</strong> Phir bhi ye reserved hain, isliye naam nahi bana sakte.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Matlab</th>
+<th>Example</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ADD</code></td>
+<td>Jodna</td>
+<td><code>ST me</code>+<code>;nA + nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SUB</code></td>
+<td>Ghatana</td>
+<td><code>ST me</code>-<code>;nA - nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MUL</code></td>
+<td>Guna</td>
+<td><code>ST me</code>*<code>;nA * nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>DIV</code></td>
+<td>Bhaag</td>
+<td><code>ST me</code>/<code>;nA / nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MOVE</code></td>
+<td>Value copy</td>
+<td><code>ST me</code>:=<code>;nA := nB;</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>EQ</code></td>
+<td>Barabar</td>
+<td><code>ST me</code>=<code>;nA = nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>NE</code></td>
+<td>Barabar nahi</td>
+<td><code>ST me</code>&lt;&gt;<code>;nA &lt;&gt; nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>LT</code></td>
+<td>Chhota</td>
+<td><code>ST me</code>&lt;<code>;nA &lt; nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>LE</code></td>
+<td>Chhota ya barabar</td>
+<td><code>ST me</code>&lt;=<code>;nA &lt;= nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>GT</code></td>
+<td>Bada</td>
+<td><code>ST me</code>&gt;<code>;nA &gt; nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>GE</code></td>
+<td>Bada ya barabar</td>
+<td><code>ST me</code>&gt;=<code>;nA &gt;= nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="instruction-list-il-ke-keywords">Instruction List (IL) ke keywords</h2>
+<p>IL ek purani PLC language hai, assembler jaisi. <strong>ST me ye words use nahi hote</strong>, par reserved har jagah hain.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>IL me matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LD</code></td>
+<td>Value load karo</td>
+</tr>
+<tr>
+<td><code>LDN</code></td>
+<td>Ulti value load karo</td>
+</tr>
+<tr>
+<td><code>ST</code></td>
+<td>Result store karo</td>
+</tr>
+<tr>
+<td><code>STN</code></td>
+<td>Ulta result store karo</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>TRUE set karo</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>FALSE reset karo</td>
+</tr>
+<tr>
+<td><code>ANDN</code></td>
+<td>Ulti value ke saath AND</td>
+</tr>
+<tr>
+<td><code>ORN</code></td>
+<td>Ulti value ke saath OR</td>
+</tr>
+<tr>
+<td><code>XORN</code></td>
+<td>Ulti value ke saath XOR</td>
+</tr>
+<tr>
+<td><code>CAL</code></td>
+<td>FB call karo</td>
+</tr>
+<tr>
+<td><code>CALC</code></td>
+<td>Result TRUE ho to call</td>
+</tr>
+<tr>
+<td><code>CALCN</code></td>
+<td>Result FALSE ho to call</td>
+</tr>
+<tr>
+<td><code>JMP</code></td>
+<td>Label par jump</td>
+</tr>
+<tr>
+<td><code>JMPC</code></td>
+<td>TRUE ho to jump</td>
+</tr>
+<tr>
+<td><code>JMPCN</code></td>
+<td>FALSE ho to jump</td>
+</tr>
+<tr>
+<td><code>RET</code></td>
+<td>Wapas jao</td>
+</tr>
+<tr>
+<td><code>RETC</code></td>
+<td>TRUE ho to wapas</td>
+</tr>
+<tr>
+<td><code>RETCN</code></td>
+<td>FALSE ho to wapas</td>
+</tr>
+</tbody></table></div>
+<h2 id="baaki-reserved-words">Baaki reserved words</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ACTION</code>, <code>END_ACTION</code></td>
+<td>Export format me action ke liye</td>
+</tr>
+<tr>
+<td><code>END_PROGRAM</code>, <code>END_FUNCTION</code>, <code>END_FUNCTION_BLOCK</code></td>
+<td>Export format me. TwinCAT editor me ye <strong>nahi</strong> likhte</td>
+</tr>
+<tr>
+<td><code>PARAMS</code>, <code>READ_ONLY</code>, <code>READ_WRITE</code></td>
+<td>TwinCAT ne reserve kiye hain. Normal ST code me zaroorat nahi</td>
+</tr>
+</tbody></table></div>
+<h2 id="conversion-words">Conversion words</h2>
+<p>Ye itne zyada hain ki ek-ek likhna mushkil hai, par sab do pattern par bante hain. Detail <a href="08-type-conversion.html">Chapter 8</a> me hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>KAHANSE_TO_KISME</code></td>
+<td><code>INT_TO_REAL</code>, <code>DINT_TO_INT</code>, <code>REAL_TO_STRING</code>, <code>BYTE_TO_WORD</code>, <code>TIME_TO_UDINT</code></td>
+</tr>
+<tr>
+<td><code>TO_KISME</code></td>
+<td><code>TO_INT</code>, <code>TO_LREAL</code>, <code>TO_STRING</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="keyword-nahi-par-ye-naam-mat-rakhna">Keyword nahi, par ye naam mat rakhna</h2>
+<p>Ye libraries se aate hain. TwinCAT inhe reserve nahi karta, par inhe apna naam banaoge to code padhne wala confuse ho jayega.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Naam</th>
+<th>Detail me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tc2_Standard</code></td>
+<td><code>TON</code>, <code>TOF</code>, <code>TP</code>, <code>R_TRIG</code>, <code>F_TRIG</code>, <code>CTU</code>, <code>CTD</code>, <code>CTUD</code>, <code>SR</code>, <code>RS</code></td>
+<td><a href="16-timers-counters-edge-detection.html">Chapter 16</a></td>
+</tr>
+<tr>
+<td><code>Tc2_Standard</code></td>
+<td><code>LEN</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>MID</code>, <code>CONCAT</code>, <code>FIND</code>, <code>INSERT</code>, <code>DELETE</code>, <code>REPLACE</code></td>
+<td><a href="13-strings.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td><code>Tc2_System</code></td>
+<td><code>MEMCPY</code>, <code>MEMSET</code>, <code>ADSLOGSTR</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>Tc2_MC2</code></td>
+<td><code>MC_Power</code>, <code>MC_MoveAbsolute</code>, <code>AXIS_REF</code></td>
+<td><a href="27-motion-control.html">Chapter 27</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="asli-program-me-keywords">Asli program me keywords</h2>
+<p>Yahan <code>PROGRAM</code>, <code>VAR</code>, <code>CONSTANT</code>, <code>ARRAY</code>, <code>FOR</code>, <code>IF</code>, <code>CONTINUE</code> aur types ke naam, sab keywords hain. <code>TON</code> aur uske inputs <code>IN</code> aur <code>PT</code> keyword nahi hain, wo library se aate hain:</p>
+<pre><code><span class="k">PROGRAM</span> P_KeywordDemo
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxParts : <span class="t">INT</span> := <span class="n">10</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTimer : <span class="t">TON</span>;
+    aParts  : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">9</span>] <span class="k">OF</span> <span class="t">INT</span>;
+    i       : <span class="t">INT</span>;
+    nSum    : <span class="t">DINT</span>;
+    bStart  : <span class="t">BOOL</span>;
+    bFull   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTimer(IN := bStart <span class="k">AND</span> <span class="k">NOT</span> bFull, PT := <span class="n">T#2S</span>);
+
+nSum := <span class="n">0</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">9</span> <span class="k">BY</span> <span class="n">1</span> <span class="k">DO</span>
+    <span class="k">IF</span> aParts[i] &lt; <span class="n">0</span> <span class="k">THEN</span>
+        <span class="k">CONTINUE</span>;
+    <span class="k">END_IF</span>
+    nSum := nSum + aParts[i];
+<span class="k">END_FOR</span>
+
+bFull := nSum &gt;= cMaxParts;</code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/34-keywords/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="33-learning-plan.html"><small>Pichla</small>33. 8-week learning plan</a><a href="35-references.html"><small>Agla</small>35. References</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

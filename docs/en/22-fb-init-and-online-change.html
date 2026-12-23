@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FB_init, FB_exit and Online Change in TwinCAT 3</title>
+<meta name="description" content="FB_init, FB_reinit and FB_exit are constructor and destructor of a TwinCAT 3 function block. What happens during an Online Change.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/22-fb-init-and-online-change.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FB_init, FB_exit and Online Change in TwinCAT 3">
+<meta property="og:description" content="FB_init, FB_reinit and FB_exit are constructor and destructor of a TwinCAT 3 function block. What happens during an Online Change.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"FB_init, FB_exit and Online Change in TwinCAT 3","description":"FB_init, FB_reinit and FB_exit are constructor and destructor of a TwinCAT 3 function block. What happens during an Online Change.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"FB_init, FB_exit and Online Change in TwinCAT 3"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/22-fb-init-and-online-change.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="22-fb_init-fb_exit-and-online-change">22. FB_init, FB_exit and Online Change</h1>
+<aside><a class="go" href="../#en/22-fb-init-and-online-change">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<h2 id="constructor-NaN">Constructor</h2>
+<p>Right-click the FB, choose <strong>Add &gt; Method</strong> and pick <code>FB_init</code> from the dropdown. The first two parameters are fixed; you can add your own after them:</p>
+<pre><code><span class="k">METHOD</span> FB_init : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInitRetains : <span class="t">BOOL</span>;
+    bInCopyCode  : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = called because of an Online Change</span>
+    nAxisId      : <span class="t">UINT</span>;  <span class="g">          </span><span class="c">// your own parameter</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+_nAxisId := nAxisId;</code></pre>
+<pre><code><span class="k">VAR</span>
+    fbAxisX : FB_Axis(nAxisId := <span class="n">1</span>);
+    fbAxisY : FB_Axis(nAxisId := <span class="n">2</span>);
+<span class="k">END_VAR</span></code></pre>
+<h2 id="the-three-special-methods">The three special methods</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>When it runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FB_init</code></td>
+<td>When the instance is created</td>
+</tr>
+<tr>
+<td><code>FB_reinit</code></td>
+<td>After the instance has been copied during an Online Change</td>
+</tr>
+<tr>
+<td><code>FB_exit</code></td>
+<td>Before the instance is removed (do your <code>__DELETE</code> here)</td>
+</tr>
+</tbody></table></div>
+<p>Do not call these yourself; TwinCAT does it automatically.</p>
+<h2 id="download-vs-online-change">Download vs Online Change</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>Download</th>
+<th>Online Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Does the PLC stop?</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Variables</td>
+<td>Reset to initial values</td>
+<td>Keep their values</td>
+</tr>
+<tr>
+<td>Pointers</td>
+<td>Fresh</td>
+<td><strong>May become invalid</strong></td>
+</tr>
+<tr>
+<td>When</td>
+<td>Big changes, new project</td>
+<td>Small changes on a running machine</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p>Before an Online Change on a running machine, remember that the new logic takes effect immediately. If motion is active, bring the machine to a safe state first.</p>
+</blockquote>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/22-fb-init-and-online-change/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="21-object-oriented-programming.html"><small>Previous</small>21. Object-Oriented Programming</a><a href="23-memory-alignment.html"><small>Next</small>23. Memory alignment</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

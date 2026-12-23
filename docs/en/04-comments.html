@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comments in TwinCAT 3: // and (* *) with shortcuts</title>
+<meta name="description" content="Single-line, multi-line and nested comments in TwinCAT 3 Structured Text, with the keyboard shortcuts to comment and uncomment.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/04-comments.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/04-comments.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/04-comments.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/04-comments.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Comments in TwinCAT 3: // and (* *) with shortcuts">
+<meta property="og:description" content="Single-line, multi-line and nested comments in TwinCAT 3 Structured Text, with the keyboard shortcuts to comment and uncomment.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/04-comments.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Comments in TwinCAT 3: // and (* *) with shortcuts","description":"Single-line, multi-line and nested comments in TwinCAT 3 Structured Text, with the keyboard shortcuts to comment and uncomment.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/04-comments.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Comments in TwinCAT 3: // and (* *) with shortcuts"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/04-comments.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="4-comments">4. Comments</h1>
+<aside><a class="go" href="../#en/04-comments">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p>Comments are ignored by the compiler. TwinCAT 3 supports both single-line and multi-line comments.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>C</th>
+<th>Structured Text</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single line</td>
+<td><code>// text</code></td>
+<td><code>// text</code></td>
+</tr>
+<tr>
+<td>Multi-line</td>
+<td><code>/* text */</code></td>
+<td><code>(* text *)</code></td>
+</tr>
+</tbody></table></div>
+<pre><code><span class="k">PROGRAM</span> P_Comments
+<span class="k">VAR</span>
+    nCount : <span class="t">INT</span>;  <span class="g">     </span><span class="c">// single-line comment</span>
+    nMax   : <span class="t">INT</span> := <span class="n">10</span>; <span class="c">(* this style also works on one line *)</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// Single-line comment: ends at the end of the line</span>
+nCount := nCount + <span class="n">1</span>;
+
+<span class="c">(* Multi-line comment:</span>
+<span class="c">   it can span as many lines as you like *)</span>
+<span class="k">IF</span> nCount &gt; nMax <span class="k">THEN</span>
+    nCount := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Comment out the selection</td>
+<td><code>Ctrl+K</code>, then <code>Ctrl+C</code></td>
+</tr>
+<tr>
+<td>Uncomment the selection</td>
+<td><code>Ctrl+K</code>, then <code>Ctrl+U</code></td>
+</tr>
+</tbody></table></div>
+<ol>
+<li>Select the line or lines you want to comment out.</li>
+<li>Hold <code>Ctrl</code>, press <code>K</code>, then press <code>C</code>.</li>
+</ol>
+<p>The same shortcut works for one line or many. You can also find the command in the menu under <strong>Edit &gt; Advanced</strong>.</p>
+<h2 id="nested-comments">Nested comments</h2>
+<p>In C, a <code>/* */</code> comment cannot contain another one. In TwinCAT, <code>(* *)</code> comments can be nested:</p>
+<pre><code><span class="c">(* outer comment</span>
+<span class="c">   (* inner comment *)</span>
+   still part of the outer comment *)
+nCount := <span class="n">0</span>;</code></pre>
+<h2 id="which-one-should-you-use">Which one should you use?</h2>
+<ul>
+<li><strong>Prefer <code>//</code></strong>, even for several lines. If the closing <code>*)</code> is deleted by mistake, the code after it can become part of the comment.</li>
+<li>Use <code>(* *)</code> for a long description, or to comment out part of a line.</li>
+<li>Explain <strong>why</strong> the code does something. The code already says <strong>what</strong> it does.</li>
+<li>Do not leave old code commented out forever. Keep the history in Git instead.</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> <code>///</code> is used for documentation comments, for example when you document a library.</p>
+</blockquote>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/04-comments/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="03-c-vs-st-cheat-sheet.html"><small>Previous</small>3. C vs ST cheat sheet</a><a href="05-variables.html"><small>Next</small>5. Variables</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

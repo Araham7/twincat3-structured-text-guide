@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All TwinCAT 3 Structured Text keywords (180 words)</title>
+<meta name="description" content="A list of 180 keywords and reserved words of TwinCAT 3 Structured Text, each with its meaning and a short example.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/34-keywords.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="All TwinCAT 3 Structured Text keywords (180 words)">
+<meta property="og:description" content="A list of 180 keywords and reserved words of TwinCAT 3 Structured Text, each with its meaning and a short example.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"All TwinCAT 3 Structured Text keywords (180 words)","description":"A list of 180 keywords and reserved words of TwinCAT 3 Structured Text, each with its meaning and a short example.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/34-keywords.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"All TwinCAT 3 Structured Text keywords (180 words)"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/34-keywords.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="34-all-keywords-in-one-place">34. All keywords in one place</h1>
+<aside><a class="go" href="../#en/34-keywords">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#rules-for-keywords">Rules for keywords</a></li>
+<li><a href="#a-to-z-list">A to Z list</a></li>
+<li><a href="#program-building-blocks">Program building blocks</a></li>
+<li><a href="#variable-declaration">Variable declaration</a></li>
+<li><a href="#data-types">Data types</a></li>
+<li><a href="#fixed-values">Fixed values</a></li>
+<li><a href="#decisions-and-loops">Decisions and loops</a></li>
+<li><a href="#logic-and-bit-operators">Logic and bit operators</a></li>
+<li><a href="#selection-operators">Selection operators</a></li>
+<li><a href="#maths">Maths</a></li>
+<li><a href="#memory-and-addresses">Memory and addresses</a></li>
+<li><a href="#object-oriented-programming">Object-oriented programming</a></li>
+<li><a href="#error-handling-and-information">Error handling and information</a></li>
+<li><a href="#words-for-graphical-languages">Words for graphical languages</a></li>
+<li><a href="#instruction-list-il-keywords">Instruction List (IL) keywords</a></li>
+<li><a href="#other-reserved-words">Other reserved words</a></li>
+<li><a href="#conversion-words">Conversion words</a></li>
+<li><a href="#not-keywords-but-do-not-reuse-them">Not keywords, but do not reuse them</a></li>
+<li><a href="#keywords-in-a-real-program">Keywords in a real program</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>A <strong>keyword</strong> is a word that already has a fixed meaning in TwinCAT, such as <code>IF</code> or <code>BOOL</code>. This chapter collects all of them in one place: <strong>180 words</strong>, each with its meaning, a short example and, where the guide covers it further, a link to that chapter. A <code>-</code> in the last column means the word is described only here.</p>
+<p>It contains every word from Beckhoff&#39;s official keyword list, plus the other words of the language that you will meet in TwinCAT code (for example the OOP words and the operators that start with <code>__</code>).</p>
+<blockquote>
+<p><strong>Looking for one word?</strong> Use <strong>Ctrl+F</strong> on a computer, or <strong>Find in page</strong> in the browser menu on a phone.</p>
+</blockquote>
+<hr>
+<h2 id="rules-for-keywords">Rules for keywords</h2>
+<ol>
+<li><strong>A keyword cannot be a variable name.</strong> TwinCAT marks it with a red wavy line.</li>
+<li><strong>Write keywords in capital letters:</strong> <code>IF</code>, not <code>if</code>. This is Beckhoff&#39;s rule, and it makes code easier to read.</li>
+<li><strong>Do not start your own names with <code>__</code></strong> (two underscores). TwinCAT uses them for its own words.</li>
+</ol>
+<blockquote>
+<p><strong>Careful:</strong> some keywords are very short and easy to use by accident: <code>S</code>, <code>R</code>, <code>ST</code>, <code>LD</code>, <code>LE</code>, <code>AT</code>, <code>BY</code>, <code>DO</code>, <code>OF</code>, <code>TO</code>, <code>DT</code>. A variable named <code>R</code> for &quot;radius&quot; does not work. Write <code>fRadius</code>.</p>
+</blockquote>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Wrong</th>
+<th>Why</th>
+<th>Correct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>R : REAL;</code></td>
+<td><code>R</code> is a keyword</td>
+<td><code>fRadius : REAL;</code></td>
+</tr>
+<tr>
+<td><code>Time : TIME;</code></td>
+<td>capital or small letters make no difference</td>
+<td><code>tDelay : TIME;</code></td>
+</tr>
+<tr>
+<td><code>Max : INT;</code></td>
+<td><code>MAX</code> is an operator</td>
+<td><code>nMax : INT;</code></td>
+</tr>
+</tbody></table></div>
+<p>With the <a href="05-variables.html">naming prefixes</a> (<code>b</code>, <code>n</code>, <code>f</code>...) this problem almost never happens.</p>
+<h2 id="a-to-z-list">A to Z list</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>Keywords</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td><code>ABS</code>, <code>ABSTRACT</code>, <code>ACOS</code>, <code>ACTION</code>, <code>ADD</code>, <code>ADR</code>, <code>AND</code>, <code>ANDN</code>, <code>AND_THEN</code>, <code>ANY</code>, <code>ARRAY</code>, <code>ASIN</code>, <code>AT</code>, <code>ATAN</code></td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td><code>BIT</code>, <code>BITADR</code>, <code>BOOL</code>, <code>BY</code>, <code>BYTE</code></td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td><code>CAL</code>, <code>CALC</code>, <code>CALCN</code>, <code>CASE</code>, <code>CONSTANT</code>, <code>CONTINUE</code>, <code>COS</code></td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td><code>DATE</code>, <code>DATE_AND_TIME</code>, <code>DINT</code>, <code>DIV</code>, <code>DO</code>, <code>DT</code>, <code>DWORD</code></td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td><code>ELSE</code>, <code>ELSIF</code>, <code>END_ACTION</code>, <code>END_CASE</code>, <code>END_FOR</code>, <code>END_FUNCTION</code>, <code>END_FUNCTION_BLOCK</code>, <code>END_IF</code>, <code>END_PROGRAM</code>, <code>END_REPEAT</code>, <code>END_STRUCT</code>, <code>END_TYPE</code>, <code>END_UNION</code>, <code>END_VAR</code>, <code>END_WHILE</code>, <code>EQ</code>, <code>EXIT</code>, <code>EXP</code>, <code>EXPT</code>, <code>EXTENDS</code></td>
+</tr>
+<tr>
+<td><strong>F</strong></td>
+<td><code>FALSE</code>, <code>FINAL</code>, <code>FOR</code>, <code>FUNCTION</code>, <code>FUNCTION_BLOCK</code></td>
+</tr>
+<tr>
+<td><strong>G</strong></td>
+<td><code>GE</code>, <code>GT</code></td>
+</tr>
+<tr>
+<td><strong>I</strong></td>
+<td><code>IF</code>, <code>IMPLEMENTS</code>, <code>INDEXOF</code>, <code>INT</code>, <code>INTERFACE</code>, <code>INTERNAL</code></td>
+</tr>
+<tr>
+<td><strong>J</strong></td>
+<td><code>JMP</code>, <code>JMPC</code>, <code>JMPCN</code></td>
+</tr>
+<tr>
+<td><strong>L</strong></td>
+<td><code>LD</code>, <code>LDATE</code>, <code>LDN</code>, <code>LDT</code>, <code>LE</code>, <code>LIMIT</code>, <code>LINT</code>, <code>LN</code>, <code>LOG</code>, <code>LREAL</code>, <code>LT</code>, <code>LTIME</code>, <code>LTOD</code>, <code>LWORD</code></td>
+</tr>
+<tr>
+<td><strong>M</strong></td>
+<td><code>MAX</code>, <code>METHOD</code>, <code>MIN</code>, <code>MOD</code>, <code>MOVE</code>, <code>MUL</code>, <code>MUX</code></td>
+</tr>
+<tr>
+<td><strong>N</strong></td>
+<td><code>NE</code>, <code>NOT</code></td>
+</tr>
+<tr>
+<td><strong>O</strong></td>
+<td><code>OF</code>, <code>OR</code>, <code>ORN</code>, <code>OR_ELSE</code></td>
+</tr>
+<tr>
+<td><strong>P</strong></td>
+<td><code>PARAMS</code>, <code>PERSISTENT</code>, <code>POINTER</code>, <code>PRIVATE</code>, <code>PROGRAM</code>, <code>PROPERTY</code>, <code>PROTECTED</code>, <code>PUBLIC</code>, <code>PVOID</code></td>
+</tr>
+<tr>
+<td><strong>R</strong></td>
+<td><code>R</code>, <code>READ_ONLY</code>, <code>READ_WRITE</code>, <code>REAL</code>, <code>REFERENCE</code>, <code>REPEAT</code>, <code>RET</code>, <code>RETAIN</code>, <code>RETC</code>, <code>RETCN</code>, <code>RETURN</code>, <code>ROL</code>, <code>ROR</code></td>
+</tr>
+<tr>
+<td><strong>S</strong></td>
+<td><code>S</code>, <code>SEL</code>, <code>SHL</code>, <code>SHR</code>, <code>SIN</code>, <code>SINT</code>, <code>SIZEOF</code>, <code>SQRT</code>, <code>ST</code>, <code>STN</code>, <code>STRING</code>, <code>STRUCT</code>, <code>SUB</code>, <code>SUPER</code></td>
+</tr>
+<tr>
+<td><strong>T</strong></td>
+<td><code>TAN</code>, <code>THEN</code>, <code>THIS</code>, <code>TIME</code>, <code>TIME_OF_DAY</code>, <code>TO</code>, <code>TOD</code>, <code>TRUE</code>, <code>TRUNC</code>, <code>TRUNC_INT</code>, <code>TYPE</code></td>
+</tr>
+<tr>
+<td><strong>U</strong></td>
+<td><code>UDINT</code>, <code>UINT</code>, <code>ULINT</code>, <code>UNION</code>, <code>UNTIL</code>, <code>USINT</code></td>
+</tr>
+<tr>
+<td><strong>V</strong></td>
+<td><code>VAR</code>, <code>VAR_CONFIG</code>, <code>VAR_EXTERNAL</code>, <code>VAR_GLOBAL</code>, <code>VAR_INPUT</code>, <code>VAR_INST</code>, <code>VAR_IN_OUT</code>, <code>VAR_OUTPUT</code>, <code>VAR_STAT</code>, <code>VAR_TEMP</code></td>
+</tr>
+<tr>
+<td><strong>W</strong></td>
+<td><code>WHILE</code>, <code>WORD</code>, <code>WSTRING</code></td>
+</tr>
+<tr>
+<td><strong>X</strong></td>
+<td><code>XOR</code>, <code>XORN</code>, <code>XSIZEOF</code></td>
+</tr>
+<tr>
+<td><strong><code>__</code></strong></td>
+<td><code>__CATCH</code>, <code>__DELETE</code>, <code>__ENDTRY</code>, <code>__FINALLY</code>, <code>__ISVALIDREF</code>, <code>__NEW</code>, <code>__POSITION</code>, <code>__POUNAME</code>, <code>__QUERYINTERFACE</code>, <code>__QUERYPOINTER</code>, <code>__TRY</code>, <code>__UXINT</code>, <code>__VARINFO</code>, <code>__XINT</code>, <code>__XWORD</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="program-building-blocks">Program building blocks</h2>
+<p>They create programs, functions and types. In TwinCAT you create most of these with a right-click and <strong>Add</strong>, and TwinCAT writes the first line for you.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PROGRAM</code></td>
+<td>A program. Exists only once and remembers its values.</td>
+<td><code>PROGRAM MAIN</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td><code>FUNCTION</code></td>
+<td>Calculates something and returns a value. Remembers nothing.</td>
+<td><code>FUNCTION F_Scale : LREAL</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td><code>FUNCTION_BLOCK</code></td>
+<td>A building block with its own memory. You can create many instances of it.</td>
+<td><code>FUNCTION_BLOCK FB_Motor</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td><code>TYPE</code>, <code>END_TYPE</code></td>
+<td>Defines your own data type.</td>
+<td><code>TYPE T_Pos : LREAL; END_TYPE</code></td>
+<td><a href="12-struct-enum-union-alias.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td><code>STRUCT</code>, <code>END_STRUCT</code></td>
+<td>Several variables bundled into one type.</td>
+<td><code>STRUCT ... END_STRUCT</code></td>
+<td><a href="12-struct-enum-union-alias.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td><code>UNION</code>, <code>END_UNION</code></td>
+<td>Several variables that share the same memory.</td>
+<td><code>UNION ... END_UNION</code></td>
+<td><a href="12-struct-enum-union-alias.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td><code>RETURN</code></td>
+<td>Leaves the current POU immediately.</td>
+<td><code>IF bError THEN RETURN; END_IF</code></td>
+<td><a href="14-program-function-function-block.html">Chapter 14</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="variable-declaration">Variable declaration</h2>
+<p>They say <strong>where</strong> a variable lives and <strong>how long</strong> it keeps its value.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VAR</code></td>
+<td>Start of a list of local variables.</td>
+<td><code>VAR nCount : INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>END_VAR</code></td>
+<td>End of every variable list.</td>
+<td><code>END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_INPUT</code></td>
+<td>Values that come in from outside.</td>
+<td><code>VAR_INPUT bStart : BOOL; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_OUTPUT</code></td>
+<td>Values that go out.</td>
+<td><code>VAR_OUTPUT bDone : BOOL; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_IN_OUT</code></td>
+<td>Works directly on the caller&#39;s variable, without a copy.</td>
+<td><code>VAR_IN_OUT aData : ARRAY[0..9] OF INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_GLOBAL</code></td>
+<td>Global variables, usually in a GVL.</td>
+<td><code>VAR_GLOBAL nTotal : UDINT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_TEMP</code></td>
+<td>Starts fresh in every cycle.</td>
+<td><code>VAR_TEMP nHelp : INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_STAT</code></td>
+<td>Shared by all instances, like <code>static</code> in C.</td>
+<td><code>VAR_STAT nInstances : INT; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_INST</code></td>
+<td>A method variable that keeps its value in the FB instance.</td>
+<td><code>VAR_INST fbTimer : TON; END_VAR</code></td>
+<td><a href="15-variable-scopes.html">Chapter 15</a></td>
+</tr>
+<tr>
+<td><code>VAR_EXTERNAL</code></td>
+<td>Makes a global variable visible in a POU. Not needed in TwinCAT, because globals are visible anyway.</td>
+<td><code>VAR_EXTERNAL nTotal : UDINT; END_VAR</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>VAR_CONFIG</code></td>
+<td>Gives fixed addresses to variables declared with <code>%I*</code> or <code>%Q*</code>. TwinCAT normally does this for you.</td>
+<td><code>VAR_CONFIG ... END_VAR</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>CONSTANT</code></td>
+<td>The value can never change.</td>
+<td><code>VAR CONSTANT cMax : INT := 10; END_VAR</code></td>
+<td><a href="05-variables.html">Chapter 5</a></td>
+</tr>
+<tr>
+<td><code>PERSISTENT</code></td>
+<td>The value survives a normal restart.</td>
+<td><code>VAR PERSISTENT nParts : UDINT; END_VAR</code></td>
+<td><a href="24-persistent-data.html">Chapter 24</a></td>
+</tr>
+<tr>
+<td><code>RETAIN</code></td>
+<td>The value is kept in special non-volatile memory (NOVRAM). This needs suitable hardware.</td>
+<td><code>VAR RETAIN nParts : UDINT; END_VAR</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>AT</code></td>
+<td>Connects a variable to an address, for example an input or output.</td>
+<td><code>bStart AT %I* : BOOL;</code></td>
+<td><a href="17-io-mapping.html">Chapter 17</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="data-types">Data types</h2>
+<p>They say <strong>what kind of value</strong> a variable holds. Each one is explained in detail in <a href="06-data-types.html">Chapter 6</a>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOOL</code></td>
+<td><code>TRUE</code> or <code>FALSE</code></td>
+<td><code>bRun : BOOL;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>BIT</code></td>
+<td>A single bit, allowed only inside a <code>STRUCT</code> or FB</td>
+<td><code>bFlag : BIT;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>BYTE</code></td>
+<td>8 bits</td>
+<td><code>byLamps : BYTE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>WORD</code></td>
+<td>16 bits</td>
+<td><code>wStatus : WORD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DWORD</code></td>
+<td>32 bits</td>
+<td><code>dwFlags : DWORD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LWORD</code></td>
+<td>64 bits</td>
+<td><code>lwFlags : LWORD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>SINT</code></td>
+<td>Whole number, 8 bit, -128 to 127</td>
+<td><code>nTemp : SINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>USINT</code></td>
+<td>Whole number, 8 bit, 0 to 255</td>
+<td><code>nPercent : USINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>INT</code></td>
+<td>Whole number, 16 bit, -32768 to 32767</td>
+<td><code>nRaw : INT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>UINT</code></td>
+<td>Whole number, 16 bit, 0 to 65535</td>
+<td><code>nPort : UINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DINT</code></td>
+<td>Whole number, 32 bit, with a sign</td>
+<td><code>nPos : DINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>UDINT</code></td>
+<td>Whole number, 32 bit, never negative</td>
+<td><code>nTotal : UDINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LINT</code></td>
+<td>Whole number, 64 bit, with a sign</td>
+<td><code>nBig : LINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>ULINT</code></td>
+<td>Whole number, 64 bit, never negative</td>
+<td><code>nStamp : ULINT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>REAL</code></td>
+<td>Decimal number, about 7 digits</td>
+<td><code>fTemp : REAL;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LREAL</code></td>
+<td>Decimal number, about 15 digits</td>
+<td><code>fPos : LREAL;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>STRING</code></td>
+<td>Text in single quotes</td>
+<td><code>sName : STRING(20);</code></td>
+<td><a href="13-strings.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td><code>WSTRING</code></td>
+<td>Unicode text in double quotes</td>
+<td><code>wsText : WSTRING;</code></td>
+<td><a href="13-strings.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td><code>TIME</code></td>
+<td>Duration in steps of 1 ms</td>
+<td><code>tDelay : TIME := T#5S;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LTIME</code></td>
+<td>Duration in steps of 1 ns</td>
+<td><code>tPulse : LTIME;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>Calendar date</td>
+<td><code>dDay : DATE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>TOD</code>, <code>TIME_OF_DAY</code></td>
+<td>Time on the clock</td>
+<td><code>tdStart : TOD;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>DT</code>, <code>DATE_AND_TIME</code></td>
+<td>Date and clock time</td>
+<td><code>dtError : DT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>LDATE</code>, <code>LTOD</code>, <code>LDT</code></td>
+<td>64-bit versions, from Build 4026</td>
+<td><code>dtNow : LDT;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>ARRAY</code></td>
+<td>Many values of the same type in a row</td>
+<td><code>aData : ARRAY[0..9] OF INT;</code></td>
+<td><a href="11-arrays.html">Chapter 11</a></td>
+</tr>
+<tr>
+<td><code>OF</code></td>
+<td>Belongs to <code>ARRAY</code> (and to <code>CASE</code>)</td>
+<td><code>ARRAY[0..9] OF INT</code></td>
+<td><a href="11-arrays.html">Chapter 11</a></td>
+</tr>
+<tr>
+<td><code>POINTER</code></td>
+<td>Holds the address of a variable</td>
+<td><code>pData : POINTER TO INT;</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>REFERENCE</code></td>
+<td>A second name for a variable</td>
+<td><code>refData : REFERENCE TO INT;</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>TO</code></td>
+<td>Belongs to <code>POINTER</code>, <code>REFERENCE</code> and <code>FOR</code></td>
+<td><code>POINTER TO INT</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>ANY</code></td>
+<td>Input that accepts any type (only as <code>VAR_INPUT</code> of a function or method)</td>
+<td><code>anyValue : ANY;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>PVOID</code></td>
+<td>Pointer without a fixed type, like <code>void*</code> in C</td>
+<td><code>pAny : PVOID;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__XINT</code>, <code>__UXINT</code>, <code>__XWORD</code></td>
+<td>32 or 64 bit, depending on the controller</td>
+<td><code>nSize : __UXINT;</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="fixed-values">Fixed values</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TRUE</code></td>
+<td>Yes, on, 1</td>
+<td><code>bRun := TRUE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+<tr>
+<td><code>FALSE</code></td>
+<td>No, off, 0</td>
+<td><code>bRun := FALSE;</code></td>
+<td><a href="06-data-types.html">Chapter 6</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="decisions-and-loops">Decisions and loops</h2>
+<p>They control <strong>which lines run</strong> and <strong>how often</strong>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>IF</code></td>
+<td>Starts a condition.</td>
+<td><code>IF bStart THEN</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>THEN</code></td>
+<td>What happens if the condition is true.</td>
+<td><code>IF bStart THEN</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>ELSIF</code></td>
+<td>Another condition if the first one was false.</td>
+<td><code>ELSIF nMode = 2 THEN</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>ELSE</code></td>
+<td>Everything else.</td>
+<td><code>ELSE</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>END_IF</code></td>
+<td>Ends the <code>IF</code>.</td>
+<td><code>END_IF</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>CASE</code></td>
+<td>Chooses one of several branches by value.</td>
+<td><code>CASE nState OF</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>END_CASE</code></td>
+<td>Ends the <code>CASE</code>.</td>
+<td><code>END_CASE</code></td>
+<td><a href="09-if-and-case.html">Chapter 9</a></td>
+</tr>
+<tr>
+<td><code>FOR</code></td>
+<td>Loop with a counter.</td>
+<td><code>FOR i := 0 TO 9 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>BY</code></td>
+<td>Step size of the <code>FOR</code> loop.</td>
+<td><code>FOR i := 0 TO 10 BY 2 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>DO</code></td>
+<td>Starts the body of <code>FOR</code> and <code>WHILE</code>.</td>
+<td><code>WHILE nI &lt; 10 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>END_FOR</code></td>
+<td>Ends the <code>FOR</code> loop.</td>
+<td><code>END_FOR</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>WHILE</code></td>
+<td>Repeats <strong>while</strong> the condition is true.</td>
+<td><code>WHILE nI &lt; 10 DO</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>END_WHILE</code></td>
+<td>Ends the <code>WHILE</code> loop.</td>
+<td><code>END_WHILE</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>REPEAT</code></td>
+<td>Loop that runs at least once.</td>
+<td><code>REPEAT</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>UNTIL</code></td>
+<td>Stops the <code>REPEAT</code> loop when the condition becomes true.</td>
+<td><code>UNTIL nI &gt;= 10</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>END_REPEAT</code></td>
+<td>Ends the <code>REPEAT</code> loop.</td>
+<td><code>END_REPEAT</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>EXIT</code></td>
+<td>Leaves the loop, like <code>break</code> in C.</td>
+<td><code>EXIT;</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+<tr>
+<td><code>CONTINUE</code></td>
+<td>Skips to the next round of the loop.</td>
+<td><code>CONTINUE;</code></td>
+<td><a href="10-loops.html">Chapter 10</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="logic-and-bit-operators">Logic and bit operators</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AND</code></td>
+<td>True if all are true. Also works on bits.</td>
+<td><code>bA AND bB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>OR</code></td>
+<td>True if at least one is true. Also works on bits.</td>
+<td><code>bA OR bB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>XOR</code></td>
+<td>True if both are different. Also works on bits.</td>
+<td><code>bA XOR bB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>NOT</code></td>
+<td>Turns the value around. Also works on bits.</td>
+<td><code>NOT bA</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>AND_THEN</code></td>
+<td><code>AND</code> that skips the right side if the left one is false.</td>
+<td><code>(p &lt;&gt; 0) AND_THEN (p^ &gt; 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>OR_ELSE</code></td>
+<td><code>OR</code> that skips the right side if the left one is true.</td>
+<td><code>(n = 0) OR_ELSE (100 / n &gt; 5)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SHL</code></td>
+<td>Shifts bits to the left.</td>
+<td><code>SHL(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SHR</code></td>
+<td>Shifts bits to the right.</td>
+<td><code>SHR(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>ROL</code></td>
+<td>Rotates bits to the left; nothing is lost.</td>
+<td><code>ROL(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>ROR</code></td>
+<td>Rotates bits to the right; nothing is lost.</td>
+<td><code>ROR(byA, 1)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="selection-operators">Selection operators</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SEL</code></td>
+<td>Picks 1 of 2 values. The FALSE value comes first.</td>
+<td><code>SEL(bFast, 10, 50)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MUX</code></td>
+<td>Picks 1 of many values by number.</td>
+<td><code>MUX(nIdx, 10, 20, 30)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MIN</code></td>
+<td>The smaller value.</td>
+<td><code>MIN(5, 9)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MAX</code></td>
+<td>The larger value.</td>
+<td><code>MAX(5, 9)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>LIMIT</code></td>
+<td>Keeps a value between a minimum and a maximum.</td>
+<td><code>LIMIT(0, nX, 100)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="maths">Maths</h2>
+<p>Angles are always in <strong>radians</strong>, as in C.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MOD</code></td>
+<td>Remainder of a division.</td>
+<td><code>17 MOD 5</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>EXPT</code></td>
+<td>Power: 2.0 to the power of 3.0 is 8.0.</td>
+<td><code>EXPT(2.0, 3.0)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>ABS</code></td>
+<td>Removes the minus sign.</td>
+<td><code>ABS(-5)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SQRT</code></td>
+<td>Square root.</td>
+<td><code>SQRT(16.0)</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SIN</code></td>
+<td>Sine.</td>
+<td><code>SIN(fAngle)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>COS</code></td>
+<td>Cosine.</td>
+<td><code>COS(fAngle)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TAN</code></td>
+<td>Tangent.</td>
+<td><code>TAN(fAngle)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ASIN</code></td>
+<td>Inverse sine: from the ratio back to the angle.</td>
+<td><code>ASIN(0.5)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ACOS</code></td>
+<td>Inverse cosine.</td>
+<td><code>ACOS(0.5)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ATAN</code></td>
+<td>Inverse tangent.</td>
+<td><code>ATAN(1.0)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>LN</code></td>
+<td>Natural logarithm (base e).</td>
+<td><code>LN(fX)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>LOG</code></td>
+<td>Logarithm with base 10.</td>
+<td><code>LOG(100.0)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>EXP</code></td>
+<td>e to the power of x.</td>
+<td><code>EXP(1.0)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TRUNC</code></td>
+<td>Cuts off the decimal part, result <code>DINT</code>.</td>
+<td><code>TRUNC(2.7)</code></td>
+<td><a href="08-type-conversion.html">Chapter 8</a></td>
+</tr>
+<tr>
+<td><code>TRUNC_INT</code></td>
+<td>Cuts off the decimal part, result <code>INT</code>.</td>
+<td><code>TRUNC_INT(2.7)</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="memory-and-addresses">Memory and addresses</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ADR</code></td>
+<td>Address of a variable, like <code>&amp;x</code> in C.</td>
+<td><code>pData := ADR(nValue);</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>BITADR</code></td>
+<td>Bit offset of a variable that has a fixed address. Rarely needed.</td>
+<td><code>BITADR(bInput)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SIZEOF</code></td>
+<td>Size in bytes.</td>
+<td><code>SIZEOF(aData)</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>XSIZEOF</code></td>
+<td>Like <code>SIZEOF</code>; the result type fits the controller (32 or 64 bit).</td>
+<td><code> result type controller ke hisaab se (32 ya 64 bit).;XSIZEOF(aData)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>INDEXOF</code></td>
+<td>An old operator. TwinCAT 3 uses <code>ADR</code> instead.</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__NEW</code></td>
+<td>Creates memory while the program runs, like <code>malloc</code>.</td>
+<td><code>pBuf := __NEW(INT, 100);</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>__DELETE</code></td>
+<td>Frees memory from <code>__NEW</code> and sets the pointer to 0.</td>
+<td><code>__DELETE(pBuf);</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>__ISVALIDREF</code></td>
+<td>Checks whether a reference is valid.</td>
+<td><code>__ISVALIDREF(refMotor)</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="object-oriented-programming">Object-oriented programming</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>METHOD</code></td>
+<td>A function that belongs to an FB.</td>
+<td><code>METHOD PUBLIC Start : BOOL</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PROPERTY</code></td>
+<td>Looks like a variable, but runs <code>Get</code> and <code>Set</code> code.</td>
+<td><code>PROPERTY Speed : LREAL</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>INTERFACE</code></td>
+<td>A contract: which methods an FB must have.</td>
+<td><code>INTERFACE I_Actuator</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>IMPLEMENTS</code></td>
+<td>The FB fulfils an interface.</td>
+<td><code>FUNCTION_BLOCK FB_A IMPLEMENTS I_A</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>EXTENDS</code></td>
+<td>Inherits from another FB, struct or interface.</td>
+<td><code>FUNCTION_BLOCK FB_B EXTENDS FB_A</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>THIS</code></td>
+<td>Pointer to the FB&#39;s own instance.</td>
+<td><code>THIS^.Stop();</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>SUPER</code></td>
+<td>Pointer to the parent FB.</td>
+<td><code>SUPER^.Reset();</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PUBLIC</code></td>
+<td>Everyone may call it.</td>
+<td><code>METHOD PUBLIC Start</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PRIVATE</code></td>
+<td>Only the FB itself may call it.</td>
+<td><code>METHOD PRIVATE Check</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>PROTECTED</code></td>
+<td>The FB and its children may call it.</td>
+<td><code>METHOD PROTECTED SetError</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>INTERNAL</code></td>
+<td>Only usable inside the same library.</td>
+<td><code>METHOD INTERNAL Help</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>FINAL</code></td>
+<td>Cannot be overridden or extended.</td>
+<td><code>METHOD FINAL Stop</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>ABSTRACT</code></td>
+<td>Has no code of its own; a child must write it.</td>
+<td><code> child ko likhna padta hai.;METHOD ABSTRACT Cyclic</code></td>
+<td><a href="21-object-oriented-programming.html">Chapter 21</a></td>
+</tr>
+<tr>
+<td><code>__QUERYINTERFACE</code></td>
+<td>Asks at runtime whether an object also has another interface.</td>
+<td><code>__QUERYINTERFACE(ipA, ipB)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__QUERYPOINTER</code></td>
+<td>Gets a pointer to the FB behind an interface.</td>
+<td><code>__QUERYPOINTER(ipA, pFb)</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="error-handling-and-information">Error handling and information</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>__TRY</code></td>
+<td>Start of code that might fail.</td>
+<td><code>__TRY</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__CATCH</code></td>
+<td>Runs if an exception occurred.</td>
+<td><code>__CATCH(exc)</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__FINALLY</code></td>
+<td>Runs in any case.</td>
+<td><code>__FINALLY</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__ENDTRY</code></td>
+<td>Ends the block.</td>
+<td><code>__ENDTRY</code></td>
+<td><a href="26-error-handling.html">Chapter 26</a></td>
+</tr>
+<tr>
+<td><code>__VARINFO</code></td>
+<td>Information about a variable, such as its name and type.</td>
+<td><code>__VARINFO(nCount)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__POUNAME</code></td>
+<td>Name of the current POU as text (from Build 4026).</td>
+<td><code>sName := __POUNAME();</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>__POSITION</code></td>
+<td>Position (line number) in the code (from Build 4026).</td>
+<td><code>sPos := __POSITION();</code></td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="words-for-graphical-languages">Words for graphical languages</h2>
+<p>These belong to FBD, LD and IL. <strong>In ST you use the symbol.</strong> They are still reserved, so you cannot use them as names.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ADD</code></td>
+<td>Add; in ST <code>+</code></td>
+<td><code>ST me</code>+<code>;nA + nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>SUB</code></td>
+<td>Subtract; in ST <code>-</code></td>
+<td><code>ST me</code>-<code>;nA - nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MUL</code></td>
+<td>Multiply; in ST <code>*</code></td>
+<td><code>ST me</code>*<code>;nA * nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>DIV</code></td>
+<td>Divide; in ST <code>/</code></td>
+<td><code>ST me</code>/<code>;nA / nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>MOVE</code></td>
+<td>Copy a value; in ST <code>:=</code></td>
+<td><code>ST me</code>:=<code>;nA := nB;</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>EQ</code></td>
+<td>Equal; in ST <code>=</code></td>
+<td><code>ST me</code>=<code>;nA = nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>NE</code></td>
+<td>Not equal; in ST <code>&lt;&gt;</code></td>
+<td><code>ST me</code>&lt;&gt;<code>;nA &lt;&gt; nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>LT</code></td>
+<td>Less than; in ST <code>&lt;</code></td>
+<td><code>ST me</code>&lt;<code>;nA &lt; nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>LE</code></td>
+<td>Less than or equal; in ST <code>&lt;=</code></td>
+<td><code>ST me</code>&lt;=<code>;nA &lt;= nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>GT</code></td>
+<td>Greater than; in ST <code>&gt;</code></td>
+<td><code>ST me</code>&gt;<code>;nA &gt; nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+<tr>
+<td><code>GE</code></td>
+<td>Greater than or equal; in ST <code>&gt;=</code></td>
+<td><code>ST me</code>&gt;=<code>;nA &gt;= nB</code></td>
+<td><a href="07-operators.html">Chapter 7</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="instruction-list-il-keywords">Instruction List (IL) keywords</h2>
+<p>IL is an older PLC language that looks like assembler. <strong>You do not use these words in ST</strong>, but they are reserved everywhere.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning in IL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LD</code></td>
+<td>Load a value</td>
+</tr>
+<tr>
+<td><code>LDN</code></td>
+<td>Load the negated value</td>
+</tr>
+<tr>
+<td><code>ST</code></td>
+<td>Store the result</td>
+</tr>
+<tr>
+<td><code>STN</code></td>
+<td>Store the negated result</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Set to TRUE</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>Reset to FALSE</td>
+</tr>
+<tr>
+<td><code>ANDN</code></td>
+<td>AND with the negated value</td>
+</tr>
+<tr>
+<td><code>ORN</code></td>
+<td>OR with the negated value</td>
+</tr>
+<tr>
+<td><code>XORN</code></td>
+<td>XOR with the negated value</td>
+</tr>
+<tr>
+<td><code>CAL</code></td>
+<td>Call an FB</td>
+</tr>
+<tr>
+<td><code>CALC</code></td>
+<td>Call if the result is TRUE</td>
+</tr>
+<tr>
+<td><code>CALCN</code></td>
+<td>Call if the result is FALSE</td>
+</tr>
+<tr>
+<td><code>JMP</code></td>
+<td>Jump to a label</td>
+</tr>
+<tr>
+<td><code>JMPC</code></td>
+<td>Jump if TRUE</td>
+</tr>
+<tr>
+<td><code>JMPCN</code></td>
+<td>Jump if FALSE</td>
+</tr>
+<tr>
+<td><code>RET</code></td>
+<td>Return</td>
+</tr>
+<tr>
+<td><code>RETC</code></td>
+<td>Return if TRUE</td>
+</tr>
+<tr>
+<td><code>RETCN</code></td>
+<td>Return if FALSE</td>
+</tr>
+</tbody></table></div>
+<h2 id="other-reserved-words">Other reserved words</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ACTION</code>, <code>END_ACTION</code></td>
+<td>Used in the export format for actions</td>
+</tr>
+<tr>
+<td><code>END_PROGRAM</code>, <code>END_FUNCTION</code>, <code>END_FUNCTION_BLOCK</code></td>
+<td>Used in the export format. In the TwinCAT editor you do <strong>not</strong> write them</td>
+</tr>
+<tr>
+<td><code>PARAMS</code>, <code>READ_ONLY</code>, <code>READ_WRITE</code></td>
+<td>Reserved by TwinCAT. You do not need them in normal ST code</td>
+</tr>
+</tbody></table></div>
+<h2 id="conversion-words">Conversion words</h2>
+<p>There are too many of these to list one by one, but they all follow two patterns. Details are in <a href="08-type-conversion.html">Chapter 8</a>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FROM_TO_TARGET</code></td>
+<td><code>INT_TO_REAL</code>, <code>DINT_TO_INT</code>, <code>REAL_TO_STRING</code>, <code>BYTE_TO_WORD</code>, <code>TIME_TO_UDINT</code></td>
+</tr>
+<tr>
+<td><code>TO_TARGET</code></td>
+<td><code>TO_INT</code>, <code>TO_LREAL</code>, <code>TO_STRING</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="not-keywords-but-do-not-reuse-them">Not keywords, but do not reuse them</h2>
+<p>These come from libraries. TwinCAT does not reserve them, but if you use one as your own name, everyone who reads the code gets confused.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Names</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tc2_Standard</code></td>
+<td><code>TON</code>, <code>TOF</code>, <code>TP</code>, <code>R_TRIG</code>, <code>F_TRIG</code>, <code>CTU</code>, <code>CTD</code>, <code>CTUD</code>, <code>SR</code>, <code>RS</code></td>
+<td><a href="16-timers-counters-edge-detection.html">Chapter 16</a></td>
+</tr>
+<tr>
+<td><code>Tc2_Standard</code></td>
+<td><code>LEN</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>MID</code>, <code>CONCAT</code>, <code>FIND</code>, <code>INSERT</code>, <code>DELETE</code>, <code>REPLACE</code></td>
+<td><a href="13-strings.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td><code>Tc2_System</code></td>
+<td><code>MEMCPY</code>, <code>MEMSET</code>, <code>ADSLOGSTR</code></td>
+<td><a href="20-pointers-and-references.html">Chapter 20</a></td>
+</tr>
+<tr>
+<td><code>Tc2_MC2</code></td>
+<td><code>MC_Power</code>, <code>MC_MoveAbsolute</code>, <code>AXIS_REF</code></td>
+<td><a href="27-motion-control.html">Chapter 27</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="keywords-in-a-real-program">Keywords in a real program</h2>
+<p><code>PROGRAM</code>, <code>VAR</code>, <code>CONSTANT</code>, <code>ARRAY</code>, <code>FOR</code>, <code>IF</code>, <code>CONTINUE</code> and the type names are all keywords here. <code>TON</code> and its inputs <code>IN</code> and <code>PT</code> are not; they come from a library:</p>
+<pre><code><span class="k">PROGRAM</span> P_KeywordDemo
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxParts : <span class="t">INT</span> := <span class="n">10</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTimer : <span class="t">TON</span>;
+    aParts  : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">9</span>] <span class="k">OF</span> <span class="t">INT</span>;
+    i       : <span class="t">INT</span>;
+    nSum    : <span class="t">DINT</span>;
+    bStart  : <span class="t">BOOL</span>;
+    bFull   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbTimer(IN := bStart <span class="k">AND</span> <span class="k">NOT</span> bFull, PT := <span class="n">T#2S</span>);
+
+nSum := <span class="n">0</span>;
+<span class="k">FOR</span> i := <span class="n">0</span> <span class="k">TO</span> <span class="n">9</span> <span class="k">BY</span> <span class="n">1</span> <span class="k">DO</span>
+    <span class="k">IF</span> aParts[i] &lt; <span class="n">0</span> <span class="k">THEN</span>
+        <span class="k">CONTINUE</span>;
+    <span class="k">END_IF</span>
+    nSum := nSum + aParts[i];
+<span class="k">END_FOR</span>
+
+bFull := nSum &gt;= cMaxParts;</code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/34-keywords/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="33-learning-plan.html"><small>Previous</small>33. 8-week learning plan</a><a href="35-references.html"><small>Next</small>35. References</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

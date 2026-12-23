@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointers and references in TwinCAT 3 (POINTER TO, ADR)</title>
+<meta name="description" content="POINTER TO, ADR, the ^ operator and REFERENCE TO in Structured Text, compared with C pointers, and what goes wrong most often.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/20-pointers-and-references.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/20-pointers-and-references.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/20-pointers-and-references.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/20-pointers-and-references.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pointers and references in TwinCAT 3 (POINTER TO, ADR)">
+<meta property="og:description" content="POINTER TO, ADR, the ^ operator and REFERENCE TO in Structured Text, compared with C pointers, and what goes wrong most often.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/20-pointers-and-references.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Pointers and references in TwinCAT 3 (POINTER TO, ADR)","description":"POINTER TO, ADR, the ^ operator and REFERENCE TO in Structured Text, compared with C pointers, and what goes wrong most often.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/20-pointers-and-references.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Pointers and references in TwinCAT 3 (POINTER TO, ADR)"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/20-pointers-and-references.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="20-pointers-and-references">20. Pointers and references</h1>
+<aside><a class="go" href="../#en/20-pointers-and-references">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#pointers-like-c">Pointers: like C</a></li>
+<li><a href="#pointer-arithmetic-is-different-from-c">Pointer arithmetic is DIFFERENT from C</a></li>
+<li><a href="#reference-the-safer-alternative-to-a-pointer">REFERENCE: the safer alternative to a pointer</a></li>
+<li><a href="#memory-functions-tc2_system">Memory functions (Tc2_System)</a></li>
+<li><a href="#dynamic-memory">Dynamic memory</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<h2 id="pointers-like-c">Pointers: like C</h2>
+<pre><code><span class="k">PROGRAM</span> P_Pointers
+<span class="k">VAR</span>
+    nValue : <span class="t">INT</span> := <span class="n">10</span>;
+    pValue : <span class="t">POINTER</span> <span class="k">TO</span> <span class="t">INT</span>;
+    aData  : <span class="t">ARRAY</span>[<span class="n">0</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">INT</span> := [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>, <span class="n">50</span>];
+    pData  : <span class="t">POINTER</span> <span class="k">TO</span> <span class="t">INT</span>;
+    nThird : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+pValue := ADR(nValue);  <span class="g">            </span><span class="c">// p = &amp;value;</span>
+<span class="k">IF</span> pValue &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+    pValue^ := <span class="n">99</span>;  <span class="g">                </span><span class="c">// *p = 99;</span>
+<span class="k">END_IF</span>
+
+pData  := ADR(aData[<span class="n">0</span>]);
+nThird := pData[<span class="n">2</span>];  <span class="g">               </span><span class="c">// 30, indexed access as in C</span></code></pre>
+<h2 id="pointer-arithmetic-is-different-from-c">Pointer arithmetic is DIFFERENT from C</h2>
+<p>In C, <code>p + 1</code> moves to the next <strong>element</strong>. In ST, <code>p + 1</code> moves to the next <strong>byte</strong>:</p>
+<pre><code>pData := pData + SIZEOF(<span class="t">INT</span>);  <span class="g">     </span><span class="c">// next element</span></code></pre>
+<h2 id="reference-the-safer-alternative-to-a-pointer">REFERENCE: the safer alternative to a pointer</h2>
+<pre><code><span class="k">PROGRAM</span> P_References
+<span class="k">VAR</span>
+    stMotor  : ST_Motor;
+    refMotor : <span class="t">REFERENCE</span> <span class="k">TO</span> ST_Motor;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+refMotor REF= stMotor;  <span class="g">            </span><span class="c">// C++: ST_Motor &amp;ref = stMotor;</span>
+
+<span class="k">IF</span> <span class="k">__ISVALIDREF</span>(refMotor) <span class="k">THEN</span>
+    refMotor.fSetSpeed := <span class="n">500.0</span>;  <span class="g">  </span><span class="c">// no ^ needed</span>
+<span class="k">END_IF</span></code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>POINTER</th>
+<th>REFERENCE</th>
+<th>VAR_IN_OUT</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Access</td>
+<td><code>p^.x</code></td>
+<td><code>ref.x</code></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td>Can be null</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No, you must pass it in the call</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>First choice for</td>
+<td>Low-level work</td>
+<td>Keeping a link inside an FB</td>
+<td><strong>Use this by default</strong></td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Online Change trap:</strong> After an Online Change, variables can <strong>move</strong> in memory and an old pointer will point to the wrong place. So <strong>reassign pointers and references every cycle before you use them</strong>.</p>
+</blockquote>
+<h2 id="memory-functions-tc2_system">Memory functions (Tc2_System)</h2>
+<pre><code>MEMCPY(destAddr := ADR(aDest), srcAddr := ADR(aSrc), n := SIZEOF(aDest));
+MEMSET(destAddr := ADR(aDest), fillByte := <span class="n">0</span>, n := SIZEOF(aDest));</code></pre>
+<h2 id="dynamic-memory">Dynamic memory</h2>
+<pre><code>pBuffer := <span class="k">__NEW</span>(<span class="t">INT</span>, <span class="n">100</span>);  <span class="g">       </span><span class="c">// malloc</span>
+<span class="k">IF</span> pBuffer &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+    pBuffer[<span class="n">0</span>] := <span class="n">5</span>;
+    <span class="k">__DELETE</span>(pBuffer);  <span class="g">            </span><span class="c">// free, sets the pointer to 0</span>
+<span class="k">END_IF</span></code></pre>
+<p>You rarely need this in a PLC. Use fixed-size arrays. If you call <code>__NEW</code> every cycle, you will run out of memory.</p>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/20-pointers-and-references/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="19-analog-filter-pid.html"><small>Previous</small>19. Analog scaling, filtering and PID</a><a href="21-object-oriented-programming.html"><small>Next</small>21. Object-Oriented Programming</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 setup aur pehla program</title>
+<meta name="description" content="TwinCAT 3 install karo, PLC project banao aur pehla Structured Text program chalao, step by step, bina PLC ke bhi.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/02-setup-and-first-program.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/02-setup-and-first-program.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/02-setup-and-first-program.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/02-setup-and-first-program.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 setup aur pehla program">
+<meta property="og:description" content="TwinCAT 3 install karo, PLC project banao aur pehla Structured Text program chalao, step by step, bina PLC ke bhi.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/02-setup-and-first-program.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 setup aur pehla program","description":"TwinCAT 3 install karo, PLC project banao aur pehla Structured Text program chalao, step by step, bina PLC ke bhi.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/02-setup-and-first-program.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 setup aur pehla program"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/02-setup-and-first-program.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="2-twincat-3-setup-aur-pehla-program">2. TwinCAT 3 setup aur pehla program</h1>
+<aside><a class="go" href="../#hi/02-setup-and-first-program">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<h2 id="zaroori-shabd">Zaroori shabd</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Shabd</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>XAE</strong></td>
+<td>Engineering side, jahan code likhte ho (Visual Studio shell)</td>
+</tr>
+<tr>
+<td><strong>XAR</strong></td>
+<td>Runtime, jahan code real-time me chalta hai</td>
+</tr>
+<tr>
+<td><strong>POU</strong></td>
+<td>Program Organization Unit: PROGRAM, FUNCTION ya FUNCTION_BLOCK</td>
+</tr>
+<tr>
+<td><strong>DUT</strong></td>
+<td>Data Unit Type: STRUCT, ENUM, UNION, ALIAS</td>
+</tr>
+<tr>
+<td><strong>GVL</strong></td>
+<td>Global Variable List</td>
+</tr>
+<tr>
+<td><strong>Task</strong></td>
+<td>Jo POU ko fixed cycle time par call karta hai</td>
+</tr>
+</tbody></table></div>
+<h2 id="project-banane-ke-steps">Project banane ke steps</h2>
+<ol>
+<li><strong>File &gt; New &gt; Project &gt; TwinCAT XAE Project</strong></li>
+<li>Solution Explorer me <strong>PLC</strong> par right click, <strong>Add New Item &gt; Standard PLC Project</strong></li>
+<li><strong>POUs &gt; MAIN</strong> kholo</li>
+<li>Code likho, phir <strong>Build</strong></li>
+<li><strong>Activate Configuration</strong> karo aur Run mode me restart karo. Trial license maange to generate kar lo.</li>
+<li><strong>PLC &gt; Login</strong>, phir <strong>Start (F5)</strong></li>
+</ol>
+<h2 id="editor-me-do-windows-hoti-hain">Editor me do windows hoti hain</h2>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/a7d8390d.svg" width="224" height="308" loading="lazy" alt="Ek POU, jaise MAIN; Upar: Declaration window PROGRAM MAIN, VAR, END_VAR; Neeche: Implementation window Asli logic"></p>
+<p>Is guide ke code blocks me dono ek saath likhe hain. <strong><code>// ---------- Implementation ----------</code> line ke upar wala part declaration window me</strong>, neeche wala implementation window me daalo.</p>
+<h2 id="pehla-program">Pehla program</h2>
+<pre><code><span class="k">PROGRAM</span> MAIN
+<span class="k">VAR</span>
+    nCounter : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nCounter := nCounter + <span class="n">1</span>;</code></pre>
+<p>Login karke dekho: <code>nCounter</code> lagatar badhega, kyunki program har cycle me chal raha hai. C me ye line ek hi baar chalti.</p>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/02-setup-and-first-program/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="01-scan-cycle.html"><small>Pichla</small>1. Sabse bada mindset change: Scan Cycle</a><a href="03-c-vs-st-cheat-sheet.html"><small>Agla</small>3. C vs ST cheat sheet</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

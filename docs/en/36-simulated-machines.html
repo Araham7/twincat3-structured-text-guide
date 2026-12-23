@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC simulator online: motor, tank, traffic light, conveyor</title>
+<meta name="description" content="Practise PLC programming in the browser: four simulated machines (motor, water tank, traffic light, conveyor) run your own code.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/36-simulated-machines.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PLC simulator online: motor, tank, traffic light, conveyor">
+<meta property="og:description" content="Practise PLC programming in the browser: four simulated machines (motor, water tank, traffic light, conveyor) run your own code.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"PLC simulator online: motor, tank, traffic light, conveyor","description":"Practise PLC programming in the browser: four simulated machines (motor, water tank, traffic light, conveyor) run your own code.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"PLC simulator online: motor, tank, traffic light, conveyor"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/36-simulated-machines.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="36-simulated-machines-run-them-with-your-code">36. Simulated machines: run them with your code</h1>
+<aside><a class="go" href="../#en/36-simulated-machines">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#motor-forward-and-reverse">Motor, forward and reverse</a></li>
+<li><a href="#water-tank">Water tank</a></li>
+<li><a href="#traffic-light">Traffic light</a></li>
+<li><a href="#conveyor-that-sorts-out-metal">Conveyor that sorts out metal</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Four small machines that your own program controls. In the <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/36-simulated-machines">digital book</a>, press <strong>Open the machine</strong>, write your code and press Run. Then use the buttons of the machine.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>The machine writes its sensors and buttons into your input variables before every cycle, and reads your outputs after it. That is what the I/O terminals do in a real plant.</li>
+<li>Keep the given variable names. Add your own variables as you like.</li>
+<li>Every machine has a goal. Mistakes are counted and explained: an overflowing tank, a short circuit, a car that drives while somebody crosses the road.</li>
+</ul>
+<blockquote>
+<p><strong>Careful:</strong> these machines are simple models for learning. A real machine also needs safety technology that works without the PLC program.</p>
+</blockquote>
+<h2 id="motor-forward-and-reverse">Motor, forward and reverse</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/motor.svg" alt="Motor, forward and reverse"></p>
+<p>Forward starts the motor in one direction, Reverse in the other. Stop always works. <code>bForward</code> and <code>bReverse</code> must <strong>never</strong> be ON together: in a real cabinet that is a short circuit. The motor may only change direction after it has stopped, and it must switch off when it gets too hot.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bForwardBtn</code>, <code>bReverseBtn</code></td>
+<td>BOOL, in</td>
+<td>buttons</td>
+</tr>
+<tr>
+<td><code>bStopNC</code></td>
+<td>BOOL, in</td>
+<td>stop button, FALSE = pressed</td>
+</tr>
+<tr>
+<td><code>bTempOk</code></td>
+<td>BOOL, in</td>
+<td>FALSE = too hot</td>
+</tr>
+<tr>
+<td><code>fSpeed</code></td>
+<td>LREAL, in</td>
+<td>speed in rpm, always positive</td>
+</tr>
+<tr>
+<td><code>bForward</code>, <code>bReverse</code></td>
+<td>BOOL, out</td>
+<td>the two contactors</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Motor
+<span class="k">VAR</span>
+    <span class="c">// Inputs from the machine</span>
+    bForwardBtn : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// button</span>
+    bReverseBtn : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// button</span>
+    bStopNC     : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">   </span><span class="c">// FALSE = stop is pressed</span>
+    bTempOk     : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">   </span><span class="c">// FALSE = motor too hot</span>
+    fSpeed      : <span class="t">LREAL</span>;  <span class="g">          </span><span class="c">// rpm, always positive</span>
+    <span class="c">// Outputs to the machine</span>
+    bForward    : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// contactor</span>
+    bReverse    : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// contactor</span>
+    <span class="c">// Own variables</span>
+    nDirection  : <span class="t">INT</span>;  <span class="g">            </span><span class="c">// 0 = stop, 1 = forward, 2 = reverse</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">OR</span> <span class="k">NOT</span> bTempOk <span class="k">THEN</span>
+    nDirection := <span class="n">0</span>;
+<span class="k">ELSIF</span> nDirection = <span class="n">0</span> <span class="k">AND</span> fSpeed &lt; <span class="n">10.0</span> <span class="k">THEN</span>  <span class="g">   </span><span class="c">// start only from standstill</span>
+    <span class="k">IF</span> bForwardBtn <span class="k">THEN</span>
+        nDirection := <span class="n">1</span>;
+    <span class="k">ELSIF</span> bReverseBtn <span class="k">THEN</span>
+        nDirection := <span class="n">2</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+<span class="c">// One number decides, so both can never be ON together</span>
+bForward := nDirection = <span class="n">1</span>;
+bReverse := nDirection = <span class="n">2</span>;</code></pre>
+<p>One number holds the direction, so the two contactors cannot be ON together. <code>fSpeed &lt; 10.0</code> waits until the motor stands still. After overheating the motor stays off until somebody presses a button again.</p>
+</details><h2 id="water-tank">Water tank</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/tank.svg" alt="Water tank"></p>
+<p>Switch the pump ON at 20 % and OFF at 80 %. In between, nothing changes. The level comes as a raw analog value, as from a real terminal. <code>bAlarm</code> must be ON below 10 % and above 90 %. Test it with &quot;Use a lot&quot;: more water flows out than the pump can deliver.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nLevelRaw</code></td>
+<td>INT, in</td>
+<td>0 to 32767 = 0 to 100 %</td>
+</tr>
+<tr>
+<td><code>bPump</code></td>
+<td>BOOL, out</td>
+<td>pump</td>
+</tr>
+<tr>
+<td><code>bAlarm</code></td>
+<td>BOOL, out</td>
+<td>alarm lamp</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Tank
+<span class="k">VAR</span>
+    <span class="c">// Input from the machine</span>
+    nLevelRaw : <span class="t">INT</span>;  <span class="g">              </span><span class="c">// 0 to 32767 = 0 to 100 %</span>
+    <span class="c">// Outputs to the machine</span>
+    bPump     : <span class="t">BOOL</span>;
+    bAlarm    : <span class="t">BOOL</span>;
+    <span class="c">// Own variables</span>
+    fLevel    : <span class="t">REAL</span>;  <span class="g">             </span><span class="c">// percent</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fLevel := INT_TO_REAL(nLevelRaw) * <span class="n">100.0</span> / <span class="n">32767.0</span>;
+
+<span class="k">IF</span> fLevel &lt;= <span class="n">20.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fLevel &gt;= <span class="n">80.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>  <span class="g">                            </span><span class="c">// in between: keep the last state</span>
+
+bAlarm := fLevel &lt; <span class="n">10.0</span> <span class="k">OR</span> fLevel &gt; <span class="n">90.0</span>;</code></pre>
+<p>Two different levels are called <strong>hysteresis</strong>. With one level only, the pump would switch ON and OFF all the time and break.</p>
+</details><h2 id="traffic-light">Traffic light</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/light.svg" alt="Traffic light"></p>
+<p>Cars have green. When a person presses the button: yellow for 3 s, then red, and <code>bWalk</code> for 6 s. After that keep red for another 5 s, because the last person may still be on the road. Then green again, for at least 5 s.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bButton</code></td>
+<td>BOOL, in</td>
+<td>pedestrian button</td>
+</tr>
+<tr>
+<td><code>bGreen</code>, <code>bYellow</code>, <code>bRed</code></td>
+<td>BOOL, out</td>
+<td>lights for the cars</td>
+</tr>
+<tr>
+<td><code>bWalk</code></td>
+<td>BOOL, out</td>
+<td>green man</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_TrafficLight
+<span class="k">VAR</span>
+    <span class="c">// Input from the machine</span>
+    bButton  : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// a person wants to cross</span>
+    <span class="c">// Outputs to the machine</span>
+    bGreen   : <span class="t">BOOL</span>;
+    bYellow  : <span class="t">BOOL</span>;
+    bRed     : <span class="t">BOOL</span>;
+    bWalk    : <span class="t">BOOL</span>;
+    <span class="c">// Own variables</span>
+    bRequest : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// remembers the button</span>
+    nStep    : <span class="t">INT</span>;
+    fbStep   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bButton <span class="k">THEN</span>
+    bRequest := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// green for the cars, at least 5 s</span>
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#5S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">AND</span> bRequest <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// yellow</span>
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#3S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// red, people may walk</span>
+        bRequest := <span class="n">FALSE</span>;
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#6S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>: <span class="c">// red for everybody, so that the last person can finish</span>
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#5S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+<span class="k">IF</span> fbStep.Q <span class="k">AND</span> <span class="k">NOT</span> (nStep = <span class="n">0</span> <span class="k">AND</span> bGreen) <span class="k">THEN</span>
+    fbStep(IN := <span class="n">FALSE</span>);  <span class="g">          </span><span class="c">// new step: start the time again</span>
+<span class="k">END_IF</span>
+
+bGreen  := nStep = <span class="n">0</span>;
+bYellow := nStep = <span class="n">10</span>;
+bRed    := nStep = <span class="n">20</span> <span class="k">OR</span> nStep = <span class="n">30</span>;
+bWalk   := nStep = <span class="n">20</span>;</code></pre>
+<p>A state machine: <code>nStep</code> says what happens now, and the outputs at the end depend only on it. Shorten the last red time and watch what happens to somebody who starts late.</p>
+</details><h2 id="conveyor-that-sorts-out-metal">Conveyor that sorts out metal</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/conveyor.svg" alt="Conveyor that sorts out metal"></p>
+<p>Start and stop the belt with the buttons. When a metal box is in front of the pusher (<code>bPart</code> and <code>bMetal</code>), push it down and bring the pusher back. All other boxes go on to the right. The pusher must be back before the next box comes.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bStart</code>, <code>bStopNC</code></td>
+<td>BOOL, in</td>
+<td>buttons, stop: FALSE = pressed</td>
+</tr>
+<tr>
+<td><code>bPart</code></td>
+<td>BOOL, in</td>
+<td>a box is in front of the pusher</td>
+</tr>
+<tr>
+<td><code>bMetal</code></td>
+<td>BOOL, in</td>
+<td>this box is metal</td>
+</tr>
+<tr>
+<td><code>bPusherOut</code>, <code>bPusherIn</code></td>
+<td>BOOL, in</td>
+<td>end positions of the pusher</td>
+</tr>
+<tr>
+<td><code>bConveyor</code></td>
+<td>BOOL, out</td>
+<td>belt motor</td>
+</tr>
+<tr>
+<td><code>bPusher</code></td>
+<td>BOOL, out</td>
+<td>TRUE = out, FALSE = in</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_Conveyor
+<span class="k">VAR</span>
+    <span class="c">// Inputs from the machine</span>
+    bStart     : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// button</span>
+    bStopNC    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">    </span><span class="c">// FALSE = stop is pressed</span>
+    bPart      : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// a box is in front of the pusher</span>
+    bMetal     : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// this box is made of metal</span>
+    bPusherOut : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// end position out</span>
+    bPusherIn  : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// end position in</span>
+    <span class="c">// Outputs to the machine</span>
+    bConveyor  : <span class="t">BOOL</span>;
+    bPusher    : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// TRUE = out, FALSE = in</span>
+    <span class="c">// Own variables</span>
+    bRunning   : <span class="t">BOOL</span>;
+    nStep      : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bRunning := (bStart <span class="k">OR</span> bRunning) <span class="k">AND</span> bStopNC;
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// transport</span>
+        <span class="k">IF</span> bRunning <span class="k">AND</span> bPart <span class="k">AND</span> bMetal <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// push the metal box off</span>
+        <span class="k">IF</span> bPusherOut <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// wait until the pusher is back</span>
+        <span class="k">IF</span> bPusherIn <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+bPusher   := nStep = <span class="n">10</span>;
+bConveyor := bRunning <span class="k">AND</span> nStep = <span class="n">0</span>;</code></pre>
+<p>The two end sensors tell the program when a movement is finished. That is safer than a fixed time: a slow cylinder is not a problem.</p>
+</details><h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/36-simulated-machines/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="35-references.html"><small>Previous</small>35. References</a><a href="37-plc-visualization.html"><small>Next</small>37. PLC visualization (HMI)</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

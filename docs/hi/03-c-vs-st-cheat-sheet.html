@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C vs Structured Text cheat sheet</title>
+<meta name="description" content="C aur Structured Text (ST) saath-saath ek table me: assignment, compare, loops, switch, functions, pointers.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/03-c-vs-st-cheat-sheet.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/03-c-vs-st-cheat-sheet.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/03-c-vs-st-cheat-sheet.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/03-c-vs-st-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C vs Structured Text cheat sheet">
+<meta property="og:description" content="C aur Structured Text (ST) saath-saath ek table me: assignment, compare, loops, switch, functions, pointers.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/03-c-vs-st-cheat-sheet.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"C vs Structured Text cheat sheet","description":"C aur Structured Text (ST) saath-saath ek table me: assignment, compare, loops, switch, functions, pointers.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/03-c-vs-st-cheat-sheet.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"C vs Structured Text cheat sheet"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/03-c-vs-st-cheat-sheet.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="3-c-vs-st-cheat-sheet">3. C vs ST cheat sheet</h1>
+<aside><a class="go" href="../#hi/03-c-vs-st-cheat-sheet">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kaam</th>
+<th>C</th>
+<th>Structured Text</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Assignment</td>
+<td><code>a = 5;</code></td>
+<td><code>a := 5;</code></td>
+</tr>
+<tr>
+<td>Equal check</td>
+<td><code>a == b</code></td>
+<td><code>a = b</code></td>
+</tr>
+<tr>
+<td>Not equal</td>
+<td><code>a != b</code></td>
+<td><code>a &lt;&gt; b</code></td>
+</tr>
+<tr>
+<td>Logical AND / OR / NOT</td>
+<td><code>&amp;&amp;</code> <code>||</code> <code>!</code></td>
+<td><code>AND</code> <code>OR</code> <code>NOT</code></td>
+</tr>
+<tr>
+<td>Short-circuit AND / OR</td>
+<td><code>&amp;&amp;</code> <code>||</code></td>
+<td><code>AND_THEN</code> <code>OR_ELSE</code></td>
+</tr>
+<tr>
+<td>Bitwise AND / OR / XOR</td>
+<td><code>&amp;</code> <code>|</code> <code>^</code></td>
+<td><code>AND</code> <code>OR</code> <code>XOR</code></td>
+</tr>
+<tr>
+<td>Bitwise NOT</td>
+<td><code>~a</code></td>
+<td><code>NOT a</code></td>
+</tr>
+<tr>
+<td>Shift</td>
+<td><code>a &lt;&lt; 2</code>, <code>a &gt;&gt; 2</code></td>
+<td><code>SHL(a, 2)</code>, <code>SHR(a, 2)</code></td>
+</tr>
+<tr>
+<td>Modulo</td>
+<td><code>a % b</code></td>
+<td><code>a MOD b</code></td>
+</tr>
+<tr>
+<td>Increment</td>
+<td><code>a++;</code></td>
+<td><code>a := a + 1;</code></td>
+</tr>
+<tr>
+<td>Compound</td>
+<td><code>a += 5;</code></td>
+<td><code>a := a + 5;</code></td>
+</tr>
+<tr>
+<td>Ternary</td>
+<td><code>c ? x : y</code></td>
+<td><code>SEL(c, y, x)</code> (order ulta hai!)</td>
+</tr>
+<tr>
+<td>Power</td>
+<td><code>pow(a, b)</code></td>
+<td><code>EXPT(a, b)</code></td>
+</tr>
+<tr>
+<td>Block</td>
+<td><code>{ }</code></td>
+<td><code>IF ... END_IF</code> etc.</td>
+</tr>
+<tr>
+<td>Single line comment</td>
+<td><code>// text</code></td>
+<td><code>// text</code></td>
+</tr>
+<tr>
+<td>Block comment</td>
+<td><code>/* text */</code></td>
+<td><code>(* text *)</code></td>
+</tr>
+<tr>
+<td>Hex</td>
+<td><code>0xFF</code></td>
+<td><code>16#FF</code></td>
+</tr>
+<tr>
+<td>Binary</td>
+<td><code>0b1010</code></td>
+<td><code>2#1010</code></td>
+</tr>
+<tr>
+<td>String</td>
+<td><code>&quot;hello&quot;</code></td>
+<td><code>&#39;hello&#39;</code></td>
+</tr>
+<tr>
+<td>Array</td>
+<td><code>int a[10];</code></td>
+<td><code>a : ARRAY[0..9] OF INT;</code></td>
+</tr>
+<tr>
+<td>Struct access</td>
+<td><code>s.x</code></td>
+<td><code>s.x</code></td>
+</tr>
+<tr>
+<td>Pointer declare</td>
+<td><code>int *p;</code></td>
+<td><code>p : POINTER TO INT;</code></td>
+</tr>
+<tr>
+<td>Address</td>
+<td><code>&amp;x</code></td>
+<td><code>ADR(x)</code></td>
+</tr>
+<tr>
+<td>Dereference</td>
+<td><code>*p</code></td>
+<td><code>p^</code></td>
+</tr>
+<tr>
+<td>Pointer se member</td>
+<td><code>p-&gt;x</code></td>
+<td><code>p^.x</code></td>
+</tr>
+<tr>
+<td>sizeof</td>
+<td><code>sizeof(x)</code></td>
+<td><code>SIZEOF(x)</code></td>
+</tr>
+<tr>
+<td>NULL</td>
+<td><code>NULL</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>switch</td>
+<td><code>switch / case / break</code></td>
+<td><code>CASE / END_CASE</code> (break nahi)</td>
+</tr>
+<tr>
+<td>do-while</td>
+<td><code>do {} while(c);</code></td>
+<td><code>REPEAT ... UNTIL NOT c END_REPEAT</code></td>
+</tr>
+<tr>
+<td>break / continue</td>
+<td><code>break;</code> <code>continue;</code></td>
+<td><code>EXIT;</code> <code>CONTINUE;</code></td>
+</tr>
+<tr>
+<td>return</td>
+<td><code>return x;</code></td>
+<td><code>FunctionName := x; RETURN;</code></td>
+</tr>
+<tr>
+<td>typedef</td>
+<td><code>typedef int T;</code></td>
+<td><code>TYPE T : INT; END_TYPE</code></td>
+</tr>
+<tr>
+<td>const</td>
+<td><code>const int N = 5;</code></td>
+<td><code>VAR CONSTANT</code> me declare</td>
+</tr>
+</tbody></table></div>
+<h2 id="teen-baatein-turant-yaad-kar-lo">Teen baatein turant yaad kar lo</h2>
+<ul>
+<li><strong>ST case-insensitive hai.</strong> <code>Motor</code>, <code>motor</code> aur <code>MOTOR</code> ek hi variable hain.</li>
+<li><strong>Har statement ke end me <code>;</code></strong> lagta hai.</li>
+<li><strong><code>:=</code> assign, <code>=</code> compare.</strong> <code>a = 5;</code> likhoge to assignment nahi hoga.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/03-c-vs-st-cheat-sheet/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="02-setup-and-first-program.html"><small>Pichla</small>2. TwinCAT 3 setup aur pehla program</a><a href="04-comments.html"><small>Agla</small>4. Comments</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

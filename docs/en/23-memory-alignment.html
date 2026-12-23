@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory alignment and padding in TwinCAT 3 (pack_mode)</title>
+<meta name="description" content="Why a STRUCT is larger than its parts: 8-byte alignment, padding and pack_mode in TwinCAT 3, important when talking to C or C#.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/23-memory-alignment.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Memory alignment and padding in TwinCAT 3 (pack_mode)">
+<meta property="og:description" content="Why a STRUCT is larger than its parts: 8-byte alignment, padding and pack_mode in TwinCAT 3, important when talking to C or C#.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory alignment and padding in TwinCAT 3 (pack_mode)","description":"Why a STRUCT is larger than its parts: 8-byte alignment, padding and pack_mode in TwinCAT 3, important when talking to C or C#.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Memory alignment and padding in TwinCAT 3 (pack_mode)"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/23-memory-alignment.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="23-memory-alignment">23. Memory alignment</h1>
+<aside><a class="go" href="../#en/23-memory-alignment">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p>TwinCAT 3 uses <strong>8-byte alignment</strong>, which means there is padding, as in C:</p>
+<pre><code><span class="k">TYPE</span> ST_Bad :
+<span class="k">STRUCT</span>
+    nSmall1 : <span class="t">SINT</span>;  <span class="g">               </span><span class="c">// 1 byte + 7 padding</span>
+    fValue  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// 8 bytes</span>
+    nSmall2 : <span class="t">SINT</span>;  <span class="g">               </span><span class="c">// 1 byte + 7 padding</span>
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// total 24 bytes</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">TYPE</span> ST_Good :
+<span class="k">STRUCT</span>
+    fValue  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// 8 bytes</span>
+    nSmall1 : <span class="t">SINT</span>;  <span class="g">               </span><span class="c">// 1 byte</span>
+    nSmall2 : <span class="t">SINT</span>;  <span class="g">               </span><span class="c">// 1 byte + 6 padding</span>
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// total 16 bytes</span>
+<span class="k">END_TYPE</span></code></pre>
+<p><strong>Rule:</strong> put larger types first and smaller ones after them.</p>
+<p>When data goes outside the PLC (TCP, serial, or ADS to C/C++/Python), the layout must be the same on both sides:</p>
+<pre><code><span class="c">{attribute 'pack_mode' := '1'}</span>  <span class="g">    </span><span class="c">// C: #pragma pack(1)</span>
+<span class="k">TYPE</span> ST_Telegram :
+<span class="k">STRUCT</span>
+    nHeader : <span class="t">BYTE</span>;
+    nId     : <span class="t">UINT</span>;
+    fValue  : <span class="t">REAL</span>;
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// exactly 7 bytes</span>
+<span class="k">END_TYPE</span></code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/23-memory-alignment/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="22-fb-init-and-online-change.html"><small>Previous</small>22. FB_init, FB_exit and Online Change</a><a href="24-persistent-data.html"><small>Next</small>24. Persistent data</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

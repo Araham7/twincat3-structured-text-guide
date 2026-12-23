@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 data types: BOOL, INT, REAL, TIME</title>
+<meta name="description" content="TwinCAT 3 ka har data type size, range aur example ke saath: BOOL, BYTE, WORD, INT, DINT, REAL, LREAL, STRING, TIME, DATE.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/06-data-types.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/06-data-types.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/06-data-types.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/06-data-types.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 data types: BOOL, INT, REAL, TIME">
+<meta property="og:description" content="TwinCAT 3 ka har data type size, range aur example ke saath: BOOL, BYTE, WORD, INT, DINT, REAL, LREAL, STRING, TIME, DATE.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/06-data-types.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 data types: BOOL, INT, REAL, TIME","description":"TwinCAT 3 ka har data type size, range aur example ke saath: BOOL, BYTE, WORD, INT, DINT, REAL, LREAL, STRING, TIME, DATE.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/06-data-types.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 data types: BOOL, INT, REAL, TIME"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/06-data-types.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="6-data-types-ek-ek-karke">6. Data types: ek-ek karke</h1>
+<aside><a class="go" href="../#hi/06-data-types">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#sabse-pehle-bit-aur-byte-kya-hote-hain">Sabse pehle: bit aur byte kya hote hain?</a></li>
+<li><a href="#signed-aur-unsigned">Signed aur unsigned</a></li>
+<li><a href="#bool">BOOL</a></li>
+<li><a href="#sint">SINT</a></li>
+<li><a href="#usint">USINT</a></li>
+<li><a href="#int">INT</a></li>
+<li><a href="#uint">UINT</a></li>
+<li><a href="#dint">DINT</a></li>
+<li><a href="#udint">UDINT</a></li>
+<li><a href="#lint--ulint">LINT / ULINT</a></li>
+<li><a href="#real">REAL</a></li>
+<li><a href="#lreal">LREAL</a></li>
+<li><a href="#byte">BYTE</a></li>
+<li><a href="#word">WORD</a></li>
+<li><a href="#dword--lword">DWORD / LWORD</a></li>
+<li><a href="#time-aur-date-types-poori-picture">Time aur date types: poori picture</a></li>
+<li><a href="#time">TIME</a></li>
+<li><a href="#ltime">LTIME</a></li>
+<li><a href="#date">DATE</a></li>
+<li><a href="#time_of_day-tod">TIME_OF_DAY (TOD)</a></li>
+<li><a href="#date_and_time-dt">DATE_AND_TIME (DT)</a></li>
+<li><a href="#ldate-ltod-ldt">LDATE, LTOD, LDT</a></li>
+<li><a href="#time-ke-saath-calculation">Time ke saath calculation</a></li>
+<li><a href="#asli-ghadi-ka-time-padhna">Asli ghadi ka time padhna</a></li>
+<li><a href="#practice-time-types">Practice: time types</a></li>
+<li><a href="#string">STRING</a></li>
+<li><a href="#wstring">WSTRING</a></li>
+<li><a href="#uint-ya-word-usint-ya-byte"><code>UINT</code> ya <code>WORD</code>? <code>USINT</code> ya <code>BYTE</code>?</a></li>
+<li><a href="#kaunsa-type-choose-karun">Kaunsa type choose karun?</a></li>
+<li><a href="#literals">Literals</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Data type TwinCAT ko do baatein batata hai: variable me <strong>kis tarah ki value</strong> aayegi, aur uske liye <strong>kitni memory</strong> chahiye. Is chapter me har type alag se samjhaya hai.</p>
+<h2 id="sabse-pehle-bit-aur-byte-kya-hote-hain">Sabse pehle: bit aur byte kya hote hain?</h2>
+<ul>
+<li><strong>Bit</strong> memory ka sabse chhota tukda hai. Wo ya to <code>0</code> hota hai ya <code>1</code>.</li>
+<li><strong>8 bits = 1 byte.</strong></li>
+<li>Jitne zyada bits, utna bada number aa sakta hai. <code>n</code> bits me <code>2^n</code> alag values aati hain: 8 bits me 256, 16 bits me 65536.</li>
+</ul>
+<p>Har bit ka apna wajan (weight) hota hai. 8 bits me number 13 aisa dikhta hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Weight</td>
+<td>128</td>
+<td>64</td>
+<td>32</td>
+<td>16</td>
+<td>8</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p><code>8 + 4 + 1 = 13</code>, isliye binary me 13 = <code>2#0000_1101</code>.</p>
+<h2 id="signed-aur-unsigned">Signed aur unsigned</h2>
+<ul>
+<li><strong>Signed</strong> types me negative aur positive dono aate hain: <code>SINT</code>, <code>INT</code>, <code>DINT</code>, <code>LINT</code>.</li>
+<li><strong>Unsigned</strong> types 0 se shuru hote hain, negative nahi ho sakte: <code>USINT</code>, <code>UINT</code>, <code>UDINT</code>, <code>ULINT</code>. <code>U</code> ka matlab <em>unsigned</em>.</li>
+</ul>
+<p>Dono memory same lete hain. Unsigned me aadhi values negative numbers par kharch nahi hoti, isliye uska maximum lagbhag double hota hai.</p>
+<p><strong>Naam kaise padhein:</strong> <code>S</code> = short (8 bit), koi letter nahi = 16 bit, <code>D</code> = double (32 bit), <code>L</code> = long (64 bit). Aage <code>U</code> = unsigned.</p>
+<h2 id="bool">BOOL</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8 bit</td>
+<td>TRUE / FALSE</td>
+<td><code>bool</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Sirf do values: <code>TRUE</code> (on, haan, 1) ya <code>FALSE</code> (off, nahi, 0). Ghar ke light switch jaisa.</p>
+<pre><code><span class="k">PROGRAM</span> P_TypeBool
+<span class="k">VAR</span>
+    bButton : <span class="t">BOOL</span>;
+    bLamp   : <span class="t">BOOL</span> := <span class="n">FALSE</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bLamp := bButton;</code></pre>
+<p><strong>Kab use karein:</strong> Button, sensor, relay, lamp, aur har haan/nahi wala sawaal.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> BOOL ko sirf ek bit chahiye, phir bhi memory me poora 1 byte leta hai.</p>
+</blockquote>
+<h2 id="sint">SINT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8 bit</td>
+<td>-128 to 127</td>
+<td><code>int8_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Bahut chhota poora number, negative bhi ho sakta hai. <em>Short integer.</em></p>
+<pre><code><span class="k">VAR</span>
+    nOutdoorTemp : <span class="t">SINT</span> := -<span class="n">15</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Chhoti signed values, zyadatar tab jab koi device exactly 8 bit data bhejta hai.</p>
+<h2 id="usint">USINT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8 bit</td>
+<td>0 to 255</td>
+<td><code>uint8_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Bahut chhota poora number jo kabhi negative nahi hota.</p>
+<pre><code><span class="k">VAR</span>
+    nPercent : <span class="t">USINT</span> := <span class="n">75</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Percentage, station number, chhote counter.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> 255 + 1 karoge to wapas 0 ho jayega.</p>
+</blockquote>
+<h2 id="int">INT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>16 bit</td>
+<td>-32768 to 32767</td>
+<td><code>int16_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> PLC ka normal chhota poora number.</p>
+<pre><code><span class="k">VAR</span>
+    nAnalogRaw : <span class="t">INT</span>;
+    nOffset    : <span class="t">INT</span> := -<span class="n">250</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Analog terminal ki raw value, loop counter, chhoti quantity.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> PC par C ka <code>int</code> aam taur par 32-bit hota hai. Yahan <code>INT</code> sirf 16-bit hai, isliye 40000 isme nahi aayega.</p>
+</blockquote>
+<h2 id="uint">UINT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>16 bit</td>
+<td>0 to 65535</td>
+<td><code>uint16_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Size <code>INT</code> jitna hi, par kabhi negative nahi.</p>
+<pre><code><span class="k">VAR</span>
+    nPortNumber : <span class="t">UINT</span> := <span class="n">48898</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Port number, ID, fieldbus device ke register.</p>
+<h2 id="dint">DINT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>-2147483648 to 2147483647</td>
+<td><code>int32_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Bada poora number, negative bhi. <em>Double integer.</em> C ke <code>int</code> ke sabse kareeb yahi hai.</p>
+<pre><code><span class="k">VAR</span>
+    nEncoderPos : <span class="t">DINT</span> := -<span class="n">1250000</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Encoder position, calculations, aur jab samajh na aaye ki kaunsa integer lein.</p>
+<h2 id="udint">UDINT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>0 to 4294967295</td>
+<td><code>uint32_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Bada poora number jo kabhi negative nahi hota.</p>
+<pre><code><span class="k">VAR</span>
+    nTotalParts : <span class="t">UDINT</span>;
+    nErrorId    : <span class="t">UDINT</span> := <span class="n">16#745</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Production counter aur error code.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> 0 - 1 karne par -1 nahi aata, 4294967295 aa jata hai.</p>
+</blockquote>
+<h2 id="lint--ulint">LINT / ULINT</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>64 bit</td>
+<td>LINT: -2^63 to 2^63 - 1<br/>ULINT: 0 to 2^64 - 1</td>
+<td><code>int64_t</code> / <code>uint64_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Bahut hi bade poore number.</p>
+<pre><code><span class="k">VAR</span>
+    nTimestampNs : <span class="t">ULINT</span>;
+    nEnergyTotal : <span class="t">LINT</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Nanosecond timestamp, bahut bade total.</p>
+<h2 id="real">REAL</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>±3.4E38</td>
+<td><code>float</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Decimal point wala number. Lagbhag 7 digits tak sahi hota hai.</p>
+<pre><code><span class="k">VAR</span>
+    fTemperature : <span class="t">REAL</span> := <span class="n">25.5</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Temperature, pressure aur baaki sensor values.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>25</code> ki jagah <code>25.0</code> likho, taaki dekhte hi pata chale ki decimal number hai.</p>
+</blockquote>
+<h2 id="lreal">LREAL</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>64 bit</td>
+<td>±1.8E308</td>
+<td><code>double</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> <code>REAL</code> jaisa hi, par lagbhag 15 digits tak sahi.</p>
+<pre><code><span class="k">VAR</span>
+    fPosition : <span class="t">LREAL</span> := <span class="n">1234.56789</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Motion control, axis position, exact calculation.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Decimal numbers ko kabhi <code>=</code> se compare mat karo. Rounding ki wajah se <code>0.1 + 0.2</code> exactly <code>0.3</code> nahi hota. Iski jagah <code>ABS(fA - fB) &lt; 0.001</code> likho.</p>
+</blockquote>
+<h2 id="byte">BYTE</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8 bit</td>
+<td>16#00 to 16#FF</td>
+<td><code>uint8_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> 8 bits ka group. Yahan number nahi, <strong>ek-ek bit</strong> important hai. Socho 8 switches wala ek panel.</p>
+<pre><code><span class="k">VAR</span>
+    byLamps : <span class="t">BYTE</span> := <span class="n">2#0000_0101</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Ek saath 8 lamp ya valve, serial communication ka raw data.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>2#0000_0101</code> ka matlab bit 0 aur bit 2 ON hain, baaki OFF. Ginti right side se, 0 se shuru hoti hai.</p>
+</blockquote>
+<h2 id="word">WORD</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>16 bit</td>
+<td>16#0000 to 16#FFFF</td>
+<td><code>uint16_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> 16 bits ka group.</p>
+<pre><code><span class="k">PROGRAM</span> P_TypeWord
+<span class="k">VAR</span>
+    wStatus : <span class="t">WORD</span>;
+    bReady  : <span class="t">BOOL</span>;
+    bFault  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bReady := wStatus.<span class="n">0</span>;
+bFault := wStatus.<span class="n">3</span>;</code></pre>
+<p><strong>Kab use karein:</strong> Drive ka status word aur control word. Har bit ka apna matlab hota hai, jo drive ke manual me milta hai.</p>
+<h2 id="dword--lword">DWORD / LWORD</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit / 64 bit</td>
+<td>16#0 to 16#FFFF_FFFF<br/>16#0 to 16#FFFF_FFFF_FFFF_FFFF</td>
+<td><code>uint32_t</code> / <code>uint64_t</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> 32 aur 64 bits ke group. <em>Double word</em> aur <em>long word.</em></p>
+<pre><code><span class="k">VAR</span>
+    dwAlarmBits : <span class="t">DWORD</span> := <span class="n">16#0000_0001</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Jab ek hi variable me bahut saare flags chahiye.</p>
+<h2 id="time-aur-date-types-poori-picture">Time aur date types: poori picture</h2>
+<p>TwinCAT me kai time types hain aur shuru me sab mix ho jate hain. Isliye pehle ek sawaal poocho:</p>
+<ul>
+<li><strong>Kitni der?</strong> (duration, jaise stopwatch): <code>TIME</code>, <code>LTIME</code></li>
+<li><strong>Kab?</strong> (calendar ya deewar ki ghadi): <code>DATE</code>, <code>TOD</code>, <code>DT</code></li>
+</ul>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/2a753f60.svg" width="992" height="249" loading="lazy" alt="Kya store karna hai?; Kitni der?; Kab?; TIME 1 ms ke step; LTIME 1 ns ke step; DATE sirf tareekh; TOD sirf ghadi ka time; DT tareekh + ghadi"></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Kya rakhta hai</th>
+<th>Prefix</th>
+<th>Example</th>
+<th>Sabse chhota step</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TIME</code></td>
+<td>Kitni der</td>
+<td><code>T#</code></td>
+<td><code>T#5S</code></td>
+<td>1 ms</td>
+<td>32 bit</td>
+</tr>
+<tr>
+<td><code>LTIME</code></td>
+<td>Bahut precise duration</td>
+<td><code>LTIME#</code></td>
+<td><code>LTIME#250US</code></td>
+<td>1 ns</td>
+<td>64 bit</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>Tareekh</td>
+<td><code>D#</code></td>
+<td><code>D#2026-12-22</code></td>
+<td>1 din</td>
+<td>32 bit</td>
+</tr>
+<tr>
+<td><code>TOD</code></td>
+<td>Kitne baje</td>
+<td><code>TOD#</code></td>
+<td><code>TOD#08:30:00</code></td>
+<td>1 ms</td>
+<td>32 bit</td>
+</tr>
+<tr>
+<td><code>DT</code></td>
+<td>Tareekh + kitne baje</td>
+<td><code>DT#</code></td>
+<td><code>DT#2026-12-22-09:30:00</code></td>
+<td>1 s</td>
+<td>32 bit</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>TIME</code> = kitni der. <code>TOD</code> = kitne baje. <code>TIME_OF_DAY</code> ko short me <code>TOD</code> aur <code>DATE_AND_TIME</code> ko <code>DT</code> likhte hain.</p>
+</blockquote>
+<h2 id="time">TIME</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>T#0ms to T#49d17h2m47s295ms</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> <strong>Kitni der</strong>, jaise &quot;5 second&quot;. Sabse chhota step 1 ms hai. Ye ghadi ka time nahi hai.</p>
+<p><strong>Short me:</strong></p>
+<pre><code><span class="k">VAR</span>
+    tDelay : <span class="t">TIME</span> := <span class="n">T#5S</span>;
+    tShort : <span class="t">TIME</span> := <span class="n">T#250MS</span>;
+    tMixed : <span class="t">TIME</span> := <span class="n">T#1H30M</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kaise likhein:</strong> <code>T#</code> (ya <code>TIME#</code>), phir number aur unit.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Matlab</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>d</code></td>
+<td>din</td>
+<td><code>T#2D</code></td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>ghante</td>
+<td><code>T#5H</code></td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>minute</td>
+<td><code>T#10M</code></td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>seconds</td>
+<td><code>T#5S</code></td>
+</tr>
+<tr>
+<td><code>ms</code></td>
+<td>milliseconds</td>
+<td><code>T#250MS</code></td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>M</code> matlab minute aur <code>MS</code> matlab millisecond. <code>T#5M</code> 5 minute hai, 5 millisecond nahi.</p>
+</blockquote>
+<p><strong>Sahi examples:</strong></p>
+<pre><code><span class="k">VAR</span>
+    tZero     : <span class="t">TIME</span> := <span class="n">T#0MS</span>;  <span class="g">                </span><span class="c">// sabse chhoti value</span>
+    tFive     : <span class="t">TIME</span> := <span class="n">T#5S</span>;  <span class="g">                 </span><span class="c">// 5 second</span>
+    tOneHalf  : <span class="t">TIME</span> := <span class="n">T#1S500MS</span>;  <span class="g">            </span><span class="c">// 1.5 second</span>
+    tMovie    : <span class="t">TIME</span> := <span class="n">T#1H30M</span>;  <span class="g">              </span><span class="c">// 1 ghanta 30 minute</span>
+    tAllUnits : <span class="t">TIME</span> := <span class="n">T#2D4H15M30S100MS</span>;  <span class="g">    </span><span class="c">// saari units ek saath</span>
+    tLongForm : <span class="t">TIME</span> := <span class="n">TIME#5S</span>;  <span class="g">              </span><span class="c">// lamba prefix</span>
+    tSmall    : <span class="t">TIME</span> := <span class="n">t#5s</span>;  <span class="g">                 </span><span class="c">// small letters bhi chalte hain</span>
+    tHundred  : <span class="t">TIME</span> := <span class="n">T#100S</span>;  <span class="g">               </span><span class="c">// 1 minute 40 second</span>
+    tNinety   : <span class="t">TIME</span> := <span class="n">T#90M</span>;  <span class="g">                </span><span class="c">// 1 ghanta 30 minute</span>
+    tMaximum  : <span class="t">TIME</span> := <span class="n">T#49D17H2M47S295MS</span>;  <span class="g">   </span><span class="c">// sabse badi value</span>
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Galat examples:</strong></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Galat</th>
+<th>Kyun</th>
+<th>Sahi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>T#5M68S</code></td>
+<td>Chhoti unit apni limit se upar hai (second 59 tak hi)</td>
+<td><code>T#6M8S</code></td>
+</tr>
+<tr>
+<td><code>T#30M1H</code></td>
+<td>Order ulta hai</td>
+<td><code>T#1H30M</code></td>
+</tr>
+<tr>
+<td><code>T#-5S</code></td>
+<td>Duration negative nahi hoti</td>
+<td><code>T#5S</code></td>
+</tr>
+<tr>
+<td><code>5S</code></td>
+<td><code>T#</code> bhool gaye</td>
+<td><code>T#5S</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Do rules yaad rakho:</strong></p>
+<ol>
+<li>Order hamesha <code>d</code> → <code>h</code> → <code>m</code> → <code>s</code> → <code>ms</code> hota hai. Beech ki unit chhod sakte ho.</li>
+<li>Sirf <strong>sabse pehli (badi) unit</strong> apni limit se upar ja sakti hai. Isiliye <code>T#100S</code> sahi hai, par <code>T#5M68S</code> galat.</li>
+</ol>
+<p><strong>Kab use karein:</strong> Timers (<code>TON</code>, <code>TOF</code>, <code>TP</code>), delay aur timeout. Sabse zyada yahi type use hoga.</p>
+<p><strong>Example: 5 second baad motor chalu</strong></p>
+<pre><code><span class="k">PROGRAM</span> P_TimeDelay
+<span class="k">VAR</span>
+    bStart     : <span class="t">BOOL</span>;
+    bMotor     : <span class="t">BOOL</span>;
+    fbDelay    : <span class="t">TON</span>;
+    tDelay     : <span class="t">TIME</span> := <span class="n">T#5S</span>;
+    tRemaining : <span class="t">TIME</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDelay(IN := bStart, PT := tDelay);
+bMotor     := fbDelay.Q;  <span class="g">              </span><span class="c">// bStart 5 s TRUE rahe, tab ON</span>
+tRemaining := tDelay - fbDelay.ET;  <span class="g">    </span><span class="c">// kitna time bacha, HMI ke liye</span></code></pre>
+<blockquote>
+<p><strong>Dhyan do:</strong> Timer tabhi check hota hai jab program chalta hai. Task 10 ms ka hai to <code>T#15MS</code> agle cycle me, yaani lagbhag 20 ms par pata chalega.</p>
+</blockquote>
+<h2 id="ltime">LTIME</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>64 bit</td>
+<td>0 to lagbhag 584 saal</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Ye bhi duration hai, par 1 ns ke step me, yaani bahut zyada precise.</p>
+<p><strong>Short me:</strong></p>
+<pre><code><span class="k">VAR</span>
+    tPrecise : <span class="t">LTIME</span> := <span class="n">LTIME#1MS500US</span>;
+<span class="k">END_VAR</span></code></pre>
+<p>Isme do extra units milti hain:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Matlab</th>
+<th>Kitna chhota?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>us</code></td>
+<td>microsecond</td>
+<td>1 ms = 1000 us</td>
+</tr>
+<tr>
+<td><code>ns</code></td>
+<td>nanosecond</td>
+<td>1 us = 1000 ns</td>
+</tr>
+</tbody></table></div>
+<pre><code><span class="k">VAR</span>
+    tPulse    : <span class="t">LTIME</span> := <span class="n">LTIME#500NS</span>;
+    tShort    : <span class="t">LTIME</span> := <span class="n">LTIME#250US</span>;
+    tPrecise  : <span class="t">LTIME</span> := <span class="n">LTIME#1MS500US</span>;  <span class="g">          </span><span class="c">// 1.5 ms</span>
+    tMixed    : <span class="t">LTIME</span> := <span class="n">LTIME#1S2MS3US4NS</span>;
+    tAllUnits : <span class="t">LTIME</span> := <span class="n">LTIME#1D2H3M4S5MS6US7NS</span>;
+    tMaximum  : <span class="t">LTIME</span> := <span class="n">LTIME#213503D23H34M33S709MS551US615NS</span>;  <span class="g">   </span><span class="c">// lagbhag 584 saal</span>
+<span class="k">END_VAR</span></code></pre>
+<p>Order aur limit ke rules <code>TIME</code> jaise hi hain.</p>
+<p><strong>Kab use karein:</strong> Exact time measurement aur bahut fast process. Iske timers <code>LTON</code>, <code>LTOF</code> aur <code>LTP</code> hain. Normal delay ke liye <code>TIME</code> hi kaafi hai.</p>
+<h2 id="date">DATE</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>D#1970-01-01 to D#2106-02-07</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Sirf calendar ki tareekh, ghadi ka time nahi.</p>
+<p><strong>Short me:</strong></p>
+<pre><code><span class="k">VAR</span>
+    dInstalled : <span class="t">DATE</span> := <span class="n">D#2026-12-22</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kaise likhein:</strong> <code>D#SAAL-MAHINA-DIN</code> ya <code>DATE#...</code></p>
+<pre><code><span class="k">VAR</span>
+    dEarliest  : <span class="t">DATE</span> := <span class="n">D#1970-01-01</span>;  <span class="g">        </span><span class="c">// sabse purani tareekh</span>
+    dInstalled : <span class="t">DATE</span> := <span class="n">D#2026-12-22</span>;
+    dLongForm  : <span class="t">DATE</span> := <span class="n">DATE#2026-12-22</span>;  <span class="g">     </span><span class="c">// lamba prefix</span>
+    dLatest    : <span class="t">DATE</span> := <span class="n">D#2106-02-07</span>;  <span class="g">        </span><span class="c">// aakhri tareekh</span>
+<span class="k">END_VAR</span></code></pre>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>D#22-12-2026</code> galat hai. Saal pehle aata hai.</p>
+</blockquote>
+<p><strong>Kab use karein:</strong> Installation ki date, agli maintenance ki date.</p>
+<h2 id="time_of_day-tod">TIME_OF_DAY (TOD)</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>TOD#00:00:00 to TOD#23:59:59.999</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Ghadi me kitne baje hain, bina tareekh ke.</p>
+<p><strong>Short me:</strong></p>
+<pre><code><span class="k">VAR</span>
+    tdShiftFrom : <span class="t">TOD</span> := <span class="n">TOD#08:30:00</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kaise likhein:</strong> <code>TOD#GHANTA:MINUTE:SECOND</code>, 24 ghante wali ghadi me</p>
+<pre><code><span class="k">VAR</span>
+    tdMidnight : <span class="t">TOD</span> := <span class="n">TOD#00:00:00</span>;  <span class="g">         </span><span class="c">// raat 12 baje</span>
+    tdMorning  : <span class="t">TOD</span> := <span class="n">TOD#08:30:00</span>;  <span class="g">         </span><span class="c">// subah 8:30</span>
+    tdEvening  : <span class="t">TOD</span> := <span class="n">TOD#20:30:00</span>;  <span class="g">         </span><span class="c">// raat 8:30</span>
+    tdExact    : <span class="t">TOD</span> := <span class="n">TOD#15:36:30.123</span>;  <span class="g">     </span><span class="c">// milliseconds ke saath</span>
+    tdLast     : <span class="t">TOD</span> := <span class="n">TOD#23:59:59.999</span>;  <span class="g">     </span><span class="c">// din ka aakhri pal</span>
+    tdLongForm : <span class="t">TIME_OF_DAY</span> := <span class="n">TIME_OF_DAY#08:30:00</span>;
+<span class="k">END_VAR</span></code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Galat</th>
+<th>Kyun</th>
+<th>Sahi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TOD#24:00:00</code></td>
+<td>Ghante 0 se 23 tak hi hote hain</td>
+<td><code>TOD#00:00:00</code></td>
+</tr>
+<tr>
+<td><code>TOD#08:30PM</code></td>
+<td>AM/PM nahi hota</td>
+<td><code>TOD#20:30:00</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Kab use karein:</strong> Shift ka time, kisi fixed time par light jalana.</p>
+<blockquote>
+<p><strong>Inme confuse mat hona:</strong> <code>T#8H30M</code> = saadhe aath ghante <strong>tak</strong>. <code>TOD#08:30:00</code> = saadhe aath <strong>baje</strong>.</p>
+</blockquote>
+<h2 id="date_and_time-dt">DATE_AND_TIME (DT)</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 bit</td>
+<td>DT#1970-01-01-00:00:00 to DT#2106-02-07-06:28:15</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Tareekh aur ghadi ka time ek saath, jaise timestamp.</p>
+<p><strong>Short me:</strong></p>
+<pre><code><span class="k">VAR</span>
+    dtLastError : <span class="t">DT</span> := <span class="n">DT#2026-12-22-09:30:00</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kaise likhein:</strong> <code>DT#SAAL-MAHINA-DIN-GHANTA:MINUTE:SECOND</code></p>
+<pre><code><span class="k">VAR</span>
+    dtEarliest  : <span class="t">DT</span> := <span class="n">DT#1970-01-01-00:00:00</span>;  <span class="g">   </span><span class="c">// sabse purani value</span>
+    dtLastError : <span class="t">DT</span> := <span class="n">DT#2026-12-22-09:30:00</span>;
+    dtLongForm  : <span class="t">DATE_AND_TIME</span> := <span class="n">DATE_AND_TIME#2026-12-22-21:45:10</span>;
+    dtLatest    : <span class="t">DT</span> := <span class="n">DT#2106-02-07-06:28:15</span>;  <span class="g">   </span><span class="c">// aakhri value</span>
+<span class="k">END_VAR</span></code></pre>
+<blockquote>
+<p><strong>Dhyan do:</strong> Tareekh aur time ke beech <code>-</code> aata hai, space nahi. <code>DT</code> poore seconds me ginta hai, milliseconds store nahi karta.</p>
+</blockquote>
+<p><strong>Kab use karein:</strong> Logging: error kab aaya, part kab bana.</p>
+<h2 id="ldate-ltod-ldt">LDATE, LTOD, LDT</h2>
+<p>Ye <code>DATE</code>, <code>TOD</code> aur <code>DT</code> ke 64-bit version hain. Ye nanoseconds me ginte hain aur inke liye <strong>TwinCAT 3.1 Build 4026</strong> ya naya chahiye. Shuruaat me inki zaroorat nahi padegi.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>32 bit</th>
+<th>64 bit</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DATE</code></td>
+<td><code>LDATE</code></td>
+<td><code>LDATE#2026-12-22</code></td>
+</tr>
+<tr>
+<td><code>TOD</code></td>
+<td><code>LTOD</code></td>
+<td><code>LTOD#08:30:00.123456789</code></td>
+</tr>
+<tr>
+<td><code>DT</code></td>
+<td><code>LDT</code></td>
+<td><code>LDT#2026-12-22-09:30:00.5</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="time-ke-saath-calculation">Time ke saath calculation</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Calculation</th>
+<th>Result</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TIME + TIME</code></td>
+<td><code>TIME</code></td>
+<td>5 s + 2 s = 7 s</td>
+</tr>
+<tr>
+<td><code>TIME - TIME</code></td>
+<td><code>TIME</code></td>
+<td>Kitna bacha</td>
+</tr>
+<tr>
+<td><code>TOD - TOD</code></td>
+<td><code>TIME</code></td>
+<td>Do time ke beech kitni der</td>
+</tr>
+<tr>
+<td><code>DT - DT</code></td>
+<td><code>TIME</code></td>
+<td>Do timestamp ke beech kitni der</td>
+</tr>
+<tr>
+<td><code>DT + TIME</code></td>
+<td><code>DT</code></td>
+<td>Kuch der baad ka moment</td>
+</tr>
+</tbody></table></div>
+<pre><code><span class="k">PROGRAM</span> P_TimeMath
+<span class="k">VAR</span>
+    tTotal   : <span class="t">TIME</span>;
+    tShift   : <span class="t">TIME</span>;
+    dtStart  : <span class="t">DT</span> := <span class="n">DT#2026-12-22-09:30:00</span>;
+    dtFinish : <span class="t">DT</span>;
+    nMs      : <span class="t">UDINT</span>;
+    tFromHmi : <span class="t">TIME</span>;
+    nSeconds : <span class="t">UDINT</span> := <span class="n">8</span>;
+    dDay     : <span class="t">DATE</span>;
+    tdClock  : <span class="t">TOD</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+tTotal   := <span class="n">T#5S</span> + <span class="n">T#1S500MS</span>;  <span class="g">                 </span><span class="c">// T#6S500MS</span>
+tShift   := <span class="n">TOD#17:00:00</span> - <span class="n">TOD#08:30:00</span>;  <span class="g">      </span><span class="c">// T#8H30M</span>
+dtFinish := dtStart + <span class="n">T#2H</span>;  <span class="g">                   </span><span class="c">// DT#2026-12-22-11:30:00</span>
+
+nMs      := TIME_TO_UDINT(<span class="n">T#1S500MS</span>);  <span class="g">         </span><span class="c">// 1500, hamesha milliseconds me</span>
+tFromHmi := UDINT_TO_TIME(nSeconds * <span class="n">1000</span>);  <span class="g">   </span><span class="c">// T#8S</span>
+
+dDay     := DT_TO_DATE(dtStart);  <span class="g">              </span><span class="c">// D#2026-12-22</span>
+tdClock  := DT_TO_TOD(dtStart);  <span class="g">               </span><span class="c">// TOD#09:30:00</span></code></pre>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>T#2S - T#5S</code> ka jawab -3 s nahi hota. <code>TIME</code> negative nahi hota, isliye wrap hokar lagbhag 49 din ban jata hai. Pehle compare karo: <code>IF tA &gt;= tB THEN</code>. Isi wajah se 49 din se zyada ka <code>DT - DT</code> bhi <code>TIME</code> me nahi aata.</p>
+</blockquote>
+<h2 id="asli-ghadi-ka-time-padhna">Asli ghadi ka time padhna</h2>
+<p><code>DT#2026-12-22-09:30:00</code> sirf ek <strong>fixed value</strong> hai. Ye chalti hui ghadi nahi hai. PC ka abhi ka time chahiye to <code>Tc2_Utilities</code> library ka <code>FB_LocalSystemTime</code> use karo:</p>
+<pre><code><span class="k">PROGRAM</span> P_RealClock
+<span class="k">VAR</span>
+    fbClock     : FB_LocalSystemTime;
+    dtNow       : <span class="t">DT</span>;
+    dToday      : <span class="t">DATE</span>;
+    tdNow       : <span class="t">TOD</span>;
+    bDayShift   : <span class="t">BOOL</span>;
+    bNightShift : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbClock(bEnable := <span class="n">TRUE</span>, dwCycle := <span class="n">5</span>);  <span class="g">       </span><span class="c">// har cycle call karo, har 5 s me sync hota hai</span>
+
+<span class="k">IF</span> fbClock.bValid <span class="k">THEN</span>  <span class="g">                        </span><span class="c">// pehla sync hone me thoda time lagta hai</span>
+    dtNow  := SYSTEMTIME_TO_DT(fbClock.systemTime);
+    dToday := DT_TO_DATE(dtNow);
+    tdNow  := DT_TO_TOD(dtNow);
+
+    bDayShift   := (tdNow &gt;= <span class="n">TOD#08:30:00</span>) <span class="k">AND</span> (tdNow &lt; <span class="n">TOD#17:00:00</span>);
+    bNightShift := (tdNow &gt;= <span class="n">TOD#22:00:00</span>) <span class="k">OR</span> (tdNow &lt; <span class="n">TOD#06:00:00</span>);
+<span class="k">END_IF</span></code></pre>
+<p><strong>Night shift me <code>OR</code> kyun?</strong> Kyunki ye aadhi raat paar karti hai. Koi bhi time ek saath 22:00 ke baad <strong>aur</strong> 06:00 se pehle nahi ho sakta, isliye <code>AND</code> lagate to kabhi TRUE nahi hota.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Machine ke delay asli ghadi se mat napo, kyunki Windows time theek karta hai to ghadi jump kar sakti hai. Uske liye <code>TON</code> use karo.</p>
+</blockquote>
+<h2 id="practice-time-types">Practice: time types</h2>
+<ol>
+<li>90 second ko <code>TIME</code> me do tareeke se likho.</li>
+<li><code>T#2M75S</code> sahi hai?</li>
+<li>&quot;Lunch 13:00 baje shuru hota hai&quot; ke liye kaunsa type?</li>
+<li>&quot;Lunch 45 minute chalta hai&quot; ke liye kaunsa type?</li>
+<li>15 August 2027 ko <code>DATE</code> me likho.</li>
+<li>Kya aayega: <code>TIME_TO_UDINT(T#2S)</code>?</li>
+</ol>
+<details>
+<summary>Solution dikhao</summary><div class="tb"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Jawab</th>
+<th>Kyun</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>T#90S</code>, <code>T#1M30S</code></td>
+<td>Pehli unit limit se upar ja sakti hai</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Nahi, <code>T#3M15S</code> likho</td>
+<td>Chhoti unit me 75 nahi chalta</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>TOD#13:00:00</code></td>
+<td><strong>Kab?</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>T#45M</code></td>
+<td><strong>Kitni der?</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>D#2027-08-15</code></td>
+<td>Saal, mahina, din</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>2000</code></td>
+<td><code>TIME</code> milliseconds me ginta hai</td>
+</tr>
+</tbody></table></div>
+</details><h2 id="string">STRING</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>length + 1 byte</td>
+<td>default 80 characters</td>
+<td><code>char[]</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Text, jo <strong>single quotes</strong> me likhte hain.</p>
+<pre><code><span class="k">VAR</span>
+    sMachine : <span class="t">STRING</span>     := <span class="s">'Conveyor 1'</span>;
+    sShort   : <span class="t">STRING</span>(<span class="n">20</span>) := <span class="s">'Ready'</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Message, naam, HMI par dikhne wala text.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Declare ki hui length se lamba text kat jata hai.</p>
+</blockquote>
+<h2 id="wstring">WSTRING</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Range</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2 bytes har character</td>
+<td>default 80 characters</td>
+<td><code>wchar_t[]</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ye kya hai?</strong> Unicode text, jo <strong>double quotes</strong> me likhte hain. Hindi ya Chinese jaisi script ke liye.</p>
+<pre><code><span class="k">VAR</span>
+    wsText : <span class="t">WSTRING</span> := <span class="s">&quot;Unicode text&quot;</span>;
+<span class="k">END_VAR</span></code></pre>
+<p><strong>Kab use karein:</strong> Kai languages wala HMI text.</p>
+<h2 id="uint-ya-word-usint-ya-byte"><code>UINT</code> ya <code>WORD</code>? <code>USINT</code> ya <code>BYTE</code>?</h2>
+<p>Size same hai. Fark is baat ka hai ki tum karna kya chahte ho:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Use karo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Isse <strong>calculation</strong> karni hai? (jodna, compare karna)</td>
+<td><code>USINT</code>, <code>UINT</code>, <code>UDINT</code></td>
+</tr>
+<tr>
+<td>Iske <strong>ek-ek bit</strong> dekhne hain?</td>
+<td><code>BYTE</code>, <code>WORD</code>, <code>DWORD</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="kaunsa-type-choose-karun">Kaunsa type choose karun?</h2>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/a07bf543.svg" width="1194" height="308" loading="lazy" alt="Kya store karna hai?; Haan ya nahi; BOOL; Poora number; DINT UDINT agar negative nahi; Decimal number; REAL sensor ke liye LREAL motion ke liye; Ek-ek bit; BYTE, WORD, DWORD; Text; STRING; Kitni der; TIME"></p>
+<p><code>ARRAY</code>, <code>STRUCT</code>, <code>ENUM</code> aur pointer inhi basic types se bante hain. Unke alag chapters aage hain.</p>
+<h2 id="literals">Literals</h2>
+<pre><code><span class="k">VAR</span>
+    wHex   : <span class="t">WORD</span>  := <span class="n">16#A0FF</span>;
+    wBin   : <span class="t">WORD</span>  := <span class="n">2#1010_0000_1111_0000</span>;  <span class="c">// underscore readability ke liye</span>
+    nBig   : <span class="t">DINT</span>  := <span class="n">1_000_000</span>;
+    fSci   : <span class="t">LREAL</span> := <span class="n">1.5E-3</span>;
+    nTyped : <span class="t">INT</span>   := <span class="n">INT#100</span>;  <span class="g">              </span><span class="c">// type force karna</span>
+<span class="k">END_VAR</span></code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/06-data-types/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="05-variables.html"><small>Pichla</small>5. Variables</a><a href="07-operators.html"><small>Agla</small>7. Operators: ek-ek karke</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

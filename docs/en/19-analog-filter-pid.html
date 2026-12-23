@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog scaling, low-pass filter and PID in Structured Text</title>
+<meta name="description" content="Scale a 0 to 10 V analog input in TwinCAT 3, smooth it with a filter and control it with a PID, with Structured Text code.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/19-analog-filter-pid.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Analog scaling, low-pass filter and PID in Structured Text">
+<meta property="og:description" content="Scale a 0 to 10 V analog input in TwinCAT 3, smooth it with a filter and control it with a PID, with Structured Text code.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Analog scaling, low-pass filter and PID in Structured Text","description":"Scale a 0 to 10 V analog input in TwinCAT 3, smooth it with a filter and control it with a PID, with Structured Text code.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Analog scaling, low-pass filter and PID in Structured Text"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/19-analog-filter-pid.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="19-analog-scaling-filtering-and-pid">19. Analog scaling, filtering and PID</h1>
+<aside><a class="go" href="../#en/19-analog-filter-pid">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<h2 id="from-raw-value-to-engineering-value">From raw value to engineering value</h2>
+<p>On Beckhoff&#39;s standard 16-bit analog terminals, <code>0..32767</code> usually covers the full range (for example, 0 to 10 V). Always confirm this in the documentation for your terminal.</p>
+<pre><code>fPressure := F_Scale(
+    fIn     := INT_TO_LREAL(GVL_IO.nPressureRaw),
+    fInMin  := <span class="n">0.0</span>,  fInMax  := <span class="n">32767.0</span>,
+    fOutMin := <span class="n">0.0</span>,  fOutMax := <span class="n">10.0</span>);  <span class="g">    </span><span class="c">// bar</span></code></pre>
+<h2 id="low-pass-filter-first-order">Low-pass filter (first order)</h2>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_LowPass
+<span class="k">VAR_INPUT</span>
+    fIn        : <span class="t">LREAL</span>;
+    fTau       : <span class="t">LREAL</span> := <span class="n">0.1</span>;  <span class="g">    </span><span class="c">// time constant, seconds</span>
+    fCycleTime : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">   </span><span class="c">// task cycle, seconds</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fOut : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    bInit : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bInit <span class="k">THEN</span>
+    fOut  := fIn;  <span class="g">                 </span><span class="c">// avoid a jump at startup</span>
+    bInit := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fTau + fCycleTime &gt; <span class="n">0.0</span> <span class="k">THEN</span>
+    fOut := fOut + (fCycleTime / (fTau + fCycleTime)) * (fIn - fOut);
+<span class="k">END_IF</span></code></pre>
+<h2 id="pid-with-anti-windup">PID with anti-windup</h2>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_SimplePid
+<span class="k">VAR_INPUT</span>
+    bEnable    : <span class="t">BOOL</span>;
+    fSetpoint  : <span class="t">LREAL</span>;
+    fActual    : <span class="t">LREAL</span>;
+    fKp        : <span class="t">LREAL</span> := <span class="n">1.0</span>;
+    fKi        : <span class="t">LREAL</span> := <span class="n">0.0</span>;  <span class="g">    </span><span class="c">// 1/s</span>
+    fKd        : <span class="t">LREAL</span> := <span class="n">0.0</span>;  <span class="g">    </span><span class="c">// s</span>
+    fOutMin    : <span class="t">LREAL</span> := <span class="n">0.0</span>;
+    fOutMax    : <span class="t">LREAL</span> := <span class="n">100.0</span>;
+    fCycleTime : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">   </span><span class="c">// s</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fOut : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fError     : <span class="t">LREAL</span>;
+    fIntegral  : <span class="t">LREAL</span>;
+    fDeriv     : <span class="t">LREAL</span>;
+    fActualOld : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bEnable <span class="k">OR</span> fCycleTime &lt;= <span class="n">0.0</span> <span class="k">THEN</span>
+    fOut       := LIMIT(fOutMin, <span class="n">0.0</span>, fOutMax);
+    fIntegral  := <span class="n">0.0</span>;
+    fActualOld := fActual;
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span>
+
+fError := fSetpoint - fActual;
+
+<span class="c">// Clamp the integral to the output limits (anti-windup)</span>
+fIntegral := LIMIT(fOutMin, fIntegral + fKi * fError * fCycleTime, fOutMax);
+
+<span class="c">// Derivative on the actual value, so a setpoint change causes no kick</span>
+fDeriv     := -(fActual - fActualOld) / fCycleTime;
+fActualOld := fActual;
+
+fOut := LIMIT(fOutMin, fKp * fError + fIntegral + fKd * fDeriv, fOutMax);</code></pre>
+<p>This one is for learning. For production, look at the tested blocks in Beckhoff&#39;s <code>Tc2_ControllerToolbox</code> library.</p>
+<h2 id="reading-the-cycle-time-in-code">Reading the cycle time in code</h2>
+<pre><code><span class="k">PROGRAM</span> P_CycleTime
+<span class="k">VAR</span>
+    nTask      : <span class="t">DINT</span>;
+    fCycleTime : <span class="t">LREAL</span>;  <span class="g">           </span><span class="c">// seconds</span>
+    bFirst     : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nTask      := GETCURTASKINDEXEX();
+fCycleTime := UDINT_TO_LREAL(TwinCAT_SystemInfoVarList._TaskInfo[nTask].CycleTime) * <span class="n">1.0E-7</span>;
+bFirst     := TwinCAT_SystemInfoVarList._TaskInfo[nTask].FirstCycle;</code></pre>
+<p><code>CycleTime</code> is in units of 100 ns, which is why it is multiplied by <code>1.0E-7</code>.</p>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/19-analog-filter-pid/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="18-state-machine.html"><small>Previous</small>18. State machines: the most important pattern</a><a href="20-pointers-and-references.html"><small>Next</small>20. Pointers and references</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

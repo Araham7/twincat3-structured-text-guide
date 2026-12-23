@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 PLC visualization (HMI) for beginners</title>
+<meta name="description" content="Build an operator screen in TwinCAT 3: PLC HMI (TF1800), buttons, lamps, sliders and linking elements with variables.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/37-plc-visualization.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 PLC visualization (HMI) for beginners">
+<meta property="og:description" content="Build an operator screen in TwinCAT 3: PLC HMI (TF1800), buttons, lamps, sliders and linking elements with variables.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 PLC visualization (HMI) for beginners","description":"Build an operator screen in TwinCAT 3: PLC HMI (TF1800), buttons, lamps, sliders and linking elements with variables.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/37-plc-visualization.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 PLC visualization (HMI) for beginners"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/37-plc-visualization.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="37-plc-visualization-hmi">37. PLC visualization (HMI)</h1>
+<aside><a class="go" href="../#en/37-plc-visualization">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#create-a-visualization-in-twincat-3">Create a visualization in TwinCAT 3</a></li>
+<li><a href="#elements-in-the-toolbox">Elements in the ToolBox</a></li>
+<li><a href="#the-most-important-properties">The most important properties</a></li>
+<li><a href="#good-habits">Good habits</a></li>
+<li><a href="#exercise-a-page-for-a-motor">Exercise: a page for a motor</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>An HMI (human machine interface) is the screen with which an operator runs a machine. TwinCAT 3 has two ways to build one:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>PLC HMI (this chapter)</th>
+<th>TwinCAT HMI (TE2000)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Where you draw it</td>
+<td>inside the PLC project, as an object</td>
+<td>in its own HMI project</td>
+</tr>
+<tr>
+<td>Based on</td>
+<td>the visualization of the PLC project</td>
+<td>HTML5 and JavaScript</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>small machines, service pages, testing your code</td>
+<td>modern pages for many devices</td>
+</tr>
+</tbody></table></div>
+<p>You can practise the PLC HMI right here. The editor in the <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/37-plc-visualization">digital book</a> works like the one in TwinCAT and uses the same names.</p>
+<h2 id="create-a-visualization-in-twincat-3">Create a visualization in TwinCAT 3</h2>
+<ol>
+<li>Right-click the <code>VISUs</code> folder of your PLC project, then <strong>Add &gt; Visualization...</strong></li>
+<li>With the first visualization, TwinCAT also adds the <strong>Visualization Manager</strong> and the libraries it needs.</li>
+<li>The visualization editor opens. The elements are in the <strong>ToolBox</strong>, the settings of the selected element in <strong>Properties</strong>.</li>
+<li>Drag an element onto the page and connect it with a variable, for example <code>MAIN.bStart</code>.</li>
+<li><strong>Activate Configuration</strong>, <strong>Login</strong>, <strong>Start</strong>. The page in the editor now works: this is the <strong>integrated visualization</strong>.</li>
+</ol>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Where it runs</th>
+<th>What you add under the Visualization Manager</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrated visualization</td>
+<td>in the development environment</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>PLC HMI</td>
+<td>on the control computer or another computer</td>
+<td><strong>TargetVisualization</strong> (TF1800)</td>
+</tr>
+<tr>
+<td>PLC HMI Web</td>
+<td>in a web browser</td>
+<td><strong>WebVisualization</strong> (TF1810)</td>
+</tr>
+</tbody></table></div>
+<p>In the digital book it works the same way: <strong>+ Add object &gt; Visualization (HMI)</strong>, build the page, press <strong>Run</strong>. Press <strong>Pause</strong> to edit it again.</p>
+<blockquote>
+<p><strong>Note:</strong> the editor in the book is simplified. It has one page per program and the common elements. Dialogs, changing between pages, user management, alarm tables and recipes exist only in TwinCAT. A page built here cannot be copied into TwinCAT.</p>
+</blockquote>
+<h2 id="elements-in-the-toolbox">Elements in the ToolBox</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Use</th>
+<th>Main setting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rectangle, Rounded rectangle, Ellipse</td>
+<td>areas, status fields, texts</td>
+<td>Texts, Color variables</td>
+</tr>
+<tr>
+<td>Line</td>
+<td>pipes and connections</td>
+<td>Color variables</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>fixed text</td>
+<td>Texts</td>
+</tr>
+<tr>
+<td>Text field</td>
+<td>show and enter a value</td>
+<td>Text variable, Write a variable</td>
+</tr>
+<tr>
+<td>Button</td>
+<td>start, stop, reset</td>
+<td>Input configuration</td>
+</tr>
+<tr>
+<td>Checkbox</td>
+<td>switch an option</td>
+<td>Variable (BOOL)</td>
+</tr>
+<tr>
+<td>Slider</td>
+<td>set a number</td>
+<td>Variable, Scale start, Scale end</td>
+</tr>
+<tr>
+<td>Lamp</td>
+<td>show a BOOL</td>
+<td>Variable (BOOL), Image = color</td>
+</tr>
+<tr>
+<td>Dip, Power, Rocker switch</td>
+<td>switch a BOOL, it stays</td>
+<td>Variable (BOOL)</td>
+</tr>
+<tr>
+<td>Push switch, Push switch LED</td>
+<td>key or switch</td>
+<td>Variable (BOOL)</td>
+</tr>
+<tr>
+<td>Bar display, Meter</td>
+<td>show a number</td>
+<td>Value, Scale start, Scale end</td>
+</tr>
+<tr>
+<td>Trend</td>
+<td>show a value over time</td>
+<td>Variable</td>
+</tr>
+</tbody></table></div>
+<h2 id="the-most-important-properties">The most important properties</h2>
+<p><strong>Position:</strong> X, Y, Width and Height in pixels. X = 0, Y = 0 is the top left corner.</p>
+<p><strong>Texts &gt; Text:</strong> the label. It can contain a placeholder for a value.</p>
+<p><strong>Text variables &gt; Text variable:</strong> its value replaces the placeholder.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>%s</code></td>
+<td>any value as text</td>
+<td><code>TRUE</code>, <code>12.5</code></td>
+</tr>
+<tr>
+<td><code>%d</code></td>
+<td>whole number</td>
+<td><code>42</code></td>
+</tr>
+<tr>
+<td><code>%.1f</code></td>
+<td>number with 1 decimal</td>
+<td><code>12.5</code></td>
+</tr>
+<tr>
+<td><code>%05d</code></td>
+<td>whole number with leading zeros</td>
+<td><code>00042</code></td>
+</tr>
+<tr>
+<td><code>%x</code></td>
+<td>hexadecimal</td>
+<td><code>ff</code></td>
+</tr>
+</tbody></table></div>
+<p>So the text <code>Speed: %.0f rpm</code> with the text variable <code>MAIN.fSpeed</code> shows <code>Speed: 1450 rpm</code>.</p>
+<p><strong>Colors and Color variables &gt; Color change:</strong> while this BOOL is TRUE, the element has its <strong>alarm color</strong>, otherwise its normal color. Good for faults.</p>
+<p><strong>Absolute movement:</strong> moves and turns an element while the program runs.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Movement: X</td>
+<td>moves the element by this many pixels to the right</td>
+</tr>
+<tr>
+<td>Movement: Y</td>
+<td>moves it down. Negative values move it up</td>
+</tr>
+<tr>
+<td>Interior rotation</td>
+<td>turns the element around its <strong>Center</strong>, in degrees</td>
+</tr>
+</tbody></table></div>
+<p>This is how a lift, a gate, a barrier or a fan moves on the page. You find examples in <a href="38-hmi-projects.html">chapter 38</a>.</p>
+<p><strong>State variables:</strong> <code>Invisibility</code> hides the element while the BOOL is TRUE. <code>Input disabled</code> makes it gray, and it cannot be used.</p>
+<p><strong>Input configuration:</strong> what happens when the operator uses the element.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Keys: Variable</td>
+<td>TRUE while pressed, FALSE after release</td>
+<td>Start, Stop, Reset, jogging</td>
+</tr>
+<tr>
+<td>Keys: FALSE when pressed</td>
+<td>the other way round</td>
+<td>a stop button with normally closed logic</td>
+</tr>
+<tr>
+<td>Toggle a variable</td>
+<td>changes TRUE and FALSE with every click</td>
+<td>light, automatic mode</td>
+</tr>
+<tr>
+<td>Write a variable</td>
+<td>opens a number pad</td>
+<td>setpoints. Always set Min and Max</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Careful:</strong> a stop button on a screen is only for normal stopping. An emergency stop must be a real, wired button in the safety system. A screen can freeze, and the connection can be lost.</p>
+</blockquote>
+<h2 id="good-habits">Good habits</h2>
+<ul>
+<li>Give the HMI its own variables. A global list such as <code>GVL_Hmi</code> keeps them together.</li>
+<li>Never let the HMI write an output directly. It writes a request (<code>bStart</code>), and the program decides.</li>
+<li>For Start and Stop use <strong>Keys</strong>, not Toggle. With Toggle, a forgotten click leaves Start at TRUE.</li>
+<li>Check every value from the operator in the program too, with <code>LIMIT</code>.</li>
+<li>Use color only for a meaning: gray = off, green = running, red = fault. If everything is colorful, nobody sees the fault.</li>
+</ul>
+<h2 id="exercise-a-page-for-a-motor">Exercise: a page for a motor</h2>
+<p><img loading="lazy" width="640" height="400" src="../book/machines/hmi.svg" alt="HMI page for a motor"></p>
+<p>Build this page for the finished program below: a Start and a Stop button, a slider with a number field for the setpoint, a lamp for &quot;running&quot;, a meter for the speed, and a field with the running time. A warning must appear only above 1200 rpm.</p>
+<p><strong>Try it in this order:</strong></p>
+<ol>
+<li>Two <strong>Buttons</strong>. For each one set <code>Keys: Variable</code> to <code>bStart</code> or <code>bStop</code>.</li>
+<li>A <strong>Lamp</strong> with the variable <code>bRunning</code>. Press Run and test it.</li>
+<li>A <strong>Slider</strong> from 0 to 1500 with <code>fSetpoint</code>, and a <strong>Meter</strong> with <code>fSpeed</code>.</li>
+<li>A <strong>Rectangle</strong> with the text <code>%.1f s</code> and the text variable <code>fRunTime</code>.</li>
+<li>A <strong>Rectangle</strong> as a warning: <code>Invisibility</code> = <code>NOT P_MotorHmi.bFast</code>.</li>
+</ol>
+<details>
+<summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_MotorHmi
+<span class="k">VAR</span>
+    <span class="c">// From the HMI</span>
+    bStart    : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// button</span>
+    bStop     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// button</span>
+    fSetpoint : <span class="t">LREAL</span> := <span class="n">750.0</span>;  <span class="g">   </span><span class="c">// slider, 0 to 1500 rpm</span>
+    <span class="c">// To the HMI</span>
+    bRunning  : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// lamp</span>
+    fSpeed    : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// meter, rpm</span>
+    fRunTime  : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// text, seconds</span>
+    bFast     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// warning</span>
+    <span class="c">// Own variables</span>
+    fTarget   : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bStop <span class="k">THEN</span>
+    bRunning := <span class="n">FALSE</span>;
+<span class="k">ELSIF</span> bStart <span class="k">THEN</span>
+    bRunning := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// Simulated motor: changes by at most 5 rpm per 10 ms cycle</span>
+fTarget := SEL(bRunning, <span class="n">0.0</span>, fSetpoint);
+fSpeed  := fSpeed + LIMIT(-<span class="n">5.0</span>, fTarget - fSpeed, <span class="n">5.0</span>);
+
+<span class="k">IF</span> fSpeed &gt; <span class="n">1.0</span> <span class="k">THEN</span>
+    fRunTime := fRunTime + <span class="n">0.01</span>;
+<span class="k">END_IF</span>
+bFast := fSpeed &gt;= <span class="n">1200.0</span>;</code></pre>
+<p>In the digital book, <strong>Run</strong> opens this program together with the finished page. Press Pause and click the elements to see how they are connected.</p>
+</details><h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/37-plc-visualization/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="36-simulated-machines.html"><small>Previous</small>36. Simulated machines: run them with your code</a><a href="38-hmi-projects.html"><small>Next</small>38. 30 ready HMI projects</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

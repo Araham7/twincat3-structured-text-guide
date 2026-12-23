@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT me type conversion: REAL_TO_INT, INT_TO_REAL</title>
+<meta name="description" content="Structured Text me type badalna: REAL_TO_INT round karta hai, TRUNC kaat-ta hai. &quot;cannot convert&quot; error kaise theek karein.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/08-type-conversion.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/08-type-conversion.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/08-type-conversion.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/08-type-conversion.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT me type conversion: REAL_TO_INT, INT_TO_REAL">
+<meta property="og:description" content="Structured Text me type badalna: REAL_TO_INT round karta hai, TRUNC kaat-ta hai. &quot;cannot convert&quot; error kaise theek karein.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/08-type-conversion.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT me type conversion: REAL_TO_INT, INT_TO_REAL","description":"Structured Text me type badalna: REAL_TO_INT round karta hai, TRUNC kaat-ta hai. \"cannot convert\" error kaise theek karein.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/08-type-conversion.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT me type conversion: REAL_TO_INT, INT_TO_REAL"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/08-type-conversion.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="8-type-conversion">8. Type conversion</h1>
+<aside><a class="go" href="../#hi/08-type-conversion">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p>Chhote se bade type me automatic hota hai (<code>INT</code> se <code>DINT</code>). Bade se chhote me explicitly likho, warna compiler warning ya error dega.</p>
+<pre><code>nInt  := DINT_TO_INT(nDint);  <span class="g">   </span><span class="c">// full naam wala</span>
+nInt  := TO_INT(nDint);  <span class="g">        </span><span class="c">// chhota version, source type khud pata karta hai</span>
+fReal := INT_TO_REAL(nInt);
+sText := INT_TO_STRING(nInt);
+nInt  := STRING_TO_INT(<span class="s">'123'</span>);
+bFlag := INT_TO_BOOL(nInt);  <span class="g">    </span><span class="c">// 0 -&gt; FALSE, baaki sab TRUE</span>
+nMs   := TIME_TO_UDINT(tDelay);  <span class="c">// milliseconds</span></code></pre>
+<h2 id="round-vs-truncate-c-se-alag-hai">Round vs truncate: C se ALAG hai</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C: <code>(int)2.7</code></td>
+<td>2 (truncate)</td>
+</tr>
+<tr>
+<td>ST: <code>REAL_TO_INT(2.7)</code></td>
+<td><strong>3 (round)</strong></td>
+</tr>
+<tr>
+<td>ST: <code>TRUNC(2.7)</code></td>
+<td>2 (truncate, result DINT)</td>
+</tr>
+</tbody></table></div>
+<p>C jaisa behaviour chahiye to <code>TRUNC</code> use karo.</p>
+<h2 id="overflow">Overflow</h2>
+<pre><code>nInt := <span class="n">32767</span>;
+nInt := nInt + <span class="n">1</span>;  <span class="g">  </span><span class="c">// -32768, wrap around, koi error nahi aata</span></code></pre>
+<h2 id="multiplication-se-pehle-convert-karo">Multiplication se pehle convert karo</h2>
+<pre><code>nDint := INT_TO_DINT(nA) * INT_TO_DINT(nB);  <span class="g"> </span><span class="c">// safe, target platform par depend nahi</span></code></pre>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/08-type-conversion/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="07-operators.html"><small>Pichla</small>7. Operators: ek-ek karke</a><a href="09-if-and-case.html"><small>Agla</small>9. IF aur CASE</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

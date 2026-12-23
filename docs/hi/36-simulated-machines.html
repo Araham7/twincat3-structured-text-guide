@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online PLC simulator: motor, tank, traffic light, conveyor</title>
+<meta name="description" content="Browser me PLC programming practice: chaar nakli machines (motor, tank, traffic light, conveyor) tumhare code se chalti hain.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/36-simulated-machines.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/36-simulated-machines.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/36-simulated-machines.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Online PLC simulator: motor, tank, traffic light, conveyor">
+<meta property="og:description" content="Browser me PLC programming practice: chaar nakli machines (motor, tank, traffic light, conveyor) tumhare code se chalti hain.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/36-simulated-machines.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Online PLC simulator: motor, tank, traffic light, conveyor","description":"Browser me PLC programming practice: chaar nakli machines (motor, tank, traffic light, conveyor) tumhare code se chalti hain.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/36-simulated-machines.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"Online PLC simulator: motor, tank, traffic light, conveyor"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/36-simulated-machines.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="36-nakli-machines-apne-code-se-chalao">36. Nakli machines: apne code se chalao</h1>
+<aside><a class="go" href="../#hi/36-simulated-machines">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#motor-forward-aur-reverse">Motor, forward aur reverse</a></li>
+<li><a href="#paani-ka-tank">Paani ka tank</a></li>
+<li><a href="#traffic-light">Traffic light</a></li>
+<li><a href="#conveyor-jo-metal-alag-kare">Conveyor jo metal alag kare</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Chaar chhoti machines jo tumhara apna program chalata hai. <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/36-simulated-machines">Digital book</a> me <strong>Machine kholo</strong> dabao, code likho aur Run dabao. Phir machine ke buttons use karo.</p>
+<p><strong>Ye kaise chalta hai:</strong></p>
+<ul>
+<li>Machine har cycle se pehle apne sensors aur buttons tumhare input variables me likhti hai, aur cycle ke baad tumhare outputs padhti hai. Asli plant me yahi kaam I/O terminals karte hain.</li>
+<li>Diye gaye variable naam mat badlo. Apne variables jitne chaho jodo.</li>
+<li>Har machine ka ek lakshya hai. Galtiyan gini aur samjhayi jaati hain: tank ka behna, short circuit, ya kisi ke road par hote hue gaadi ka chalna.</li>
+</ul>
+<blockquote>
+<p><strong>Dhyan do:</strong> ye machines seekhne ke liye simple models hain. Asli machine me alag safety system bhi chahiye jo PLC program ke bina kaam kare.</p>
+</blockquote>
+<h2 id="motor-forward-aur-reverse">Motor, forward aur reverse</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/motor.svg" alt="Motor, forward aur reverse"></p>
+<p>Forward dabane par motor ek taraf ghoome, Reverse par doosri taraf. Stop hamesha kaam kare. <code>bForward</code> aur <code>bReverse</code> <strong>kabhi</strong> ek saath ON nahi hone chahiye: asli panel me ye short circuit hai. Direction tabhi badle jab motor ruk chuki ho, aur motor bahut garam ho to band ho jaye.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bForwardBtn</code>, <code>bReverseBtn</code></td>
+<td>BOOL, in</td>
+<td>buttons</td>
+</tr>
+<tr>
+<td><code>bStopNC</code></td>
+<td>BOOL, in</td>
+<td>stop button, FALSE = daba hua</td>
+</tr>
+<tr>
+<td><code>bTempOk</code></td>
+<td>BOOL, in</td>
+<td>FALSE = bahut garam</td>
+</tr>
+<tr>
+<td><code>fSpeed</code></td>
+<td>LREAL, in</td>
+<td>speed rpm me, hamesha positive</td>
+</tr>
+<tr>
+<td><code>bForward</code>, <code>bReverse</code></td>
+<td>BOOL, out</td>
+<td>dono contactors</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Motor
+<span class="k">VAR</span>
+    <span class="c">// Inputs from the machine</span>
+    bForwardBtn : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// button</span>
+    bReverseBtn : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// button</span>
+    bStopNC     : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">   </span><span class="c">// FALSE = stop is pressed</span>
+    bTempOk     : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">   </span><span class="c">// FALSE = motor too hot</span>
+    fSpeed      : <span class="t">LREAL</span>;  <span class="g">          </span><span class="c">// rpm, always positive</span>
+    <span class="c">// Outputs to the machine</span>
+    bForward    : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// contactor</span>
+    bReverse    : <span class="t">BOOL</span>;  <span class="g">           </span><span class="c">// contactor</span>
+    <span class="c">// Own variables</span>
+    nDirection  : <span class="t">INT</span>;  <span class="g">            </span><span class="c">// 0 = stop, 1 = forward, 2 = reverse</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bStopNC <span class="k">OR</span> <span class="k">NOT</span> bTempOk <span class="k">THEN</span>
+    nDirection := <span class="n">0</span>;
+<span class="k">ELSIF</span> nDirection = <span class="n">0</span> <span class="k">AND</span> fSpeed &lt; <span class="n">10.0</span> <span class="k">THEN</span>  <span class="g">   </span><span class="c">// start only from standstill</span>
+    <span class="k">IF</span> bForwardBtn <span class="k">THEN</span>
+        nDirection := <span class="n">1</span>;
+    <span class="k">ELSIF</span> bReverseBtn <span class="k">THEN</span>
+        nDirection := <span class="n">2</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+<span class="c">// One number decides, so both can never be ON together</span>
+bForward := nDirection = <span class="n">1</span>;
+bReverse := nDirection = <span class="n">2</span>;</code></pre>
+<p>Ek hi number direction rakhta hai, isliye dono contactors saath me ON ho hi nahi sakte. <code>fSpeed &lt; 10.0</code> motor ke rukne ka intezaar karta hai. Garam hone ke baad motor tab tak band rehti hai jab tak koi button dobara na dabaye.</p>
+</details><h2 id="paani-ka-tank">Paani ka tank</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/tank.svg" alt="Paani ka tank"></p>
+<p>Pump 20 % par ON aur 80 % par OFF karo. Beech me kuch na badle. Level asli terminal ki tarah raw analog value me aata hai. <code>bAlarm</code> 10 % se neeche aur 90 % se upar ON ho. &quot;Bahut zyada use&quot; se test karo: pump jitna deta hai usse zyada paani nikalta hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nLevelRaw</code></td>
+<td>INT, in</td>
+<td>0 se 32767 = 0 se 100 %</td>
+</tr>
+<tr>
+<td><code>bPump</code></td>
+<td>BOOL, out</td>
+<td>pump</td>
+</tr>
+<tr>
+<td><code>bAlarm</code></td>
+<td>BOOL, out</td>
+<td>alarm lamp</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Tank
+<span class="k">VAR</span>
+    <span class="c">// Input from the machine</span>
+    nLevelRaw : <span class="t">INT</span>;  <span class="g">              </span><span class="c">// 0 to 32767 = 0 to 100 %</span>
+    <span class="c">// Outputs to the machine</span>
+    bPump     : <span class="t">BOOL</span>;
+    bAlarm    : <span class="t">BOOL</span>;
+    <span class="c">// Own variables</span>
+    fLevel    : <span class="t">REAL</span>;  <span class="g">             </span><span class="c">// percent</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fLevel := INT_TO_REAL(nLevelRaw) * <span class="n">100.0</span> / <span class="n">32767.0</span>;
+
+<span class="k">IF</span> fLevel &lt;= <span class="n">20.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fLevel &gt;= <span class="n">80.0</span> <span class="k">THEN</span>
+    bPump := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>  <span class="g">                            </span><span class="c">// in between: keep the last state</span>
+
+bAlarm := fLevel &lt; <span class="n">10.0</span> <span class="k">OR</span> fLevel &gt; <span class="n">90.0</span>;</code></pre>
+<p>Do alag level rakhne ko <strong>hysteresis</strong> kehte hain. Ek hi level hota to pump baar-baar ON-OFF hota aur kharab ho jata.</p>
+</details><h2 id="traffic-light">Traffic light</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/light.svg" alt="Traffic light"></p>
+<p>Gaadiyon ko green mile. Koi button dabaye to: 3 s yellow, phir red, aur 6 s ke liye <code>bWalk</code>. Uske baad 5 s aur red rakho, kyunki aakhri aadmi abhi road par ho sakta hai. Phir wapas green, kam se kam 5 s.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bButton</code></td>
+<td>BOOL, in</td>
+<td>pedestrian button</td>
+</tr>
+<tr>
+<td><code>bGreen</code>, <code>bYellow</code>, <code>bRed</code></td>
+<td>BOOL, out</td>
+<td>gaadiyon ki lights</td>
+</tr>
+<tr>
+<td><code>bWalk</code></td>
+<td>BOOL, out</td>
+<td>hara aadmi</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_TrafficLight
+<span class="k">VAR</span>
+    <span class="c">// Input from the machine</span>
+    bButton  : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// a person wants to cross</span>
+    <span class="c">// Outputs to the machine</span>
+    bGreen   : <span class="t">BOOL</span>;
+    bYellow  : <span class="t">BOOL</span>;
+    bRed     : <span class="t">BOOL</span>;
+    bWalk    : <span class="t">BOOL</span>;
+    <span class="c">// Own variables</span>
+    bRequest : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// remembers the button</span>
+    nStep    : <span class="t">INT</span>;
+    fbStep   : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bButton <span class="k">THEN</span>
+    bRequest := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// green for the cars, at least 5 s</span>
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#5S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">AND</span> bRequest <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// yellow</span>
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#3S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// red, people may walk</span>
+        bRequest := <span class="n">FALSE</span>;
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#6S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>: <span class="c">// red for everybody, so that the last person can finish</span>
+        fbStep(IN := <span class="n">TRUE</span>, PT := <span class="n">T#5S</span>);
+        <span class="k">IF</span> fbStep.Q <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+<span class="k">IF</span> fbStep.Q <span class="k">AND</span> <span class="k">NOT</span> (nStep = <span class="n">0</span> <span class="k">AND</span> bGreen) <span class="k">THEN</span>
+    fbStep(IN := <span class="n">FALSE</span>);  <span class="g">          </span><span class="c">// new step: start the time again</span>
+<span class="k">END_IF</span>
+
+bGreen  := nStep = <span class="n">0</span>;
+bYellow := nStep = <span class="n">10</span>;
+bRed    := nStep = <span class="n">20</span> <span class="k">OR</span> nStep = <span class="n">30</span>;
+bWalk   := nStep = <span class="n">20</span>;</code></pre>
+<p>Ye state machine hai: <code>nStep</code> batata hai abhi kya ho raha hai, aur end ke outputs sirf usi se bante hain. Aakhri red ka time kam karke dekho ki der se chalne wale ke saath kya hota hai.</p>
+</details><h2 id="conveyor-jo-metal-alag-kare">Conveyor jo metal alag kare</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/machines/conveyor.svg" alt="Conveyor jo metal alag kare"></p>
+<p>Buttons se belt start aur stop karo. Metal ka dabba pusher ke saamne aaye (<code>bPart</code> aur <code>bMetal</code>) to use neeche dhakelo aur pusher wapas lao. Baaki dabbe right me jaayen. Agla dabba aane se pehle pusher wapas aa jana chahiye.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Type</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bStart</code>, <code>bStopNC</code></td>
+<td>BOOL, in</td>
+<td>buttons, stop: FALSE = daba hua</td>
+</tr>
+<tr>
+<td><code>bPart</code></td>
+<td>BOOL, in</td>
+<td>dabba pusher ke saamne hai</td>
+</tr>
+<tr>
+<td><code>bMetal</code></td>
+<td>BOOL, in</td>
+<td>ye dabba metal ka hai</td>
+</tr>
+<tr>
+<td><code>bPusherOut</code>, <code>bPusherIn</code></td>
+<td>BOOL, in</td>
+<td>pusher ki dono end positions</td>
+</tr>
+<tr>
+<td><code>bConveyor</code></td>
+<td>BOOL, out</td>
+<td>belt ki motor</td>
+</tr>
+<tr>
+<td><code>bPusher</code></td>
+<td>BOOL, out</td>
+<td>TRUE = bahar, FALSE = andar</td>
+</tr>
+</tbody></table></div>
+<details>
+<summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_Conveyor
+<span class="k">VAR</span>
+    <span class="c">// Inputs from the machine</span>
+    bStart     : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// button</span>
+    bStopNC    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">    </span><span class="c">// FALSE = stop is pressed</span>
+    bPart      : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// a box is in front of the pusher</span>
+    bMetal     : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// this box is made of metal</span>
+    bPusherOut : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// end position out</span>
+    bPusherIn  : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// end position in</span>
+    <span class="c">// Outputs to the machine</span>
+    bConveyor  : <span class="t">BOOL</span>;
+    bPusher    : <span class="t">BOOL</span>;  <span class="g">            </span><span class="c">// TRUE = out, FALSE = in</span>
+    <span class="c">// Own variables</span>
+    bRunning   : <span class="t">BOOL</span>;
+    nStep      : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bRunning := (bStart <span class="k">OR</span> bRunning) <span class="k">AND</span> bStopNC;
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// transport</span>
+        <span class="k">IF</span> bRunning <span class="k">AND</span> bPart <span class="k">AND</span> bMetal <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// push the metal box off</span>
+        <span class="k">IF</span> bPusherOut <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// wait until the pusher is back</span>
+        <span class="k">IF</span> bPusherIn <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+bPusher   := nStep = <span class="n">10</span>;
+bConveyor := bRunning <span class="k">AND</span> nStep = <span class="n">0</span>;</code></pre>
+<p>Dono end sensors batate hain ki movement poora hua. Ye fixed time se zyada surakshit hai: cylinder dheema ho tab bhi dikkat nahi.</p>
+</details><h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/36-simulated-machines/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="35-references.html"><small>Pichla</small>35. References</a><a href="37-plc-visualization.html"><small>Agla</small>37. PLC Visualization (HMI)</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>
