@@ -48,7 +48,7 @@
 <p>Ghumao, zoom karo, 1 se 4 axis chuno, cover hatao aur motors chalao.</p>
 <p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/42-sew-movidrive-modular" title="3D">3D model kholo</a></p>
 <blockquote>
-<p><strong>Note:</strong> SEW parts ka size un CAD files par naapa gaya hai jo SEW-EURODRIVE download ke liye deta hai. Cables ke raste apne hisab se banaye gaye hain. Model dikhata hai ki parts aapas me kaise jude hain; ye <strong>wiring plan nahi hai</strong>.</p>
+<p><strong>Note:</strong> SEW parts ka size un CAD files par naapa gaya hai jo SEW-EURODRIVE download ke liye deta hai. Cables ke raste apne hisab se banaye gaye hain. Controller, safety relay aur emergency stop button aam aakar ke hain. Model dikhata hai ki parts aapas me kaise jude hain; ye <strong>wiring plan nahi hai</strong>.</p>
 </blockquote>
 <h2 id="bijli-ka-raasta">Bijli ka raasta</h2>
 <p>Current in parts se isi order me guzarta hai:</p>
@@ -356,8 +356,42 @@ fLongest := <span class="n">0.0</span>;
 </tr>
 </tbody></table></div>
 <p>Ek motor se shuru karo aur chaar tak jao. Galti karna theek hai: do link ulte lagao, ya gear ratio bhool jao, aur 3D me dekho motors kahan jaate hain. <strong>ESI file nahi hai</strong> chuno to scan drives ko nahi pehchanta, aur wo bhi tum khud theek karte ho.</p>
+<p>Activate Configuration ke baad ek button aata hai: <strong>Apna ST program isi setting par chalao</strong>. Phir program simulator me theek tumhare links, tumhari scaling aur tumhari limits ke saath chalta hai. PLC 90 degree bole aur asli motor 25 par khada ho, to dono dikhte hain.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Kahan</th>
+<th>Galat ho to kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maximum Velocity</td>
+<td>Axis &gt; Parameter</td>
+<td>bahut zyada: motor peeche reh jaata hai; bahut kam: <code>MC_MoveAbsolute</code> error <code>16#4221</code> deta hai</td>
+</tr>
+<tr>
+<td>Position Lag Monitoring</td>
+<td>Axis &gt; Parameter</td>
+<td>band ho to bhaagte axis ko kuch nahi rokta</td>
+</tr>
+<tr>
+<td>Invert Encoder Counting Direction</td>
+<td>Axis &gt; Enc &gt; Parameter</td>
+<td>motor se mel na khaye to pehle movement par error <code>16#4550</code></td>
+</tr>
+<tr>
+<td>Invert Motor Polarity</td>
+<td>Axis &gt; Drive &gt; Parameter</td>
+<td>wahi</td>
+</tr>
+</tbody></table></div>
+<p><strong>Online</strong> tab se axis ko haath se chalate hain. Pehle program se pehle yahi karo: scaling aur direction aise hi check hote hain.</p>
+<h3 id="saare-devices-ek-hi-cable-par">Saare devices ek hi cable par</h3>
+<p>Robot me encoder, force/torque sensor, EL7 drive aur SEW drives ek hi EtherCAT cable par hote hain. Yahan sabko ek hi project me lagao:</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/42-sew-movidrive-modular" title="Scan all">Saare devices wali practice kholo</a></p>
 <blockquote>
-<p><strong>Dhyan do:</strong> Scan aur motors yahan simulate hote hain, aur kuch windows TwinCAT se chhoti hain. Asli machine par pehle movement se pehle direction, maximum speed, limits aur position lag monitoring bhi set karte hain.</p>
+<p><strong>Dhyan do:</strong> Scan aur motors yahan simulate hote hain, aur kuch windows TwinCAT se chhoti hain. Settings ke shuru ke numbers sirf example hain; asli machine par ye motor, gearbox aur mechanics ke data se aate hain.</p>
 </blockquote>
 <h2 id="ek-do-teen-motor">Ek, do, teen motor</h2>
 <p>Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. Ek motor se shuru karo aur ek-ek karke badhao. <strong>Run</strong> dabane par 3D view utne hi motors ke saath khulta hai jitne axis program me hain.</p>

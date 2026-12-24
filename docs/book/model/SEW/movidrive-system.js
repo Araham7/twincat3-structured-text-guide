@@ -1,4 +1,4 @@
-/* SEW-EURODRIVE MOVIDRIVE modular: complete drive systems with 1, 2, 3 and 4 axes, put together from the models in this folder. Fuses, line contactor, line choke, line filter, 24 V supply, power supply module with the axis modules at its right (the largest first), braking resistor, gear motors, cables. The SEW parts have their real size; fuses, contactor and 24 V supply are drawn in a usual size, not after a product. The order of the parts, the connections behind the covers and the 100 mm of free space follow the operating instructions 33349126 and 29134250; the places on the plate and the ways of the cables are chosen here, this is no wiring plan. No CAD file and no logo of the maker. Load it after viewer.js and all other files of this folder. MIT License. */
+/* SEW-EURODRIVE MOVIDRIVE modular: complete drive systems with 1, 2, 3 and 4 axes, put together from the models in this folder. Fuses, line contactor, line choke, line filter, 24 V supply, power supply module with the axis modules at its right (the largest first), braking resistor, gear motors, controller, safety relay, emergency stop button, cables. The SEW parts have their real size; fuses, contactor, 24 V supply, controller, safety relay and button are drawn in a usual size, not after a product. The order of the parts, the connections behind the covers and the 100 mm of free space follow the operating instructions 33349126 and 29134250; the places on the plate and the ways of the cables are chosen here, this is no wiring plan. No CAD file and no logo of the maker. Load it after viewer.js and all other files of this folder. MIT License. */
 (() => {
 'use strict';
 const { H, ID, Mesh, mat, move, on, rot, rr } = window.STModel.kit, MO = window.STModel.MODELS;
@@ -27,6 +27,7 @@ function sewSystem(n) {
   /* mains: cable, wires to the choke, choke to filter, filter to power supply */
   const F = -300, FB = -250, K = -290, PS = -280, LB = mat('#e4e6e3', 0, .5), DG = mat('#2b2f33', 0, .5), DBL = mat('#27408f', 0, .5), LED = mat('#38d860', 0, .25), rail = (x0, x1, y) => { box(x0, x1, y - 17.5, y + 17.5, 0, 1.2, ALU); box(x0, x1, y - 13, y + 13, 1.2, 7, ALU); };
   const face = (t, x, y, z, h, k = '#202428') => b.text(t, x, y, z, h, k), gland = (x, z) => { b.in(m => { m.rod(12, 0, 7, RUB, 6, .6); m.rod(12, -11, -3, RUB, 6, .6); }, move(x, TOP, z), rot(0, -H)); };
+  const gland2 = (x, y, z) => b.in(m => { m.rod(8, 0, 6, RUB, 6, .6); m.rod(6, 6, 11, RUB, 20, .6); }, move(x, y, z), rot(1, Math.PI));
   /* fuses F1 for the line and F2 for the 24 V supply, contactor K1, 24 V supply */
   rail(-335, -225, 60); rail(-335, -240, -62); rail(-335, -240, -212);
   const fuse = (x, n, name) => { for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * 17.8; box(u - 8.7, u + 8.7, 18, 102, 7, 52, LB, .6); box(u - 8.7, u + 8.7, 38, 82, 52, 68, LB, .8); box(u - 5, u + 5, 54, 68, 68, 76, DG, .8); [26, 94].forEach(y => b.in(m => { m.rod(3, 0, .8, TIN, 16, .1); m.box(0, 0, .8, 4.4, .8, .2, GAP); }, move(u, y, 52))); } face(name, x - (n - 1) * 8.9, 75.5, 68.4, 6); };
@@ -48,15 +49,40 @@ function sewSystem(n) {
   box(-30, -14, -470.2, -469.6, 20, 37, GAP); gland(MID + 346.5, 140);
   c.tube([[MID + 346.5, TOP + 43, 102], [MID + 346.5, TOP + 43, 118], [MID + 346.5, TOP + 34, 136], [MID + 346.5, TOP, 140], [MID + 346.5, TOP - 50, 134], [MID + 346.5, 215, 60], [MID + 346.5, 185, 30], [MID + 346.5, 163, 28]], 5.5, BLK, 12); box(MID + 338, MID + 355, 164.7, 165.3, 20, 36, GAP);
   /* rail for the protective conductors */
-  box(-60, 45 + 60 * n + 30, -545, -533, 8, 13, COP, .4); [-50, 45 + 60 * n + 20].forEach(x => { box(x - 6, x + 6, -548, -530, 0, 8, ALU); b.in(m => m.rod(4.5, 0, 3, TIN, 6, .3), move(x, -539, 13)); });   // metal feet: the rail is joined to the plate
+  box(-330, 45 + 60 * n + 30, -545, -533, 8, 13, COP, .4); [-318, -95, 45 + 60 * n + 20].forEach(x => { box(x - 6, x + 6, -548, -530, 0, 8, ALU); b.in(m => m.rod(4.5, 0, 3, TIN, 6, .3), move(x, -539, 13)); });   // metal feet: the rail is joined to the plate
   /* protective conductor: ring lug under the screw of the module, down along the wall, through the duct, clamp on the copper rail */
   const earth = (x, y, z, front) => {
     b.in(m => { m.turn([[4.2, 0], [6.6, 0], [6.6, 1.2], [4.2, 1.2], [4.2, 0]], TIN, 28); m.box(0, -9, .6, 6, 6, 1.2, TIN); }, move(x, y, z)); b.in(m => m.rod(3.1, 0, 10, TIN, 16, .3), move(x, y - 10, z + 1.6), rot(0, H));
     const d = front ? 30 : 14; c.tube(front ? [[x, y - 18, z + 1.6], [x, y - 40, z + 1.6], [x, y - 72, z - 12], [x, -446, d + 34], [x, -462, d + 3], [x, -478, d]] : [[x, y - 18, z + 1.6], [x, y - 34, z + .6], [x, y - 60, d], [x, -450, d], [x, -478, d]], 2.6, PE, 10);
+    clamp(x, d);
+  };
+  const clamp = (x, d) => {
     box(x - 4.5, x + 4.5, -470.2, -469.6, d - 5, d + 5, GAP); box(x - 4.5, x + 4.5, -510.4, -509.8, 9, 20, GAP);
     c.tube([[x, -505, 15], [x, -518, 15], [x, -526, 15], [x, -536, 15]], 2.6, PE, 10); box(x - 5.5, x + 5.5, -546, -532, 12.5, 18.5, ALU, .5); b.in(m => { m.rod(2.6, 0, 1.6, TIN, 18, .3); m.box(0, 0, 1.6, 3.8, .7, .2, GAP); }, move(x, -541, 18.4));
   };
   earth(28, -350.3, 133.4, 1);
+  /* the other metal parts: choke, filter, 24 V supply and resistor */
+  const lug = (x, y, z) => b.in(m => { m.turn([[2.6, 0], [5.4, 0], [5.4, 1.2], [2.6, 1.2], [2.6, 0]], TIN, 24); m.rod(4, 1.2, 3.6, TIN, 6, .3); }, move(x, y, z)), pe = P => { c.tube(P, 2.4, PE, 10); clamp(P[P.length - 1][0], 14); };
+  lug(-172, -12, 0); pe([[-172, -16, 4], [-172, -34, 8], [-174, -60, 14], [-174, -450, 14], [-174, -478, 14]]); lug(-140, -352, 0); pe([[-140, -356, 4], [-140, -372, 9], [-140, -400, 14], [-140, -450, 14], [-140, -478, 14]]);
+  pe([[PS + 21, -266, 118], [PS + 21, -286, 117], [-248, -330, 60], [-244, -396, 18], [-244, -450, 14], [-244, -478, 14]]); b.in(m => m.rod(4, 0, 3, TIN, 6, .3), move(MID - 300, TOP, 150), rot(0, -H)); c.tube([[MID - 318, TOP + 5, 104], [MID - 318, TOP + 22, 124], [MID - 304, TOP + 18, 142], [MID - 300, TOP + 3, 150]], 2.4, PE, 10);
+  /* screws of the modules */
+  for (let i = 0; i <= n; i++) for (const x of [0, 30]) for (const y of [0, -356]) b.in(m => { m.rod(5.4, 0, 4.4, TIN, 18, .5); m.rod(2.5, 4.4, 4.6, GAP, 6, 0); }, move(60 * i + x, y, 1.6));
+  /* controller (a usual industrial PC) and safety relay at the right, on rails */
+  const CX = 366, YL = mat('#f2c21a', 0, .5), VIO = mat('#7a4fa3', 0, .5), RED = mat('#d2281e', 0, .35), ETH = mat('#2f9e4f', 0, .5), PORT = mat('#aab0b4', 1, .3); rail(318, 420, 40); rail(318, 420, -160);
+  box(CX - 40, CX + 40, -12, 92, 7, 88, mat('#d8dbdd', .3, .45), 1.2); box(CX - 40, CX + 40, -12, 92, 88, 94, DG, 1); face('CONTROLLER', CX, 74, 94.4, 6.4, '#f1f3f4'); face('EtherCAT', CX - 16, 47, 94.4, 5, '#f1f3f4'); box(CX - 25, CX - 7, 24, 40, 94, 95, PORT); box(CX - 22, CX - 10, 26, 37, 95, 95.4, GAP); box(CX + 8, CX + 26, 24, 40, 94, 95, PORT); box(CX + 11, CX + 23, 26, 37, 95, 95.4, GAP); [0, 1, 2].forEach(i => box(CX + 24, CX + 29, 58 - i * 6, 61 - i * 6, 94, 95, LED)); for (let i = 0; i < 4; i++) box(CX - 14 + i * 9, CX - 8 + i * 9, -8, -1, 94, 95, GAP);
+  const RX = 352; box(RX - 11.3, RX + 11.3, -209, -111, 7, 112, mat('#c3c7ca', 0, .5), .8); box(RX - 11.3, RX + 11.3, -188, -132, 112, 118, YL, .8); b.text('SAFE', RX, -152, 118.4, 5.4, '#202428'); b.text('K2', RX, -168, 118.4, 7, '#202428'); [-1, 0, 1].forEach(i => [-118, -202].forEach(y => box(RX + i * 7 - 2.4, RX + i * 7 + 2.4, y - 3, y + 3, 112, 112.6, GAP)));
+  tags.push([[CX, 40, 96], 'controller'], [[RX, -160, 119], 'relay']);
+  /* EtherCAT: controller, upper duct, X30 IN of the power supply module; from there it goes from module to module */
+  c.tube([[CX - 16, 32, 98], [CX - 16, 32, 112], [CX - 16, 60, 118], [CX - 16, 102, 90], [CX - 16, 118, 50], [CX - 16, 132, 30]], 3, ETH, 10); c.box(CX - 16, 32, 100, 11, 9, 12, BLK, .8, 1); box(CX - 20, CX - 12, 124.4, 125.2, 26, 40, GAP);
+  c.tube([[-20, 132, 34], [-20, 116, 44], [-17, 92, 110], [-9, 62, 165], [.1, 38, 177], [.1, 6, 177]], 3, ETH, 10); c.box(.1, -1.5, 177, 11, 20, 8.5, BLK, .8, 1); box(-24, -16, 124.4, 125.2, 28, 40, GAP);
+  /* emergency stop button on the bench */
+  const EX = 446, EZ = 330; box(EX - 34, EX + 34, BENCH, BENCH + 52, EZ - 34, EZ + 34, YL, 3); b.in(m => { m.rod(15, 0, 10, BLK, 32, .8); m.turn([[0, 26], [14, 25.4], [19, 22], [20, 17], [18, 12], [11, 10], [0, 10]].reverse(), RED, 40); }, move(EX, BENCH + 52, EZ), rot(0, -H));
+  tags.push([[EX, BENCH + 74, EZ], 'estop']); gland2(EX, BENCH + 20, EZ - 34); c.tube([[EX, BENCH + 20, EZ - 44], [EX, BENCH + 16, EZ - 80], [EX - 8, BENCH + 7, EZ - 130], [EX - 36, BENCH + 7, 110], [EX - 42, BENCH + 14, 60], [EX - 42, BENCH + 44, 30], [EX - 42, -512, 26]], 4, BLK, 12); box(EX - 47, EX - 37, -510.4, -509.8, 20, 32, GAP);
+  /* safety relay: button, 24 V, two channels to X6 (STO) of every axis module, coil of the contactor K1 */
+  [[-7, YL], [0, YL], [7, DBL]].forEach(([d, k], j) => c.tube([[RX + d, -205, 112], [RX + d, -222, 114], [RX + d * 1.2, -250, 80], [RX + d * 1.3 - 4, -300, 26 + j * 3], [RX + d * 1.3 - 4, -450, 26 + j * 3], [RX + d * 1.3 - 4, -478, 26 + j * 3]], 1.8, k, 8)); [[-7, VIO], [0, DBL], [7, VIO]].forEach(([d, k], j) => c.tube([[RX + d, -115, 112], [RX + d, -100, 114], [RX - 14 + j * 2, -84, 96], [304 + j * 5, -60, 44], [304 + j * 5, -20, 28], [304 + j * 5, 100, 28], [304 + j * 5, 132, 28]], 1.8, k, 8)); box(299, 319, 124.4, 125.2, 23, 33, GAP);
+  [0, 1].forEach(j => c.tube([[RX - 3.5 + j * 7, -111, 90], [RX - 3.5 + j * 7, -100, 92], [RX + 24 + j * 4, -92, 80], [RX + 30 + j * 4, -112, 40], [RX + 30 + j * 4, -170, 26], [RX + 30 + j * 4, -450, 26], [RX + 30 + j * 4, -478, 26]], 1.8, VIO, 8)); box(RX - 18, RX + 10, -470.2, -469.6, 21, 38, GAP); box(RX + 26, RX + 42, -470.2, -469.6, 21, 31, GAP);
+  [0, 1].forEach(j => c.tube([[CX + 4 + j * 9, -5, 95], [CX + 4 + j * 9, -14, 102], [CX + 4 + j * 9, -34, 86], [CX + 40 + j * 4, -70, 34], [CX + 44 + j * 4, -110, 24], [CX + 44 + j * 4, -450, 24], [CX + 44 + j * 4, -478, 24]], 1.8, DBL, 8)); box(CX + 40, CX + 52, -470.2, -469.6, 19, 29, GAP);
+  [0, 1].forEach(j => c.tube([[-329 + j * 5, -478, 26], [-329 + j * 5, -440, 26], [-329 + j * 5, -130, 26], [-327 + j * 4, -100, 40], [K - 20 + j * 4, -84, 88 + j * 2]], 1.8, VIO, 8)); box(-334, -319, -470.2, -469.6, 21, 31, GAP);
   /* axes */
   for (let i = 0; i < n; i++) {
     const [amps, motor, hf, xb, hb] = AXES[i], X = 60 * (i + 1), mx = MID + (i - (n - 1) / 2) * 195, my = BENCH + 14 + hf, mz = 775;
@@ -72,6 +98,8 @@ function sewSystem(n) {
     c.tube([q, [q[0], q[1], q[2] - 40], [q[0] + (X2 - q[0]) * .03, q[1] - 20, q[2] - 80], [q[0] + (X2 - q[0]) * .15, BENCH + 40, q[2] - 130], [q[0] + (X2 - q[0]) * .5, BENCH + 12, 210], [X2 + 4, BENCH + 36, 128], [X2 + 2, -500, 104], [X2, -430, 92], [X2, -378, 91], [X2, -358, 91]], 6.2, ORG, 12);
     c.tube([[X2, -436, 98], [X2, -420, 100], [X2 - 1, -402, 118], [X2 - 3, -378, 145], [X2 - 3, -358, 148.5]], 3, ORG, 10);
     b.in(m => m.turn([[6, 0], [7.6, 1], [10, 9], [10, 27], [9.2, 29], [0, 29]], BLK, 28), move(X2 + .6, -454, 95.5), rot(0, -H));   // sleeve where the thin branch leaves the hybrid cable
+    /* STO: two channels and their reference from the safety relay to X6 */
+    c.box(X + 26, -5, 211, 20, 13, 9, GRN, .6, 1); [[-6, VIO], [0, DBL], [6, VIO]].forEach(([d, k]) => c.tube([[X + 26 + d, 0, 211], [X + 26 + d, 18, 209], [X + 30 + d * .6, 58, 168], [X + 33 + d * .5, 98, 84], [X + 33 + d * .5, 116, 44], [X + 33 + d * .5, 132, 34]], 1.7, k, 8)); box(X + 28, X + 38, 124.4, 125.2, 28, 48, GAP);
     /* module bus on top: from X30 OUT of the module at the left to X30 IN */
     const y0 = i ? -10.5 : -16.1, u = X - 60 + .1; [[u, y0, 155, RD], [X + .1, -10.5, 177, BLK]].forEach(([x, y, z, k]) => c.box(x, y + 9, z, 11, 20, 8.5, k, .8, 1));
     c.tube([[u, y0 + 18, 155], [u, 36, 155], [u + 12, 60, 159], [X - 12, 61, 173], [X, 38, 177], [X, 6, 177]], 3, GRN, 10);

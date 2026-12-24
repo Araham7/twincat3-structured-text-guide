@@ -31,7 +31,7 @@ Turn it, zoom in, choose 1 to 4 axes, take the covers off and let the motors tur
 
 [Open the 3D model](https://araham7.github.io/twincat3-structured-text-guide/#en/42-sew-movidrive-modular "3D")
 
-> **Note:** The sizes of the SEW parts were measured on the CAD files that SEW-EURODRIVE offers for download. The ways of the cables are drawn freely. The model shows how the parts belong together; it is **not a wiring plan**.
+> **Note:** The sizes of the SEW parts were measured on the CAD files that SEW-EURODRIVE offers for download. The ways of the cables are drawn freely. Controller, safety relay and emergency stop button have a usual size. The model shows how the parts belong together; it is **not a wiring plan**.
 
 ## The way of the power
 
@@ -230,7 +230,24 @@ Now do it yourself, without hardware. The practice opens an empty project like t
 
 Start with one motor and go up to four. Mistakes are allowed: swap two links, or forget the gear ratio, and see in 3D where the motors go. With **ESI file is missing** the scan does not know the drives, and you repair that too.
 
-> **Note:** The scan and the motors are simulated, and some windows are shorter than in TwinCAT. On a real machine you also set the direction, the maximum speed, the limits and the position lag monitoring before the first movement.
+After Activate Configuration a button appears: **Run my ST program with these settings**. The program then runs in the simulator with exactly your links, your scaling and your limits. If the PLC says 90 degrees and the real motor stands at 25, you see both.
+
+| Setting | Where | What happens if it is wrong |
+|---|---|---|
+| Maximum Velocity | Axis > Parameter | too high: the motor cannot follow; too low: `MC_MoveAbsolute` gives error `16#4221` |
+| Position Lag Monitoring | Axis > Parameter | switched off: nothing stops an axis that runs away |
+| Invert Encoder Counting Direction | Axis > Enc > Parameter | does not match the motor: error `16#4550` at the first movement |
+| Invert Motor Polarity | Axis > Drive > Parameter | the same |
+
+The **Online** tab moves an axis by hand. Use it before the first program: that is how scaling and direction are checked.
+
+### All devices on one cable
+
+The robot has the encoder, the force/torque sensor, the EL7 drive and the SEW drives on one EtherCAT cable. Here you put them all into one project:
+
+[Open the practice with all devices](https://araham7.github.io/twincat3-structured-text-guide/#en/42-sew-movidrive-modular "Scan all")
+
+> **Note:** The scan and the motors are simulated, and some windows are shorter than in TwinCAT. The start values of the settings are examples; on a real machine they come from the data of motor, gearbox and mechanics.
 
 ## One, two, three motors
 

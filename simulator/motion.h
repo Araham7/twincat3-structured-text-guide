@@ -10,7 +10,7 @@ enum { J_NONE, J_POS, J_VEL, J_HALT, J_STOP, J_HOME }; enum { RES_DONE = 1, RES_
 typedef struct { int32_t id, kind, buf, phase; double target, v, a, d, vend; } Job;
 typedef struct { int32_t id, res; uint32_t err; } Fin;
 typedef struct { Type *h; PlcNc o; NcPlc n; AxSt s;   /* what the program sees */
-  int32_t man, block, homed, lock, id, cam, ntick; uint32_t err; double p, v, sa, ap, av, ready, lagt; Job cur, nxt; Fin fin[16]; double vmax, adef, lagmax, smin, smax; int32_t slim, pad; } Axis;
+  int32_t man, block, homed, lock, id, cam, ntick; uint32_t err; double p, v, sa, ap, av, ready, lagt; Job cur, nxt; Fin fin[16]; double vmax, adef, lagmax, smin, smax; int32_t slim, off; double vph; int32_t rev, nolag; } Axis;   /* off: AXIS_REF has no axis; vph: fastest speed of the real motor, 0 = no limit; rev: the encoder counts against the motor; nolag: no position lag monitoring */
 typedef struct { Type *h; Axis *ax; uint8_t ex, px, q, busy, active, abort, error, b1, b2, b3, fin, seen; uint32_t errid; int32_t id, mode, buf; double pos, velo, acc, dec, jerk, out, ovr; AxSt st; } Mc;
 #define MAXAX 16
 static struct { Axis *a; char name[64]; } axes[MAXAX]; static int naxes;
@@ -24,7 +24,7 @@ static double blendv(Axis *a) { Job *c = &a->cur, *n = &a->nxt; if (n->buf < 2 |
 static void axnext(Axis *a) { axfin(a, &a->cur, RES_DONE, 0); if (a->nxt.kind) { a->cur = a->nxt; memset(&a->nxt, 0, sizeof a->nxt); } }
 static void axstep(Axis *a, double dt) {
   int en = (a->o.ctl & 1) || a->man; double o = a->man ? 1 : a->o.ovr / 1e6, v0 = a->v; Job *c = &a->cur;
-  if (en && !a->err) a->ready += dt; else a->ready = 0;
+  if (en && !a->err && !a->off) a->ready += dt; else a->ready = 0;
   if (!axon(a)) { if (!a->err) axdrop(a, RES_ERR, 0x4260); a->lock = a->lock && !a->err; a->v = 0; }
   else switch (c->kind) {
   case J_VEL: a->v = toward(a->v, c->v * o, c->a * dt, c->d * dt); a->p += a->v * dt; break;
@@ -39,8 +39,8 @@ static void axstep(Axis *a, double dt) {
   default: a->v = toward(a->v, 0, a->adef * dt, a->adef * dt); a->p += a->v * dt;
   }
   if (axon(a) && a->v > 0 && !(a->o.ctl & 2) && !a->man) axerr(a, 0x4358); if (axon(a) && a->v < 0 && !(a->o.ctl & 4) && !a->man) axerr(a, 0x4357);
-  double lag = a->p - a->ap, w = axon(a) ? a->v + 25 * lag + a->sa * .0034 : 0; if (a->block) a->av = 0; else a->av += (w - a->av) * dt / (axon(a) ? .004 : .05); if (fabs(a->av) < 1e-9) a->av = 0; a->ap += a->av * dt;
-  if (!axon(a)) { a->p = a->ap; lag = 0; } else { lag = a->p - a->ap; if (fabs(lag) > a->lagmax) { a->lagt += dt; if (a->lagt > .02) axerr(a, 0x4550); } else a->lagt = 0; }
+  double lag = a->p - a->ap, w = axon(a) ? a->v + 25 * lag + a->sa * .0034 : 0; if (a->vph > 0) w = fmax(-a->vph, fmin(a->vph, w)); if (a->rev) { w = -w; } if (a->block) a->av = 0; else a->av += (w - a->av) * dt / (axon(a) ? .004 : .05); if (fabs(a->av) < 1e-9) a->av = 0; a->ap += a->av * dt;
+  if (!axon(a)) { a->p = a->ap; lag = 0; } else { lag = a->p - a->ap; if (fabs(lag) > a->lagmax && !a->nolag) { a->lagt += dt; if (a->lagt > .02) axerr(a, 0x4550); } else a->lagt = 0; }
   a->sa = dt > 0 ? (a->v - v0) / dt : 0; a->n.torque = axon(a) ? fmax(-300, fmin(300, a->sa / 30 + a->av / 100 + (a->block ? lag * 40 : 0))) : 0;
 }
 static void axshow(Axis *a) {
@@ -108,12 +108,13 @@ static void n_rdst(char *p) { Mc *m = (void *)p; m->q = m->busy = m->ex; if (m->
 
 /* Buttons on the page: work like the "Online" page of an axis in TwinCAT. */
 API(st_axes) int st_axes(void) { return naxes; } API(st_axis) char *st_axis(int i) { return (char *)axes[i].a; } API(st_axname) const char *st_axname(int i) { return axes[i].name; }
-API(st_axget) double st_axget(char *p, int k) { Axis *a = (void *)p; switch (k) { case 0: return a->ap; case 1: return a->av; case 2: return a->p; case 3: return a->v; case 4: return a->p - a->ap; case 5: return a->err; case 6: return axon(a); case 7: return a->n.axst; case 8: return a->homed; case 9: return a->cur.kind == J_POS ? a->cur.target : a->p; case 10: return a->o.ovr / 1e4; case 11: return a->man; case 12: return a->block; case 13: return a->n.torque; case 14: return a->o.ctl; case 15: return a->vmax; } return 0; }
+API(st_axget) double st_axget(char *p, int k) { Axis *a = (void *)p; switch (k) { case 0: return a->ap; case 1: return a->av; case 2: return a->p; case 3: return a->v; case 4: return a->p - a->ap; case 5: return a->err; case 6: return axon(a); case 7: return a->n.axst; case 8: return a->homed; case 9: return a->cur.kind == J_POS ? a->cur.target : a->p; case 10: return a->o.ovr / 1e4; case 11: return a->man; case 12: return a->block; case 13: return a->n.torque; case 14: return a->o.ctl; case 15: return a->vmax; case 16: return a->off; } return 0; }
 API(st_axcmd) int st_axcmd(char *p, int k, double x, double y) {
   Axis *a = (void *)p; uint32_t e = 0;
   switch (k) {
   case 1: a->man = x != 0; break; case 2: e = x ? axgo(a, 0, (Job){ .kind = J_VEL, .v = x }) : axon(a) && a->cur.kind ? axgo(a, 0, (Job){ .kind = J_HALT }) : 0; break; case 3: e = axgo(a, 0, (Job){ .kind = J_POS, .target = x, .v = y }); break;
   case 4: a->lock = 0; e = axon(a) ? axgo(a, 0, (Job){ .kind = J_HALT }) : 0; break; case 5: a->err = 0; a->lagt = 0; break; case 6: a->p += x - a->ap; a->ap = x; a->homed = 1; break; case 7: a->block = x != 0; break;
+  case 8: a->vph = x; break; case 9: a->rev = x != 0; break; case 10: a->nolag = !(x > 0); if (x > 0) a->lagmax = x; break; case 11: a->vmax = x; break; case 12: a->off = x != 0; break;
   }
   axshow(a); return e;
 }
