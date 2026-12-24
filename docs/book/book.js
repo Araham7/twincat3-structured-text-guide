@@ -226,7 +226,7 @@ function parse(c, l) {
   root.querySelectorAll('blockquote').forEach(b => { if (/^\s*(Careful|Dhyan do|Warning|Safety|Important|Danger|Khatra)/i.test(b.textContent)) b.classList.add('warn'); });
   const qa = [...root.querySelectorAll('a[href*="~quiz"]')].pop();
   if (qa && c.n) { const b = el('div', 'spw qzb'), bt = el('button', 'spb try', esc(UI[l].quiz(30))); bt.dataset.quiz = c.id; b.append(bt, el('p', 'qzbest')); qa.closest('p').replaceWith(b); }
-  root.querySelectorAll('a[title="3D"]').forEach(a => { const b = el('div', 'spw'), bt = el('button', 'spb try', esc(a.textContent)); bt.dataset.cab = '1'; b.append(bt); a.closest('p').replaceWith(b); });   // opens cabinet.js
+  root.querySelectorAll('a[title="3D"],a[title="Scan"]').forEach(a => { const b = el('div', 'spw'), bt = el('button', 'spb try', esc(a.textContent)); bt.dataset.cab = a.title; b.append(bt); a.closest('p').replaceWith(b); });   // opens cabinet.js
   const done = store.get('ticks', {});
   root.querySelectorAll('li>input,li>p>input').forEach((x, i) => { const k = c.id + ':' + i; x.disabled = false; x.dataset.tick = k; if (done[k]) x.setAttribute('checked', ''); x.setAttribute('aria-label', x.parentNode.textContent.trim()); });
   let machNo = 0; (function flat(p, spoil) {
@@ -650,7 +650,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('.copy')) { const b = t.closest('.copy'), done = () => { b.textContent = T.copied; setTimeout(() => b.textContent = T.copy, 1500); }; const src = b.closest('pre').dataset.src; (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).catch(() => { const x = el('textarea'); x.value = src; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }).then(done); return; }
   const rb = t.closest('.run,button[data-try]'); if (rb && !rb.closest('.spoil:not(.open)')) { const o = runs[lang + (rb.dataset.run || 'try-' + rb.dataset.try)]; if (o) { pauseFold(); tools.then(() => window.STRun.open({ ...o, ...(o.hmi ? { visu: () => o.hmi === 1 ? (o.pg ? window.STVisu.PG[o.pg]() : window.STVisu.PAGES.motor()) : window.STVisu.page([]) } : {}), ...(rb.dataset.try && o.mach ? { code: window.STCheck.blank(o.sol, window.STMachine.M[o.mach].d) } : rb.dataset.try && o.ex ? { code: window.STCheck.starter(o.ex, o.sol) } : {}), lang, auto: !!rb.dataset.run || !!o.auto })); } return; }
-  if (t.closest('[data-cab]')) { pauseFold(); tools.then(() => window.STCabinet.open({ lang })); return; }
+  if (t.closest('[data-cab]')) { pauseFold(); tools.then(() => window[t.closest('[data-cab]').dataset.cab === 'Scan' ? 'STScan' : 'STCabinet'].open({ lang })); return; }
   const qb = t.closest('[data-quiz]'); if (qb) { const i = seq.findIndex(c => c.id === qb.dataset.quiz), c = seq[i]; pauseFold(); tools.then(() => { window.STQuiz.open({ ch: c.id.slice(0, 2), title: `${c.n}. ${c.title}`, lang, next: seq[i + 1]?.kind === 'ch' ? async () => { await settled(); go(i + 1, {}, true); } : null }); }); return; }
   const dn = t.closest('[data-done]'); if (dn) return setDone(+dn.dataset.done, dn.getAttribute('aria-pressed') !== 'true'); const xb = t.closest('[data-ex]:is(button)'); if (xb) return goEx(+xb.dataset.ex);
   const g = t.closest('.spb')?.dataset.g || t.closest('.spoil:not(.open)')?.dataset.g; if (g) return reveal(g);
@@ -835,7 +835,7 @@ addEventListener('st-closed', () => { if (owed) owed--; else if (skip) extra++; 
 addEventListener('popstate', () => {
   const B = document.body.classList;
   if (skip) { skip = false; if (extra) { extra--; back1(); return; } for (; owed; owed--) push1(); waits.splice(0).forEach(f => f()); return; }
-  if (B.contains('running')) window.STRun.close(true); else if (B.contains('quizon')) window.STQuiz.close(true); else if (B.contains('cabon')) window.STCabinet.close(true); else route(location.hash, false);
+  if (B.contains('running')) window.STRun.close(true); else if (B.contains('quizon')) window.STQuiz.close(true); else if (B.contains('scnon')) window.STScan.close(true); else if (B.contains('cabon')) window.STCabinet.close(true); else route(location.hash, false);
 });
 let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (document.activeElement === $('#q') && innerWidth === lastW) return; lastW = innerWidth; relayout(); }, 160); });
 (async () => {

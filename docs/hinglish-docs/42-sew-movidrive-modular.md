@@ -13,6 +13,7 @@
 - [ESI file install karo](#esi-file-install-karo)
 - [TwinCAT me, step by step](#twincat-me-step-by-step)
 - [Degree se increments](#degree-se-increments)
+- [Practice: scan se motor ghoomne tak](#practice-scan-se-motor-ghoomne-tak)
 - [Ek, do, teen motor](#ek-do-teen-motor)
 - [Chaaron joints ko chalao](#chaaron-joints-ko-chalao)
 - [Jab na chale](#jab-na-chale)
@@ -211,6 +212,25 @@ END_FOR
 Joint 1 ko 90 degree ke liye 1 638 400 increments chahiye. 1500 rpm par wo 90 degree per second ghoomta hai, joint 3 aur 4 lagbhag 321 degree per second.
 
 > **Dhyan do:** `DINT` 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.
+
+## Practice: scan se motor ghoomne tak
+
+Ab khud karo, bina hardware ke. Practice me TwinCAT 3 jaisa ek khali project khulta hai, aur tum use motor ghoomne tak le jaate ho: Config mode, **Scan**, NC axis, scaling, link, Activate Configuration, Login, Start.
+
+[Practice kholo](https://araham7.github.io/twincat3-structured-text-guide/#hi/42-sew-movidrive-modular "Scan")
+
+| Step | TwinCAT me kahan |
+|---|---|
+| Drives dhoondo | I/O > Devices > Scan, ya haath se Add New Item |
+| Har drive ka NC axis | sawal "Append linked axis to", ya MOTION > Add New Item |
+| Unit | Axis > Settings > Unit |
+| Scaling | Axis > Enc > Parameter > Scaling Factor Numerator aur Denominator |
+| Axis aur drive | Axis > Settings > Link To I/O |
+| Axis aur program | Axis > Settings > Link To PLC |
+
+Ek motor se shuru karo aur chaar tak jao. Galti karna theek hai: do link ulte lagao, ya gear ratio bhool jao, aur 3D me dekho motors kahan jaate hain. **ESI file nahi hai** chuno to scan drives ko nahi pehchanta, aur wo bhi tum khud theek karte ho.
+
+> **Dhyan do:** Scan aur motors yahan simulate hote hain, aur kuch windows TwinCAT se chhoti hain. Asli machine par pehle movement se pehle direction, maximum speed, limits aur position lag monitoring bhi set karte hain.
 
 ## Ek, do, teen motor
 

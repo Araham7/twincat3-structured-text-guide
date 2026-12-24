@@ -35,6 +35,7 @@
 <li><a href="#esi-file-install-karo">ESI file install karo</a></li>
 <li><a href="#twincat-me-step-by-step">TwinCAT me, step by step</a></li>
 <li><a href="#degree-se-increments">Degree se increments</a></li>
+<li><a href="#practice-scan-se-motor-ghoomne-tak">Practice: scan se motor ghoomne tak</a></li>
 <li><a href="#ek-do-teen-motor">Ek, do, teen motor</a></li>
 <li><a href="#chaaron-joints-ko-chalao">Chaaron joints ko chalao</a></li>
 <li><a href="#jab-na-chale">Jab na chale</a></li>
@@ -318,6 +319,45 @@ fLongest := <span class="n">0.0</span>;
 <p>Joint 1 ko 90 degree ke liye 1 638 400 increments chahiye. 1500 rpm par wo 90 degree per second ghoomta hai, joint 3 aur 4 lagbhag 321 degree per second.</p>
 <blockquote>
 <p><strong>Dhyan do:</strong> <code>DINT</code> 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.</p>
+</blockquote>
+<h2 id="practice-scan-se-motor-ghoomne-tak">Practice: scan se motor ghoomne tak</h2>
+<p>Ab khud karo, bina hardware ke. Practice me TwinCAT 3 jaisa ek khali project khulta hai, aur tum use motor ghoomne tak le jaate ho: Config mode, <strong>Scan</strong>, NC axis, scaling, link, Activate Configuration, Login, Start.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/42-sew-movidrive-modular" title="Scan">Practice kholo</a></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>TwinCAT me kahan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drives dhoondo</td>
+<td>I/O &gt; Devices &gt; Scan, ya haath se Add New Item</td>
+</tr>
+<tr>
+<td>Har drive ka NC axis</td>
+<td>sawal &quot;Append linked axis to&quot;, ya MOTION &gt; Add New Item</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>Axis &gt; Settings &gt; Unit</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Axis &gt; Enc &gt; Parameter &gt; Scaling Factor Numerator aur Denominator</td>
+</tr>
+<tr>
+<td>Axis aur drive</td>
+<td>Axis &gt; Settings &gt; Link To I/O</td>
+</tr>
+<tr>
+<td>Axis aur program</td>
+<td>Axis &gt; Settings &gt; Link To PLC</td>
+</tr>
+</tbody></table></div>
+<p>Ek motor se shuru karo aur chaar tak jao. Galti karna theek hai: do link ulte lagao, ya gear ratio bhool jao, aur 3D me dekho motors kahan jaate hain. <strong>ESI file nahi hai</strong> chuno to scan drives ko nahi pehchanta, aur wo bhi tum khud theek karte ho.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Scan aur motors yahan simulate hote hain, aur kuch windows TwinCAT se chhoti hain. Asli machine par pehle movement se pehle direction, maximum speed, limits aur position lag monitoring bhi set karte hain.</p>
 </blockquote>
 <h2 id="ek-do-teen-motor">Ek, do, teen motor</h2>
 <p>Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. Ek motor se shuru karo aur ek-ek karke badhao. <strong>Run</strong> dabane par 3D view utne hi motors ke saath khulta hai jitne axis program me hain.</p>

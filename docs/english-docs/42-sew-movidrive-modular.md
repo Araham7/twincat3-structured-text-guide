@@ -13,6 +13,7 @@
 - [Install the ESI file](#install-the-esi-file)
 - [Into TwinCAT, step by step](#into-twincat-step-by-step)
 - [From degrees to increments](#from-degrees-to-increments)
+- [Practice: from the scan to the turning motor](#practice-from-the-scan-to-the-turning-motor)
 - [One, two, three motors](#one-two-three-motors)
 - [Move all four joints](#move-all-four-joints)
 - [When it does not run](#when-it-does-not-run)
@@ -211,6 +212,25 @@ END_FOR
 Joint 1 needs 1 638 400 increments for 90 degrees. At 1500 rpm it turns with 90 degrees per second, joints 3 and 4 with about 321 degrees per second.
 
 > **Careful:** A `DINT` ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.
+
+## Practice: from the scan to the turning motor
+
+Now do it yourself, without hardware. The practice opens an empty project like the one in TwinCAT 3, and you take it to the turning motor: Config mode, **Scan**, NC axes, scaling, links, Activate Configuration, Login, Start.
+
+[Open the practice](https://araham7.github.io/twincat3-structured-text-guide/#en/42-sew-movidrive-modular "Scan")
+
+| Step | Where in TwinCAT |
+|---|---|
+| Find the drives | I/O > Devices > Scan, or Add New Item by hand |
+| NC axis for each drive | the question "Append linked axis to", or MOTION > Add New Item |
+| Unit | Axis > Settings > Unit |
+| Scaling | Axis > Enc > Parameter > Scaling Factor Numerator and Denominator |
+| Axis and drive | Axis > Settings > Link To I/O |
+| Axis and program | Axis > Settings > Link To PLC |
+
+Start with one motor and go up to four. Mistakes are allowed: swap two links, or forget the gear ratio, and see in 3D where the motors go. With **ESI file is missing** the scan does not know the drives, and you repair that too.
+
+> **Note:** The scan and the motors are simulated, and some windows are shorter than in TwinCAT. On a real machine you also set the direction, the maximum speed, the limits and the position lag monitoring before the first movement.
 
 ## One, two, three motors
 

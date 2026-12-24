@@ -35,6 +35,7 @@
 <li><a href="#install-the-esi-file">Install the ESI file</a></li>
 <li><a href="#into-twincat-step-by-step">Into TwinCAT, step by step</a></li>
 <li><a href="#from-degrees-to-increments">From degrees to increments</a></li>
+<li><a href="#practice-from-the-scan-to-the-turning-motor">Practice: from the scan to the turning motor</a></li>
 <li><a href="#one-two-three-motors">One, two, three motors</a></li>
 <li><a href="#move-all-four-joints">Move all four joints</a></li>
 <li><a href="#when-it-does-not-run">When it does not run</a></li>
@@ -318,6 +319,45 @@ fLongest := <span class="n">0.0</span>;
 <p>Joint 1 needs 1 638 400 increments for 90 degrees. At 1500 rpm it turns with 90 degrees per second, joints 3 and 4 with about 321 degrees per second.</p>
 <blockquote>
 <p><strong>Careful:</strong> A <code>DINT</code> ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.</p>
+</blockquote>
+<h2 id="practice-from-the-scan-to-the-turning-motor">Practice: from the scan to the turning motor</h2>
+<p>Now do it yourself, without hardware. The practice opens an empty project like the one in TwinCAT 3, and you take it to the turning motor: Config mode, <strong>Scan</strong>, NC axes, scaling, links, Activate Configuration, Login, Start.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#en/42-sew-movidrive-modular" title="Scan">Open the practice</a></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Where in TwinCAT</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Find the drives</td>
+<td>I/O &gt; Devices &gt; Scan, or Add New Item by hand</td>
+</tr>
+<tr>
+<td>NC axis for each drive</td>
+<td>the question &quot;Append linked axis to&quot;, or MOTION &gt; Add New Item</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>Axis &gt; Settings &gt; Unit</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Axis &gt; Enc &gt; Parameter &gt; Scaling Factor Numerator and Denominator</td>
+</tr>
+<tr>
+<td>Axis and drive</td>
+<td>Axis &gt; Settings &gt; Link To I/O</td>
+</tr>
+<tr>
+<td>Axis and program</td>
+<td>Axis &gt; Settings &gt; Link To PLC</td>
+</tr>
+</tbody></table></div>
+<p>Start with one motor and go up to four. Mistakes are allowed: swap two links, or forget the gear ratio, and see in 3D where the motors go. With <strong>ESI file is missing</strong> the scan does not know the drives, and you repair that too.</p>
+<blockquote>
+<p><strong>Note:</strong> The scan and the motors are simulated, and some windows are shorter than in TwinCAT. On a real machine you also set the direction, the maximum speed, the limits and the position lag monitoring before the first movement.</p>
 </blockquote>
 <h2 id="one-two-three-motors">One, two, three motors</h2>
 <p>Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Start with one motor and add one after the other. After <strong>Run</strong> the 3D view opens with exactly as many motors as the program has axes.</p>
