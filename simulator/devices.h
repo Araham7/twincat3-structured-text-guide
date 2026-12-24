@@ -22,6 +22,7 @@ static void devstep(int ms);
 static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
 static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
+static double dleft;   /* time that is left in this cycle */
 static void drive(double dt) {
   uint16_t c = img->cw; int up = c & ~dv->lastcw; int low = c & 15; Dev *d = dv;
   if (d->st == D_FAULT) { if (up & 0x80) { d->st = D_SOD; img->ec = 0; d->lagt = 0; } }
@@ -43,7 +44,7 @@ static void drive(double dt) {
     double v = 0; int lim = h == 17 ? d->rev <= -5 : d->rev >= 5; if (d->hst == 1) { v = h == 17 ? -v1 : v1; if (lim) d->hst = 2; } else if (d->hst == 2) { v = h == 17 ? v2 : -v2; if (!lim) d->hst = 5; }
     if (d->hst == 3) { v = toward2(d->pref, d->wref, d->target, v2, 200, 200, dt); d->wref = v; if (fabs(d->pref + v * dt - d->target) < 1e-9 && fabs(d->rev - d->target) < .003) d->hst = 5; } else d->wref = v = ramp(d->wref, v, 100 * dt);
     d->pref += v * dt; ff = v; posm = 1; if (d->hst == 5) { d->home = d->rev; d->hst = 9; } d->reach = d->hst == 9 || !d->hst; break; }
-  case 8: { double t = img->tpos / INC + d->home; ff = (t - d->pref) / dt; if (fabs(ff) > 120) ff = ff > 0 ? 120 : -120; d->pref += ff * dt; posm = 1; ff = d->wref = d->wref * .9 + ff * .1; break; }
+  case 8: { double t = img->tpos / INC + d->home; ff = (t - d->pref) / (dleft > dt ? dleft : dt); if (fabs(ff) > 120) ff = ff > 0 ? 120 : -120; d->pref += ff * dt; posm = 1; ff = d->wref = d->wref * .97 + ff * .03; break; }   /* the way to the new target is spread over the whole cycle, as a real drive does */
   case 9: d->wref = img->tvel / INC; break;
   case 10: d->tqref = img->ttq / 10.; tqm = 1; break;
   default: d->wref = ramp(d->wref, 0, dec * dt); }
@@ -56,7 +57,7 @@ static void drive(double dt) {
   dv->lastcw = c;
 }
 static void devstep(int ms) {
-  if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode) k = 0; for (int i = 0; i < k; i++) drive(dt); int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
+  if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
   img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
   /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */

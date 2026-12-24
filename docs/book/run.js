@@ -530,6 +530,7 @@ function online() {
 /* The global variables of all lists; [name of the list, field] for each of them. */
 function globals() { const t = X?.st_global?.(); if (!t) return null; const N = S.gvlNames(U), F = new Map(fieldsOf(t).map(f => [f.n.toLowerCase(), f])), L = []; for (const [u, n] of N) for (const v of S.varsOf(u.decl)) { const f = v.s !== 'const' && F.get(v.n.toLowerCase()); if (f) L.push([n, f]); } return { t, p: X.st_gimg(), F, L }; }
 function fieldsOf(t) { const o = [], b = X.st_base(t); if (b) o.push(...fieldsOf(b)); for (let v = X.st_vars(t); v; v = X.st_next(v)) o.push({ n: str(X.st_vname(v)), t: X.st_vtype(v), off: X.st_voff(v), s: X.st_vsec(v) }); return o; }
+const soft = n => esc(n).replace(/\./g, '.<wbr>');   // a long name breaks after a point
 function makeRows() {
   tree.classList.remove('old'); rows = []; const add = (n, t, p, d, par) => {
     const k = X.st_kind(t), r = { n, t, p, k, d, par, open: false, kids: false, h: [], i: rows.length }; rows.push(r);
@@ -542,7 +543,7 @@ function makeRows() {
   for (const r of rows) {
     const e = document.createElement('tr'), pad = `style="padding-left:${10 + r.d * 16}px"`; r.el = e;
     const val = r.k === K.BOOL || (r.k >= K.INT && r.k <= K.ENUM) ? `<button data-r="${r.i}" class="vv${r.k === K.BOOL ? ' bo' : ''}" aria-label="${esc(r.n)}"></button>` : '<span class="vs"></span>';
-    e.innerHTML = `<th scope="row" ${pad}>${r.kids ? `<button class="tw" data-r="${r.i}" aria-expanded="${r.open}">${ic('M9 6l6 6-6 6')}${esc(r.n)}</button>` : esc(r.n)}<small>${esc(str(X.st_tname(r.t)))}</small></th><td>${val}</td><td>${r.k <= K.TIME || r.k === K.ENUM ? '<canvas width="240" height="44"></canvas>' : ''}</td>`;
+    e.innerHTML = `<th scope="row" ${pad}>${r.kids ? `<button class="tw" data-r="${r.i}" aria-expanded="${r.open}">${ic('M9 6l6 6-6 6')}${soft(r.n)}</button>` : soft(r.n)}<small>${esc(str(X.st_tname(r.t)))}</small></th><td>${val}</td><td>${r.k <= K.TIME || r.k === K.ENUM ? '<canvas width="240" height="44"></canvas>' : ''}</td>`;
     r.b = e.querySelector('.vv,.vs'); r.c = e.querySelector('canvas'); tb.append(e);
   }
   vis(); refresh(); online();
