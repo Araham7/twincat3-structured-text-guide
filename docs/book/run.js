@@ -139,7 +139,7 @@ let po = null; const PNAME = { 'io:dev': 'Device 1 (EtherCAT)', 'io:img': 'Image
 function openPage(id) {
   if (vo) show(ui, ki); po = id; box.classList.add('page'); $('.ed').classList.add('pgo'); $('.pw').hidden = false; tabs(); if (innerWidth <= 800) tab(0); const [t, k] = id.split(':'); $('.msg').classList.remove('stop');
   window.STPlant.open({ t, k, i: +k }, {
-    X: () => X, str, ms: MS, lang: () => cur.lang, on: () => on, held: () => !!held, conf: () => PLC.strict0 && !PLC.run, locked, ready: () => !!(X && obj && !dirty), broken: () => !!bad, load: async () => { if (!locked() && !(PLC.strict0 && !PLC.run)) await start(); }, play: () => act('run'), say, go: openPage, fields: fieldsOf, type: n => put(n, p => X.st_type(p)), place: placeOf, keep: (k, v) => save.set(cur.key + '.' + k, JSON.stringify(v)),
+    X: () => X, str, ms: MS, lang: () => cur.lang, on: () => on, held: () => !!held, conf: () => PLC.strict0 && !PLC.run, locked, ready: () => !!(X && obj && !dirty), broken: () => !!bad, load: async () => { if (!locked() && !(PLC.strict0 && !PLC.run)) await start(false, true); }, play: () => act('run'), say, go: openPage, fields: fieldsOf, type: n => put(n, p => X.st_type(p)), place: placeOf, keep: (k, v) => save.set(cur.key + '.' + k, JSON.stringify(v)),
     vars: scopeVars, links: () => ioLinks().filter(v => v.to), ioVars: ioLinks, sizeOf: t => ({ BOOL: 1, BYTE: 1, SINT: 1, USINT: 1, WORD: 2, INT: 2, UINT: 2, DWORD: 4, DINT: 4, UDINT: 4, REAL: 4 }[t.toUpperCase()] || 0), link: (v, to) => setLink(v, to), unlink: v => setLink(v, ''), newVar
   }, $('.pw')).catch(e => { console.error(e); say(T.crash, 'err'); });
 }
@@ -368,7 +368,7 @@ async function plcAct(k) {
 }
 
 /* ---------- run ---------- */
-async function start(quiet) {
+async function start(quiet, stay) {   // stay: an error does not close the page of the device
   if (busy) return false; busy = true;
   try {
     if (!X) { say(T.load); try { await engine(); } catch { say(T.fail, 'err'); return false; } }
@@ -377,16 +377,21 @@ async function start(quiet) {
     if (!r.err && !X.st_type(0)) { const d = str(X.st_demo()); if (d) { c = code() + '\n' + d; const q = compile(normal(c)); if (!q.err) { put_(c, true); added = true; } r = q; } }
     if (!r.err) { r = safe(() => X.st_new(X.st_type(0))); if (!r.err) obj = r.v; }
     cycles = 0; debt = 0; showCycle();
-    if (r.err) { fault(r.err); return false; }
+    if (r.err) { fault(r.err, stay); if (stay) again(); return false; }
     dirty = false; bad = null; bg = null; PLC.run = PLC.in = true; release(); setBreaks(); E.forEach(e => e.error(0)); tabs(); if (!quiet) say(added ? T.demo : T.ok, 'good'); where = new Map(); connect(); X.st_clock(Date.now() / 1000 - new Date().getTimezoneOffset() * 60); makeRows(); if (po) window.STPlant.fresh(); return true;
   } finally { busy = false; }
 }
 const compile = code => put(code, p => safe(() => X.st_load(p)));
 function fault(e, quiet) {
-  if (!bg) PLC.in = PLC.strict = false; pause(); release(); obj = 0; dirty = true; tree.classList.add('old'); if (!e.line) { say(e.text, 'err'); explain(e.text, !quiet); return; }
+  if (!bg) PLC.in = PLC.strict = false; pause(); release(); obj = 0; dirty = true; tree.classList.add('old'); if (!e.line) { say(e.text, 'err'); explain(e.text, !quiet); if (!quiet) again(); return; }
   const m = S.join(U).map, q = S.locate(m, e.line); bad = { ...q, text: e.text }; bad.fix = quick(bad); if (bad.fix) { const f = bad.fix.apply; bad.fix.apply = () => { f(); setTimeout(() => { clearTimeout(check); live(); }, 30); }; }
   if (!quiet && po) closePage(); if (!quiet) { tab(0); show(q.u, Math.max(0, q.p)); E[q.p < 0 ? 0 : 1].go(q.line); } else { tabs(); flag(); }
-  say(`${title(U[q.u])}, ${q.p < 0 ? T.decl : T.impl}, ${T.line(q.line)}${e.text}`, 'err', bad.fix); explain(e.text, !quiet);
+  say(`${title(U[q.u])}, ${q.p < 0 ? T.decl : T.impl}, ${T.line(q.line)}${e.text}`, 'err', bad.fix); explain(e.text, !quiet); if (!quiet) again();
+}
+/* A changed program with an error: one button brings the original back and starts it. */
+function again() {
+  if (!cur.code || code() === normal(cur.code) || cur.ex) return; const b = document.createElement('button'); b.textContent = T.orig; msg.append(b);
+  b.onclick = async () => { await act('orig'); if (code() !== normal(cur.code)) return; await act('run'); if (cur.page && on && !box.hidden) openPage(cur.page); };
 }
 let warned = '';
 function cyclesRun(n) {
