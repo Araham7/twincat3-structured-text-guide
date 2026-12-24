@@ -1508,4 +1508,4 @@ Test yourself: [30 questions about this chapter](https://araham7.github.io/twinc
 
 ---
 
-[← 37. PLC visualization (HMI)](37-plc-visualization.md) | [All chapters](README.md)
+[← 37. PLC visualization (HMI)](37-plc-visualization.md) | [All chapters](README.md) | [39. Absolute encoder: Baumer EAL580-SC (EtherCAT) →](39-encoder-baumer-eal580.md)

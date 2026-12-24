@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Debugging in TwinCAT 3: online view, breakpoints, Scope","description":"Find errors in a TwinCAT 3 program: online view, write and force, breakpoints, ADSLOGSTR, Scope View and unit tests.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/28-debugging.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Debugging in TwinCAT 3: online view, breakpoints, Scope"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Debugging in TwinCAT 3: online view, breakpoints, Scope","description":"Find errors in a TwinCAT 3 program: online view, write and force, breakpoints, ADSLOGSTR, Scope View and unit tests.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/28-debugging.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Debugging in TwinCAT 3: online view, breakpoints, Scope"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/28-debugging.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -80,6 +80,14 @@
 <li><strong>Run</strong> goes on to the next breakpoint, <strong>One cycle</strong> finishes the cycle.</li>
 </ul>
 <p>The button <strong>To TwinCAT</strong> gives you a ZIP file with a complete PLC project: your code, the task with a 10 ms cycle and, if there is one, the HMI page (<a href="37-plc-visualization.html#take-the-page-into-twincat">chapter 37</a>).</p>
+<h2 id="scope-see-fast-signals">Scope: see fast signals</h2>
+<p>In a watch window a value changes too fast to read. A scope draws one point for every cycle. In TwinCAT this is the <strong>TwinCAT Measurement</strong> project with a YT chart; you add variables with the <strong>Target Browser</strong>.</p>
+<p>In this book: run any program, open the values and tap <strong>Scope</strong>, or choose Scope in the tree. Up to eight variables lie under each other, each with its own scale.</p>
+<ul>
+<li><strong>Drag</strong> to go back in time, <strong>Follow</strong> returns to the present.</li>
+<li>Wheel or two fingers zoom. A tap sets a line that shows all values at this moment.</li>
+<li><strong>Save as CSV</strong> gives the points for Excel.</li>
+</ul>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="27-motion-control.html"><small>Previous</small>27. Motion control basics</a><a href="29-naming-and-coding-style.html"><small>Next</small>29. Naming and coding style</a></nav>

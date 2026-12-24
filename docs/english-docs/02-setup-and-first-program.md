@@ -50,6 +50,7 @@ If you change the code and log in again, TwinCAT asks:
 
 - **Online change**: loads only the change. The program keeps running and the variables keep their values.
 - **Download**: loads everything again. The program stops and the variables start with their initial values.
+- **Login without changes**: the old program stays on the controller. You only look at its values, your changes are not loaded.
 
 > **Careful on a real machine:** after a restart in Config mode the program stops, and an online change works on the running machine. First make sure that nobody can be hurt.
 

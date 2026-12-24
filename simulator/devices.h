@@ -18,7 +18,8 @@ typedef struct {
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
 #define INC 10000.0
 #define ERPM (1 / 60.0)
-static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; for (int i = 0; i < 6; i++) dv->tare[i] = 0; }
+static void devstep(int ms);
+static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
 static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
 static void drive(double dt) {

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580</title>
+<meta name="description" content="Baumer EAL580-SC EtherCAT encoder with TwinCAT 3: ESI file, process data, preset, scaling, DC mode and tested ST programs.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/39-encoder-baumer-eal580.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580">
+<meta property="og:description" content="Baumer EAL580-SC EtherCAT encoder with TwinCAT 3: ESI file, process data, preset, scaling, DC mode and tested ST programs.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580","description":"Baumer EAL580-SC EtherCAT encoder with TwinCAT 3: ESI file, process data, preset, scaling, DC mode and tested ST programs.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/39-encoder-baumer-eal580.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="39-absolute-encoder-baumer-eal580-sc-ethercat">39. Absolute encoder: Baumer EAL580-SC (EtherCAT)</h1>
+<aside><a class="go" href="../#en/39-encoder-baumer-eal580">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#the-device">The device</a></li>
+<li><a href="#install-the-esi-file">Install the ESI file</a></li>
+<li><a href="#process-data">Process data</a></li>
+<li><a href="#try-it-here">Try it here</a></li>
+<li><a href="#1-read-angle-turns-and-speed">1. Read angle, turns and speed</a></li>
+<li><a href="#2-a-length-without-jumps">2. A length without jumps</a></li>
+<li><a href="#3-preset-this-place-is-zero">3. Preset: this place is zero</a></li>
+<li><a href="#4-another-number-of-steps">4. Another number of steps</a></li>
+<li><a href="#5-electronic-cam">5. Electronic cam</a></li>
+<li><a href="#6-can-i-trust-the-value">6. Can I trust the value?</a></li>
+<li><a href="#operating-modes">Operating modes</a></li>
+<li><a href="#lamps-on-the-housing">Lamps on the housing</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>An encoder tells the PLC the angle of a shaft. An <strong>absolute</strong> encoder still knows it after the power was off, so the machine needs no homing. The EAL580-SC counts the angle and also the turns.</p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/enc.webp" alt="Encoder, own drawing"></p>
+<h2 id="the-device">The device</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Shaft</td>
+<td>10 x 20 mm, solid, with a flat</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>58 mm, clamping flange</td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td>up to 18 bit in one turn, up to 16 bit turns, together at most 31 bit</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>&plusmn;0.01&deg;</td>
+</tr>
+<tr>
+<td>Supply</td>
+<td>10 to 30 V DC, 100 mA or less</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>6000 rpm electrical, 10 000 rpm mechanical</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td>M12: two D-coded for EtherCAT (port 1 and 2), one for the supply</td>
+</tr>
+</tbody></table></div>
+<p>The resolution depends on the exact version. This chapter uses MT16-ST13: 8192 steps for one turn, 65 536 turns.</p>
+<h2 id="install-the-esi-file">Install the ESI file</h2>
+<p>The ESI file is an XML file that tells TwinCAT which process data and settings a device has. It belongs to the maker, so this guide links to it and does not copy it.</p>
+<ul>
+<li>Product page with downloads: <a href="https://www.baumer.com/p/39165">Baumer EAL580-SC EtherCAT</a></li>
+<li>Manual: <a href="https://media.baumer.com/Baumer_EAx_EtherCAT_EN_MNL_1.pdf">Baumer EAx EtherCAT (PDF)</a>. It names the file <code>Baumer_EAx580_EtherCAT_Encoders_ESI_V102.xml</code>.</li>
+</ul>
+<p>Then in TwinCAT 3:</p>
+<ol>
+<li>Close TwinCAT XAE.</li>
+<li>Copy the <code>.xml</code> file to <code>C:\TwinCAT\3.1\Config\Io\EtherCAT</code>. With build 4026 the folder is <code>C:\ProgramData\Beckhoff\TwinCAT\3.1\Config\Io\EtherCAT</code>.</li>
+<li>Open TwinCAT again, or choose <strong>TwinCAT &gt; EtherCAT Devices &gt; Reload Device Descriptions</strong>.</li>
+<li>In Config mode, right-click <strong>I/O &gt; Devices</strong> and choose <strong>Scan</strong>. The device must now appear with its own name and not as an unknown box.</li>
+</ol>
+<h2 id="process-data">Process data</h2>
+<p>The encoder offers seven sets of process data (TxPDO). You choose one in the tab <strong>Process Data</strong>. After power-on, set 1 is active.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Object</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>1A00h</td>
+<td>position 6004h</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1A01h</td>
+<td>position, speed 2004h</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1A02h</td>
+<td>position, speed, system time 2000h, alarms 6503h, warnings 6505h</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1A03h</td>
+<td>raw position 600Ch, for the shortest cycle times</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1A04h</td>
+<td>like 3, and the temperature 2120h</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1A05h</td>
+<td>position, warnings, system time</td>
+</tr>
+<tr>
+<td>7</td>
+<td>1A06h</td>
+<td>position in 2 bytes 2003h</td>
+</tr>
+</tbody></table></div>
+<p>The programs here use set 3. The links stand in the code, in the attribute <code>TcLinkTo</code>. TwinCAT reads it too, so you need no clicking. Change the names if your I/O tree calls the device differently.</p>
+<pre><code><span class="c">// GVL_Encoder</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Position value'}</span>
+    nPosition <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UDINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Speed'}</span>
+    nSpeed <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^System time'}</span>
+    nTime <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UDINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Alarms'}</span>
+    nAlarms <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">WORD</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Warnings'}</span>
+    nWarnings <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">WORD</span>;
+<span class="k">END_VAR</span></code></pre>
+<h2 id="try-it-here">Try it here</h2>
+<p>Press <strong>Run</strong> at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: turn the shaft with the slider, or couple it with the motor of the drive.</p>
+<blockquote>
+<p><strong>Careful:</strong> The simulated device was written from the public manual, for learning. Before you use a real one, compare the names, units and defaults with the manual and the ESI file of your version.</p>
+</blockquote>
+<h2 id="1-read-angle-turns-and-speed">1. Read angle, turns and speed</h2>
+<p>The position is one large number. Divided by the steps of one turn it gives the turns; the rest is the angle.</p>
+<pre><code><span class="k">PROGRAM</span> P_EncoderRead
+<span class="k">VAR</span>
+    nTurns  : <span class="t">UDINT</span>;
+    fAngle  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// degrees</span>
+    fRpm    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cSteps  : <span class="t">UDINT</span> := <span class="n">8192</span>;  <span class="g">      </span><span class="c">// steps per turn, from object 6001h</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nTurns := GVL_Encoder.nPosition / cSteps;
+fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition <span class="k">MOD</span> cSteps) * <span class="n">360.0</span> / UDINT_TO_LREAL(cSteps);
+fRpm   := DINT_TO_LREAL(GVL_Encoder.nSpeed);</code></pre>
+<h2 id="2-a-length-without-jumps">2. A length without jumps</h2>
+<p>At the end of its range the encoder starts again at 0. A belt that always runs in one direction reaches this point. Add up the <strong>differences</strong>, then a jump does not matter.</p>
+<pre><code><span class="k">PROGRAM</span> P_EncoderLength
+<span class="k">VAR</span>
+    bFirst   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    nOld     : <span class="t">UDINT</span>;
+    nDiff    : <span class="t">DINT</span>;
+    nSum     : <span class="t">LINT</span>;  <span class="g">              </span><span class="c">// grows without a limit</span>
+    fLength  : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// mm</span>
+    bReset   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cSteps   : <span class="t">LREAL</span> := <span class="n">8192.0</span>;
+    cRange   : <span class="t">DINT</span>  := <span class="n">536870912</span>;  <span class="c">// 8192 x 65536: here the value starts again at 0</span>
+    cCircum  : <span class="t">LREAL</span> := <span class="n">200.0</span>;  <span class="g">    </span><span class="c">// mm of belt per turn</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bFirst <span class="k">OR</span> bReset <span class="k">THEN</span>
+    nOld   := GVL_Encoder.nPosition;
+    nSum   := <span class="n">0</span>;
+    bFirst := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+nDiff := UDINT_TO_DINT(GVL_Encoder.nPosition) - UDINT_TO_DINT(nOld);
+<span class="k">IF</span> nDiff &gt; cRange / <span class="n">2</span> <span class="k">THEN</span>  <span class="g">        </span><span class="c">// went over 0 backwards</span>
+    nDiff := nDiff - cRange;
+<span class="k">ELSIF</span> nDiff &lt; -(cRange / <span class="n">2</span>) <span class="k">THEN</span>  <span class="g">  </span><span class="c">// went over the end forwards</span>
+    nDiff := nDiff + cRange;
+<span class="k">END_IF</span>
+nOld    := GVL_Encoder.nPosition;
+nSum    := nSum + nDiff;
+fLength := LINT_TO_LREAL(nSum) / cSteps * cCircum;</code></pre>
+<h2 id="3-preset-this-place-is-zero">3. Preset: this place is zero</h2>
+<p>Three ways to set the position:</p>
+<ul>
+<li>The button on the housing: press it for 3 to 5 seconds. The encoder takes the value of object 2005h.</li>
+<li>TwinCAT, tab <strong>CoE - Online</strong>: write object 6003h by hand.</li>
+<li>The PLC: <code>FB_EcCoESdoWrite</code> from the library <code>Tc2_EtherCAT</code>.</li>
+</ul>
+<pre><code><span class="k">PROGRAM</span> P_EncoderPreset
+<span class="k">VAR</span>
+    fbWrite  : FB_EcCoESdoWrite;
+    bSet     : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// set it TRUE to start</span>
+    nPreset  : <span class="t">UDINT</span> := <span class="n">0</span>;
+    bBusy    : <span class="t">BOOL</span>;
+    nErrId   : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbWrite(
+    sNetId     := <span class="s">'1.2.3.4.5.6'</span>,  <span class="g">  </span><span class="c">// AMS Net ID of the EtherCAT master</span>
+    nSlaveAddr := <span class="n">1005</span>,  <span class="g">           </span><span class="c">// EtherCAT address of the encoder</span>
+    nIndex     := <span class="n">16#6003</span>,  <span class="g">        </span><span class="c">// Preset value</span>
+    nSubIndex  := <span class="n">0</span>,
+    pSrcBuf    := ADR(nPreset),
+    cbBufLen   := SIZEOF(nPreset),
+    bExecute   := bSet,
+    tTimeout   := <span class="n">T#2S</span>);
+bBusy := fbWrite.bBusy;
+<span class="k">IF</span> fbWrite.bError <span class="k">THEN</span>
+    nErrId := fbWrite.nErrId;
+<span class="k">END_IF</span>
+<span class="k">IF</span> bSet <span class="k">AND</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>  <span class="c">// done: take the command back</span>
+    bSet := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<blockquote>
+<p><strong>Important:</strong> The encoder keeps the preset in non-volatile memory. Never write it in every cycle: that wears the memory out. Set it only while the machine stands still.</p>
+</blockquote>
+<h2 id="4-another-number-of-steps">4. Another number of steps</h2>
+<p>With 3600 steps, one step is 0.1 degree and the sum is easy to read. Two objects belong together: 6001h (steps per turn) and 6002h (total steps).</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/832af1ff.svg" width="802" height="74" loading="lazy" alt="Write 6001h steps per turn; Write 6002h total steps; Set the preset again; Read the position"></p>
+<pre><code><span class="k">PROGRAM</span> P_EncoderScale
+<span class="k">VAR</span>
+    fbWrite : FB_EcCoESdoWrite;
+    nStep   : <span class="t">INT</span>;
+    bStart  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    nSteps  : <span class="t">UDINT</span> := <span class="n">3600</span>;  <span class="g">      </span><span class="c">// 0.1 degree per step</span>
+    nTotal  : <span class="t">UDINT</span>;
+    fAngle  : <span class="t">LREAL</span>;
+    bOk     : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nTotal := nSteps * <span class="n">65536</span>;
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:
+        fbWrite(bExecute := <span class="n">FALSE</span>);
+        <span class="k">IF</span> bStart <span class="k">THEN</span>
+            bStart := <span class="n">FALSE</span>;
+            nStep  := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// 6001h: steps per turn</span>
+        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6001</span>, nSubIndex := <span class="n">0</span>,
+            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+        <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
+            nStep := SEL(fbWrite.bError, <span class="n">20</span>, <span class="n">99</span>);
+            fbWrite(bExecute := <span class="n">FALSE</span>);
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// 6002h: total number of steps</span>
+        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6002</span>, nSubIndex := <span class="n">0</span>,
+            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+        <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
+            nStep := SEL(fbWrite.bError, <span class="n">30</span>, <span class="n">99</span>);
+            fbWrite(bExecute := <span class="n">FALSE</span>);
+        <span class="k">END_IF</span>
+    <span class="n">30</span>:
+        bOk    := <span class="n">TRUE</span>;
+        fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition <span class="k">MOD</span> nSteps) / <span class="n">10.0</span>;
+<span class="k">END_CASE</span></code></pre>
+<p>A real encoder uses these two objects only when scaling is switched on in 6000h, bit 2. Bit 0 there turns the direction of counting around.</p>
+<h2 id="5-electronic-cam">5. Electronic cam</h2>
+<p>Switch an output at an angle, for example a glue valve. The faster the shaft turns, the earlier the valve must switch.</p>
+<pre><code><span class="k">PROGRAM</span> P_EncoderCam
+<span class="k">VAR</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 3 (EL2008)^Channel 1^Output'}</span>
+    bGlue <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// glue valve on the first output</span>
+    fAngle : <span class="t">LREAL</span>;
+    fLead  : <span class="t">LREAL</span>;  <span class="g">               </span><span class="c">// the valve needs time, so switch earlier</span>
+    fOnAt  : <span class="t">LREAL</span> := <span class="n">90.0</span>;
+    fOffAt : <span class="t">LREAL</span> := <span class="n">180.0</span>;
+    tValve : <span class="t">TIME</span> := <span class="n">T#20MS</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition <span class="k">MOD</span> <span class="n">8192</span>) * <span class="n">360.0</span> / <span class="n">8192.0</span>;
+fLead  := DINT_TO_LREAL(GVL_Encoder.nSpeed) * <span class="n">6.0</span> * TIME_TO_LREAL(tValve) / <span class="n">1000.0</span>;  <span class="g">  </span><span class="c">// 1 rpm = 6 degrees/s</span>
+bGlue  := (fAngle + fLead &gt;= fOnAt) <span class="k">AND</span> (fAngle + fLead &lt; fOffAt);</code></pre>
+<h2 id="6-can-i-trust-the-value">6. Can I trust the value?</h2>
+<p>A cable can break while the last value stays in the variable. The system time moves in every cycle; when it stands still, no new data comes. In TwinCAT also look at <code>WcState</code> and <code>InfoData.State</code> of the box.</p>
+<pre><code><span class="k">PROGRAM</span> P_EncoderCheck
+<span class="k">VAR</span>
+    nLastTime : <span class="t">UDINT</span>;
+    tonFrozen : <span class="t">TON</span>;
+    bAlarm    : <span class="t">BOOL</span>;
+    bTooFast  : <span class="t">BOOL</span>;
+    bFrozen   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// no new data</span>
+    bUsable   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+tonFrozen(IN := GVL_Encoder.nTime = nLastTime, PT := <span class="n">T#50MS</span>);
+nLastTime := GVL_Encoder.nTime;
+
+bAlarm   := GVL_Encoder.nAlarms &lt;&gt; <span class="n">0</span>;
+bTooFast := (GVL_Encoder.nWarnings <span class="k">AND</span> <span class="n">16#0001</span>) &lt;&gt; <span class="n">0</span>;
+bFrozen  := tonFrozen.Q;
+bUsable  := <span class="k">NOT</span> bAlarm <span class="k">AND</span> <span class="k">NOT</span> bFrozen;</code></pre>
+<h2 id="operating-modes">Operating modes</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Mode (1C33h:01)</th>
+<th>When does it measure?</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0 Free Run</td>
+<td>in its own rhythm of 1 ms</td>
+<td>display, slow counting</td>
+</tr>
+<tr>
+<td>1 SM3</td>
+<td>when the frame reads the data; the cycle time stands in 2201h</td>
+<td>normal PLC tasks</td>
+</tr>
+<tr>
+<td>2 DC Sync0</td>
+<td>at the same moment as all other devices</td>
+<td>axes, several encoders together</td>
+</tr>
+</tbody></table></div>
+<p>In TwinCAT you choose the mode in the tab <strong>DC</strong> of the device. From a cycle of 100 microseconds on, every set of process data works. Below that, down to 62.5 microseconds, only set 4 works fully.</p>
+<h2 id="lamps-on-the-housing">Lamps on the housing</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Lamp</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RUN on</td>
+<td>OP: everything runs</td>
+</tr>
+<tr>
+<td>RUN blinks</td>
+<td>PRE-OP: not started yet, or a wrong setting</td>
+</tr>
+<tr>
+<td>RUN flashes once</td>
+<td>SAFE-OP: inputs are read, outputs are not used</td>
+</tr>
+<tr>
+<td>ERR flashes twice</td>
+<td>the PLC stopped sending: check the cable and the task</td>
+</tr>
+</tbody></table></div>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/39-encoder-baumer-eal580/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="38-hmi-projects.html"><small>Previous</small>38. 30 ready HMI projects</a><a href="40-force-torque-schunk-fts.html"><small>Next</small>40. Force/torque sensor: SCHUNK FTS 070-1200-28</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 me CiA 402 servo drive: Leadshine EL7-EC</title>
+<meta name="description" content="Leadshine EL7-EC400S servo drive TwinCAT 3 ke saath: CiA 402 state machine aur modes PP, PV, PT, HM, CSP, CSV, CST.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/41-servo-leadshine-el7.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/41-servo-leadshine-el7.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/41-servo-leadshine-el7.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/41-servo-leadshine-el7.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 me CiA 402 servo drive: Leadshine EL7-EC">
+<meta property="og:description" content="Leadshine EL7-EC400S servo drive TwinCAT 3 ke saath: CiA 402 state machine aur modes PP, PV, PT, HM, CSP, CSV, CST.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/41-servo-leadshine-el7.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me CiA 402 servo drive: Leadshine EL7-EC","description":"Leadshine EL7-EC400S servo drive TwinCAT 3 ke saath: CiA 402 state machine aur modes PP, PV, PT, HM, CSP, CSV, CST.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/41-servo-leadshine-el7.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me CiA 402 servo drive: Leadshine EL7-EC"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/41-servo-leadshine-el7.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="41-servo-drive-leadshine-el7-ec400s-aur-750-w-motor">41. Servo drive: Leadshine EL7-EC400S aur 750 W motor</h1>
+<aside><a class="go" href="../#hi/41-servo-leadshine-el7">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#pehle-check-karo-drive-aur-motor-ki-jodi-sahi-hai">Pehle check karo: drive aur motor ki jodi sahi hai?</a></li>
+<li><a href="#esi-file-install-karo">ESI file install karo</a></li>
+<li><a href="#state-machine">State machine</a></li>
+<li><a href="#process-data">Process data</a></li>
+<li><a href="#state-machine-ke-liye-ek-block">State machine ke liye ek block</a></li>
+<li><a href="#yahin-try-karo">Yahin try karo</a></li>
+<li><a href="#saat-modes">Saat modes</a></li>
+<li><a href="#normal-tareeka-nc-ko-karne-do">Normal tareeka: NC ko karne do</a></li>
+<li><a href="#jab-na-chale">Jab na chale</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>EtherCAT wala servo drive <strong>CiA 402</strong> standard follow karta hai. Ise samajh liya to lagbhag har company ka drive chala sakte ho. Is chapter me drive ko haath se, step by step on karenge aur saaton modes try karenge.</p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/drive.webp" alt="Servo drive aur motor, apna drawing"></p>
+<h2 id="pehle-check-karo-drive-aur-motor-ki-jodi-sahi-hai">Pehle check karo: drive aur motor ki jodi sahi hai?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Rated current</th>
+<th>Peak current</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drive EL7-EC400S, 400 W</td>
+<td>2.5 A</td>
+<td>9.5 A</td>
+</tr>
+<tr>
+<td>Drive EL7-EC750S, 750 W</td>
+<td>5.5 A</td>
+<td>16.6 A</td>
+</tr>
+<tr>
+<td>Motor ELM2H-0750LA80, 750 W</td>
+<td>4.1 A</td>
+<td>13.4 A</td>
+</tr>
+</tbody></table></div>
+<p>Dono drives 200 se 240 V AC par chalte hain.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Naam ka 400 power hai, watt me. 750 W motor ko rated torque ke liye 4.1 A chahiye, par EL7-EC400S lagatar sirf 2.5 A deta hai. Ye lagbhag 60 % torque hai (dono currents se andaza). Usse upar drive overload batayega. Company is motor ke saath <strong>EL7-EC750S</strong> batati hai. Apne drive ka label check karo.</p>
+</blockquote>
+<p>Motor data (ELM2H-0750LA80F): flange 80 mm, 2.39 Nm rated, 7.17 Nm peak, 3000 rpm rated, 23-bit encoder. Motor ke naam ka aakhri F matlab bina brake, E matlab brake ke saath. Purane drives me end ka F &quot;full functions&quot; tha (EL7-EC400F). S nayi series hai, STO ke saath.</p>
+<blockquote>
+<p><strong>Khatra:</strong> 230 V jaan le sakta hai. Band karne ke baad bhi capacitors me charge rehta hai. Wiring electrician ka kaam hai, aur pehla run motor shaft ko machine se alag karke hota hai.</p>
+</blockquote>
+<h2 id="esi-file-install-karo">ESI file install karo</h2>
+<p>ESI file ek XML file hai. Isse TwinCAT ko pata chalta hai ki device ke process data aur settings kya hain. Ye company ki file hai, isliye guide uska link deti hai, copy nahi.</p>
+<ul>
+<li>Drive aur downloads: <a href="https://www.leadshine.com/product-detail/EL7-EC750S.html">Leadshine EL7-EC750S</a>, saare manuals: <a href="https://www.leadshine.com/download/Manuals.html">Leadshine Manuals</a>, software: <a href="https://www.leadshine.com/download/Software.html">Leadshine Software</a></li>
+<li>Manual: <a href="https://www.leadshine.com/upfiles/downloads/8efffcb776a1e369e19c918b37ac029a_1788833384824.pdf">EL7-ECS series (PDF)</a></li>
+<li>S wale drive ke liye <strong>EL7-ECS</strong> series ki XML file lo, purani N series ki nahi. Page par na mile to Leadshine support se maango.</li>
+</ul>
+<p>Phir TwinCAT 3 me:</p>
+<ol>
+<li>TwinCAT XAE band karo.</li>
+<li><code>.xml</code> file ko <code>C:\TwinCAT\3.1\Config\Io\EtherCAT</code> me copy karo. Build 4026 me folder <code>C:\ProgramData\Beckhoff\TwinCAT\3.1\Config\Io\EtherCAT</code> hai.</li>
+<li>TwinCAT dobara kholo, ya <strong>TwinCAT &gt; EtherCAT Devices &gt; Reload Device Descriptions</strong> chuno.</li>
+<li>Config mode me <strong>I/O &gt; Devices</strong> par right-click karke <strong>Scan</strong> chuno. Ab device apne naam se dikhna chahiye, unknown box ki tarah nahi.</li>
+</ol>
+<h2 id="state-machine">State machine</h2>
+<p>Drive kabhi seedha off se on nahi hota. Wo states se guzarta hai, aur PLC <strong>control word</strong> (6040h) me ek ke baad ek command deta hai. Jawab <strong>status word</strong> (6041h) me aata hai.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/a7feaf91.svg" width="479" height="606" loading="lazy" alt="Switch on disabled; 6040h = 6; Ready to switch on; 6040h = 7; Switched on; 6040h = 15; Operation enabled motor pakad me hai; 6040h = 0;  A
+    D --&gt;; error; Fault; bit 7: FALSE se TRUE"></p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Status word AND mask</th>
+<th>Agla control word</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Switch on disabled</td>
+<td>16#4F: 16#40</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Ready to switch on</td>
+<td>16#6F: 16#21</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Switched on</td>
+<td>16#6F: 16#23</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Operation enabled</td>
+<td>16#6F: 16#27</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Quick stop</td>
+<td>16#6F: 16#07</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Fault</td>
+<td>16#4F: 16#08</td>
+<td>16#80, rising edge</td>
+</tr>
+</tbody></table></div>
+<h2 id="process-data">Process data</h2>
+<p>10 000 units motor ka ek chakkar hai (6092h:01, default). Speed units per second me hai, torque rated torque ke 0.1 % me.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Drive ko</th>
+<th>Naam</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6040h</td>
+<td>Control word</td>
+<td>UINT</td>
+</tr>
+<tr>
+<td>6060h</td>
+<td>Modes of operation</td>
+<td>SINT</td>
+</tr>
+<tr>
+<td>607Ah</td>
+<td>Target position</td>
+<td>DINT</td>
+</tr>
+<tr>
+<td>60FFh</td>
+<td>Target velocity</td>
+<td>DINT</td>
+</tr>
+<tr>
+<td>6071h</td>
+<td>Target torque</td>
+<td>INT</td>
+</tr>
+</tbody></table></div>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Drive se</th>
+<th>Naam</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6041h</td>
+<td>Status word</td>
+<td>UINT</td>
+</tr>
+<tr>
+<td>6061h</td>
+<td>Modes of operation display</td>
+<td>SINT</td>
+</tr>
+<tr>
+<td>6064h</td>
+<td>Position actual value</td>
+<td>DINT</td>
+</tr>
+<tr>
+<td>606Ch</td>
+<td>Velocity actual value</td>
+<td>DINT</td>
+</tr>
+<tr>
+<td>6077h</td>
+<td>Torque actual value</td>
+<td>INT</td>
+</tr>
+<tr>
+<td>603Fh</td>
+<td>Error code</td>
+<td>UINT</td>
+</tr>
+</tbody></table></div>
+<p>Drive ke default sets (1600h se 1603h, 1A00h) me inme se kuch hi hote hain. <strong>Process Data</strong> tab me baaki jodo, jaise 6060h, 606Ch, 6077h, aur PP tatha homing ke liye 6081h, 6083h, 6084h, 6098h. Simulated drive me sab hain.</p>
+<pre><code><span class="c">// GVL_Drive</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    <span class="c">// 10 000 units = motor ka ek chakkar</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Status word'}</span>
+    nStatus <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Error code'}</span>
+    nErrorCode <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Modes of operation display'}</span>
+    nModeNow <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">SINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Position actual value'}</span>
+    nActPos <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Velocity actual value'}</span>
+    nActVel <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Torque actual value'}</span>
+    nActTorque <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">INT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Control word'}</span>
+    nControl <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Modes of operation'}</span>
+    nMode <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">SINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target position'}</span>
+    nTargetPos <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target velocity'}</span>
+    nTargetVel <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target torque'}</span>
+    nTargetTorque <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">INT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing method'}</span>
+    nHomeMethod <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">SINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing speed fast'}</span>
+    nHomeFast <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">50000</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing speed slow'}</span>
+    nHomeSlow <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">10000</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile velocity'}</span>
+    nProfVel <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">100000</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile acceleration'}</span>
+    nProfAcc <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">500000</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile deceleration'}</span>
+    nProfDec <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">500000</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Torque slope'}</span>
+    nTorqueSlope <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">1000</span>;
+<span class="k">END_VAR</span></code></pre>
+<h2 id="state-machine-ke-liye-ek-block">State machine ke liye ek block</h2>
+<pre><code><span class="k">TYPE</span> E_DriveState :
+(
+    NotReady,
+    SwitchOnDisabled,
+    ReadyToSwitchOn,
+    SwitchedOn,
+    OperationEnabled,
+    QuickStop,
+    Fault
+);
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Cia402
+<span class="k">VAR_INPUT</span>
+    bEnable  : <span class="t">BOOL</span>;
+    bReset   : <span class="t">BOOL</span>;
+    nStatus  : <span class="t">UINT</span>;  <span class="g">              </span><span class="c">// 6041h</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    nControl : <span class="t">UINT</span>;  <span class="g">              </span><span class="c">// 6040h</span>
+    eState   : E_DriveState;
+    bOn      : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// motor control me hai</span>
+    bFault   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbReset  : <span class="t">R_TRIG</span>;
+    wStatus  : <span class="t">WORD</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+wStatus := UINT_TO_WORD(nStatus);
+fbReset(CLK := bReset);
+
+<span class="c">// 1. Status word: kaunsi state hai?</span>
+<span class="k">IF</span> (wStatus <span class="k">AND</span> <span class="n">16#004F</span>) = <span class="n">16#0008</span> <span class="k">THEN</span>
+    eState := E_DriveState.Fault;
+<span class="k">ELSIF</span> (wStatus <span class="k">AND</span> <span class="n">16#004F</span>) = <span class="n">16#0040</span> <span class="k">THEN</span>
+    eState := E_DriveState.SwitchOnDisabled;
+<span class="k">ELSIF</span> (wStatus <span class="k">AND</span> <span class="n">16#006F</span>) = <span class="n">16#0021</span> <span class="k">THEN</span>
+    eState := E_DriveState.ReadyToSwitchOn;
+<span class="k">ELSIF</span> (wStatus <span class="k">AND</span> <span class="n">16#006F</span>) = <span class="n">16#0023</span> <span class="k">THEN</span>
+    eState := E_DriveState.SwitchedOn;
+<span class="k">ELSIF</span> (wStatus <span class="k">AND</span> <span class="n">16#006F</span>) = <span class="n">16#0027</span> <span class="k">THEN</span>
+    eState := E_DriveState.OperationEnabled;
+<span class="k">ELSIF</span> (wStatus <span class="k">AND</span> <span class="n">16#006F</span>) = <span class="n">16#0007</span> <span class="k">THEN</span>
+    eState := E_DriveState.QuickStop;
+<span class="k">ELSE</span>
+    eState := E_DriveState.NotReady;
+<span class="k">END_IF</span>
+
+<span class="c">// 2. Control word: goal ke ek step paas</span>
+nControl := <span class="n">0</span>;
+<span class="k">CASE</span> eState <span class="k">OF</span>
+    E_DriveState.Fault:
+        <span class="k">IF</span> fbReset.Q <span class="k">THEN</span>
+            nControl := <span class="n">16#0080</span>;  <span class="g">  </span><span class="c">// bit 7: fault reset</span>
+        <span class="k">END_IF</span>
+    E_DriveState.SwitchOnDisabled:
+        <span class="k">IF</span> bEnable <span class="k">THEN</span>
+            nControl := <span class="n">16#0006</span>;  <span class="g">  </span><span class="c">// Shutdown command</span>
+        <span class="k">END_IF</span>
+    E_DriveState.ReadyToSwitchOn:
+        <span class="k">IF</span> bEnable <span class="k">THEN</span>
+            nControl := <span class="n">16#0007</span>;  <span class="g">  </span><span class="c">// Switch on</span>
+        <span class="k">END_IF</span>
+    E_DriveState.SwitchedOn, E_DriveState.OperationEnabled:
+        <span class="k">IF</span> bEnable <span class="k">THEN</span>
+            nControl := <span class="n">16#000F</span>;  <span class="g">  </span><span class="c">// Enable operation</span>
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+bOn    := eState = E_DriveState.OperationEnabled;
+bFault := eState = E_DriveState.Fault;</code></pre>
+<h2 id="yahin-try-karo">Yahin try karo</h2>
+<p>Is page ke kisi bhi program par <strong>Run</strong> dabao. Code ke saath device khulta hai: 3D model, live process data aur controls: dono words ke bits dikhte hain, shaft par brake laga sakte ho aur fault la sakte ho.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Simulated device public manual dekhkar seekhne ke liye banaya gaya hai. Asli device lagane se pehle naam, units aur defaults apne version ke manual aur ESI file se milao.</p>
+</blockquote>
+<h2 id="saat-modes">Saat modes</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Mode (6060h)</th>
+<th>Path kaun banata hai?</th>
+<th>Tum kya dete ho</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 PP</td>
+<td>drive</td>
+<td>target, speed, ramps</td>
+</tr>
+<tr>
+<td>3 PV</td>
+<td>drive</td>
+<td>speed</td>
+</tr>
+<tr>
+<td>4 PT</td>
+<td>drive</td>
+<td>torque</td>
+</tr>
+<tr>
+<td>6 HM</td>
+<td>drive</td>
+<td>homing ka method</td>
+</tr>
+<tr>
+<td>8 CSP</td>
+<td>PLC ya NC</td>
+<td>har cycle me nayi position</td>
+</tr>
+<tr>
+<td>9 CSV</td>
+<td>PLC ya NC</td>
+<td>har cycle me nayi speed</td>
+</tr>
+<tr>
+<td>10 CST</td>
+<td>PLC ya NC</td>
+<td>har cycle me naya torque</td>
+</tr>
+</tbody></table></div>
+<h3 id="pp-position-par-jao">PP: position par jao</h3>
+<p>Zyada beginners handshake bhool jate hain: control word ka bit 4 TRUE hota hai, drive status word ke bit 12 se jawab deta hai, phir bit 4 wapas FALSE. &quot;Target reached&quot; bit 10 hai. Bit 6 se target relative hota hai, bit 5 se naya target turant purane ki jagah leta hai.</p>
+<pre><code><span class="k">PROGRAM</span> P_ModePP
+<span class="k">VAR</span>
+    fbDrive : FB_Cia402;
+    bEnable : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset  : <span class="t">BOOL</span>;
+    nStep   : <span class="t">INT</span>;
+    nGoal   : <span class="t">DINT</span> := <span class="n">50000</span>;  <span class="g">      </span><span class="c">// paanch chakkar</span>
+    tonWait : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode    := <span class="n">1</span>;  <span class="g">          </span><span class="c">// PP</span>
+GVL_Drive.nControl := fbDrive.nControl;
+tonWait(IN := nStep = <span class="n">30</span>, PT := <span class="n">T#1S</span>);
+
+<span class="k">IF</span> <span class="k">NOT</span> fbDrive.bOn <span class="k">THEN</span>
+    nStep := <span class="n">0</span>;
+<span class="k">ELSE</span>
+    <span class="k">CASE</span> nStep <span class="k">OF</span>
+        <span class="n">0</span>:  <span class="c">// target do, phir bit 4 set karo</span>
+            GVL_Drive.nTargetPos := nGoal;
+            nStep := <span class="n">10</span>;
+        <span class="n">10</span>:
+            GVL_Drive.nControl.<span class="n">4</span> := <span class="n">TRUE</span>;
+            <span class="k">IF</span> GVL_Drive.nStatus.<span class="n">12</span> <span class="k">THEN</span>  <span class="g">  </span><span class="c">// drive ne target le liya</span>
+                nStep := <span class="n">20</span>;
+            <span class="k">END_IF</span>
+        <span class="n">20</span>: <span class="c">// bit 4 wapas FALSE, &quot;target reached&quot; ka wait</span>
+            <span class="k">IF</span> <span class="k">NOT</span> GVL_Drive.nStatus.<span class="n">12</span> <span class="k">AND</span> GVL_Drive.nStatus.<span class="n">10</span> <span class="k">THEN</span>
+                nStep := <span class="n">30</span>;
+            <span class="k">END_IF</span>
+        <span class="n">30</span>:
+            <span class="k">IF</span> tonWait.Q <span class="k">THEN</span>
+                nGoal := <span class="n">50000</span> - nGoal;  <span class="g">   </span><span class="c">// jao aur wapas aao</span>
+                nStep := <span class="n">0</span>;
+            <span class="k">END_IF</span>
+    <span class="k">END_CASE</span>
+<span class="k">END_IF</span></code></pre>
+<h3 id="pv-ek-speed-se-ghumo">PV: ek speed se ghumo</h3>
+<p>Pump, fan aur conveyor ke liye. Ramps drive 6083h aur 6084h se banata hai.</p>
+<pre><code><span class="k">PROGRAM</span> P_ModePV
+<span class="k">VAR</span>
+    fbDrive  : FB_Cia402;
+    bEnable  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset   : <span class="t">BOOL</span>;
+    fSetRpm  : <span class="t">LREAL</span> := <span class="n">300.0</span>;  <span class="g">    </span><span class="c">// chalte hue badlo</span>
+    fActRpm  : <span class="t">LREAL</span>;
+    bAtSpeed : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode      := <span class="n">3</span>;  <span class="g">        </span><span class="c">// PV</span>
+GVL_Drive.nControl   := fbDrive.nControl;
+GVL_Drive.nTargetVel := LREAL_TO_DINT(fSetRpm / <span class="n">60.0</span> * <span class="n">10000.0</span>);  <span class="g">  </span><span class="c">// units per second</span>
+
+fActRpm  := DINT_TO_LREAL(GVL_Drive.nActVel) / <span class="n">10000.0</span> * <span class="n">60.0</span>;
+bAtSpeed := fbDrive.bOn <span class="k">AND</span> GVL_Drive.nStatus.<span class="n">10</span>;</code></pre>
+<h3 id="pt-torque-se-dabao">PT: torque se dabao</h3>
+<p>Winding ya screw kasne ke liye. <strong>Load na ho to speed ki koi limit nahi.</strong> Chalao aur dekho speed kaise badhti hai, phir slider se shaft par load do.</p>
+<pre><code><span class="k">PROGRAM</span> P_ModePT
+<span class="k">VAR</span>
+    fbDrive    : FB_Cia402;
+    bEnable    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset     : <span class="t">BOOL</span>;
+    fSetTorque : <span class="t">LREAL</span> := <span class="n">8.0</span>;  <span class="g">    </span><span class="c">// rated torque ka percent</span>
+    fActTorque : <span class="t">LREAL</span>;
+    fActRpm    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable <span class="k">AND</span> ABS(fActRpm) &lt; <span class="n">2500.0</span>, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode         := <span class="n">4</span>;  <span class="g">     </span><span class="c">// PT</span>
+GVL_Drive.nControl      := fbDrive.nControl;
+GVL_Drive.nTorqueSlope  := <span class="n">100</span>;  <span class="g">   </span><span class="c">// 10 % per second</span>
+GVL_Drive.nTargetTorque := LREAL_TO_INT(fSetTorque * <span class="n">10.0</span>);  <span class="g">       </span><span class="c">// unit 0.1 %</span>
+
+fActTorque := INT_TO_LREAL(GVL_Drive.nActTorque) / <span class="n">10.0</span>;
+fActRpm    := DINT_TO_LREAL(GVL_Drive.nActVel) / <span class="n">10000.0</span> * <span class="n">60.0</span>;</code></pre>
+<h3 id="hm-zero-point-dhoondo">HM: zero point dhoondo</h3>
+<p>Simulator ke methods: 17 aur 18 (limit switch), 33 aur 34 (encoder ka agla index pulse), 35 aur 37 (abhi ki jagah zero hai). Drive me aur bhi hain, manual dekho.</p>
+<pre><code><span class="k">PROGRAM</span> P_ModeHM
+<span class="k">VAR</span>
+    fbDrive  : FB_Cia402;
+    bEnable  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset   : <span class="t">BOOL</span>;
+    nMethod  : <span class="t">SINT</span> := <span class="n">33</span>;  <span class="g">        </span><span class="c">// 33: minus direction me agla index pulse</span>
+    bStart   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bHomed   : <span class="t">BOOL</span>;
+    bFailed  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode       := <span class="n">6</span>;  <span class="g">       </span><span class="c">// HM</span>
+GVL_Drive.nHomeMethod := nMethod;
+GVL_Drive.nControl    := fbDrive.nControl;
+
+<span class="k">IF</span> fbDrive.bOn <span class="k">AND</span> GVL_Drive.nModeNow = <span class="n">6</span> <span class="k">AND</span> bStart <span class="k">THEN</span>
+    GVL_Drive.nControl.<span class="n">4</span> := <span class="n">TRUE</span>;  <span class="g"> </span><span class="c">// homing khatam hone tak TRUE rakho</span>
+    <span class="k">IF</span> GVL_Drive.nStatus.<span class="n">13</span> <span class="k">THEN</span>
+        bFailed := <span class="n">TRUE</span>;
+        bStart  := <span class="n">FALSE</span>;
+    <span class="k">ELSIF</span> GVL_Drive.nStatus.<span class="n">12</span> <span class="k">AND</span> GVL_Drive.nStatus.<span class="n">10</span> <span class="k">THEN</span>
+        bHomed := <span class="n">TRUE</span>;  <span class="g">           </span><span class="c">// yahan nActPos 0 hai</span>
+        bStart := <span class="n">FALSE</span>;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<h3 id="csp-har-cycle-nayi-position">CSP: har cycle nayi position</h3>
+<p>TwinCAT NC yahi mode use karta hai. Sabse khatarnak galti: target 0 hai aur drive on kar diya. Motor poori taakat se jhatka marta hai. Isliye drive off ho tab tak asli position target me copy karte raho.</p>
+<pre><code><span class="k">PROGRAM</span> P_ModeCSP
+<span class="k">VAR</span>
+    fbDrive : FB_Cia402;
+    bEnable : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset  : <span class="t">BOOL</span>;
+    nBase   : <span class="t">DINT</span>;  <span class="g">               </span><span class="c">// jahan switch on kiya</span>
+    fPhase  : <span class="t">LREAL</span>;
+    nLag    : <span class="t">DINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cCycle  : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">      </span><span class="c">// task ka cycle time, second me</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode    := <span class="n">8</span>;  <span class="g">          </span><span class="c">// CSP</span>
+GVL_Drive.nControl := fbDrive.nControl;
+
+<span class="k">IF</span> fbDrive.bOn <span class="k">AND</span> GVL_Drive.nModeNow = <span class="n">8</span> <span class="k">THEN</span>
+    fPhase := fPhase + <span class="n">2.0</span> * <span class="n">3.14159265</span> * <span class="n">0.25</span> * cCycle;  <span class="g">          </span><span class="c">// 0.25 Hz</span>
+    GVL_Drive.nTargetPos := nBase + LREAL_TO_DINT(<span class="n">20000.0</span> * (<span class="n">1.0</span> - COS(fPhase)));
+<span class="k">ELSE</span>
+    <span class="c">// ZAROORI: switch on se pehle target = actual, warna motor jhatka marega</span>
+    nBase  := GVL_Drive.nActPos;
+    fPhase := <span class="n">0.0</span>;
+    GVL_Drive.nTargetPos := GVL_Drive.nActPos;
+<span class="k">END_IF</span>
+nLag := GVL_Drive.nTargetPos - GVL_Drive.nActPos;</code></pre>
+<h3 id="csv-har-cycle-nayi-speed">CSV: har cycle nayi speed</h3>
+<pre><code><span class="k">PROGRAM</span> P_ModeCSV
+<span class="k">VAR</span>
+    fbDrive : FB_Cia402;
+    bEnable : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset  : <span class="t">BOOL</span>;
+    fSetRpm : <span class="t">LREAL</span> := <span class="n">600.0</span>;
+    fRamp   : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// yahan drive ramp nahi banata, PLC banata hai</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cStep   : <span class="t">LREAL</span> := <span class="n">5.0</span>;  <span class="g">       </span><span class="c">// rpm per cycle</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode    := <span class="n">9</span>;  <span class="g">          </span><span class="c">// CSV</span>
+GVL_Drive.nControl := fbDrive.nControl;
+
+<span class="k">IF</span> fbDrive.bOn <span class="k">THEN</span>
+    fRamp := LIMIT(fRamp - cStep, fSetRpm, fRamp + cStep);
+<span class="k">ELSE</span>
+    fRamp := <span class="n">0.0</span>;
+<span class="k">END_IF</span>
+GVL_Drive.nTargetVel := LREAL_TO_DINT(fRamp / <span class="n">60.0</span> * <span class="n">10000.0</span>);</code></pre>
+<h3 id="cst-har-cycle-naya-torque">CST: har cycle naya torque</h3>
+<p>Yahan speed controller PLC me hai. Shaft par load do: torque tab tak badhta hai jab tak speed phir sahi na ho jaye.</p>
+<pre><code><span class="k">PROGRAM</span> P_ModeCST
+<span class="k">VAR</span>
+    fbDrive : FB_Cia402;
+    bEnable : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bReset  : <span class="t">BOOL</span>;
+    fSetRpm : <span class="t">LREAL</span> := <span class="n">200.0</span>;
+    fActRpm : <span class="t">LREAL</span>;
+    fError  : <span class="t">LREAL</span>;
+    fSum    : <span class="t">LREAL</span>;
+    fTorque : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// %</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbDrive(bEnable := bEnable, bReset := bReset, nStatus := GVL_Drive.nStatus);
+GVL_Drive.nMode    := <span class="n">10</span>;  <span class="g">         </span><span class="c">// CST</span>
+GVL_Drive.nControl := fbDrive.nControl;
+fActRpm := DINT_TO_LREAL(GVL_Drive.nActVel) / <span class="n">10000.0</span> * <span class="n">60.0</span>;
+
+<span class="c">// apna speed controller: torque PLC decide karta hai</span>
+<span class="k">IF</span> fbDrive.bOn <span class="k">THEN</span>
+    fError  := fSetRpm - fActRpm;
+    fSum    := LIMIT(-<span class="n">30.0</span>, fSum + fError * <span class="n">0.0005</span>, <span class="n">30.0</span>);
+    fTorque := LIMIT(-<span class="n">50.0</span>, fError * <span class="n">0.05</span> + fSum, <span class="n">50.0</span>);
+<span class="k">ELSE</span>
+    fSum    := <span class="n">0.0</span>;
+    fTorque := <span class="n">0.0</span>;
+<span class="k">END_IF</span>
+GVL_Drive.nTargetTorque := LREAL_TO_INT(fTorque * <span class="n">10.0</span>);</code></pre>
+<h2 id="normal-tareeka-nc-ko-karne-do">Normal tareeka: NC ko karne do</h2>
+<p>Asli project me control word khud kam hi likhte hain. CiA 402 drive scan hote hi TwinCAT NC axis banane ka option deta hai. Phir CSP mode aur scaling (ek chakkar ki doori divided by 10 000) set karo aur <a href="27-motion-control.html">chapter 27</a> ke <code>MC_</code> blocks use karo.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/14f6ae95.svg" width="1015" height="111" loading="lazy" alt="MC_MoveAbsolute; NC axis har 2 ms nayi position; 607Ah mode CSP; Drive aur motor; 6064h asli position"></p>
+<h2 id="jab-na-chale">Jab na chale</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kya dikhta hai</th>
+<th>Yahan dekho</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;Switch on disabled&quot; me atka hai</td>
+<td>STO plug (CN6), mains voltage, control word link nahi</td>
+</tr>
+<tr>
+<td>reset ke baad phir Fault</td>
+<td>wajah abhi bhi hai: 603Fh aur display padho</td>
+</tr>
+<tr>
+<td>on hai par PP me move nahi</td>
+<td>do targets ke beech bit 4 FALSE nahi hua, ya 6081h 0 hai</td>
+</tr>
+<tr>
+<td>CSP me on karte hi jhatka</td>
+<td>target asli position ke barabar nahi tha</td>
+</tr>
+<tr>
+<td>error 8611h</td>
+<td>motor peeche reh gaya: jaam, ramp tez, ya drive chhota</td>
+</tr>
+</tbody></table></div>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/41-servo-leadshine-el7/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="40-force-torque-schunk-fts.html"><small>Pichla</small>40. Force/torque sensor: SCHUNK FTS 070-1200-28</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

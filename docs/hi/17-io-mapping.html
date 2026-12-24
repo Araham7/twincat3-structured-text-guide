@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me I/O mapping: AT %I* aur %Q*","description":"Structured Text ke variables ko EtherCAT terminals se jodo: AT %I*, AT %Q*, GVL aur linking, TwinCAT 3 me.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/17-io-mapping.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me I/O mapping: AT %I* aur %Q*"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me I/O mapping: AT %I* aur %Q*","description":"Structured Text ke variables ko EtherCAT terminals se jodo: AT %I*, AT %Q*, GVL aur linking, TwinCAT 3 me.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/17-io-mapping.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me I/O mapping: AT %I* aur %Q*"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/17-io-mapping.html" hreflang="en">English</a></nav></header>
@@ -46,6 +46,20 @@
 <blockquote>
 <p><strong>Safety:</strong> Emergency stop sirf normal PLC code se kabhi mat banao. Uske liye hardwired safety relay ya TwinSAFE jaisa certified safety system chahiye. ST code sirf uska status padh sakta hai.</p>
 </blockquote>
+<h2 id="code-me-likhe-links">Code me likhe links</h2>
+<p>TwinCAT link ko code se bhi padh sakta hai. Phir click nahi karna padta, aur project copy karo to links saath rehte hain. Text I/O tree ka path hai, naamon ke beech <code>^</code>.</p>
+<pre><code><span class="k">PROGRAM</span> P_LinkedLamp
+<span class="k">VAR</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 2 (EL1004)^Channel 1^Input'}</span>
+    bStart <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">BOOL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 2 (EL1004)^Channel 2^Input'}</span>
+    bStop <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">BOOL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 3 (EL2008)^Channel 1^Output'}</span>
+    bMotor <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bMotor := (bStart <span class="k">OR</span> bMotor) <span class="k">AND</span> <span class="k">NOT</span> bStop;</code></pre>
+<p><strong>Run</strong> dabao: simulated terminals khulte hain. EL1004 ka input 1 on karo, phir EL2008 ka lamp dekho. Har device ki table me <strong>link nahi hai</strong> par tap karke variable link kar sakte ho; book attribute khud code me likh deti hai.</p>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/17-io-mapping/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="16-timers-counters-edge-detection.html"><small>Pichla</small>16. Timers, counters, edge detection</a><a href="18-state-machine.html"><small>Agla</small>18. State machine: sabse important pattern</a></nav>

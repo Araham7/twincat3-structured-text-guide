@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 motion control: MC_Power, MC_MoveAbsolute","description":"TwinCAT 3 me NC motion control ki shuruaat: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute aur state machine.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/27-motion-control.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 motion control: MC_Power, MC_MoveAbsolute"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 motion control: MC_Power, MC_MoveAbsolute","description":"TwinCAT 3 me NC motion control ki shuruaat: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute aur state machine.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/27-motion-control.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 motion control: MC_Power, MC_MoveAbsolute"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/27-motion-control.html" hreflang="en">English</a></nav></header>
@@ -98,6 +98,183 @@ fbMove(Axis := Axis, Position := fTarget, Velocity := <span class="n">50.0</span
 <li>Phir <code>Execute := FALSE</code> ke saath <strong>kam se kam ek baar</strong> call karo, tabhi agla command chalega.</li>
 </ol>
 <p>&quot;Mera axis dobara move nahi kar raha&quot; ho to sabse pehle step 3 check karo.</p>
+<h2 id="yahin-try-karo">Yahin try karo</h2>
+<p>Kisi program par <strong>Run</strong> dabao. <strong>Axis 1</strong> page khulta hai: spindle par chalti slide, position aur velocity ke graph, aur axis ko haath se chalane ke buttons. Tree me ye <strong>MOTION &gt; NC-Task 1 SAF &gt; Axes</strong> ke neeche hai. Simulated axis har 2 ms calculate karta hai, NC ki tarah, par jerk limit ke bina.</p>
+<h2 id="kaunsa-block-kis-kaam-ka">Kaunsa block kis kaam ka</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Kya karta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MC_Power</code></td>
+<td>drive ko on karta hai; har cycle call karo</td>
+</tr>
+<tr>
+<td><code>MC_Reset</code></td>
+<td>axis ka error hatata hai</td>
+</tr>
+<tr>
+<td><code>MC_Home</code></td>
+<td>reference position dhoondta hai</td>
+</tr>
+<tr>
+<td><code>MC_MoveAbsolute</code></td>
+<td>ek position par</td>
+</tr>
+<tr>
+<td><code>MC_MoveRelative</code></td>
+<td>yahan se itni doori</td>
+</tr>
+<tr>
+<td><code>MC_MoveAdditive</code></td>
+<td>abhi ke target me doori jodta hai</td>
+</tr>
+<tr>
+<td><code>MC_MoveModulo</code></td>
+<td>gol axis ko ek angle par</td>
+</tr>
+<tr>
+<td><code>MC_MoveVelocity</code></td>
+<td>tab tak chalta hai jab tak koi na roke</td>
+</tr>
+<tr>
+<td><code>MC_Jog</code></td>
+<td>button dabe rehne tak chalta hai</td>
+</tr>
+<tr>
+<td><code>MC_Halt</code></td>
+<td>rokta hai; naya move kabhi bhi shuru ho sakta hai</td>
+</tr>
+<tr>
+<td><code>MC_Stop</code></td>
+<td>rokta hai aur Execute TRUE rehne tak axis lock rakhta hai</td>
+</tr>
+</tbody></table></div>
+<h2 id="velocity-stop-aur-override">Velocity, stop aur override</h2>
+<pre><code><span class="k">PROGRAM</span> P_Conveyor
+<span class="k">VAR</span>
+    Axis1     : AXIS_REF;
+    fbPower   : MC_Power;
+    fbRun     : MC_MoveVelocity;
+    fbStop    : MC_Stop;
+    bRun      : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    fSpeed    : <span class="t">LREAL</span> := <span class="n">150.0</span>;  <span class="g">   </span><span class="c">// mm/s</span>
+    fOverride : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g">   </span><span class="c">// %, chalte hue badlo</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>, Override := fOverride);
+
+fbStop(Axis := Axis1, Execute := <span class="k">NOT</span> bRun, Deceleration := <span class="n">500.0</span>);
+fbRun(Axis := Axis1, Execute := bRun <span class="k">AND</span> fbPower.Status <span class="k">AND</span> <span class="k">NOT</span> fbStop.Busy, Velocity := fSpeed,
+      Direction := MC_Positive_Direction);</code></pre>
+<h2 id="switch-se-homing">Switch se homing</h2>
+<p>Axis dheere neeche jata hai jab tak cam switch TRUE na ho, phir ulta mudta hai. Jahan switch FALSE hota hai wahi reference position hai.</p>
+<pre><code><span class="k">PROGRAM</span> P_Homing
+<span class="k">VAR</span>
+    Axis1    : AXIS_REF;
+    fbPower  : MC_Power;
+    fbHome   : MC_Home;
+    fbMove   : MC_MoveAbsolute;
+    bCam     : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// asli machine par: input AT %I*</span>
+    nPlace   : <span class="t">LREAL</span> := <span class="n">80.0</span>;  <span class="g">     </span><span class="c">// sirf simulation: slide asal me kahan hai</span>
+    fOld     : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>);
+
+<span class="c">// switch ki simulation: wo jagah 0 par hai</span>
+<span class="k">IF</span> <span class="k">NOT</span> Axis1.Status.Homed <span class="k">THEN</span>
+    nPlace := nPlace + Axis1.NcToPlc.ActPos - fOld;
+    fOld   := Axis1.NcToPlc.ActPos;
+<span class="k">END_IF</span>
+bCam := nPlace &lt;= <span class="n">0.0</span>;
+
+fbHome(Axis := Axis1, Execute := fbPower.Status, Position := <span class="n">0.0</span>, HomingMode := MC_DefaultHoming, bCalibrationCam := bCam);
+fbMove(Axis := Axis1, Execute := fbHome.Done, Position := <span class="n">100.0</span>, Velocity := <span class="n">200.0</span>);</code></pre>
+<h2 id="do-moves-bina-ruke">Do moves, bina ruke</h2>
+<p><code>BufferMode</code> batata hai ki ek move ke chalte naya command aaye to kya ho: <code>MC_Aborting</code> turant le leta hai, <code>MC_Buffered</code> pehle wale ke khatam hone ka wait karta hai, <code>MC_Blending...</code> modes pehle target se bina ruke guzarte hain. Iske liye do instances chahiye.</p>
+<pre><code><span class="k">PROGRAM</span> P_Blending
+<span class="k">VAR</span>
+    Axis1   : AXIS_REF;
+    fbPower : MC_Power;
+    fbFast  : MC_MoveAbsolute;
+    fbSlow  : MC_MoveAbsolute;
+    fbBack  : MC_MoveAbsolute;
+    nStep   : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:
+        <span class="k">IF</span> fbPower.Status <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// 100 tak tez, phir bina ruke 150 tak dheere</span>
+        <span class="k">IF</span> fbSlow.Done <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>:
+        <span class="k">IF</span> fbBack.Done <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbFast(Axis := Axis1, Execute := nStep = <span class="n">10</span>, Position := <span class="n">100.0</span>, Velocity := <span class="n">300.0</span>);
+fbSlow(Axis := Axis1, Execute := nStep = <span class="n">10</span>, Position := <span class="n">150.0</span>, Velocity := <span class="n">50.0</span>, BufferMode := MC_BlendingNext);
+fbBack(Axis := Axis1, Execute := nStep = <span class="n">20</span>, Position := <span class="n">0.0</span>, Velocity := <span class="n">300.0</span>);</code></pre>
+<h2 id="aksar-aane-wale-errors">Aksar aane wale errors</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>ErrorID</th>
+<th>Matlab</th>
+<th>Kya karo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>16#4221</td>
+<td>velocity 0 ya zyada</td>
+<td><code>Velocity</code> dekho</td>
+</tr>
+<tr>
+<td>16#4222</td>
+<td>target software limits ke bahar</td>
+<td>target aur limits dekho</td>
+</tr>
+<tr>
+<td>16#4260</td>
+<td>drive enable nahi hai</td>
+<td><code>fbPower.Status</code> ka wait karo</td>
+</tr>
+<tr>
+<td>16#42EF</td>
+<td>lock hai, <code>MC_Stop</code> ka Execute abhi TRUE hai</td>
+<td>use FALSE karo</td>
+</tr>
+<tr>
+<td>16#4357, 16#4358</td>
+<td>minus ya plus direction enable nahi</td>
+<td><code>Enable_Negative</code>, <code>Enable_Positive</code></td>
+</tr>
+<tr>
+<td>16#4550</td>
+<td>position lag: motor peeche reh gaya</td>
+<td>kuch jaam hai ya ramp zyada tez hai</td>
+</tr>
+<tr>
+<td>16#4B01</td>
+<td>axis me error hai ya busy hai</td>
+<td>pehle <code>MC_Reset</code></td>
+</tr>
+</tbody></table></div>
+<p>Axis 1 page par <strong>Motor ko jaam karo</strong> tick karo aur 16#4550 khud dekho.</p>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/27-motion-control/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="26-error-handling.html"><small>Pichla</small>26. Error handling</a><a href="28-debugging.html"><small>Agla</small>28. Debugging</a></nav>

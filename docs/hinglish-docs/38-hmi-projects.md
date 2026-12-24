@@ -1508,4 +1508,4 @@ Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-
 
 ---
 
-[← 37. PLC Visualization (HMI)](37-plc-visualization.md) | [Saare chapters](README.md)
+[← 37. PLC Visualization (HMI)](37-plc-visualization.md) | [Saare chapters](README.md) | [39. Absolute encoder: Baumer EAL580-SC (EtherCAT) →](39-encoder-baumer-eal580.md)

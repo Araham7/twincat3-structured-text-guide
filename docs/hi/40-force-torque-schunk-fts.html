@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 me force/torque sensor: SCHUNK FTS 070</title>
+<meta name="description" content="SCHUNK FTS 070-1200-28 force/torque sensor PLC ke saath: tare, filter, limits, tool weight aur press-fit Structured Text me.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/40-force-torque-schunk-fts.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/40-force-torque-schunk-fts.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 me force/torque sensor: SCHUNK FTS 070">
+<meta property="og:description" content="SCHUNK FTS 070-1200-28 force/torque sensor PLC ke saath: tare, filter, limits, tool weight aur press-fit Structured Text me.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/40-force-torque-schunk-fts.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me force/torque sensor: SCHUNK FTS 070","description":"SCHUNK FTS 070-1200-28 force/torque sensor PLC ke saath: tare, filter, limits, tool weight aur press-fit Structured Text me.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/40-force-torque-schunk-fts.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me force/torque sensor: SCHUNK FTS 070"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/40-force-torque-schunk-fts.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="40-forcetorque-sensor-schunk-fts-070-1200-28">40. Force/torque sensor: SCHUNK FTS 070-1200-28</h1>
+<aside><a class="go" href="../#hi/40-force-torque-schunk-fts">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#device">Device</a></li>
+<li><a href="#esi-file-install-karo">ESI file install karo</a></li>
+<li><a href="#process-data">Process data</a></li>
+<li><a href="#yahin-try-karo">Yahin try karo</a></li>
+<li><a href="#1-force-padho">1. Force padho</a></li>
+<li><a href="#2-tare-abhi-ka-load-zero">2. Tare: abhi ka load zero</a></li>
+<li><a href="#3-filter-shaant-ya-tez">3. Filter: shaant ya tez</a></li>
+<li><a href="#4-limit-hysteresis-aur-memory-ke-saath">4. Limit, hysteresis aur memory ke saath</a></li>
+<li><a href="#5-tool-ka-weight-hatao">5. Tool ka weight hatao</a></li>
+<li><a href="#6-axis-ke-saath-press-fit">6. Axis ke saath press-fit</a></li>
+<li><a href="#kaam-karne-ke-modes-ek-table-me">Kaam karne ke modes ek table me</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Ye sensor robot aur gripper ke beech lagta hai. Har dhakka aur har marod mehsoos karta hai, saari directions me: teen force aur teen torque.</p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/fts.webp" alt="Force/torque sensor, apna drawing"></p>
+<h2 id="device">Device</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Size</td>
+<td>70 mm chauda, 42 mm ooncha, 0.36 kg</td>
+</tr>
+<tr>
+<td>Fx, Fy</td>
+<td>&plusmn;500 N</td>
+</tr>
+<tr>
+<td>Fz</td>
+<td>&plusmn;1200 N</td>
+</tr>
+<tr>
+<td>Mx, My, Mz</td>
+<td>&plusmn;28 Nm</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>end value ka 1 % se behtar, 22 &deg;C par</td>
+</tr>
+<tr>
+<td>Naye values</td>
+<td>1000 per second tak</td>
+</tr>
+<tr>
+<td>Protection</td>
+<td>IP67</td>
+</tr>
+</tbody></table></div>
+<p>Naam me hi size hai: 070 = 70 mm, 1200 = Fz newton me, 28 = torque Nm me. Sensor me apna EtherCAT plug nahi hota. Sensor aur network ke beech interface box <strong>FTS IFB-EC</strong> lagta hai, number 1603604.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/d97ca773.svg" width="802" height="74" loading="lazy" alt="FTS 070 strain gauges; Interface box FTS IFB-EC; EtherCAT; PLC"></p>
+<h2 id="esi-file-install-karo">ESI file install karo</h2>
+<p>ESI file ek XML file hai. Isse TwinCAT ko pata chalta hai ki device ke process data aur settings kya hain. Ye company ki file hai, isliye guide uska link deti hai, copy nahi.</p>
+<ul>
+<li>Interface box, Downloads section: <a href="https://schunk.com/gb/en/automation-technology/accessories/interface-box-fts-ifb/c/PGR_7867">SCHUNK FTS IFB</a></li>
+<li>Sensor: <a href="https://schunk.com/us/en/automation-technology/force/torque-sensors/fts/fts-070-1200-28/p/000000000001598247">SCHUNK FTS 070-1200-28</a></li>
+<li>Settings ka software (SCHUNK Control Center): <a href="https://schunk.com/downloads-software">schunk.com/downloads-software</a></li>
+</ul>
+<p>Phir TwinCAT 3 me:</p>
+<ol>
+<li>TwinCAT XAE band karo.</li>
+<li><code>.xml</code> file ko <code>C:\TwinCAT\3.1\Config\Io\EtherCAT</code> me copy karo. Build 4026 me folder <code>C:\ProgramData\Beckhoff\TwinCAT\3.1\Config\Io\EtherCAT</code> hai.</li>
+<li>TwinCAT dobara kholo, ya <strong>TwinCAT &gt; EtherCAT Devices &gt; Reload Device Descriptions</strong> chuno.</li>
+<li>Config mode me <strong>I/O &gt; Devices</strong> par right-click karke <strong>Scan</strong> chuno. Ab device apne naam se dikhna chahiye, unknown box ki tarah nahi.</li>
+</ol>
+<h2 id="process-data">Process data</h2>
+<p>Interface box ka exact EtherCAT layout public documents me nahi mila. Neeche wala layout ek <strong>learning model</strong> hai: chhe numbers N aur Nm me, ek status word aur ek counter. Status bits ka matlab <a href="https://github.com/SCHUNK-SE-Co-KG/schunk_force_torque_sensor">SCHUNK ke open driver</a> se hai. Control bits mere apne hain. Asli naam aur jagah ESI file se lo. Tab sirf global list badlegi, programs wahi rahenge.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Status bit</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>ready</td>
+</tr>
+<tr>
+<td>1</td>
+<td>process data valid nahi</td>
+</tr>
+<tr>
+<td>2</td>
+<td>temperature range ke bahar</td>
+</tr>
+<tr>
+<td>3</td>
+<td>hardware error</td>
+</tr>
+<tr>
+<td>4</td>
+<td>mechanical overload</td>
+</tr>
+<tr>
+<td>5</td>
+<td>tumhari apni limit paar hui</td>
+</tr>
+</tbody></table></div>
+<pre><code><span class="c">// GVL_Force</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Fx'}</span>
+    fFx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Fy'}</span>
+    fFy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Fz'}</span>
+    fFz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Mx'}</span>
+    fMx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^My'}</span>
+    fMy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Mz'}</span>
+    fMz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Status'}</span>
+    nStatus <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DWORD</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Outputs^Control'}</span>
+    nControl <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">WORD</span>;
+<span class="k">END_VAR</span></code></pre>
+<h2 id="yahin-try-karo">Yahin try karo</h2>
+<p>Is page ke kisi bhi program par <strong>Run</strong> dabao. Code ke saath device khulta hai: 3D model, live process data aur controls: sliders se sensor ko dabao aur marodo. Model par arrows force dikhate hain.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Simulated device public manual dekhkar seekhne ke liye banaya gaya hai. Asli device lagane se pehle naam, units aur defaults apne version ke manual aur ESI file se milao.</p>
+</blockquote>
+<h2 id="1-force-padho">1. Force padho</h2>
+<p>Poore force ka size Pythagoras se nikalta hai. Ek number se zyada zaroori ye sawaal hai ki range ke end ke kitne paas ho.</p>
+<pre><code><span class="k">PROGRAM</span> P_ForceRead
+<span class="k">VAR</span>
+    fForce    : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// poore force ka size, N</span>
+    fSide     : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// flange ke aar-paar, N</span>
+    fPercent  : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// measuring range ka istemal</span>
+    bReady    : <span class="t">BOOL</span>;
+    bOverload : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bReady    := GVL_Force.nStatus.<span class="n">0</span>;
+bOverload := GVL_Force.nStatus.<span class="n">4</span>;
+
+fSide  := SQRT(EXPT(GVL_Force.fFx, <span class="n">2</span>) + EXPT(GVL_Force.fFy, <span class="n">2</span>));
+fForce := SQRT(EXPT(fSide, <span class="n">2</span>) + EXPT(GVL_Force.fFz, <span class="n">2</span>));
+
+fPercent := MAX(ABS(GVL_Force.fFx) / <span class="n">500.0</span>, ABS(GVL_Force.fFy) / <span class="n">500.0</span>, ABS(GVL_Force.fFz) / <span class="n">1200.0</span>,
+                ABS(GVL_Force.fMx) / <span class="n">28.0</span>, ABS(GVL_Force.fMy) / <span class="n">28.0</span>, ABS(GVL_Force.fMz) / <span class="n">28.0</span>) * <span class="n">100.0</span>;</code></pre>
+<blockquote>
+<p><strong>Important:</strong> Sensor se door laga force bada torque banata hai: 150 mm door 200 N matlab 30 Nm, jo is sensor ki range se zyada hai. Overload se sensor hamesha ke liye kharab ho sakta hai.</p>
+</blockquote>
+<h2 id="2-tare-abhi-ka-load-zero">2. Tare: abhi ka load zero</h2>
+<p>Kitchen ke tarazu ke button jaisa. Tare tab karo jab gripper khaali latak raha ho, aur tool badalne ke baad phir se.</p>
+<pre><code><span class="k">PROGRAM</span> P_ForceTare
+<span class="k">VAR</span>
+    bTare   : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// button: abhi ka load naya zero</span>
+    bClear  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// button: asli values wapas</span>
+    tpTare  : <span class="t">TP</span>;
+    tpClear : <span class="t">TP</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+tpTare(IN := bTare, PT := <span class="n">T#100MS</span>);
+tpClear(IN := bClear <span class="k">AND</span> <span class="k">NOT</span> tpTare.Q, PT := <span class="n">T#100MS</span>);
+
+GVL_Force.nControl.<span class="n">0</span> := tpTare.Q;
+GVL_Force.nControl.<span class="n">1</span> := tpClear.Q;
+<span class="k">IF</span> tpTare.Q <span class="k">THEN</span>
+    bTare := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> tpClear.Q <span class="k">THEN</span>
+    bClear := <span class="n">FALSE</span>;
+<span class="k">END_IF</span></code></pre>
+<h2 id="3-filter-shaant-ya-tez">3. Filter: shaant ya tez</h2>
+<p>Har filter value ko shaant karta hai, par der bhi lagata hai. Display ke liye slow lo. Contact par rukne ke liye fast lo. Sensor ke page par <strong>Noise</strong> on karo aur Scope me dono values compare karo.</p>
+<pre><code><span class="k">PROGRAM</span> P_ForceFilter
+<span class="k">VAR</span>
+    nFilter : <span class="t">WORD</span> := <span class="n">0</span>;  <span class="g">          </span><span class="c">// 0 = band, 1 = 2x, 2 = 4x, 3 = 8x, 4 = 16x</span>
+    fFast   : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// time constant 20 ms</span>
+    fSlow   : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// time constant 200 ms</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cCycle  : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">      </span><span class="c">// s</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+GVL_Force.nControl := SHL(nFilter <span class="k">AND</span> <span class="n">16#0007</span>, <span class="n">2</span>);  <span class="g">                </span><span class="c">// bits 2 se 4</span>
+
+fFast := fFast + (GVL_Force.fFz - fFast) * cCycle / (<span class="n">0.02</span> + cCycle);
+fSlow := fSlow + (GVL_Force.fFz - fSlow) * cCycle / (<span class="n">0.2</span> + cCycle);</code></pre>
+<h2 id="4-limit-hysteresis-aur-memory-ke-saath">4. Limit, hysteresis aur memory ke saath</h2>
+<pre><code><span class="k">PROGRAM</span> P_ForceLimit
+<span class="k">VAR</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 3 (EL2008)^Channel 1^Output'}</span>
+    bLamp <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">BOOL</span>;
+    fLimit   : <span class="t">LREAL</span> := <span class="n">300.0</span>;  <span class="g">    </span><span class="c">// N</span>
+    fRelease : <span class="t">LREAL</span> := <span class="n">250.0</span>;  <span class="g">    </span><span class="c">// thoda kam, taaki lamp flicker na kare</span>
+    bHigh    : <span class="t">BOOL</span>;
+    tonHigh  : <span class="t">TON</span>;
+    bStop    : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// bReset tak rehta hai</span>
+    bReset   : <span class="t">BOOL</span>;
+    fPeak    : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> ABS(GVL_Force.fFz) &gt; fLimit <span class="k">THEN</span>
+    bHigh := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> ABS(GVL_Force.fFz) &lt; fRelease <span class="k">THEN</span>
+    bHigh := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+tonHigh(IN := bHigh, PT := <span class="n">T#30MS</span>); <span class="c">// chhoti si thokar par rukna nahi hai</span>
+
+<span class="k">IF</span> tonHigh.Q <span class="k">OR</span> <span class="k">NOT</span> GVL_Force.nStatus.<span class="n">0</span> <span class="k">THEN</span>
+    bStop := <span class="n">TRUE</span>;  <span class="g">                </span><span class="c">// sensor ready na ho tab bhi stop</span>
+<span class="k">ELSIF</span> bReset <span class="k">THEN</span>
+    bStop := <span class="n">FALSE</span>;
+    fPeak := <span class="n">0.0</span>;
+<span class="k">END_IF</span>
+fPeak := MAX(fPeak, ABS(GVL_Force.fFz));
+bLamp := bHigh;</code></pre>
+<blockquote>
+<p><strong>Safety:</strong> Ye limit tool ko bachati hai, insaan ko nahi. Insaan ki suraksha ke liye certified safety system chahiye.</p>
+</blockquote>
+<h2 id="5-tool-ka-weight-hatao">5. Tool ka weight hatao</h2>
+<p>Tare robot ki ek hi position ke liye sahi hota hai. Tool jhuke to uska weight Z axis se X axis par chala jata hai. Angle pata ho to calculate kar sakte ho.</p>
+<pre><code><span class="k">PROGRAM</span> P_ToolWeight
+<span class="k">VAR</span>
+    fTilt     : <span class="t">LREAL</span> := <span class="n">0.0</span>;  <span class="g">     </span><span class="c">// robot tool ko kitna jhukata hai, degree</span>
+    fWeight   : <span class="t">LREAL</span> := <span class="n">20.0</span>;  <span class="g">    </span><span class="c">// tool ka weight, N</span>
+    fContactX : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// sirf contact ka force</span>
+    fContactZ : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// Gravity neeche kheenchti hai. Sensor ke axes me wo tilt ke saath ghoomti hai.</span>
+fContactZ := GVL_Force.fFz + fWeight * COS(fTilt * <span class="n">3.14159265</span> / <span class="n">180.0</span>);
+fContactX := GVL_Force.fFx - fWeight * SIN(fTilt * <span class="n">3.14159265</span> / <span class="n">180.0</span>);</code></pre>
+<h2 id="6-axis-ke-saath-press-fit">6. Axis ke saath press-fit</h2>
+<p>Axis neeche jata hai jab tak part mehsoos na ho, phir 400 N tak dabata hai aur dekhta hai kitna andar gaya. Force <strong>aur</strong> path dono milkar batate hain ki part sahi hai ya nahi.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/e2581ca1.svg" width="156" height="501" loading="lazy" alt="Diagram"></p>
+<pre><code><span class="k">PROGRAM</span> P_PressFit
+<span class="k">VAR</span>
+    Axis1   : AXIS_REF;
+    fbPower : MC_Power;
+    fbDown  : MC_MoveVelocity;
+    fbHalt  : MC_Halt;
+    fbUp    : MC_MoveAbsolute;
+    nStep   : <span class="t">INT</span>;
+    fForce  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// N</span>
+    fTouch  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// pehle contact ki position</span>
+    fDepth  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// kitna andar dabaya</span>
+    bOk     : <span class="t">BOOL</span>;
+    bNotOk  : <span class="t">BOOL</span>;
+    tonHold : <span class="t">TON</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+<span class="c">// Simulation: 60 mm se ek spring. Asli machine par sirf: fForce := ABS(GVL_Force.fFz);</span>
+fForce := MAX(ABS(GVL_Force.fFz), (Axis1.NcToPlc.ActPos - <span class="n">60.0</span>) * <span class="n">20.0</span>);
+
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>);
+tonHold(IN := nStep = <span class="n">30</span>, PT := <span class="n">T#500MS</span>);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// dheere neeche</span>
+        <span class="k">IF</span> fbPower.Status <span class="k">THEN</span>
+            fbDown.Execute := <span class="n">TRUE</span>;
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// contact dhoondo</span>
+        <span class="k">IF</span> fForce &gt; <span class="n">20.0</span> <span class="k">THEN</span>
+            fTouch := Axis1.NcToPlc.ActPos;
+            nStep  := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>: <span class="c">// 400 N tak dabao, par 30 mm se zyada nahi</span>
+        fDepth := Axis1.NcToPlc.ActPos - fTouch;
+        <span class="k">IF</span> fForce &gt;= <span class="n">400.0</span> <span class="k">OR</span> fDepth &gt; <span class="n">30.0</span> <span class="k">THEN</span>
+            bOk    := (fForce &gt;= <span class="n">400.0</span>) <span class="k">AND</span> (fDepth &gt; <span class="n">10.0</span>);
+            bNotOk := <span class="k">NOT</span> bOk;
+            fbDown.Execute := <span class="n">FALSE</span>;
+            fbHalt.Execute := <span class="n">TRUE</span>;
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+    <span class="n">30</span>: <span class="c">// thodi der ruko</span>
+        <span class="k">IF</span> tonHold.Q <span class="k">THEN</span>
+            fbHalt.Execute := <span class="n">FALSE</span>;
+            fbUp.Execute   := <span class="n">TRUE</span>;
+            nStep := <span class="n">40</span>;
+        <span class="k">END_IF</span>
+    <span class="n">40</span>: <span class="c">// wapas upar</span>
+        <span class="k">IF</span> fbUp.Done <span class="k">THEN</span>
+            fbUp.Execute := <span class="n">FALSE</span>;
+            nStep := <span class="n">50</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbDown(Axis := Axis1, Velocity := <span class="n">25.0</span>, Direction := MC_Positive_Direction);
+fbHalt(Axis := Axis1);
+fbUp(Axis := Axis1, Position := <span class="n">0.0</span>, Velocity := <span class="n">200.0</span>);</code></pre>
+<h2 id="kaam-karne-ke-modes-ek-table-me">Kaam karne ke modes ek table me</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kya chahiye</th>
+<th>Filter aur tare</th>
+<th>Kya dekhna hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>contact dhoondna</td>
+<td>filter band ya 2x, tare theek pehle</td>
+<td>force ka jump</td>
+</tr>
+<tr>
+<td>set force se dabana</td>
+<td>filter 4x, har part se pehle tare</td>
+<td>force aur path</td>
+</tr>
+<tr>
+<td>tolna</td>
+<td>filter 16x, khaali gripper ke saath tare</td>
+<td>Fz, shaant hone ka wait</td>
+</tr>
+<tr>
+<td>process par nazar</td>
+<td>filter cycle ke hisaab se, tare shift me ek baar</td>
+<td>sabse badi value</td>
+</tr>
+</tbody></table></div>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/40-force-torque-schunk-fts/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="39-encoder-baumer-eal580.html"><small>Pichla</small>39. Absolute encoder: Baumer EAL580-SC (EtherCAT)</a><a href="41-servo-leadshine-el7.html"><small>Agla</small>41. Servo drive: Leadshine EL7-EC400S aur 750 W motor</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

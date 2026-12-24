@@ -50,6 +50,7 @@ Code badal kar dobara Login karoge to TwinCAT poochta hai:
 
 - **Online change**: sirf badlav load hota hai. Program chalta rehta hai aur variables ki values bani rehti hain.
 - **Download**: sab kuch dobara load hota hai. Program ruk jata hai aur variables initial value se shuru hote hain.
+- **Login without changes**: controller par purana program hi rehta hai. Tum sirf values dekhte ho, tumhare badlav load nahi hote.
 
 > **Asli machine par dhyan se:** Config mode me restart karne par program ruk jata hai, aur online change chalti hui machine par lagta hai. Pehle pakka karo ki kisi ko chot na lage.
 

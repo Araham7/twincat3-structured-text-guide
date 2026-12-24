@@ -37,6 +37,26 @@ flowchart TD
 
 > **Safety:** Emergency stop sirf normal PLC code se kabhi mat banao. Uske liye hardwired safety relay ya TwinSAFE jaisa certified safety system chahiye. ST code sirf uska status padh sakta hai.
 
+## Code me likhe links
+
+TwinCAT link ko code se bhi padh sakta hai. Phir click nahi karna padta, aur project copy karo to links saath rehte hain. Text I/O tree ka path hai, naamon ke beech `^`.
+
+```iecst
+PROGRAM P_LinkedLamp
+VAR
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 2 (EL1004)^Channel 1^Input'}
+    bStart AT %I* : BOOL;
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 2 (EL1004)^Channel 2^Input'}
+    bStop AT %I* : BOOL;
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 3 (EL2008)^Channel 1^Output'}
+    bMotor AT %Q* : BOOL;
+END_VAR
+// ---------- Implementation ----------
+bMotor := (bStart OR bMotor) AND NOT bStop;
+```
+
+**Run** dabao: simulated terminals khulte hain. EL1004 ka input 1 on karo, phir EL2008 ka lamp dekho. Har device ki table me **link nahi hai** par tap karke variable link kar sakte ho; book attribute khud code me likh deti hai.
+
 ## Quiz
 
 Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/17-io-mapping/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.

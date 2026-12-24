@@ -35,6 +35,16 @@ You can try breakpoints without a PLC: the code runner of the [digital book](htt
 
 The button **To TwinCAT** gives you a ZIP file with a complete PLC project: your code, the task with a 10 ms cycle and, if there is one, the HMI page ([chapter 37](37-plc-visualization.md#take-the-page-into-twincat)).
 
+## Scope: see fast signals
+
+In a watch window a value changes too fast to read. A scope draws one point for every cycle. In TwinCAT this is the **TwinCAT Measurement** project with a YT chart; you add variables with the **Target Browser**.
+
+In this book: run any program, open the values and tap **Scope**, or choose Scope in the tree. Up to eight variables lie under each other, each with its own scale.
+
+- **Drag** to go back in time, **Follow** returns to the present.
+- Wheel or two fingers zoom. A tap sets a line that shows all values at this moment.
+- **Save as CSV** gives the points for Excel.
+
 ## Quiz
 
 Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/28-debugging/~quiz). You see at once whether an answer is right, and why.

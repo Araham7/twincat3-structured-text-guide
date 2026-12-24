@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute","description":"First steps with NC motion control in TwinCAT 3: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute and a Structured Text state machine.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute","description":"First steps with NC motion control in TwinCAT 3: Tc2_MC2, MC_Power, MC_Home, MC_MoveAbsolute and a Structured Text state machine.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/27-motion-control.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Motion control in TwinCAT 3: MC_Power, MC_Home, MC_MoveAbsolute"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/27-motion-control.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -98,6 +98,183 @@ fbMove(Axis := Axis, Position := fTarget, Velocity := <span class="n">50.0</span
 <li>Then call it <strong>at least once</strong> with <code>Execute := FALSE</code>; only then will the next command work.</li>
 </ol>
 <p>If your axis will not move a second time, check step 3 first.</p>
+<h2 id="try-it-on-this-page">Try it on this page</h2>
+<p>Press <strong>Run</strong> at a program. The page <strong>Axis 1</strong> opens: a slide on a spindle, position and velocity as graphs, and buttons to move the axis by hand. In the tree it stands under <strong>MOTION &gt; NC-Task 1 SAF &gt; Axes</strong>. The simulated axis calculates every 2 ms, like the NC, but without a jerk limit.</p>
+<h2 id="which-block-for-what">Which block for what</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MC_Power</code></td>
+<td>switches the drive on; call it in every cycle</td>
+</tr>
+<tr>
+<td><code>MC_Reset</code></td>
+<td>clears an error of the axis</td>
+</tr>
+<tr>
+<td><code>MC_Home</code></td>
+<td>finds the reference position</td>
+</tr>
+<tr>
+<td><code>MC_MoveAbsolute</code></td>
+<td>to a position</td>
+</tr>
+<tr>
+<td><code>MC_MoveRelative</code></td>
+<td>by a distance from here</td>
+</tr>
+<tr>
+<td><code>MC_MoveAdditive</code></td>
+<td>adds a distance to the present target</td>
+</tr>
+<tr>
+<td><code>MC_MoveModulo</code></td>
+<td>round axis to an angle</td>
+</tr>
+<tr>
+<td><code>MC_MoveVelocity</code></td>
+<td>runs until something stops it</td>
+</tr>
+<tr>
+<td><code>MC_Jog</code></td>
+<td>moves while a button is pressed</td>
+</tr>
+<tr>
+<td><code>MC_Halt</code></td>
+<td>stops; a new movement may start at any time</td>
+</tr>
+<tr>
+<td><code>MC_Stop</code></td>
+<td>stops and locks the axis while Execute is TRUE</td>
+</tr>
+</tbody></table></div>
+<h2 id="velocity-stop-and-override">Velocity, stop and override</h2>
+<pre><code><span class="k">PROGRAM</span> P_Conveyor
+<span class="k">VAR</span>
+    Axis1     : AXIS_REF;
+    fbPower   : MC_Power;
+    fbRun     : MC_MoveVelocity;
+    fbStop    : MC_Stop;
+    bRun      : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    fSpeed    : <span class="t">LREAL</span> := <span class="n">150.0</span>;  <span class="g">   </span><span class="c">// mm/s</span>
+    fOverride : <span class="t">LREAL</span> := <span class="n">100.0</span>;  <span class="g">   </span><span class="c">// %, change it while it runs</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>, Override := fOverride);
+
+fbStop(Axis := Axis1, Execute := <span class="k">NOT</span> bRun, Deceleration := <span class="n">500.0</span>);
+fbRun(Axis := Axis1, Execute := bRun <span class="k">AND</span> fbPower.Status <span class="k">AND</span> <span class="k">NOT</span> fbStop.Busy, Velocity := fSpeed,
+      Direction := MC_Positive_Direction);</code></pre>
+<h2 id="homing-with-a-switch">Homing with a switch</h2>
+<p>The axis moves slowly down until the cam switch is TRUE, turns around, and where the switch becomes FALSE is the reference position.</p>
+<pre><code><span class="k">PROGRAM</span> P_Homing
+<span class="k">VAR</span>
+    Axis1    : AXIS_REF;
+    fbPower  : MC_Power;
+    fbHome   : MC_Home;
+    fbMove   : MC_MoveAbsolute;
+    bCam     : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// on a real machine: an input AT %I*</span>
+    nPlace   : <span class="t">LREAL</span> := <span class="n">80.0</span>;  <span class="g">     </span><span class="c">// simulation only: where the slide really is</span>
+    fOld     : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>);
+
+<span class="c">// simulation of the switch: it is at the place 0</span>
+<span class="k">IF</span> <span class="k">NOT</span> Axis1.Status.Homed <span class="k">THEN</span>
+    nPlace := nPlace + Axis1.NcToPlc.ActPos - fOld;
+    fOld   := Axis1.NcToPlc.ActPos;
+<span class="k">END_IF</span>
+bCam := nPlace &lt;= <span class="n">0.0</span>;
+
+fbHome(Axis := Axis1, Execute := fbPower.Status, Position := <span class="n">0.0</span>, HomingMode := MC_DefaultHoming, bCalibrationCam := bCam);
+fbMove(Axis := Axis1, Execute := fbHome.Done, Position := <span class="n">100.0</span>, Velocity := <span class="n">200.0</span>);</code></pre>
+<h2 id="two-movements-without-a-stop">Two movements without a stop</h2>
+<p><code>BufferMode</code> says what happens when a new command comes while another one runs: <code>MC_Aborting</code> takes over at once, <code>MC_Buffered</code> waits until the first one is done, the <code>MC_Blending...</code> modes pass the first target without stopping. This needs two instances.</p>
+<pre><code><span class="k">PROGRAM</span> P_Blending
+<span class="k">VAR</span>
+    Axis1   : AXIS_REF;
+    fbPower : MC_Power;
+    fbFast  : MC_MoveAbsolute;
+    fbSlow  : MC_MoveAbsolute;
+    fbBack  : MC_MoveAbsolute;
+    nStep   : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1();
+fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:
+        <span class="k">IF</span> fbPower.Status <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+    <span class="n">10</span>: <span class="c">// fast to 100, then on to 150 slowly, without standing still</span>
+        <span class="k">IF</span> fbSlow.Done <span class="k">THEN</span>
+            nStep := <span class="n">20</span>;
+        <span class="k">END_IF</span>
+    <span class="n">20</span>:
+        <span class="k">IF</span> fbBack.Done <span class="k">THEN</span>
+            nStep := <span class="n">0</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+fbFast(Axis := Axis1, Execute := nStep = <span class="n">10</span>, Position := <span class="n">100.0</span>, Velocity := <span class="n">300.0</span>);
+fbSlow(Axis := Axis1, Execute := nStep = <span class="n">10</span>, Position := <span class="n">150.0</span>, Velocity := <span class="n">50.0</span>, BufferMode := MC_BlendingNext);
+fbBack(Axis := Axis1, Execute := nStep = <span class="n">20</span>, Position := <span class="n">0.0</span>, Velocity := <span class="n">300.0</span>);</code></pre>
+<h2 id="frequent-errors">Frequent errors</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>ErrorID</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>16#4221</td>
+<td>velocity 0 or too high</td>
+<td>check <code>Velocity</code></td>
+</tr>
+<tr>
+<td>16#4222</td>
+<td>target outside of the software limits</td>
+<td>check target and limits</td>
+</tr>
+<tr>
+<td>16#4260</td>
+<td>the drive is not enabled</td>
+<td>wait for <code>fbPower.Status</code></td>
+</tr>
+<tr>
+<td>16#42EF</td>
+<td>locked, <code>MC_Stop</code> still has Execute = TRUE</td>
+<td>set it FALSE</td>
+</tr>
+<tr>
+<td>16#4357, 16#4358</td>
+<td>direction minus or plus is not enabled</td>
+<td><code>Enable_Negative</code>, <code>Enable_Positive</code></td>
+</tr>
+<tr>
+<td>16#4550</td>
+<td>position lag: the motor does not follow</td>
+<td>look for something that blocks, or a ramp too steep</td>
+</tr>
+<tr>
+<td>16#4B01</td>
+<td>the axis has an error or is busy</td>
+<td><code>MC_Reset</code> first</td>
+</tr>
+</tbody></table></div>
+<p>Tick <strong>Block the motor</strong> on the page Axis 1 and see 16#4550 yourself.</p>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/27-motion-control/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="26-error-handling.html"><small>Previous</small>26. Error handling</a><a href="28-debugging.html"><small>Next</small>28. Debugging</a></nav>

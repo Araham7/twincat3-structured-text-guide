@@ -35,6 +35,16 @@ Breakpoint bina PLC ke bhi try kar sakte ho: [digital book](https://araham7.gith
 
 **TwinCAT me** button ek ZIP file me poora PLC project deta hai: tumhara code, 10 ms ke cycle wala task aur, agar HMI page hai, to wo bhi ([chapter 37](37-plc-visualization.md#page-ko-twincat-me-le-jao)).
 
+## Scope: tez signals dekho
+
+Watch window me value itni tez badalti hai ki padh nahi sakte. Scope har cycle ka ek point banata hai. TwinCAT me iske liye **TwinCAT Measurement** project aur YT chart hota hai; variables **Target Browser** se jodte hain.
+
+Is book me: koi program chalao, values kholo aur **Scope** par tap karo, ya tree me Scope chuno. Aath variables tak ek ke neeche ek aate hain, har ek apne scale ke saath.
+
+- **Kheecho** to pichhla time dikhta hai, **Follow** se wapas abhi par.
+- Wheel ya do ungli se zoom. Tap karo to ek line us pal ki saari values dikhati hai.
+- **CSV me save** se points Excel ke liye milte hain.
+
 ## Quiz
 
 Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-structured-text-guide/#hi/28-debugging/~quiz). Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.

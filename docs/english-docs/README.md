@@ -65,6 +65,12 @@ Every chapter ends with a quiz of 30 questions in the [digital book](https://ara
 37. [PLC visualization (HMI)](37-plc-visualization.md)
 38. [30 ready HMI projects](38-hmi-projects.md)
 
+## Part 6: Real Devices
+
+39. [Absolute encoder: Baumer EAL580-SC (EtherCAT)](39-encoder-baumer-eal580.md)
+40. [Force/torque sensor: SCHUNK FTS 070-1200-28](40-force-torque-schunk-fts.md)
+41. [Servo drive: Leadshine EL7-EC400S and a 750 W motor](41-servo-leadshine-el7.md)
+
 ---
 
 ## License
