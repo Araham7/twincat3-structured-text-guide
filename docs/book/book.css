@@ -580,3 +580,4 @@ body.side.wide #mini{display:none}
 #cab p{margin-block:6px 18px;color:var(--soft);font-size:15.5px}#cab h3{margin-block:4px 6px;font:600 21px/1.3 Barlow,sans-serif}
 #cab ol{list-style:none;margin-block:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));column-gap:32px}#cab li{display:grid;grid-template-columns:34px 1fr;padding:9px 0;border-bottom:1px solid var(--line)}#cab li i{font-style:normal;font-weight:600;color:var(--accent)}#cab li b{font-weight:500}#cab li small{display:block;font-size:15px;color:var(--soft)}
 @media(max-height:480px){.cab-s{height:76svh}}
+.tpt.sewt thead th:nth-child(n){width:auto}.tpt.sewt thead th:first-child{width:13%}.tpt.sewt :is(th,td):nth-child(n){display:table-cell;font-variant-numeric:tabular-nums}.tpt.sewt :is(th,td){padding-right:6px}.sewt{margin-top:10px}.stg.flat .stb:has([data-p^=v-]){display:none}

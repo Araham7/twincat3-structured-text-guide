@@ -9,7 +9,7 @@ const AXES = [['0080', 'sew_p5cg42', 72.5, 300, 59.5], ['0040', 'sew_p5cg32', 59
 function sewSystem(n) {
   const parts = [], b = new Mesh(), c = new Mesh(), tags = [], made = {}, motors = [];
   const PLATE = mat('#c6cccf', .55, .5), ROOF = mat('#d9dcda', 0, .5), ALU = mat('#c4c9cc', .8, .4), DUCT = mat('#a3a8aa', 0, .6), DUCT2 = mat('#8f9597', 0, .6), WOOD = mat('#6b7278', 0, .7), RUB = mat('#25282b', 0, .75), COP = mat('#c98b52', 1, .3), WHT = mat('#f3f4f2', 0, .5);
-  const ORG = mat('#e8701a', 0, .5), BLK = mat('#1d1f22', 0, .55), PE = mat('#5d9f2c', 0, .5), RD = mat('#c62d20', 0, .5), GRN = mat('#2f8f5a', 0, .5), TIN = mat('#d5d9db', 1, .28), GAP = mat('#15181b', 0, .8), PEB = mat('#9fb86a', .6, .4);
+  const ORG = mat('#e8701a', 0, .5), BLK = mat('#1d1f22', 0, .55), PE = mat('#5d9f2c', 0, .5), RD = mat('#c62d20', 0, .5), GRN = mat('#2f8f5a', 0, .5), TIN = mat('#d5d9db', 1, .28), GAP = mat('#15181b', 0, .8), PEB = mat('#9fb86a', .6, .4), MARK = mat('#ff7a1a', 0, .45);
   const use = (key, at, id) => { const D = made[key] || (made[key] = MO[key]()); D.parts.forEach(q => parts.push({ mesh: q.mesh, base: on(at, q.base || ID()), ...(q.id ? { id: q.id + (id || parts.length) } : {}) })); return D; };
   const box = (x0, x1, y0, y1, z0, z1, k, r = 0) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, k, r);
   /* galvanized mounting plate, roof of the cabinet above it (the resistor gets hot: it stands outside, far from the plastic ducts), bench */
@@ -61,7 +61,9 @@ function sewSystem(n) {
   for (let i = 0; i < n; i++) {
     const [amps, motor, hf, xb, hb] = AXES[i], X = 60 * (i + 1), mx = MID + (i - (n - 1) / 2) * 195, my = BENCH + 14 + hf, mz = 775;
     use('sew_mda90a_' + amps, move(X, 0, 0)); label('-' + amps, X + 15, 145, 50, 8, 52); label('AXIS ' + (i + 1), X + 15, -490, 50, 8, 52); earth(X + 15, -359, 20.5);
-    const at = on(move(mx, my, mz), rot(1, H)), D = use(motor, at, i + 1), J = (x, y, z) => [mx + z, my + y, mz - x]; motors.push({ id: 'shaft' + (i + 1), base: at, ratio: D.ratio, drive: amps });
+    const at = on(move(mx, my, mz), rot(1, H)), D = use(motor, at, i + 1), J = (x, y, z) => [mx + z, my + y, mz - x]; motors.push({ id: 'shaft' + (i + 1), mark: 'mark' + (i + 1), ratio: D.ratio, drive: amps });
+    /* orange line on the output flange, so that its angle can be seen; it turns with the flange */
+    { const m = new Mesh(), r = [40, 31.5, 20, 20][i], f = D.parts.find(q => q.id === 'shaft'); m.box(0, r * .76, -.5, r * .16, r * .44, 1, MARK, .2); parts.push({ mesh: m, id: 'mark' + (i + 1), base: on(at, f.base) }); }
     /* block under the gear motor, and its number on the bench */
     { const w = 2 * hb - 20; box(mx - w / 2, mx + w / 2, BENCH, my - hb + 1, mz - xb - 34, mz - xb + 34, RUB, 1); box(mx - hf * .7, mx + hf * .7, BENCH, my - hf * .82, mz - 48, mz - 20, RUB, 1); }
     b.in(m => { m.slab(rr(74, 22, 2), 0, .5, WHT, {}); m.text('AXIS ' + (i + 1), 0, 0, .8, 12, '#202428'); }, move(mx, BENCH, mz + 6), rot(0, -H));

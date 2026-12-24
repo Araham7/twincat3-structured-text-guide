@@ -38,7 +38,7 @@ function show(a) {
 }
 function loop(t) {
   raf = requestAnimationFrame(loop); const d = Math.min(100, t - last) / 1000; last = t; if (!v || v.dead) return;
-  if (run) { ang += d * 1500 / 60 * 2 * Math.PI; for (const m of v.D.motors) v.set(m.id, window.STModel.rot(2, ang / m.ratio)); }
+  if (run) { ang += d * 1500 / 60 * 2 * Math.PI; for (const m of v.D.motors) for (const id of [m.id, m.mark]) v.set(id, window.STModel.rot(2, ang / m.ratio)); }
   if (v.draw() && !$('.cab-t').hidden) { const w = v.cv.clientWidth, h = v.cv.clientHeight; $$('.cab-t span').forEach((e, i) => { const [x, y] = v.spot(v.D.tags[i][0]); e.style.opacity = x > 0 && x < w && y > 0 && y < h ? 1 : 0; e.style.transform = `translate(${x - 13}px,${y - 13}px)`; }); }
 }
 async function open(o) {   // {lang}
@@ -49,5 +49,5 @@ async function open(o) {   // {lang}
   if (box.hidden) return; await new Promise(r => setTimeout(r, 30)); if (box.hidden) return; show(n); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
 }
 function close(popped) { if (!box || box.hidden) return; box.hidden = true; cancelAnimationFrame(raf); v?.free(); v = null; box.innerHTML = ''; if (popped !== true) dispatchEvent(new Event('st-closed')); document.body.classList.remove('cabon'); back?.focus?.({ preventScroll: true }); }
-return { open, close, get on() { return !!box && !box.hidden; } };
+return { open, close, files, get on() { return !!box && !box.hidden; } };
 })();

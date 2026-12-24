@@ -13,6 +13,7 @@
 - [Install the ESI file](#install-the-esi-file)
 - [Into TwinCAT, step by step](#into-twincat-step-by-step)
 - [From degrees to increments](#from-degrees-to-increments)
+- [Move all four joints](#move-all-four-joints)
 - [When it does not run](#when-it-does-not-run)
 - [Quiz](#quiz)
 
@@ -209,6 +210,86 @@ END_FOR
 Joint 1 needs 1 638 400 increments for 90 degrees. At 1500 rpm it turns with 90 degrees per second, joints 3 and 4 with about 321 degrees per second.
 
 > **Careful:** A `DINT` ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.
+
+## Move all four joints
+
+Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Press **Run**: the 3D view opens, and the flanges of the four gear motors follow the program. Change `aTarget` or `fTime` while it runs.
+
+```iecst
+PROGRAM P_RobotMove
+VAR
+    aAxis     : ARRAY[1..4] OF AXIS_REF;            // link them to the NC axes
+    aPower    : ARRAY[1..4] OF MC_Power;
+    aMove     : ARRAY[1..4] OF MC_MoveAbsolute;
+    aTarget   : ARRAY[1..4] OF LREAL := [90.0, -45.0, 60.0, 180.0];    // degrees
+    aGoal     : ARRAY[1..4] OF LREAL;
+    aVelocity : ARRAY[1..4] OF LREAL;               // degrees per second
+    fTime     : LREAL := 4.0;                       // seconds for the whole movement
+    bEnable   : BOOL := TRUE;
+    bAllOn    : BOOL;
+    bAllDone  : BOOL;
+    bBack     : BOOL;                               // TRUE: back to zero
+    nStep     : INT;
+    tonWait   : TON;
+    i         : INT;
+END_VAR
+VAR CONSTANT
+    cRamp     : LREAL := 0.5;                       // seconds to speed up and to slow down
+END_VAR
+// ---------- Implementation ----------
+bAllOn := TRUE;
+FOR i := 1 TO 4 DO
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := 100.0);
+    bAllOn := bAllOn AND aPower[i].Status;
+END_FOR
+
+tonWait(IN := nStep = 30, PT := T#1S);
+
+CASE nStep OF
+    0:  // wait until all drives are ready
+        IF bAllOn THEN
+            nStep := 10;
+        END_IF
+
+    10: // the same time for every joint: a long way needs a high speed
+        FOR i := 1 TO 4 DO
+            aGoal[i]     := SEL(bBack, aTarget[i], 0.0);
+            aVelocity[i] := MAX(ABS(aGoal[i] - aAxis[i].NcToPlc.ActPos) / MAX(fTime - cRamp, 0.1), 0.01);
+        END_FOR
+        nStep := 20;
+
+    20: // all joints arrive together
+        IF bAllDone THEN
+            nStep := 30;
+        END_IF
+
+    30: // wait a second, then the other way
+        IF tonWait.Q THEN
+            bBack := NOT bBack;
+            nStep := 10;
+        END_IF
+END_CASE
+
+bAllDone := nStep = 20;
+FOR i := 1 TO 4 DO
+    aMove[i](Axis := aAxis[i], Execute := nStep = 20, Position := aGoal[i], Velocity := aVelocity[i],
+             Acceleration := aVelocity[i] / cRamp, Deceleration := aVelocity[i] / cRamp);
+    bAllDone := bAllDone AND aMove[i].Done;
+END_FOR
+```
+
+Look at the table below the 3D view: joint 4 has twice the way of joint 1, so it turns twice as fast. But its **motor** turns slower, because its ratio is only 28:1.
+
+| Try this | What happens |
+|---|---|
+| `aTarget[1] := 45.0` | joint 1 turns only half as far, all four still arrive together |
+| `fTime := 2.0` | everything gets faster, watch the column "Motor (rpm)" |
+| `fTime := 0.9` | the view warns: joint 1 would need more than 3000 rpm |
+| `bEnable := FALSE` | the drives switch off, the movement stops |
+
+> **Careful:** The simulator knows no weight and no limits of the joints. On a real robot the first movements are slow, one joint after the other, with an emergency stop within reach.
 
 ## When it does not run
 

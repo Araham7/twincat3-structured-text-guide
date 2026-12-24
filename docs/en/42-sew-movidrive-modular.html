@@ -35,6 +35,7 @@
 <li><a href="#install-the-esi-file">Install the ESI file</a></li>
 <li><a href="#into-twincat-step-by-step">Into TwinCAT, step by step</a></li>
 <li><a href="#from-degrees-to-increments">From degrees to increments</a></li>
+<li><a href="#move-all-four-joints">Move all four joints</a></li>
 <li><a href="#when-it-does-not-run">When it does not run</a></li>
 <li><a href="#quiz">Quiz</a></li>
 </ul>
@@ -316,6 +317,98 @@ fLongest := <span class="n">0.0</span>;
 <p>Joint 1 needs 1 638 400 increments for 90 degrees. At 1500 rpm it turns with 90 degrees per second, joints 3 and 4 with about 321 degrees per second.</p>
 <blockquote>
 <p><strong>Careful:</strong> A <code>DINT</code> ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.</p>
+</blockquote>
+<h2 id="move-all-four-joints">Move all four joints</h2>
+<p>Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Press <strong>Run</strong>: the 3D view opens, and the flanges of the four gear motors follow the program. Change <code>aTarget</code> or <code>fTime</code> while it runs.</p>
+<pre><code><span class="k">PROGRAM</span> P_RobotMove
+<span class="k">VAR</span>
+    aAxis     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> AXIS_REF;  <span class="g">          </span><span class="c">// link them to the NC axes</span>
+    aPower    : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> MC_Power;
+    aMove     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> MC_MoveAbsolute;
+    aTarget   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">90.0</span>, -<span class="n">45.0</span>, <span class="n">60.0</span>, <span class="n">180.0</span>];  <span class="g">  </span><span class="c">// degrees</span>
+    aGoal     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span>;
+    aVelocity : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// degrees per second</span>
+    fTime     : <span class="t">LREAL</span> := <span class="n">4.0</span>;  <span class="g">                     </span><span class="c">// seconds for the whole movement</span>
+    bEnable   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bAllOn    : <span class="t">BOOL</span>;
+    bAllDone  : <span class="t">BOOL</span>;
+    bBack     : <span class="t">BOOL</span>;  <span class="g">                             </span><span class="c">// TRUE: back to zero</span>
+    nStep     : <span class="t">INT</span>;
+    tonWait   : <span class="t">TON</span>;
+    i         : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cRamp     : <span class="t">LREAL</span> := <span class="n">0.5</span>;  <span class="g">                     </span><span class="c">// seconds to speed up and to slow down</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bAllOn := <span class="n">TRUE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+    bAllOn := bAllOn <span class="k">AND</span> aPower[i].Status;
+<span class="k">END_FOR</span>
+
+tonWait(IN := nStep = <span class="n">30</span>, PT := <span class="n">T#1S</span>);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// wait until all drives are ready</span>
+        <span class="k">IF</span> bAllOn <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">10</span>: <span class="c">// the same time for every joint: a long way needs a high speed</span>
+        <span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+            aGoal[i]     := SEL(bBack, aTarget[i], <span class="n">0.0</span>);
+            aVelocity[i] := MAX(ABS(aGoal[i] - aAxis[i].NcToPlc.ActPos) / MAX(fTime - cRamp, <span class="n">0.1</span>), <span class="n">0.01</span>);
+        <span class="k">END_FOR</span>
+        nStep := <span class="n">20</span>;
+
+    <span class="n">20</span>: <span class="c">// all joints arrive together</span>
+        <span class="k">IF</span> bAllDone <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">30</span>: <span class="c">// wait a second, then the other way</span>
+        <span class="k">IF</span> tonWait.Q <span class="k">THEN</span>
+            bBack := <span class="k">NOT</span> bBack;
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+bAllDone := nStep = <span class="n">20</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    aMove[i](Axis := aAxis[i], Execute := nStep = <span class="n">20</span>, Position := aGoal[i], Velocity := aVelocity[i],
+             Acceleration := aVelocity[i] / cRamp, Deceleration := aVelocity[i] / cRamp);
+    bAllDone := bAllDone <span class="k">AND</span> aMove[i].Done;
+<span class="k">END_FOR</span></code></pre>
+<p>Look at the table below the 3D view: joint 4 has twice the way of joint 1, so it turns twice as fast. But its <strong>motor</strong> turns slower, because its ratio is only 28:1.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Try this</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>aTarget[1] := 45.0</code></td>
+<td>joint 1 turns only half as far, all four still arrive together</td>
+</tr>
+<tr>
+<td><code>fTime := 2.0</code></td>
+<td>everything gets faster, watch the column &quot;Motor (rpm)&quot;</td>
+</tr>
+<tr>
+<td><code>fTime := 0.9</code></td>
+<td>the view warns: joint 1 would need more than 3000 rpm</td>
+</tr>
+<tr>
+<td><code>bEnable := FALSE</code></td>
+<td>the drives switch off, the movement stops</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Careful:</strong> The simulator knows no weight and no limits of the joints. On a real robot the first movements are slow, one joint after the other, with an emergency stop within reach.</p>
 </blockquote>
 <h2 id="when-it-does-not-run">When it does not run</h2>
 <div class="tb"><table>

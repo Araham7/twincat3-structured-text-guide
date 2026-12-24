@@ -35,6 +35,7 @@
 <li><a href="#esi-file-install-karo">ESI file install karo</a></li>
 <li><a href="#twincat-me-step-by-step">TwinCAT me, step by step</a></li>
 <li><a href="#degree-se-increments">Degree se increments</a></li>
+<li><a href="#chaaron-joints-ko-chalao">Chaaron joints ko chalao</a></li>
 <li><a href="#jab-na-chale">Jab na chale</a></li>
 <li><a href="#quiz">Quiz</a></li>
 </ul>
@@ -316,6 +317,98 @@ fLongest := <span class="n">0.0</span>;
 <p>Joint 1 ko 90 degree ke liye 1 638 400 increments chahiye. 1500 rpm par wo 90 degree per second ghoomta hai, joint 3 aur 4 lagbhag 321 degree per second.</p>
 <blockquote>
 <p><strong>Dhyan do:</strong> <code>DINT</code> 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.</p>
+</blockquote>
+<h2 id="chaaron-joints-ko-chalao">Chaaron joints ko chalao</h2>
+<p>Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. <strong>Run</strong> dabao: 3D view khulega aur chaaron gear motors ke flange program ke hisab se ghoomenge. Chalte-chalte <code>aTarget</code> ya <code>fTime</code> badal kar dekho.</p>
+<pre><code><span class="k">PROGRAM</span> P_RobotMove
+<span class="k">VAR</span>
+    aAxis     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> AXIS_REF;  <span class="g">          </span><span class="c">// inhe NC axes se link karo</span>
+    aPower    : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> MC_Power;
+    aMove     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> MC_MoveAbsolute;
+    aTarget   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">90.0</span>, -<span class="n">45.0</span>, <span class="n">60.0</span>, <span class="n">180.0</span>];  <span class="g">  </span><span class="c">// degree</span>
+    aGoal     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span>;
+    aVelocity : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// degree per second</span>
+    fTime     : <span class="t">LREAL</span> := <span class="n">4.0</span>;  <span class="g">                     </span><span class="c">// poore movement ke seconds</span>
+    bEnable   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bAllOn    : <span class="t">BOOL</span>;
+    bAllDone  : <span class="t">BOOL</span>;
+    bBack     : <span class="t">BOOL</span>;  <span class="g">                             </span><span class="c">// TRUE: wapas zero par</span>
+    nStep     : <span class="t">INT</span>;
+    tonWait   : <span class="t">TON</span>;
+    i         : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cRamp     : <span class="t">LREAL</span> := <span class="n">0.5</span>;  <span class="g">                     </span><span class="c">// speed badhane aur ghatane ke seconds</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bAllOn := <span class="n">TRUE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+    bAllOn := bAllOn <span class="k">AND</span> aPower[i].Status;
+<span class="k">END_FOR</span>
+
+tonWait(IN := nStep = <span class="n">30</span>, PT := <span class="n">T#1S</span>);
+
+<span class="k">CASE</span> nStep <span class="k">OF</span>
+    <span class="n">0</span>:  <span class="c">// jab tak saare drives ready na hon</span>
+        <span class="k">IF</span> bAllOn <span class="k">THEN</span>
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">10</span>: <span class="c">// har joint ko barabar time: lamba raasta to zyada speed</span>
+        <span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+            aGoal[i]     := SEL(bBack, aTarget[i], <span class="n">0.0</span>);
+            aVelocity[i] := MAX(ABS(aGoal[i] - aAxis[i].NcToPlc.ActPos) / MAX(fTime - cRamp, <span class="n">0.1</span>), <span class="n">0.01</span>);
+        <span class="k">END_FOR</span>
+        nStep := <span class="n">20</span>;
+
+    <span class="n">20</span>: <span class="c">// saare joints ek saath pahunchte hain</span>
+        <span class="k">IF</span> bAllDone <span class="k">THEN</span>
+            nStep := <span class="n">30</span>;
+        <span class="k">END_IF</span>
+
+    <span class="n">30</span>: <span class="c">// ek second ruko, phir ulti taraf</span>
+        <span class="k">IF</span> tonWait.Q <span class="k">THEN</span>
+            bBack := <span class="k">NOT</span> bBack;
+            nStep := <span class="n">10</span>;
+        <span class="k">END_IF</span>
+<span class="k">END_CASE</span>
+
+bAllDone := nStep = <span class="n">20</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    aMove[i](Axis := aAxis[i], Execute := nStep = <span class="n">20</span>, Position := aGoal[i], Velocity := aVelocity[i],
+             Acceleration := aVelocity[i] / cRamp, Deceleration := aVelocity[i] / cRamp);
+    bAllDone := bAllDone <span class="k">AND</span> aMove[i].Done;
+<span class="k">END_FOR</span></code></pre>
+<p>3D view ke neeche ki table dekho: joint 4 ka raasta joint 1 se dugna hai, isliye wo dugni speed se ghoomta hai. Par uska <strong>motor</strong> dheere ghoomta hai, kyunki uska ratio sirf 28:1 hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Ye karke dekho</th>
+<th>Kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>aTarget[1] := 45.0</code></td>
+<td>joint 1 aadha hi ghoomta hai, phir bhi chaaron saath pahunchte hain</td>
+</tr>
+<tr>
+<td><code>fTime := 2.0</code></td>
+<td>sab tez ho jaata hai, &quot;Motor (rpm)&quot; column dekho</td>
+</tr>
+<tr>
+<td><code>fTime := 0.9</code></td>
+<td>view warning deta hai: joint 1 ko 3000 rpm se zyada chahiye</td>
+</tr>
+<tr>
+<td><code>bEnable := FALSE</code></td>
+<td>drives band, movement ruk jaata hai</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Dhyan do:</strong> Simulator ko na weight pata hai, na joints ki limits. Asli robot par pehli movements dheere karo, ek-ek joint, aur emergency stop haath ke paas rakho.</p>
 </blockquote>
 <h2 id="jab-na-chale">Jab na chale</h2>
 <div class="tb"><table>

@@ -13,6 +13,7 @@
 - [ESI file install karo](#esi-file-install-karo)
 - [TwinCAT me, step by step](#twincat-me-step-by-step)
 - [Degree se increments](#degree-se-increments)
+- [Chaaron joints ko chalao](#chaaron-joints-ko-chalao)
 - [Jab na chale](#jab-na-chale)
 - [Quiz](#quiz)
 
@@ -209,6 +210,86 @@ END_FOR
 Joint 1 ko 90 degree ke liye 1 638 400 increments chahiye. 1500 rpm par wo 90 degree per second ghoomta hai, joint 3 aur 4 lagbhag 321 degree per second.
 
 > **Dhyan do:** `DINT` 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.
+
+## Chaaron joints ko chalao
+
+Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. **Run** dabao: 3D view khulega aur chaaron gear motors ke flange program ke hisab se ghoomenge. Chalte-chalte `aTarget` ya `fTime` badal kar dekho.
+
+```iecst
+PROGRAM P_RobotMove
+VAR
+    aAxis     : ARRAY[1..4] OF AXIS_REF;            // inhe NC axes se link karo
+    aPower    : ARRAY[1..4] OF MC_Power;
+    aMove     : ARRAY[1..4] OF MC_MoveAbsolute;
+    aTarget   : ARRAY[1..4] OF LREAL := [90.0, -45.0, 60.0, 180.0];    // degree
+    aGoal     : ARRAY[1..4] OF LREAL;
+    aVelocity : ARRAY[1..4] OF LREAL;               // degree per second
+    fTime     : LREAL := 4.0;                       // poore movement ke seconds
+    bEnable   : BOOL := TRUE;
+    bAllOn    : BOOL;
+    bAllDone  : BOOL;
+    bBack     : BOOL;                               // TRUE: wapas zero par
+    nStep     : INT;
+    tonWait   : TON;
+    i         : INT;
+END_VAR
+VAR CONSTANT
+    cRamp     : LREAL := 0.5;                       // speed badhane aur ghatane ke seconds
+END_VAR
+// ---------- Implementation ----------
+bAllOn := TRUE;
+FOR i := 1 TO 4 DO
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := 100.0);
+    bAllOn := bAllOn AND aPower[i].Status;
+END_FOR
+
+tonWait(IN := nStep = 30, PT := T#1S);
+
+CASE nStep OF
+    0:  // jab tak saare drives ready na hon
+        IF bAllOn THEN
+            nStep := 10;
+        END_IF
+
+    10: // har joint ko barabar time: lamba raasta to zyada speed
+        FOR i := 1 TO 4 DO
+            aGoal[i]     := SEL(bBack, aTarget[i], 0.0);
+            aVelocity[i] := MAX(ABS(aGoal[i] - aAxis[i].NcToPlc.ActPos) / MAX(fTime - cRamp, 0.1), 0.01);
+        END_FOR
+        nStep := 20;
+
+    20: // saare joints ek saath pahunchte hain
+        IF bAllDone THEN
+            nStep := 30;
+        END_IF
+
+    30: // ek second ruko, phir ulti taraf
+        IF tonWait.Q THEN
+            bBack := NOT bBack;
+            nStep := 10;
+        END_IF
+END_CASE
+
+bAllDone := nStep = 20;
+FOR i := 1 TO 4 DO
+    aMove[i](Axis := aAxis[i], Execute := nStep = 20, Position := aGoal[i], Velocity := aVelocity[i],
+             Acceleration := aVelocity[i] / cRamp, Deceleration := aVelocity[i] / cRamp);
+    bAllDone := bAllDone AND aMove[i].Done;
+END_FOR
+```
+
+3D view ke neeche ki table dekho: joint 4 ka raasta joint 1 se dugna hai, isliye wo dugni speed se ghoomta hai. Par uska **motor** dheere ghoomta hai, kyunki uska ratio sirf 28:1 hai.
+
+| Ye karke dekho | Kya hota hai |
+|---|---|
+| `aTarget[1] := 45.0` | joint 1 aadha hi ghoomta hai, phir bhi chaaron saath pahunchte hain |
+| `fTime := 2.0` | sab tez ho jaata hai, "Motor (rpm)" column dekho |
+| `fTime := 0.9` | view warning deta hai: joint 1 ko 3000 rpm se zyada chahiye |
+| `bEnable := FALSE` | drives band, movement ruk jaata hai |
+
+> **Dhyan do:** Simulator ko na weight pata hai, na joints ki limits. Asli robot par pehli movements dheere karo, ek-ek joint, aur emergency stop haath ke paas rakho.
 
 ## Jab na chale
 
