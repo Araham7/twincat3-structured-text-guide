@@ -17,27 +17,112 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me persistent data (VAR PERSISTENT)","description":"Restart ke baad bhi counter aur settings bachao: TwinCAT 3 me PERSISTENT data, kaise save hota hai aur power failure me kya hota hai.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/24-persistent-data.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me persistent data (VAR PERSISTENT)"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me persistent data (VAR PERSISTENT)","description":"Restart ke baad bhi counter aur settings bachao: TwinCAT 3 me PERSISTENT data, kaise save hota hai aur power failure me kya hota hai.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/24-persistent-data.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me persistent data (VAR PERSISTENT)"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/24-persistent-data.html" hreflang="en">English</a></nav></header>
 <main>
 <h1 id="24-persistent-data">24. Persistent data</h1>
 <aside><a class="go" href="../#hi/24-persistent-data">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
-<p>Production count, calibration offset jaisi values restart ke baad bhi chahiye:</p>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#persistent-variables-declare-karna">Persistent variables declare karna</a></li>
+<li><a href="#twincat-inhe-kaise-save-karta-hai">TwinCAT inhe kaise save karta hai</a></li>
+<li><a href="#persistent-ya-retain">PERSISTENT ya RETAIN?</a></li>
+<li><a href="#command-par-save-karna">Command par save karna</a></li>
+<li><a href="#kuch-load-hua-start-par-check-karo">Kuch load hua? Start par check karo</a></li>
+<li><a href="#values-check-karo">Values check karo</a></li>
+<li><a href="#kya-persistent-hona-chahiye">Kya persistent hona chahiye?</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Production count, operating hours ya calibration offset jaisi values restart ke baad bhi bachni chahiye. Normal variable ye nahi kar sakta: TwinCAT ke har start ke baad use phir se start value milti hai.</p>
+<h2 id="persistent-variables-declare-karna">Persistent variables declare karna</h2>
 <pre><code><span class="c">{attribute 'qualified_only'}</span>
 <span class="k">VAR_GLOBAL</span> <span class="k">PERSISTENT</span>
     nTotalParts   : <span class="t">UDINT</span>;
     fSensorOffset : <span class="t">LREAL</span> := <span class="n">0.0</span>;
 <span class="k">END_VAR</span></code></pre>
-<p>TwinCAT ye values <strong>normal shutdown/stop ke waqt</strong> <code>.bootdata</code> file me save karta hai.</p>
+<p><code>PERSISTENT</code> PROGRAM ya FB me <code>VAR PERSISTENT</code> se bhi chalta hai. Phir bhi saari persistent values <strong>ek alag GVL</strong> me rakho (yahan <code>GVL_Persistent</code>): sab ek nazar me dekh lete hain kya save hota hai, aur values is par depend nahi karti ki FB instance kahan baitha hai.</p>
+<h2 id="twincat-inhe-kaise-save-karta-hai">TwinCAT inhe kaise save karta hai</h2>
+<p>TwinCAT ye values <strong>normal shutdown ya stop ke time</strong> <code>.bootdata</code> file me save karta hai. Har PLC runtime ki ek file hoti hai, controller ke <code>Boot\Plc</code> folder me (pehle runtime, port 851, ke liye <code>Port_851.bootdata</code>). Nayi file likhne se pehle purani ka naam backup ke taur par <code>.bootdata-old</code> ho jata hai.</p>
+<p>Agle start par TwinCAT file padhta hai aur values wapas rakhta hai. Values apne <strong>naam aur type</strong> se dhoondhi jati hain.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kya hua</th>
+<th>Persistent values ka kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TwinCAT ka normal stop ya shutdown</td>
+<td><code>.bootdata</code> me save</td>
+</tr>
+<tr>
+<td>TwinCAT start</td>
+<td><code>.bootdata</code> se padhi jati hain, wo na ho to <code>.bootdata-old</code> se</td>
+</tr>
+<tr>
+<td>Online Change</td>
+<td>Value bani rehti hai</td>
+</tr>
+<tr>
+<td>Download</td>
+<td>Value bani rehti hai, agar naam aur type same hon</td>
+</tr>
+<tr>
+<td>Reset Cold</td>
+<td>Value bani rehti hai; normal variables ko start value</td>
+</tr>
+<tr>
+<td>Reset Origin</td>
+<td><strong>Sab kuch</strong> start value par, persistent bhi</td>
+</tr>
+<tr>
+<td>Achanak bijli gayi</td>
+<td>Kuch save nahi: pichhle save ki values wapas aati hain</td>
+</tr>
+</tbody></table></div>
 <blockquote>
-<p><strong>Trap:</strong> Achanak bijli gayi to save nahi hoga aur purani value wapas aayegi. Do upay hain:</p>
+<p><strong>Trap:</strong> Bijli achanak jaye to kuch save nahi hota aur purani values wapas aa jati hain. Do solution hain:</p>
 <ol>
-<li>UPS wale controller par Beckhoff ka UPS function block use karo. Exact block controller model par depend karta hai.</li>
-<li>Value badalne par <code>FB_WritePersistentData</code> (library <code>Tc2_Utilities</code>) se khud save karo.</li>
+<li>UPS wale controller par Beckhoff ka UPS function block use karo (jaise built-in 1-second UPS wale CX controllers par library <code>Tc2_SUPS</code> se). Exact block controller model par depend karta hai.</li>
+<li>Value badalne par khud save karo, <code>FB_WritePersistentData</code> (library <code>Tc2_Utilities</code>) se.</li>
 </ol>
 </blockquote>
+<h2 id="persistent-ya-retain">PERSISTENT ya RETAIN?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>PERSISTENT</code></th>
+<th><code>RETAIN</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kahan rakhi</td>
+<td>Disk par <code>.bootdata</code> file</td>
+<td>NOVRAM (controller par bina battery wali memory)</td>
+</tr>
+<tr>
+<td>Kya chahiye</td>
+<td>Kuch khaas nahi</td>
+<td>NOVRAM wala hardware aur project me retain handler</td>
+</tr>
+<tr>
+<td>Kab save</td>
+<td>Shutdown par ya <code>FB_WritePersistentData</code> se</td>
+<td>Turant, har change par</td>
+</tr>
+<tr>
+<td>Aam use</td>
+<td>Lagbhag har project</td>
+<td>Values jo bahut baar badalti hain aur kabhi nahi khoni chahiye</td>
+</tr>
+</tbody></table></div>
+<p>Zyada TwinCAT 3 projects me <code>PERSISTENT</code> hi normal choice hai.</p>
+<h2 id="command-par-save-karna">Command par save karna</h2>
 <pre><code><span class="k">PROGRAM</span> P_SavePersistent
 <span class="k">VAR</span>
     fbWrite : FB_WritePersistentData;
@@ -50,7 +135,125 @@ fbWrite(
     NETID := <span class="s">''</span>,  <span class="g">                  </span><span class="c">// '' = local system</span>
     PORT  := <span class="n">851</span>,  <span class="g">                 </span><span class="c">// pehla PLC runtime</span>
     START := fbEdge.Q);</code></pre>
-<p>Har cycle save mat karo, flash/SSD ki life kam hoti hai.</p>
+<p>Har cycle save mat karo; flash/SSD ki umar kam hoti hai.</p>
+<p>Behtar version khud save karta hai: value badalne ke kuch der baad, aur kuch minute me ek baar se zyada kabhi nahi. Errors bhi dikhata hai:</p>
+<pre><code><span class="k">PROGRAM</span> P_AutoSave
+<span class="k">VAR</span>
+    fbWrite     : FB_WritePersistentData;
+    fbWait      : <span class="t">TON</span>;
+    nLastParts  : <span class="t">UDINT</span>;
+    fLastOffset : <span class="t">LREAL</span>;
+    bChanged    : <span class="t">BOOL</span>;
+    bStart      : <span class="t">BOOL</span>;
+    bSaveError  : <span class="t">BOOL</span>;
+    nSaveErrId  : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// yaad rakho ki kuch badla hai</span>
+<span class="k">IF</span> GVL_Persistent.nTotalParts &lt;&gt; nLastParts <span class="k">OR</span> GVL_Persistent.fSensorOffset &lt;&gt; fLastOffset <span class="k">THEN</span>
+    nLastParts  := GVL_Persistent.nTotalParts;
+    fLastOffset := GVL_Persistent.fSensorOffset;
+    bChanged    := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// 5 minute me zyada se zyada ek save</span>
+fbWait(IN := bChanged <span class="k">AND</span> <span class="k">NOT</span> fbWrite.BUSY, PT := <span class="n">T#5M</span>);
+bStart := fbWait.Q;
+<span class="k">IF</span> bStart <span class="k">THEN</span>
+    bChanged := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+fbWrite(NETID := <span class="s">''</span>, PORT := <span class="n">851</span>, START := bStart);
+<span class="k">IF</span> fbWrite.ERR <span class="k">THEN</span>
+    bSaveError := <span class="n">TRUE</span>;
+    nSaveErrId := fbWrite.ERRID;
+<span class="k">END_IF</span></code></pre>
+<p>Jo value operator jaan-boojh kar badalta hai, jaise nayi calibration, use operator ke confirm karte hi save karo.</p>
+<h2 id="kuch-load-hua-start-par-check-karo">Kuch load hua? Start par check karo</h2>
+<p>TwinCAT system variable <code>_AppInfo</code> me batata hai ki file padhi ja saki ya nahi:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>TRUE ka matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TwinCAT_SystemInfoVarList._AppInfo.BootDataLoaded</code></td>
+<td>Persistent values bina error ke load hui</td>
+</tr>
+<tr>
+<td><code>TwinCAT_SystemInfoVarList._AppInfo.OldBootData</code></td>
+<td>Normal file nahi thi, backup <code>.bootdata-old</code> use hua</td>
+</tr>
+</tbody></table></div>
+<p><code>_AppInfo.PersistentStatus</code> ye bhi batata hai ki saari (<code>PS_All</code>), sirf kuch (<code>PS_Partial</code>) ya koi bhi nahi (<code>PS_None</code>) persistent values wapas aayi.</p>
+<pre><code><span class="k">PROGRAM</span> P_CheckBootData
+<span class="k">VAR</span>
+    bFirst      : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bDataWarn   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bFirst <span class="k">THEN</span>
+    bFirst := <span class="n">FALSE</span>;
+    <span class="c">// backup use hua: bijli jaane se pehle ke aakhri minute missing hain</span>
+    bDataWarn := <span class="k">NOT</span> TwinCAT_SystemInfoVarList._AppInfo.BootDataLoaded
+                 <span class="k">OR</span> TwinCAT_SystemInfoVarList._AppInfo.OldBootData;
+<span class="k">END_IF</span></code></pre>
+<p><code>bDataWarn</code> ko HMI par dikhao, taaki operator jaane ki count thoda kam ho sakta hai.</p>
+<h2 id="values-check-karo">Values check karo</h2>
+<p>File kharab ho sakti hai, ya do software versions ke beech kisi value ka matlab badal sakta hai. Start par persistent values ko aise check karo jaise bahar se aayi hon:</p>
+<pre><code><span class="k">PROGRAM</span> P_Plausible
+<span class="k">VAR</span>
+    fOffset  : <span class="t">LREAL</span> := <span class="n">12.5</span>;  <span class="g">     </span><span class="c">// GVL_Persistent.fSensorOffset ki jagah</span>
+    nRecipe  : <span class="t">INT</span> := <span class="n">37</span>;  <span class="g">         </span><span class="c">// persistent recipe number ki jagah</span>
+    bFixed   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fOffset &lt; -<span class="n">5.0</span> <span class="k">OR</span> fOffset &gt; <span class="n">5.0</span> <span class="k">THEN</span>
+    fOffset := <span class="n">0.0</span>;  <span class="g">               </span><span class="c">// safe value</span>
+    bFixed  := <span class="n">TRUE</span>;  <span class="g">              </span><span class="c">// operator ko batao</span>
+<span class="k">END_IF</span>
+<span class="k">IF</span> nRecipe &lt; <span class="n">1</span> <span class="k">OR</span> nRecipe &gt; <span class="n">20</span> <span class="k">THEN</span>
+    nRecipe := <span class="n">1</span>;
+    bFixed  := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Chalao: dono values range se bahar hain aur safe values par set ho jati hain.</p>
+<h2 id="kya-persistent-hona-chahiye">Kya persistent hona chahiye?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Haan</th>
+<th>Nahi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Total parts, operating hours</td>
+<td>Start aur stop commands</td>
+</tr>
+<tr>
+<td>Calibration aur offsets</td>
+<td>State machine ke states</td>
+</tr>
+<tr>
+<td>Aakhri chuna recipe number</td>
+<td>Timers aur edges</td>
+</tr>
+<tr>
+<td>Maintenance ke counters</td>
+<td>Values jo PLC dobara naap sakta hai</td>
+</tr>
+</tbody></table></div>
+<p>Persistent start command machine ko power on ke baad khud start kar dega. Persistent state machine ko kisi aise step ke beech me daal sakta hai jo asli machine se match hi nahi karta.</p>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>Persistent variable ka naam badalna.</strong> Value naam se dhoondhi jati hai. Rename ke baad wo start value se shuru hota hai. Rename zaroori ho to naye software version me ek baar purani value copy karo.</li>
+<li><strong>Type badalna.</strong> <code>UINT</code> se <code>UDINT</code> convert ho sakta hai, par badla STRUCT values kho sakta hai. Asli <code>.bootdata</code> ki copy se test karo.</li>
+<li><strong>Kai baar use hone wale FB me PERSISTENT.</strong> Har instance apni value apne path par save karta hai. Instance array ya doosre program me gaya, value gayi.</li>
+<li><strong>Galti se Reset Origin.</strong> Ye saari persistent values bhi mita deta hai. Use karne se pehle important values likh lo.</li>
+<li><strong>Bada data.</strong> <code>PERSISTENT</code> me bade arrays har start aur save ko slow karte hain. Recipes aur logs files ya database me rakho.</li>
+<li><strong>Test nahi kiya.</strong> Delivery se pehle test karo: save karo, hard switch off, switch on, compare karo.</li>
+</ol>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/24-persistent-data/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="23-memory-alignment.html"><small>Pichla</small>23. Memory alignment</a><a href="25-multi-tasking.html"><small>Agla</small>25. Multi-tasking</a></nav>

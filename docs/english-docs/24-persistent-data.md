@@ -2,7 +2,19 @@
 
 **🌐 Language:** **English** | [Hinglish](../hinglish-docs/24-persistent-data.md) · Part 4: Advanced
 
-<!-- toc -->
+**On this page:**
+
+- [Declaring persistent variables](#declaring-persistent-variables)
+- [How TwinCAT saves them](#how-twincat-saves-them)
+- [PERSISTENT or RETAIN?](#persistent-or-retain)
+- [Saving on command](#saving-on-command)
+- [Was something loaded? Check at the start](#was-something-loaded-check-at-the-start)
+- [Check the values](#check-the-values)
+- [What should be persistent?](#what-should-be-persistent)
+- [Common mistakes](#common-mistakes)
+- [Quiz](#quiz)
+
+---
 
 Values such as a production count, operating hours or a calibration offset must survive a restart. A normal variable cannot do that: after every start of TwinCAT it gets its start value again.
 

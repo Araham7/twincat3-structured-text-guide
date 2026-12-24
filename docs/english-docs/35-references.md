@@ -25,6 +25,9 @@ Beckhoff Infosys (official documentation):
 - [__TRY / __CATCH](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529187211.html)
 - [WritePersistentData](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_utilities/35068555.html)
 - [NC motion via PLC](https://infosys.beckhoff.com/content/1033/tf50x0_tc3_nc_ptp/10541540363.html)
+- [FB_TcAlarm (Tc3_EventLogger)](https://infosys.beckhoff.com/content/1033/tcplclib_tc3_eventlogger/5001926923.html) and [TcEventConfirmationState](https://infosys.beckhoff.com/content/1033/tc3_eventlogger/5286788363.html)
+- [TF6100 OPC UA: quick start](https://infosys.beckhoff.com/content/1033/tf6100_tc3_opcua_server/15618696331.html), [attributes](https://infosys.beckhoff.com/content/1033/tf6100_tc3_opcua_server/15563857163.html) and [RPC methods](https://infosys.beckhoff.com/content/1033/tf6100_tc3_opcua_server/15617760267.html)
+- [TcUnit, the unit test framework](https://tcunit.org)
 
 ## Quiz
 

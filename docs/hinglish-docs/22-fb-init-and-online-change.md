@@ -2,11 +2,25 @@
 
 **🌐 Language:** [English](../english-docs/22-fb-init-and-online-change.md) | **Hinglish** · Part 4: Advanced
 
-<!-- toc -->
+**Is chapter me:**
+
+- [Constructor: FB_init](#constructor-fb_init)
+- [Teen special methods](#teen-special-methods)
+- [Calls ka order](#calls-ka-order)
+- [Example: __NEW se buffer](#example-__new-se-buffer)
+- [Download vs Online Change](#download-vs-online-change)
+- [Online Change asal me kya karta hai](#online-change-asal-me-kya-karta-hai)
+- [Online Change ke baad pointers](#online-change-ke-baad-pointers)
+- [Kaam ke attributes](#kaam-ke-attributes)
+- [Aam galtiyan](#aam-galtiyan)
+- [Online Change se pehle checklist](#online-change-se-pehle-checklist)
+- [Quiz](#quiz)
+
+---
 
 C++ me har class ka constructor aur destructor hota hai. TwinCAT 3 ke function block me bhi yahi cheez hai, bas naam alag hain: `FB_init` aur `FB_exit`. Ye sabse zyada tab kaam aate hain jab machine chalte-chalte program badla jata hai, yaani **Online Change** me.
 
-## Constructor
+## Constructor: FB_init
 
 FB par right-click karo, **Add > Method** chuno aur dropdown se `FB_init` lo. Pehle do parameters fixed hain; unke baad apne parameters jod sakte ho:
 

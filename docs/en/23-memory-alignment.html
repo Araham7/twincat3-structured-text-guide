@@ -17,14 +17,78 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory alignment and padding in TwinCAT 3 (pack_mode)","description":"Why a STRUCT is larger than its parts: 8-byte alignment, padding and pack_mode in TwinCAT 3, important when talking to C or C#.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Memory alignment and padding in TwinCAT 3 (pack_mode)"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory alignment and padding in TwinCAT 3 (pack_mode)","description":"Why a STRUCT is larger than its parts: 8-byte alignment, padding and pack_mode in TwinCAT 3, important when talking to C or C#.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/23-memory-alignment.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Memory alignment and padding in TwinCAT 3 (pack_mode)"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/23-memory-alignment.html" hreflang="hi-Latn">Hinglish</a></nav></header>
 <main>
 <h1 id="23-memory-alignment">23. Memory alignment</h1>
 <aside><a class="go" href="../#en/23-memory-alignment">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
-<p>TwinCAT 3 uses <strong>8-byte alignment</strong>, which means there is padding, as in C:</p>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#the-rule">The rule</a></li>
+<li><a href="#measure-it-with-sizeof">Measure it with SIZEOF</a></li>
+<li><a href="#where-the-padding-is-a-struct-with-mixed-types">Where the padding is: a struct with mixed types</a></li>
+<li><a href="#pack_mode-no-padding-at-all">pack_mode: no padding at all</a></li>
+<li><a href="#byte-order">Byte order</a></li>
+<li><a href="#the-bit-type">The BIT type</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>As long as data stays inside the PLC, you hardly notice the memory layout. It becomes important the moment data leaves the PLC: a telegram over TCP or serial, a struct read by C#, C++ or Python over ADS, <code>MEMCPY</code> into a byte buffer. Then a single wrong byte shifts every value behind it.</p>
+<h2 id="the-rule">The rule</h2>
+<p>TwinCAT 3 uses <strong>8-byte alignment</strong>, which means there is padding, as in C on a 64-bit PC: every member starts at an address that can be divided by its own size (at most 8).</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Size</th>
+<th>Starts at a multiple of</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOOL</code>, <code>BYTE</code>, <code>SINT</code>, <code>USINT</code></td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>INT</code>, <code>UINT</code>, <code>WORD</code></td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>DINT</code>, <code>UDINT</code>, <code>DWORD</code>, <code>REAL</code>, <code>TIME</code></td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>LREAL</code>, <code>LINT</code>, <code>ULINT</code>, <code>LWORD</code>, <code>LTIME</code></td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>STRING(n)</code></td>
+<td>n + 1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>WSTRING(n)</code></td>
+<td>2 · (n + 1)</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>POINTER</code>, <code>REFERENCE</code>, interface</td>
+<td>8 on a 64-bit system, 4 on a 32-bit one</td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>STRUCT</code></td>
+<td>sum + padding</td>
+<td>its largest member</td>
+</tr>
+</tbody></table></div>
+<p>The total size of a STRUCT is also rounded up to a multiple of its largest member. That way every element of an array of it is aligned again.</p>
 <pre><code><span class="k">TYPE</span> ST_Bad :
 <span class="k">STRUCT</span>
     nSmall1 : <span class="t">SINT</span>;  <span class="g">               </span><span class="c">// 1 byte + 7 padding</span>
@@ -40,7 +104,47 @@
 <span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// total 16 bytes</span>
 <span class="k">END_TYPE</span></code></pre>
 <p><strong>Rule:</strong> put larger types first and smaller ones after them.</p>
-<p>When data goes outside the PLC (TCP, serial, or ADS to C/C++/Python), the layout must be the same on both sides:</p>
+<h2 id="measure-it-with-sizeof">Measure it with SIZEOF</h2>
+<p>Never count bytes by hand and write the number into the code. Let the compiler tell you:</p>
+<pre><code><span class="k">PROGRAM</span> P_Sizes
+<span class="k">VAR</span>
+    stBad   : ST_Bad;
+    stGood  : ST_Good;
+    aGood   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">10</span>] <span class="k">OF</span> ST_Good;
+    nBad    : <span class="t">UDINT</span>;
+    nGood   : <span class="t">UDINT</span>;
+    nArray  : <span class="t">UDINT</span>;
+    nString : <span class="t">UDINT</span>;
+    sName   : <span class="t">STRING</span>(<span class="n">20</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nBad    := SIZEOF(stBad);  <span class="g">         </span><span class="c">// 24</span>
+nGood   := SIZEOF(stGood);  <span class="g">        </span><span class="c">// 16</span>
+nArray  := SIZEOF(aGood);  <span class="g">         </span><span class="c">// 160: 10 x 16, no gaps between the elements</span>
+nString := SIZEOF(sName);  <span class="g">         </span><span class="c">// 21: 20 characters + the closing 0</span></code></pre>
+<p>Run it and compare the values with the comments. In TwinCAT, the same numbers are shown in the online view.</p>
+<h2 id="where-the-padding-is-a-struct-with-mixed-types">Where the padding is: a struct with mixed types</h2>
+<pre><code><span class="k">TYPE</span> ST_Motor :
+<span class="k">STRUCT</span>
+    bEnable   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// offset 0</span>
+    nMode     : <span class="t">INT</span>;  <span class="g">              </span><span class="c">// offset 2  (1 byte of padding before it)</span>
+    fSpeed    : <span class="t">REAL</span>;  <span class="g">             </span><span class="c">// offset 4</span>
+    fPosition : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// offset 8</span>
+    sName     : <span class="t">STRING</span>(<span class="n">15</span>);  <span class="g">       </span><span class="c">// offset 16, 16 bytes</span>
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// 32 bytes, rounded up to a multiple of 8</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_Offsets
+<span class="k">VAR</span>
+    stMotor : ST_Motor;
+    nSize   : <span class="t">UDINT</span>;
+    nName   : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nSize := SIZEOF(stMotor);  <span class="g">         </span><span class="c">// 32</span>
+nName := SIZEOF(stMotor.sName);  <span class="g">   </span><span class="c">// 16</span></code></pre>
+<p>The offset of every member (the comments in <code>ST_Motor</code>) is the number the other side must use. Write such a table into the documentation of every interface.</p>
+<h2 id="pack_mode-no-padding-at-all">pack_mode: no padding at all</h2>
+<p>When data goes outside the PLC (TCP, serial, or ADS to C/C++/Python) and the other side expects a packed layout, switch the padding off:</p>
 <pre><code><span class="c">{attribute 'pack_mode' := '1'}</span>  <span class="g">    </span><span class="c">// C: #pragma pack(1)</span>
 <span class="k">TYPE</span> ST_Telegram :
 <span class="k">STRUCT</span>
@@ -49,6 +153,90 @@
     fValue  : <span class="t">REAL</span>;
 <span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// exactly 7 bytes</span>
 <span class="k">END_TYPE</span></code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>pack_mode</th>
+<th>Members start at a multiple of</th>
+<th>C equivalent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&#39;1&#39;</code></td>
+<td>1 (no padding)</td>
+<td><code>#pragma pack(1)</code></td>
+</tr>
+<tr>
+<td><code>&#39;2&#39;</code></td>
+<td>at most 2</td>
+<td><code>#pragma pack(2)</code></td>
+</tr>
+<tr>
+<td><code>&#39;4&#39;</code></td>
+<td>at most 4</td>
+<td><code>#pragma pack(4)</code></td>
+</tr>
+<tr>
+<td><code>&#39;8&#39;</code></td>
+<td>at most 8 (the normal case)</td>
+<td>normal</td>
+</tr>
+</tbody></table></div>
+<p>Without the attribute the same struct has 8 bytes: one byte of padding after <code>nHeader</code>.</p>
+<blockquote>
+<p><strong>Note:</strong> The simulator in this book ignores <code>pack_mode</code> and always uses the normal layout. TwinCAT itself does pack the struct.</p>
+</blockquote>
+<p>The other side must use the same layout:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Packed struct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C / C++</td>
+<td><code>#pragma pack(push, 1)</code> ... <code>#pragma pack(pop)</code></td>
+</tr>
+<tr>
+<td>C#</td>
+<td><code>[StructLayout(LayoutKind.Sequential, Pack = 1)]</code></td>
+</tr>
+<tr>
+<td>Python (ctypes)</td>
+<td><code>_pack_ = 1</code> in the class</td>
+</tr>
+</tbody></table></div>
+<p>Without packing on both sides, TwinCAT&#39;s 8-byte alignment matches the normal layout of C on x64 for the same member order. Still, check the size on both sides once.</p>
+<h2 id="byte-order">Byte order</h2>
+<p>A Beckhoff IPC with an Intel or AMD CPU stores numbers <strong>little endian</strong>: the low byte first, like a normal PC. Many network protocols (Modbus TCP, many sensors) send <strong>big endian</strong>. Then the bytes must be swapped. The library <code>Tc2_Utilities</code> has functions for this, such as <code>HOST_TO_BE16</code>, <code>HOST_TO_BE32</code> and <code>BE32_TO_HOST</code>.</p>
+<pre><code><span class="k">PROGRAM</span> P_ByteOrder
+<span class="k">VAR</span>
+    nValue : <span class="t">WORD</span> := <span class="n">16#1234</span>;
+    nSwap  : <span class="t">WORD</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nSwap := ROL(nValue, <span class="n">8</span>);  <span class="g">          </span><span class="c">// 16#3412: high and low byte swapped</span></code></pre>
+<h2 id="the-bit-type">The BIT type</h2>
+<p>Inside a STRUCT or FB, the type <code>BIT</code> takes only one bit. Several <code>BIT</code> members in a row share one byte:</p>
+<pre><code><span class="k">TYPE</span> ST_StatusBits :
+<span class="k">STRUCT</span>
+    bReady   : <span class="t">BIT</span>;
+    bRunning : <span class="t">BIT</span>;
+    bError   : <span class="t">BIT</span>;
+    bWarning : <span class="t">BIT</span>;
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// 1 byte for all four</span>
+<span class="k">END_TYPE</span></code></pre>
+<p>This is handy for a status word that must match a device. But <code>ADR()</code> of a <code>BIT</code> member is not possible, and access is slower than to a <code>BOOL</code>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ol>
+<li><strong>Hard-coded sizes.</strong> <code>MEMCPY(ADR(aBuf), ADR(stData), 12)</code> breaks the day somebody adds a member. Use <code>SIZEOF(stData)</code>.</li>
+<li><strong>Different order on both sides.</strong> The C# program has the members in another order. Every value is wrong, without an error message.</li>
+<li><strong>pack_mode on one side only.</strong> The PLC sends 7 bytes, the PC reads 8. Again no error, only wrong values.</li>
+<li><strong>STRING length forgotten.</strong> <code>STRING</code> without a length is <code>STRING(80)</code>, that is 81 bytes. The other side must know the exact length.</li>
+<li><strong>Pointer to a packed member.</strong> In a struct with <code>pack_mode := &#39;1&#39;</code>, a <code>REAL</code> can start at an odd address. On an ARM-based controller such an access can be slow or even stop the PLC. Copy the value with <code>MEMCPY</code> instead of using a pointer to it.</li>
+<li><strong>Byte order.</strong> A value of 4660 (16#1234) arrives as 13330 (16#3412). Check one known value right at the beginning.</li>
+</ol>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/23-memory-alignment/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="22-fb-init-and-online-change.html"><small>Previous</small>22. FB_init, FB_exit and Online Change</a><a href="24-persistent-data.html"><small>Next</small>24. Persistent data</a></nav>

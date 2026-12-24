@@ -2,7 +2,19 @@
 
 **🌐 Language:** **English** | [Hinglish](../hinglish-docs/25-multi-tasking.md) · Part 4: Advanced
 
-<!-- toc -->
+**On this page:**
+
+- [Setting up a task](#setting-up-a-task)
+- [How tasks share the CPU](#how-tasks-share-the-cpu)
+- [Race condition](#race-condition)
+- [The simplest way: one writer](#the-simplest-way-one-writer)
+- [Copy once at the start of the cycle](#copy-once-at-the-start-of-the-cycle)
+- [A struct without a lock: the sequence counter](#a-struct-without-a-lock-the-sequence-counter)
+- [Is my task fast enough?](#is-my-task-fast-enough)
+- [Common mistakes](#common-mistakes)
+- [Quiz](#quiz)
+
+---
 
 A project can have several tasks:
 

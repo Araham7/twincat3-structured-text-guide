@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit tests in TwinCAT 3 with TcUnit</title>
+<meta name="description" content="Write unit tests for TwinCAT 3 in Structured Text with TcUnit: test suites, asserts, tests over several cycles, xUnit files and CI.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/42-unit-tests-tcunit.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Unit tests in TwinCAT 3 with TcUnit">
+<meta property="og:description" content="Write unit tests for TwinCAT 3 in Structured Text with TcUnit: test suites, asserts, tests over several cycles, xUnit files and CI.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Unit tests in TwinCAT 3 with TcUnit","description":"Write unit tests for TwinCAT 3 in Structured Text with TcUnit: test suites, asserts, tests over several cycles, xUnit files and CI.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Unit tests in TwinCAT 3 with TcUnit"}]}]</script>
+</head>
+<body>
+<header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/42-unit-tests-tcunit.html" hreflang="hi-Latn">Hinglish</a></nav></header>
+<main>
+<h1 id="42-unit-tests-with-tcunit">42. Unit tests with TcUnit</h1>
+<aside><a class="go" href="../#en/42-unit-tests-tcunit">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#install-and-reference-the-library">Install and reference the library</a></li>
+<li><a href="#the-code-under-test">The code under test</a></li>
+<li><a href="#a-test-suite">A test suite</a></li>
+<li><a href="#running-the-tests">Running the tests</a></li>
+<li><a href="#tests-over-several-cycles">Tests over several cycles</a></li>
+<li><a href="#the-assert-methods">The assert methods</a></li>
+<li><a href="#order-files-and-automatic-runs">Order, files and automatic runs</a></li>
+<li><a href="#try-it-here">Try it here</a></li>
+<li><a href="#write-code-that-can-be-tested">Write code that can be tested</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>In C you may know test frameworks such as Unity or GoogleTest: small functions that call your code with known inputs and compare the result with the expected one. For TwinCAT 3 the same exists: <strong>TcUnit</strong>, a free open-source library (MIT License). The tests are written in Structured Text, in the same project, and run on your engineering PC with the local runtime. No machine is needed.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Without tests</th>
+<th>With tests</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>You find a bug at the customer, on the real machine</td>
+<td>You find it on your desk, in seconds</td>
+</tr>
+<tr>
+<td>Every change can break something old, and nobody notices</td>
+<td>The old tests show it at once</td>
+</tr>
+<tr>
+<td>Nobody dares to clean up old code</td>
+<td>Clean up, run the tests, done</td>
+</tr>
+</tbody></table></div>
+<h2 id="install-and-reference-the-library">Install and reference the library</h2>
+<ol>
+<li>Download <code>TcUnit.library</code> from the releases page of TcUnit on GitHub (<a href="https://tcunit.org">tcunit.org</a>).</li>
+<li>In TwinCAT XAE, open <strong>PLC &gt; Library Repository...</strong>, click <strong>Install...</strong> and choose the file.</li>
+<li>In your PLC project, right-click <strong>References</strong>, choose <strong>Add library...</strong>, open the group <strong>TcUnit</strong> and select <strong>TcUnit</strong>.</li>
+</ol>
+<h2 id="the-code-under-test">The code under test</h2>
+<p>Two small POUs. The first is a function without memory, the second an FB that needs several cycles:</p>
+<pre><code><span class="k">FUNCTION</span> F_ScaleAnalog : <span class="t">LREAL</span>
+<span class="k">VAR_INPUT</span>
+    nRaw : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// 0..32767 from an analog input terminal</span>
+    fMin : <span class="t">LREAL</span>;
+    fMax : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_ScaleAnalog := fMin + (fMax - fMin) * INT_TO_LREAL(LIMIT(<span class="n">0</span>, nRaw, <span class="n">32767</span>)) / <span class="n">32767.0</span>;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Debounce
+<span class="k">VAR_INPUT</span>
+    bIn     : <span class="t">BOOL</span>;
+    nCycles : <span class="t">UINT</span> := <span class="n">3</span>;  <span class="g">          </span><span class="c">// the input must be stable for this many cycles</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bOut : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nCount : <span class="t">UINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bIn &lt;&gt; bOut <span class="k">THEN</span>
+    nCount := nCount + <span class="n">1</span>;
+    <span class="k">IF</span> nCount &gt;= nCycles <span class="k">THEN</span>
+        bOut   := bIn;
+        nCount := <span class="n">0</span>;
+    <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nCount := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<p><code>FB_Debounce</code> counts cycles instead of using a timer. That makes it easy to test: the result does not depend on how fast the PC is.</p>
+<h2 id="a-test-suite">A test suite</h2>
+<p>A <strong>test suite</strong> is an FB that <code>EXTENDS TcUnit.FB_TestSuite</code>. Every test is one method. Its body calls all tests:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_ScaleAnalog_Test <span class="k">EXTENDS</span> TcUnit.FB_TestSuite
+<span class="c">// ---------- Implementation ----------</span>
+ZeroGivesMin();
+FullScaleGivesMax();
+HalfScaleGivesMiddle();
+NegativeIsClamped();</code></pre>
+<pre><code><span class="k">METHOD</span> ZeroGivesMin
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'ZeroGivesMin'</span>);
+fResult := F_ScaleAnalog(nRaw := <span class="n">0</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">4.0</span>, Actual := fResult, Delta := <span class="n">0.001</span>, Message := <span class="s">'raw 0 must give fMin'</span>);
+TEST_FINISHED();</code></pre>
+<pre><code><span class="k">METHOD</span> FullScaleGivesMax
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'FullScaleGivesMax'</span>);
+fResult := F_ScaleAnalog(nRaw := <span class="n">32767</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">20.0</span>, Actual := fResult, Delta := <span class="n">0.001</span>, Message := <span class="s">'raw 32767 must give fMax'</span>);
+TEST_FINISHED();</code></pre>
+<pre><code><span class="k">METHOD</span> HalfScaleGivesMiddle
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'HalfScaleGivesMiddle'</span>);
+fResult := F_ScaleAnalog(nRaw := <span class="n">16384</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">50.0</span>, Actual := fResult, Delta := <span class="n">0.01</span>, Message := <span class="s">'half scale must give the middle'</span>);
+TEST_FINISHED();</code></pre>
+<pre><code><span class="k">METHOD</span> NegativeIsClamped
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'NegativeIsClamped'</span>);
+fResult := F_ScaleAnalog(nRaw := -<span class="n">500</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">0.0</span>, Actual := fResult, Delta := <span class="n">0.001</span>, Message := <span class="s">'a broken wire must not give a negative value'</span>);
+TEST_FINISHED();</code></pre>
+<p>Three calls make every test:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TEST(&#39;Name&#39;)</code></td>
+<td>Everything after this belongs to the test called <em>Name</em></td>
+</tr>
+<tr>
+<td><code>Assert...(...)</code></td>
+<td>Compares the expected value with the actual one</td>
+</tr>
+<tr>
+<td><code>TEST_FINISHED()</code></td>
+<td>The test is over. Without it, TcUnit waits for ever.</td>
+</tr>
+</tbody></table></div>
+<p>A <code>REAL</code> or <code>LREAL</code> result is never compared exactly: <code>AssertEquals_LREAL</code> takes a <code>Delta</code>, the largest difference that still counts as equal.</p>
+<h2 id="running-the-tests">Running the tests</h2>
+<p>One PROGRAM holds an instance of every test suite and calls <code>TcUnit.RUN()</code>:</p>
+<pre><code><span class="k">PROGRAM</span> PRG_TEST
+<span class="k">VAR</span>
+    fbScaleAnalog_Test : FB_ScaleAnalog_Test;
+    fbDebounce_Test    : FB_Debounce_Test;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TcUnit.RUN();</code></pre>
+<p>Give <code>PRG_TEST</code> a task of its own (or call it from the normal task in a test configuration), activate the configuration on the local runtime and start the PLC. TcUnit runs every test suite and writes the result into the <strong>Error List</strong> of TwinCAT XAE: how many tests ran, how many failed, and the message of every assert that failed.</p>
+<blockquote>
+<p><strong>Careful:</strong> <code>PRG_TEST</code> must never run on the real machine. Keep the tests in a separate test project or a separate task that is not part of the machine configuration.</p>
+</blockquote>
+<h2 id="tests-over-several-cycles">Tests over several cycles</h2>
+<p>Many FBs need several cycles: debouncing, timers, state machines. A test can run over as many cycles as it needs. It ends when it calls <code>TEST_FINISHED()</code>.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Debounce_Test <span class="k">EXTENDS</span> TcUnit.FB_TestSuite
+<span class="k">VAR</span>
+    fbDebounce : FB_Debounce;  <span class="g">     </span><span class="c">// here, not in the method: it must live over several cycles</span>
+    nCycle     : <span class="t">UINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+OutputFollowsAfterThreeCycles();</code></pre>
+<pre><code><span class="k">METHOD</span> OutputFollowsAfterThreeCycles
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'OutputFollowsAfterThreeCycles'</span>);
+fbDebounce(bIn := <span class="n">TRUE</span>, nCycles := <span class="n">3</span>);
+nCycle := nCycle + <span class="n">1</span>;
+<span class="k">IF</span> nCycle &lt; <span class="n">3</span> <span class="k">THEN</span>
+    AssertFalse(Condition := fbDebounce.bOut, Message := <span class="s">'output came too early'</span>);
+<span class="k">ELSE</span>
+    AssertTrue(Condition := fbDebounce.bOut, Message := <span class="s">'output missing after 3 cycles'</span>);
+    TEST_FINISHED();
+<span class="k">END_IF</span></code></pre>
+<p>The variables of a method are created fresh at every call, like local variables in C. An FB instance that must keep its state between cycles therefore belongs in the <code>VAR</code> of the test suite.</p>
+<h2 id="the-assert-methods">The assert methods</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AssertEquals_INT</code>, <code>_DINT</code>, <code>_UDINT</code>, <code>_WORD</code>, ...</td>
+<td>Whole numbers, one method for each type</td>
+</tr>
+<tr>
+<td><code>AssertEquals_REAL</code>, <code>AssertEquals_LREAL</code></td>
+<td>Floating point, with <code>Delta</code></td>
+</tr>
+<tr>
+<td><code>AssertEquals_STRING</code>, <code>AssertEquals_TIME</code>, <code>AssertEquals_BOOL</code></td>
+<td>Text, time, BOOL</td>
+</tr>
+<tr>
+<td><code>AssertEquals(Expected, Actual, Message)</code></td>
+<td>Any type (<code>ANY</code>); both values must have the same type</td>
+</tr>
+<tr>
+<td><code>AssertTrue</code>, <code>AssertFalse</code></td>
+<td>A condition</td>
+</tr>
+<tr>
+<td><code>AssertArrayEquals_INT</code>, <code>_LREAL</code>, ...</td>
+<td>Whole arrays</td>
+</tr>
+</tbody></table></div>
+<p><code>Message</code> is optional. Use it anyway: a good message says what was expected, so that nobody has to open the test to understand the error.</p>
+<h2 id="order-files-and-automatic-runs">Order, files and automatic runs</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The tests of one suite must run one after the other</td>
+<td><code>TEST_ORDERED(&#39;Name&#39;)</code> instead of <code>TEST(&#39;Name&#39;)</code>; it returns <code>TRUE</code> when this test is due</td>
+</tr>
+<tr>
+<td>The suites must run one after the other</td>
+<td><code>TcUnit.RUN_IN_SEQUENCE()</code> instead of <code>TcUnit.RUN()</code></td>
+</tr>
+<tr>
+<td>Results as a file</td>
+<td>Set <code>xUnitEnablePublish</code> to <code>TRUE</code> in the parameter list of the library (<strong>References &gt; TcUnit &gt; Parameters</strong>). The file goes to <code>xUnitFilePath</code>, normally the boot folder.</td>
+</tr>
+<tr>
+<td>Tests on every commit (Jenkins, Azure DevOps, GitHub Actions)</td>
+<td>The separate tool <strong>TcUnit-Runner</strong> opens the project, runs the tests and reads the xUnit file</td>
+</tr>
+</tbody></table></div>
+<h2 id="try-it-here">Try it here</h2>
+<p>The simulator in this book does not have the TcUnit library. This program does the same work by hand: it calls <code>F_ScaleAnalog</code> and counts passed and failed checks. Run it, then change the formula in <code>F_ScaleAnalog</code> and watch <code>nFailed</code>.</p>
+<pre><code><span class="k">PROGRAM</span> P_MiniTest
+<span class="k">VAR</span>
+    nPassed : <span class="t">INT</span>;
+    nFailed : <span class="t">INT</span>;
+    fResult : <span class="t">LREAL</span>;
+    bDone   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bDone <span class="k">THEN</span>
+    bDone := <span class="n">TRUE</span>;
+
+    fResult := F_ScaleAnalog(nRaw := <span class="n">0</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">4.0</span>) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+
+    fResult := F_ScaleAnalog(nRaw := <span class="n">32767</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">20.0</span>) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+
+    fResult := F_ScaleAnalog(nRaw := <span class="n">16384</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">50.0</span>) &lt; <span class="n">0.01</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+
+    fResult := F_ScaleAnalog(nRaw := -<span class="n">500</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">0.0</span>) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<h2 id="write-code-that-can-be-tested">Write code that can be tested</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Hard to test</th>
+<th>Easy to test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The FB reads <code>AT %I*</code> variables directly</td>
+<td>Inputs come in as <code>VAR_INPUT</code>; the I/O is linked in the calling program</td>
+</tr>
+<tr>
+<td>The FB reads and writes global variables</td>
+<td>Everything goes in and out through its interface</td>
+</tr>
+<tr>
+<td>Time comes from a TON inside</td>
+<td>Time or cycle count comes in as an input, or the timer is short</td>
+</tr>
+<tr>
+<td>One huge PROGRAM does everything</td>
+<td>Small FBs, each with one job</td>
+</tr>
+</tbody></table></div>
+<p>This is the same idea as in C: keep hardware access at the edge, logic in the middle. Then the logic can be tested without hardware.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ol>
+<li><strong>TEST_FINISHED() forgotten.</strong> The test never ends and TcUnit never prints a result.</li>
+<li><strong>The same name twice.</strong> Two tests called <code>TEST(&#39;Start&#39;)</code> in one suite confuse the report. Use unique, describing names.</li>
+<li><strong>The FB under test declared in the method.</strong> It starts fresh in every cycle, so a test over several cycles never sees its state. Declare it in the suite.</li>
+<li><strong>Exact compare of REAL.</strong> <code>AssertEquals(Expected := 0.3, Actual := 0.1 + 0.2)</code> fails. Use <code>AssertEquals_LREAL</code> with a <code>Delta</code>.</li>
+<li><strong>Tests on the machine.</strong> <code>PRG_TEST</code> in the machine configuration costs cycle time and can switch outputs. Keep it out.</li>
+<li><strong>Testing only the good case.</strong> Most bugs hide in the edges: 0, the maximum, a negative value, a broken wire.</li>
+</ol>
+<h2 id="quiz">Quiz</h2>
+<p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/42-unit-tests-tcunit/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
+<nav class="pn"><a href="41-servo-leadshine-el7.html"><small>Previous</small>41. Servo drive: Leadshine EL7-EC400S and a 750 W motor</a><a href="43-alarms-eventlogger.html"><small>Next</small>43. Alarms and messages with the EventLogger</a></nav>
+</main>
+<footer><p>By Araham Abeddin. Unofficial guide, not affiliated with Beckhoff. The code has not been fully tested on real hardware.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

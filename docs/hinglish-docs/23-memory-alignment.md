@@ -2,7 +2,18 @@
 
 **🌐 Language:** [English](../english-docs/23-memory-alignment.md) | **Hinglish** · Part 4: Advanced
 
-<!-- toc -->
+**Is chapter me:**
+
+- [Rule](#rule)
+- [SIZEOF se naapo](#sizeof-se-naapo)
+- [Padding kahan hai: mixed types ka struct](#padding-kahan-hai-mixed-types-ka-struct)
+- [pack_mode: bilkul padding nahi](#pack_mode-bilkul-padding-nahi)
+- [Byte order](#byte-order)
+- [BIT type](#bit-type)
+- [Aam galtiyan](#aam-galtiyan)
+- [Quiz](#quiz)
+
+---
 
 Jab tak data PLC ke andar rehta hai, memory layout ka pata bhi nahi chalta. Ye tab important hota hai jab data PLC se bahar jata hai: TCP ya serial ka telegram, ADS se C#, C++ ya Python ka padha struct, byte buffer me `MEMCPY`. Tab ek galat byte uske peeche ki har value ko khiska deta hai.
 

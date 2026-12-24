@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 me TcUnit se unit tests</title>
+<meta name="description" content="TwinCAT 3 ke liye Structured Text me TcUnit se unit tests: test suites, asserts, kai cycles wale tests, xUnit file aur CI.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/42-unit-tests-tcunit.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/42-unit-tests-tcunit.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-unit-tests-tcunit.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 me TcUnit se unit tests">
+<meta property="og:description" content="TwinCAT 3 ke liye Structured Text me TcUnit se unit tests: test suites, asserts, kai cycles wale tests, xUnit file aur CI.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/42-unit-tests-tcunit.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me TcUnit se unit tests","description":"TwinCAT 3 ke liye Structured Text me TcUnit se unit tests: test suites, asserts, kai cycles wale tests, xUnit file aur CI.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/42-unit-tests-tcunit.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me TcUnit se unit tests"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/42-unit-tests-tcunit.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="42-tcunit-se-unit-tests">42. TcUnit se unit tests</h1>
+<aside><a class="go" href="../#hi/42-unit-tests-tcunit">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#library-install-aur-reference-karna">Library install aur reference karna</a></li>
+<li><a href="#jis-code-ko-test-karna-hai">Jis code ko test karna hai</a></li>
+<li><a href="#test-suite">Test suite</a></li>
+<li><a href="#tests-chalana">Tests chalana</a></li>
+<li><a href="#kai-cycles-wale-tests">Kai cycles wale tests</a></li>
+<li><a href="#assert-methods">Assert methods</a></li>
+<li><a href="#order-files-aur-automatic-runs">Order, files aur automatic runs</a></li>
+<li><a href="#yahan-try-karo">Yahan try karo</a></li>
+<li><a href="#aisa-code-likho-jo-test-ho-sake">Aisa code likho jo test ho sake</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>C me shayad tum Unity ya GoogleTest jaise test frameworks jaante ho: chhote functions jo tumhare code ko jaani-pehchaani inputs ke saath call karte hain aur result ko expected result se milate hain. TwinCAT 3 ke liye bhi yahi hai: <strong>TcUnit</strong>, ek free open-source library (MIT License). Tests Structured Text me, usi project me likhe jate hain, aur engineering PC par local runtime me chalte hain. Machine ki zaroorat nahi.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Bina tests</th>
+<th>Tests ke saath</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bug customer ke yahan, asli machine par milta hai</td>
+<td>Bug apni desk par, seconds me milta hai</td>
+</tr>
+<tr>
+<td>Har change kuch purana tod sakta hai, aur kisi ko pata nahi chalta</td>
+<td>Purane tests turant dikhate hain</td>
+</tr>
+<tr>
+<td>Purana code saaf karne ki kisi ki himmat nahi</td>
+<td>Saaf karo, tests chalao, ho gaya</td>
+</tr>
+</tbody></table></div>
+<h2 id="library-install-aur-reference-karna">Library install aur reference karna</h2>
+<ol>
+<li>TcUnit ke GitHub releases page se <code>TcUnit.library</code> download karo (<a href="https://tcunit.org">tcunit.org</a>).</li>
+<li>TwinCAT XAE me <strong>PLC &gt; Library Repository...</strong> kholo, <strong>Install...</strong> dabao aur file chuno.</li>
+<li>Apne PLC project me <strong>References</strong> par right-click karo, <strong>Add library...</strong> chuno, group <strong>TcUnit</strong> kholo aur <strong>TcUnit</strong> select karo.</li>
+</ol>
+<h2 id="jis-code-ko-test-karna-hai">Jis code ko test karna hai</h2>
+<p>Do chhote POUs. Pehla bina memory ka function hai, doosra FB jise kai cycles chahiye:</p>
+<pre><code><span class="k">FUNCTION</span> F_ScaleAnalog : <span class="t">LREAL</span>
+<span class="k">VAR_INPUT</span>
+    nRaw : <span class="t">INT</span>;  <span class="g">                   </span><span class="c">// analog input terminal se 0..32767</span>
+    fMin : <span class="t">LREAL</span>;
+    fMax : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_ScaleAnalog := fMin + (fMax - fMin) * INT_TO_LREAL(LIMIT(<span class="n">0</span>, nRaw, <span class="n">32767</span>)) / <span class="n">32767.0</span>;</code></pre>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Debounce
+<span class="k">VAR_INPUT</span>
+    bIn     : <span class="t">BOOL</span>;
+    nCycles : <span class="t">UINT</span> := <span class="n">3</span>;  <span class="g">          </span><span class="c">// input itne cycles stable rehna chahiye</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bOut : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    nCount : <span class="t">UINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bIn &lt;&gt; bOut <span class="k">THEN</span>
+    nCount := nCount + <span class="n">1</span>;
+    <span class="k">IF</span> nCount &gt;= nCycles <span class="k">THEN</span>
+        bOut   := bIn;
+        nCount := <span class="n">0</span>;
+    <span class="k">END_IF</span>
+<span class="k">ELSE</span>
+    nCount := <span class="n">0</span>;
+<span class="k">END_IF</span></code></pre>
+<p><code>FB_Debounce</code> timer ki jagah cycles ginta hai. Isse test karna aasan hai: result is par depend nahi karta ki PC kitna tez hai.</p>
+<h2 id="test-suite">Test suite</h2>
+<p><strong>Test suite</strong> ek FB hai jo <code>EXTENDS TcUnit.FB_TestSuite</code> karta hai. Har test ek method hai. Uski body saare tests call karti hai:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_ScaleAnalog_Test <span class="k">EXTENDS</span> TcUnit.FB_TestSuite
+<span class="c">// ---------- Implementation ----------</span>
+ZeroGivesMin();
+FullScaleGivesMax();
+HalfScaleGivesMiddle();
+NegativeIsClamped();</code></pre>
+<pre><code><span class="k">METHOD</span> ZeroGivesMin
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'ZeroGivesMin'</span>);
+fResult := F_ScaleAnalog(nRaw := <span class="n">0</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">4.0</span>, Actual := fResult, Delta := <span class="n">0.001</span>, Message := <span class="s">'raw 0 se fMin aana chahiye'</span>);
+TEST_FINISHED();</code></pre>
+<pre><code><span class="k">METHOD</span> FullScaleGivesMax
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'FullScaleGivesMax'</span>);
+fResult := F_ScaleAnalog(nRaw := <span class="n">32767</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">20.0</span>, Actual := fResult, Delta := <span class="n">0.001</span>, Message := <span class="s">'raw 32767 se fMax aana chahiye'</span>);
+TEST_FINISHED();</code></pre>
+<pre><code><span class="k">METHOD</span> HalfScaleGivesMiddle
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'HalfScaleGivesMiddle'</span>);
+fResult := F_ScaleAnalog(nRaw := <span class="n">16384</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">50.0</span>, Actual := fResult, Delta := <span class="n">0.01</span>, Message := <span class="s">'half scale se beech ki value aani chahiye'</span>);
+TEST_FINISHED();</code></pre>
+<pre><code><span class="k">METHOD</span> NegativeIsClamped
+<span class="k">VAR</span>
+    fResult : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'NegativeIsClamped'</span>);
+fResult := F_ScaleAnalog(nRaw := -<span class="n">500</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+AssertEquals_LREAL(Expected := <span class="n">0.0</span>, Actual := fResult, Delta := <span class="n">0.001</span>, Message := <span class="s">'tooti wire se negative value nahi aani chahiye'</span>);
+TEST_FINISHED();</code></pre>
+<p>Har test teen calls se banta hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TEST(&#39;Name&#39;)</code></td>
+<td>Iske baad sab kuch <em>Name</em> naam ke test ka hai</td>
+</tr>
+<tr>
+<td><code>Assert...(...)</code></td>
+<td>Expected value ko actual se milata hai</td>
+</tr>
+<tr>
+<td><code>TEST_FINISHED()</code></td>
+<td>Test khatam. Iske bina TcUnit hamesha intezaar karta rahega.</td>
+</tr>
+</tbody></table></div>
+<p><code>REAL</code> ya <code>LREAL</code> result kabhi exact compare nahi hota: <code>AssertEquals_LREAL</code> ek <code>Delta</code> leta hai, sabse bada fark jo phir bhi barabar mana jaye.</p>
+<h2 id="tests-chalana">Tests chalana</h2>
+<p>Ek PROGRAM me har test suite ka instance hota hai aur wo <code>TcUnit.RUN()</code> call karta hai:</p>
+<pre><code><span class="k">PROGRAM</span> PRG_TEST
+<span class="k">VAR</span>
+    fbScaleAnalog_Test : FB_ScaleAnalog_Test;
+    fbDebounce_Test    : FB_Debounce_Test;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+TcUnit.RUN();</code></pre>
+<p><code>PRG_TEST</code> ko apna task do (ya test configuration me normal task se call karo), configuration ko local runtime par activate karo aur PLC start karo. TcUnit har test suite chalata hai aur result TwinCAT XAE ki <strong>Error List</strong> me likhta hai: kitne tests chale, kitne fail hue, aur har fail hue assert ka message.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>PRG_TEST</code> asli machine par kabhi nahi chalna chahiye. Tests ko alag test project me ya alag task me rakho jo machine configuration ka hissa nahi hai.</p>
+</blockquote>
+<h2 id="kai-cycles-wale-tests">Kai cycles wale tests</h2>
+<p>Bahut se FBs ko kai cycles chahiye: debouncing, timers, state machines. Test jitne cycles chahe chal sakta hai. Wo tab khatam hota hai jab <code>TEST_FINISHED()</code> call karta hai.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Debounce_Test <span class="k">EXTENDS</span> TcUnit.FB_TestSuite
+<span class="k">VAR</span>
+    fbDebounce : FB_Debounce;  <span class="g">     </span><span class="c">// yahan, method me nahi: ise kai cycles zinda rehna hai</span>
+    nCycle     : <span class="t">UINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+OutputFollowsAfterThreeCycles();</code></pre>
+<pre><code><span class="k">METHOD</span> OutputFollowsAfterThreeCycles
+<span class="c">// ---------- Implementation ----------</span>
+TEST(<span class="s">'OutputFollowsAfterThreeCycles'</span>);
+fbDebounce(bIn := <span class="n">TRUE</span>, nCycles := <span class="n">3</span>);
+nCycle := nCycle + <span class="n">1</span>;
+<span class="k">IF</span> nCycle &lt; <span class="n">3</span> <span class="k">THEN</span>
+    AssertFalse(Condition := fbDebounce.bOut, Message := <span class="s">'output bahut jaldi aa gaya'</span>);
+<span class="k">ELSE</span>
+    AssertTrue(Condition := fbDebounce.bOut, Message := <span class="s">'3 cycles ke baad output nahi aaya'</span>);
+    TEST_FINISHED();
+<span class="k">END_IF</span></code></pre>
+<p>Method ke variables har call par naye bante hain, jaise C ke local variables. Isliye jo FB instance cycles ke beech apna state rakhe, wo test suite ke <code>VAR</code> me jata hai.</p>
+<h2 id="assert-methods">Assert methods</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AssertEquals_INT</code>, <code>_DINT</code>, <code>_UDINT</code>, <code>_WORD</code>, ...</td>
+<td>Poore numbers, har type ka ek method</td>
+</tr>
+<tr>
+<td><code>AssertEquals_REAL</code>, <code>AssertEquals_LREAL</code></td>
+<td>Floating point, <code>Delta</code> ke saath</td>
+</tr>
+<tr>
+<td><code>AssertEquals_STRING</code>, <code>AssertEquals_TIME</code>, <code>AssertEquals_BOOL</code></td>
+<td>Text, time, BOOL</td>
+</tr>
+<tr>
+<td><code>AssertEquals(Expected, Actual, Message)</code></td>
+<td>Koi bhi type (<code>ANY</code>); dono values ka type same hona chahiye</td>
+</tr>
+<tr>
+<td><code>AssertTrue</code>, <code>AssertFalse</code></td>
+<td>Ek condition</td>
+</tr>
+<tr>
+<td><code>AssertArrayEquals_INT</code>, <code>_LREAL</code>, ...</td>
+<td>Poore arrays</td>
+</tr>
+</tbody></table></div>
+<p><code>Message</code> optional hai. Phir bhi likho: achha message batata hai ki kya expected tha, taaki error samajhne ke liye kisi ko test kholna na pade.</p>
+<h2 id="order-files-aur-automatic-runs">Order, files aur automatic runs</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Zaroorat</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ek suite ke tests ek ke baad ek chalein</td>
+<td><code>TEST(&#39;Name&#39;)</code> ki jagah <code>TEST_ORDERED(&#39;Name&#39;)</code>; ye <code>TRUE</code> deta hai jab is test ki baari ho</td>
+</tr>
+<tr>
+<td>Suites ek ke baad ek chalein</td>
+<td><code>TcUnit.RUN()</code> ki jagah <code>TcUnit.RUN_IN_SEQUENCE()</code></td>
+</tr>
+<tr>
+<td>Results file me</td>
+<td>Library ki parameter list me (<strong>References &gt; TcUnit &gt; Parameters</strong>) <code>xUnitEnablePublish</code> ko <code>TRUE</code> karo. File <code>xUnitFilePath</code> par jati hai, normally boot folder me.</td>
+</tr>
+<tr>
+<td>Har commit par tests (Jenkins, Azure DevOps, GitHub Actions)</td>
+<td>Alag tool <strong>TcUnit-Runner</strong> project kholta hai, tests chalata hai aur xUnit file padhta hai</td>
+</tr>
+</tbody></table></div>
+<h2 id="yahan-try-karo">Yahan try karo</h2>
+<p>Is book ke simulator me TcUnit library nahi hai. Ye program wahi kaam haath se karta hai: <code>F_ScaleAnalog</code> call karta hai aur pass aur fail checks ginta hai. Chalao, phir <code>F_ScaleAnalog</code> ka formula badlo aur <code>nFailed</code> dekho.</p>
+<pre><code><span class="k">PROGRAM</span> P_MiniTest
+<span class="k">VAR</span>
+    nPassed : <span class="t">INT</span>;
+    nFailed : <span class="t">INT</span>;
+    fResult : <span class="t">LREAL</span>;
+    bDone   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bDone <span class="k">THEN</span>
+    bDone := <span class="n">TRUE</span>;
+
+    fResult := F_ScaleAnalog(nRaw := <span class="n">0</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">4.0</span>) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+
+    fResult := F_ScaleAnalog(nRaw := <span class="n">32767</span>, fMin := <span class="n">4.0</span>, fMax := <span class="n">20.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">20.0</span>) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+
+    fResult := F_ScaleAnalog(nRaw := <span class="n">16384</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">50.0</span>) &lt; <span class="n">0.01</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+
+    fResult := F_ScaleAnalog(nRaw := -<span class="n">500</span>, fMin := <span class="n">0.0</span>, fMax := <span class="n">100.0</span>);
+    <span class="k">IF</span> ABS(fResult - <span class="n">0.0</span>) &lt; <span class="n">0.001</span> <span class="k">THEN</span> nPassed := nPassed + <span class="n">1</span>; <span class="k">ELSE</span> nFailed := nFailed + <span class="n">1</span>; <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<h2 id="aisa-code-likho-jo-test-ho-sake">Aisa code likho jo test ho sake</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Test karna mushkil</th>
+<th>Test karna aasan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FB seedhe <code>AT %I*</code> variables padhta hai</td>
+<td>Inputs <code>VAR_INPUT</code> se aate hain; I/O calling program me link hota hai</td>
+</tr>
+<tr>
+<td>FB global variables padhta aur likhta hai</td>
+<td>Sab kuch uske interface se andar-bahar jata hai</td>
+</tr>
+<tr>
+<td>Time andar ke TON se aata hai</td>
+<td>Time ya cycle count input se aata hai, ya timer chhota hai</td>
+</tr>
+<tr>
+<td>Ek bada PROGRAM sab kuch karta hai</td>
+<td>Chhote FBs, har ek ka ek kaam</td>
+</tr>
+</tbody></table></div>
+<p>Ye C wala hi idea hai: hardware access kinare par, logic beech me. Tab logic bina hardware ke test ho sakta hai.</p>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>TEST_FINISHED() bhool gaye.</strong> Test kabhi khatam nahi hota aur TcUnit kabhi result nahi dikhata.</li>
+<li><strong>Same naam do baar.</strong> Ek suite me <code>TEST(&#39;Start&#39;)</code> naam ke do tests report ko confuse karte hain. Unique, samjhane wale naam do.</li>
+<li><strong>Test hone wala FB method me declare kiya.</strong> Wo har cycle naya shuru hota hai, to kai cycles wala test uska state kabhi nahi dekhta. Use suite me declare karo.</li>
+<li><strong>REAL ka exact compare.</strong> <code>AssertEquals(Expected := 0.3, Actual := 0.1 + 0.2)</code> fail hota hai. <code>Delta</code> ke saath <code>AssertEquals_LREAL</code> use karo.</li>
+<li><strong>Machine par tests.</strong> Machine configuration me <code>PRG_TEST</code> cycle time khata hai aur outputs switch kar sakta hai. Use bahar rakho.</li>
+<li><strong>Sirf achha case test karna.</strong> Zyada bugs kinaron par chhupe hote hain: 0, maximum, negative value, tooti wire.</li>
+</ol>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/42-unit-tests-tcunit/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="41-servo-leadshine-el7.html"><small>Pichla</small>41. Servo drive: Leadshine EL7-EC400S aur 750 W motor</a><a href="43-alarms-eventlogger.html"><small>Agla</small>43. EventLogger se alarms aur messages</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

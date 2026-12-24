@@ -2,7 +2,19 @@
 
 **🌐 Language:** [English](../english-docs/25-multi-tasking.md) | **Hinglish** · Part 4: Advanced
 
-<!-- toc -->
+**Is chapter me:**
+
+- [Task banana](#task-banana)
+- [Tasks CPU kaise baant-te hain](#tasks-cpu-kaise-baant-te-hain)
+- [Race condition](#race-condition)
+- [Sabse aasan tareeka: ek writer](#sabse-aasan-tareeka-ek-writer)
+- [Cycle ke start par ek baar copy](#cycle-ke-start-par-ek-baar-copy)
+- [Bina lock ke struct: sequence counter](#bina-lock-ke-struct-sequence-counter)
+- [Mera task kaafi tez hai?](#mera-task-kaafi-tez-hai)
+- [Aam galtiyan](#aam-galtiyan)
+- [Quiz](#quiz)
+
+---
 
 Ek project me kai tasks ho sakte hain:
 

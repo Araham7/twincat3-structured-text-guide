@@ -2,7 +2,18 @@
 
 **🌐 Language:** **English** | [Hinglish](../hinglish-docs/23-memory-alignment.md) · Part 4: Advanced
 
-<!-- toc -->
+**On this page:**
+
+- [The rule](#the-rule)
+- [Measure it with SIZEOF](#measure-it-with-sizeof)
+- [Where the padding is: a struct with mixed types](#where-the-padding-is-a-struct-with-mixed-types)
+- [pack_mode: no padding at all](#pack_mode-no-padding-at-all)
+- [Byte order](#byte-order)
+- [The BIT type](#the-bit-type)
+- [Common mistakes](#common-mistakes)
+- [Quiz](#quiz)
+
+---
 
 As long as data stays inside the PLC, you hardly notice the memory layout. It becomes important the moment data leaves the PLC: a telegram over TCP or serial, a struct read by C#, C++ or Python over ADS, `MEMCPY` into a byte buffer. Then a single wrong byte shifts every value behind it.
 

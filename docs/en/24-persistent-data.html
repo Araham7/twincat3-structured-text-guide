@@ -17,27 +17,112 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Persistent variables in TwinCAT 3 (VAR PERSISTENT)","description":"Keep counters and settings after a restart: PERSISTENT data in TwinCAT 3, how it is saved and what a power failure does.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/24-persistent-data.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Persistent variables in TwinCAT 3 (VAR PERSISTENT)"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Persistent variables in TwinCAT 3 (VAR PERSISTENT)","description":"Keep counters and settings after a restart: PERSISTENT data in TwinCAT 3, how it is saved and what a power failure does.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/24-persistent-data.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Persistent variables in TwinCAT 3 (VAR PERSISTENT)"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/24-persistent-data.html" hreflang="hi-Latn">Hinglish</a></nav></header>
 <main>
 <h1 id="24-persistent-data">24. Persistent data</h1>
 <aside><a class="go" href="../#en/24-persistent-data">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
-<p>Values such as a production count or a calibration offset must survive a restart:</p>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#declaring-persistent-variables">Declaring persistent variables</a></li>
+<li><a href="#how-twincat-saves-them">How TwinCAT saves them</a></li>
+<li><a href="#persistent-or-retain">PERSISTENT or RETAIN?</a></li>
+<li><a href="#saving-on-command">Saving on command</a></li>
+<li><a href="#was-something-loaded-check-at-the-start">Was something loaded? Check at the start</a></li>
+<li><a href="#check-the-values">Check the values</a></li>
+<li><a href="#what-should-be-persistent">What should be persistent?</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Values such as a production count, operating hours or a calibration offset must survive a restart. A normal variable cannot do that: after every start of TwinCAT it gets its start value again.</p>
+<h2 id="declaring-persistent-variables">Declaring persistent variables</h2>
 <pre><code><span class="c">{attribute 'qualified_only'}</span>
 <span class="k">VAR_GLOBAL</span> <span class="k">PERSISTENT</span>
     nTotalParts   : <span class="t">UDINT</span>;
     fSensorOffset : <span class="t">LREAL</span> := <span class="n">0.0</span>;
 <span class="k">END_VAR</span></code></pre>
-<p>TwinCAT saves these values to a <code>.bootdata</code> file <strong>during a normal shutdown or stop</strong>.</p>
+<p><code>PERSISTENT</code> also works in a PROGRAM or FB with <code>VAR PERSISTENT</code>. Even so, keep all persistent values in <strong>one GVL of their own</strong> (here <code>GVL_Persistent</code>): everybody sees at once what is saved, and the values do not depend on where an FB instance sits.</p>
+<h2 id="how-twincat-saves-them">How TwinCAT saves them</h2>
+<p>TwinCAT saves these values to a <code>.bootdata</code> file <strong>during a normal shutdown or stop</strong>. There is one file for each PLC runtime, in the <code>Boot\Plc</code> folder of the controller (for the first runtime, port 851, <code>Port_851.bootdata</code>). Before a new file is written, the old one is renamed to <code>.bootdata-old</code> as a backup.</p>
+<p>At the next start TwinCAT reads the file and puts the values back. Values are found again by their <strong>name and type</strong>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What happens with persistent values</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Normal stop or shutdown of TwinCAT</td>
+<td>Saved to <code>.bootdata</code></td>
+</tr>
+<tr>
+<td>Start of TwinCAT</td>
+<td>Read from <code>.bootdata</code>, if missing from <code>.bootdata-old</code></td>
+</tr>
+<tr>
+<td>Online Change</td>
+<td>Keep their values</td>
+</tr>
+<tr>
+<td>Download</td>
+<td>Keep their values, if name and type are the same</td>
+</tr>
+<tr>
+<td>Reset Cold</td>
+<td>Keep their values; normal variables get start values</td>
+</tr>
+<tr>
+<td>Reset Origin</td>
+<td><strong>Everything</strong> gets start values, also persistent values</td>
+</tr>
+<tr>
+<td>Sudden power failure</td>
+<td>Nothing is saved: the values of the last save come back</td>
+</tr>
+</tbody></table></div>
 <blockquote>
 <p><strong>Trap:</strong> If the power fails suddenly, nothing is saved and you get the old values back. There are two solutions:</p>
 <ol>
-<li>On a controller with a UPS, use Beckhoff&#39;s UPS function block. The exact block depends on the controller model.</li>
+<li>On a controller with a UPS, use Beckhoff&#39;s UPS function block (for example from the library <code>Tc2_SUPS</code> on CX controllers with a built-in 1-second UPS). The exact block depends on the controller model.</li>
 <li>Save the data yourself when a value changes, using <code>FB_WritePersistentData</code> (library <code>Tc2_Utilities</code>).</li>
 </ol>
 </blockquote>
+<h2 id="persistent-or-retain">PERSISTENT or RETAIN?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>PERSISTENT</code></th>
+<th><code>RETAIN</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stored in</td>
+<td><code>.bootdata</code> file on the disk</td>
+<td>NOVRAM (battery-free memory on the controller)</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>Nothing special</td>
+<td>Hardware with NOVRAM and a retain handler in the project</td>
+</tr>
+<tr>
+<td>Saved</td>
+<td>On shutdown or with <code>FB_WritePersistentData</code></td>
+<td>Immediately, at every change</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Almost every project</td>
+<td>Values that change very often and must never be lost</td>
+</tr>
+</tbody></table></div>
+<p>In most TwinCAT 3 projects, <code>PERSISTENT</code> is the normal choice.</p>
+<h2 id="saving-on-command">Saving on command</h2>
 <pre><code><span class="k">PROGRAM</span> P_SavePersistent
 <span class="k">VAR</span>
     fbWrite : FB_WritePersistentData;
@@ -51,6 +136,124 @@ fbWrite(
     PORT  := <span class="n">851</span>,  <span class="g">                 </span><span class="c">// first PLC runtime</span>
     START := fbEdge.Q);</code></pre>
 <p>Do not save every cycle; it shortens the life of the flash/SSD.</p>
+<p>A better version saves on its own: some time after a value has changed, and never more often than every few minutes. It also shows errors:</p>
+<pre><code><span class="k">PROGRAM</span> P_AutoSave
+<span class="k">VAR</span>
+    fbWrite     : FB_WritePersistentData;
+    fbWait      : <span class="t">TON</span>;
+    nLastParts  : <span class="t">UDINT</span>;
+    fLastOffset : <span class="t">LREAL</span>;
+    bChanged    : <span class="t">BOOL</span>;
+    bStart      : <span class="t">BOOL</span>;
+    bSaveError  : <span class="t">BOOL</span>;
+    nSaveErrId  : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// remember that something has changed</span>
+<span class="k">IF</span> GVL_Persistent.nTotalParts &lt;&gt; nLastParts <span class="k">OR</span> GVL_Persistent.fSensorOffset &lt;&gt; fLastOffset <span class="k">THEN</span>
+    nLastParts  := GVL_Persistent.nTotalParts;
+    fLastOffset := GVL_Persistent.fSensorOffset;
+    bChanged    := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// at most one save every 5 minutes</span>
+fbWait(IN := bChanged <span class="k">AND</span> <span class="k">NOT</span> fbWrite.BUSY, PT := <span class="n">T#5M</span>);
+bStart := fbWait.Q;
+<span class="k">IF</span> bStart <span class="k">THEN</span>
+    bChanged := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+fbWrite(NETID := <span class="s">''</span>, PORT := <span class="n">851</span>, START := bStart);
+<span class="k">IF</span> fbWrite.ERR <span class="k">THEN</span>
+    bSaveError := <span class="n">TRUE</span>;
+    nSaveErrId := fbWrite.ERRID;
+<span class="k">END_IF</span></code></pre>
+<p>For a value the operator changes on purpose, such as a new calibration, save at once when the operator confirms it.</p>
+<h2 id="was-something-loaded-check-at-the-start">Was something loaded? Check at the start</h2>
+<p>TwinCAT tells the program whether the file could be read, in the system variable <code>_AppInfo</code>:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>TRUE means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TwinCAT_SystemInfoVarList._AppInfo.BootDataLoaded</code></td>
+<td>The persistent values were loaded without error</td>
+</tr>
+<tr>
+<td><code>TwinCAT_SystemInfoVarList._AppInfo.OldBootData</code></td>
+<td>The normal file was missing, the backup <code>.bootdata-old</code> was used</td>
+</tr>
+</tbody></table></div>
+<p><code>_AppInfo.PersistentStatus</code> also tells whether all (<code>PS_All</code>), only some (<code>PS_Partial</code>) or none (<code>PS_None</code>) of the persistent values were restored.</p>
+<pre><code><span class="k">PROGRAM</span> P_CheckBootData
+<span class="k">VAR</span>
+    bFirst      : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bDataWarn   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bFirst <span class="k">THEN</span>
+    bFirst := <span class="n">FALSE</span>;
+    <span class="c">// the backup was used: the last minutes before the power failure are missing</span>
+    bDataWarn := <span class="k">NOT</span> TwinCAT_SystemInfoVarList._AppInfo.BootDataLoaded
+                 <span class="k">OR</span> TwinCAT_SystemInfoVarList._AppInfo.OldBootData;
+<span class="k">END_IF</span></code></pre>
+<p>Show <code>bDataWarn</code> on the HMI, so that the operator knows the count may be a little too low.</p>
+<h2 id="check-the-values">Check the values</h2>
+<p>A file can be damaged, or the meaning of a value can change between two software versions. Check persistent values at the start, as if they came from outside:</p>
+<pre><code><span class="k">PROGRAM</span> P_Plausible
+<span class="k">VAR</span>
+    fOffset  : <span class="t">LREAL</span> := <span class="n">12.5</span>;  <span class="g">     </span><span class="c">// stands for GVL_Persistent.fSensorOffset</span>
+    nRecipe  : <span class="t">INT</span> := <span class="n">37</span>;  <span class="g">         </span><span class="c">// stands for a persistent recipe number</span>
+    bFixed   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> fOffset &lt; -<span class="n">5.0</span> <span class="k">OR</span> fOffset &gt; <span class="n">5.0</span> <span class="k">THEN</span>
+    fOffset := <span class="n">0.0</span>;  <span class="g">               </span><span class="c">// a safe value</span>
+    bFixed  := <span class="n">TRUE</span>;  <span class="g">              </span><span class="c">// tell the operator</span>
+<span class="k">END_IF</span>
+<span class="k">IF</span> nRecipe &lt; <span class="n">1</span> <span class="k">OR</span> nRecipe &gt; <span class="n">20</span> <span class="k">THEN</span>
+    nRecipe := <span class="n">1</span>;
+    bFixed  := <span class="n">TRUE</span>;
+<span class="k">END_IF</span></code></pre>
+<p>Run it: both values are out of range and are set to safe values.</p>
+<h2 id="what-should-be-persistent">What should be persistent?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Yes</th>
+<th>No</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Total parts, operating hours</td>
+<td>Start and stop commands</td>
+</tr>
+<tr>
+<td>Calibration and offsets</td>
+<td>States of a state machine</td>
+</tr>
+<tr>
+<td>Last selected recipe number</td>
+<td>Timers and edges</td>
+</tr>
+<tr>
+<td>Counters for maintenance</td>
+<td>Values the PLC can measure again</td>
+</tr>
+</tbody></table></div>
+<p>A persistent start command would start the machine by itself after power on. A persistent state can put a state machine into the middle of a step that no longer fits the real machine.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ol>
+<li><strong>Renaming a persistent variable.</strong> The value is found by name. After the rename, it starts at its start value. When you must rename, copy the old value over once in a new software version.</li>
+<li><strong>Changing the type.</strong> <code>UINT</code> to <code>UDINT</code> may be converted, but a changed STRUCT can lose values. Test it with a copy of the real <code>.bootdata</code>.</li>
+<li><strong>PERSISTENT inside an FB that is used many times.</strong> Every instance saves its own value under its own path. When the instance moves into an array or another program, the value is lost.</li>
+<li><strong>Reset Origin by mistake.</strong> It deletes all persistent values too. Write the important values down before you use it.</li>
+<li><strong>Big data.</strong> Large arrays in <code>PERSISTENT</code> make every start and every save slower. Recipes and logs belong in files or a database.</li>
+<li><strong>No test.</strong> Test it before delivery: save, switch off hard, switch on, compare.</li>
+</ol>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/24-persistent-data/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="23-memory-alignment.html"><small>Previous</small>23. Memory alignment</a><a href="25-multi-tasking.html"><small>Next</small>25. Multi-tasking</a></nav>

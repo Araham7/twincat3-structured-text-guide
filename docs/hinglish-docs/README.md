@@ -71,6 +71,12 @@ Har chapter ke end me 30 sawaalon ka quiz hai, [digital book](https://araham7.gi
 40. [Force/torque sensor: SCHUNK FTS 070-1200-28](40-force-torque-schunk-fts.md)
 41. [Servo drive: Leadshine EL7-EC400S aur 750 W motor](41-servo-leadshine-el7.md)
 
+## Part 7: Testing, Alarms aur Communication
+
+42. [TcUnit se unit tests](42-unit-tests-tcunit.md)
+43. [EventLogger se alarms aur messages](43-alarms-eventlogger.md)
+44. [OPC UA: HMI aur SCADA jodna](44-opc-ua-server.md)
+
 ---
 
 ## License

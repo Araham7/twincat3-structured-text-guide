@@ -22,7 +22,7 @@ IF fbErrorEdge.Q THEN               // edge zaroori, warna har cycle message aay
 END_IF
 ```
 
-Automated unit testing ke liye open-source framework **TcUnit** dekho.
+Automated unit testing ke liye open-source framework **TcUnit** dekho: [chapter 42](42-unit-tests-tcunit.md) me poora tareeka hai.
 
 ## Yahin practice karo
 

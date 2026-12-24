@@ -71,6 +71,12 @@ Every chapter ends with a quiz of 30 questions in the [digital book](https://ara
 40. [Force/torque sensor: SCHUNK FTS 070-1200-28](40-force-torque-schunk-fts.md)
 41. [Servo drive: Leadshine EL7-EC400S and a 750 W motor](41-servo-leadshine-el7.md)
 
+## Part 7: Testing, Alarms and Communication
+
+42. [Unit tests with TcUnit](42-unit-tests-tcunit.md)
+43. [Alarms and messages with the EventLogger](43-alarms-eventlogger.md)
+44. [OPC UA: connecting HMI and SCADA](44-opc-ua-server.md)
+
 ---
 
 ## License

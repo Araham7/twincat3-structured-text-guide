@@ -2,7 +2,19 @@
 
 **🌐 Language:** [English](../english-docs/24-persistent-data.md) | **Hinglish** · Part 4: Advanced
 
-<!-- toc -->
+**Is chapter me:**
+
+- [Persistent variables declare karna](#persistent-variables-declare-karna)
+- [TwinCAT inhe kaise save karta hai](#twincat-inhe-kaise-save-karta-hai)
+- [PERSISTENT ya RETAIN?](#persistent-ya-retain)
+- [Command par save karna](#command-par-save-karna)
+- [Kuch load hua? Start par check karo](#kuch-load-hua-start-par-check-karo)
+- [Values check karo](#values-check-karo)
+- [Kya persistent hona chahiye?](#kya-persistent-hona-chahiye)
+- [Aam galtiyan](#aam-galtiyan)
+- [Quiz](#quiz)
+
+---
 
 Production count, operating hours ya calibration offset jaisi values restart ke baad bhi bachni chahiye. Normal variable ye nahi kar sakta: TwinCAT ke har start ke baad use phir se start value milti hai.
 

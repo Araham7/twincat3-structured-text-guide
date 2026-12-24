@@ -17,49 +17,176 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"FB_init, FB_exit and Online Change in TwinCAT 3","description":"FB_init, FB_reinit and FB_exit are constructor and destructor of a TwinCAT 3 function block. What happens during an Online Change.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"FB_init, FB_exit and Online Change in TwinCAT 3"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"FB_init, FB_exit and Online Change in TwinCAT 3","description":"FB_init, FB_reinit and FB_exit are constructor and destructor of a TwinCAT 3 function block. What happens during an Online Change.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/22-fb-init-and-online-change.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"FB_init, FB_exit and Online Change in TwinCAT 3"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/22-fb-init-and-online-change.html" hreflang="hi-Latn">Hinglish</a></nav></header>
 <main>
 <h1 id="22-fb_init-fb_exit-and-online-change">22. FB_init, FB_exit and Online Change</h1>
 <aside><a class="go" href="../#en/22-fb-init-and-online-change">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
-<h2 id="constructor-NaN">Constructor</h2>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#the-constructor-fb_init">The constructor: FB_init</a></li>
+<li><a href="#the-three-special-methods">The three special methods</a></li>
+<li><a href="#the-order-of-the-calls">The order of the calls</a></li>
+<li><a href="#example-a-buffer-from-__new">Example: a buffer from __NEW</a></li>
+<li><a href="#download-vs-online-change">Download vs Online Change</a></li>
+<li><a href="#what-an-online-change-really-does">What an Online Change really does</a></li>
+<li><a href="#pointers-after-an-online-change">Pointers after an Online Change</a></li>
+<li><a href="#useful-attributes">Useful attributes</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#checklist-before-an-online-change">Checklist before an Online Change</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>In C++ every class has a constructor and a destructor. A function block in TwinCAT 3 has the same thing, only the names are different: <code>FB_init</code> and <code>FB_exit</code>. They matter most when the program changes while the machine is running, the <strong>Online Change</strong>.</p>
+<h2 id="the-constructor-fb_init">The constructor: FB_init</h2>
 <p>Right-click the FB, choose <strong>Add &gt; Method</strong> and pick <code>FB_init</code> from the dropdown. The first two parameters are fixed; you can add your own after them:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Axis  <span class="g">            </span><span class="c">// gets its number from FB_init (method below)</span>
+<span class="k">VAR</span>
+    _nAxisId : <span class="t">UINT</span>;
+    _bReady  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+_bReady := _nAxisId &gt; <span class="n">0</span>;</code></pre>
 <pre><code><span class="k">METHOD</span> FB_init : <span class="t">BOOL</span>
 <span class="k">VAR_INPUT</span>
-    bInitRetains : <span class="t">BOOL</span>;
+    bInitRetains : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = retain data is being set up</span>
     bInCopyCode  : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = called because of an Online Change</span>
     nAxisId      : <span class="t">UINT</span>;  <span class="g">          </span><span class="c">// your own parameter</span>
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
-_nAxisId := nAxisId;</code></pre>
+_nAxisId := nAxisId;
+FB_init := <span class="n">TRUE</span>;</code></pre>
+<p>Each instance gets its own value in the declaration, behind the type:</p>
 <pre><code><span class="k">VAR</span>
     fbAxisX : FB_Axis(nAxisId := <span class="n">1</span>);
     fbAxisY : FB_Axis(nAxisId := <span class="n">2</span>);
 <span class="k">END_VAR</span></code></pre>
+<p>The input <code>nAxisId</code> lives only while the method runs. That is why it is copied into <code>_nAxisId</code>, which belongs to the instance.</p>
+<blockquote>
+<p><strong>Careful:</strong> Once an FB has its own FB_init parameters, every instance must pass them. <code>fbAxisZ : FB_Axis;</code> is then a compile error. An array of such FBs needs a value for every element: <code>aAxes : ARRAY[1..2] OF FB_Axis[(nAxisId := 1), (nAxisId := 2)];</code></p>
+</blockquote>
 <h2 id="the-three-special-methods">The three special methods</h2>
 <div class="tb"><table>
 <thead>
 <tr>
 <th>Method</th>
 <th>When it runs</th>
+<th>Typical work</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>FB_init</code></td>
-<td>When the instance is created</td>
+<td>When the instance is created: at the start of the PLC, after a Download and during an Online Change</td>
+<td>Copy parameters, set up memory, check settings</td>
 </tr>
 <tr>
 <td><code>FB_reinit</code></td>
 <td>After the instance has been copied during an Online Change</td>
+<td>Set pointers and references again</td>
 </tr>
 <tr>
 <td><code>FB_exit</code></td>
-<td>Before the instance is removed (do your <code>__DELETE</code> here)</td>
+<td>Before the instance is removed: Download, Reset Origin, stop of TwinCAT, Online Change</td>
+<td>Free memory from <code>__NEW</code> with <code>__DELETE</code>, close handles</td>
 </tr>
 </tbody></table></div>
-<p>Do not call these yourself; TwinCAT does it automatically.</p>
+<p>Do not call these yourself; TwinCAT does it automatically. <code>FB_exit</code> has one fixed parameter, <code>bInCopyCode</code>, just like <code>FB_init</code>.</p>
+<h2 id="the-order-of-the-calls">The order of the calls</h2>
+<p>For a normal start:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Memory is set to the start values from the declaration</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>FB_init</code> runs for every instance (inner FBs first)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The first cycle of the task starts</td>
+</tr>
+</tbody></table></div>
+<p>During an Online Change in which the layout of the FB has changed:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>FB_exit</code> of the <strong>old</strong> instance, with <code>bInCopyCode := TRUE</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>FB_init</code> of the <strong>new</strong> instance, with <code>bInCopyCode := TRUE</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>TwinCAT copies the values of all variables that still exist (same name and type)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>FB_reinit</code> of the new instance</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The next cycle runs with the new code</td>
+</tr>
+</tbody></table></div>
+<p>The lesson: with <code>bInCopyCode = TRUE</code> the old values come back right after your FB_init. Do not do work there that the copy undoes, and do not free memory in <code>FB_exit</code> that the new instance still uses.</p>
+<h2 id="example-a-buffer-from-__new">Example: a buffer from <code>__NEW</code></h2>
+<p>A buffer whose size is chosen per instance. The memory comes from the router memory with <code>__NEW</code> and must be freed again.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Buffer  <span class="g">          </span><span class="c">// memory from FB_init, freed in FB_exit</span>
+<span class="k">VAR</span>
+    _pData  : <span class="t">POINTER</span> <span class="k">TO</span> <span class="t">LREAL</span>;
+    _nSize  : <span class="t">UDINT</span>;
+    _nWrite : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// the cyclic code only uses the buffer when it exists</span>
+<span class="k">IF</span> _pData = <span class="n">0</span> <span class="k">THEN</span>
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">METHOD</span> FB_init : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInitRetains : <span class="t">BOOL</span>;
+    bInCopyCode  : <span class="t">BOOL</span>;
+    nSize        : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bInCopyCode <span class="k">THEN</span>
+    <span class="k">RETURN</span>;  <span class="g">                       </span><span class="c">// the old pointer is copied over in a moment</span>
+<span class="k">END_IF</span>
+_nSize := nSize;
+_pData := <span class="k">__NEW</span>(<span class="t">LREAL</span>, nSize);  <span class="g">    </span><span class="c">// 0 if there is not enough memory</span>
+FB_init := _pData &lt;&gt; <span class="n">0</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> FB_exit : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInCopyCode : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bInCopyCode <span class="k">THEN</span>
+    <span class="k">RETURN</span>;  <span class="g">                       </span><span class="c">// the new instance keeps using this memory</span>
+<span class="k">END_IF</span>
+<span class="k">IF</span> _pData &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+    <span class="k">__DELETE</span>(_pData);  <span class="g">             </span><span class="c">// also sets _pData to 0</span>
+<span class="k">END_IF</span>
+FB_exit := <span class="n">TRUE</span>;</code></pre>
+<p>Without the two <code>IF bInCopyCode</code> checks, every Online Change would create a second buffer and free the one that is still in use. That is one of the classic crashes after an Online Change.</p>
+<blockquote>
+<p><strong>Careful:</strong> <code>__NEW</code> takes memory from the router memory. If it is too small, <code>__NEW</code> returns 0. Always check the pointer before you use it.</p>
+</blockquote>
 <h2 id="download-vs-online-change">Download vs Online Change</h2>
 <div class="tb"><table>
 <thead>
@@ -80,6 +207,11 @@ _nAxisId := nAxisId;</code></pre>
 <td>Keep their values</td>
 </tr>
 <tr>
+<td>Persistent variables</td>
+<td>Keep their values</td>
+<td>Keep their values</td>
+</tr>
+<tr>
 <td>Pointers</td>
 <td>Fresh</td>
 <td><strong>May become invalid</strong></td>
@@ -93,6 +225,94 @@ _nAxisId := nAxisId;</code></pre>
 <blockquote>
 <p>Before an Online Change on a running machine, remember that the new logic takes effect immediately. If motion is active, bring the machine to a safe state first.</p>
 </blockquote>
+<h2 id="what-an-online-change-really-does">What an Online Change really does</h2>
+<p>TwinCAT compares the new code with the code on the controller and loads only the changes. Three kinds of change behave differently:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Only code in an implementation</td>
+<td>The cheapest case. Data stays where it is.</td>
+</tr>
+<tr>
+<td>A new or deleted variable in an FB, a changed type</td>
+<td>Every instance of this FB is moved in memory and copied (steps above)</td>
+</tr>
+<tr>
+<td>A changed <code>TYPE</code> (STRUCT, ENUM)</td>
+<td>Every variable of this type is copied, everywhere</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>A <strong>renamed</strong> variable counts as deleted plus new. Its value is lost and it gets its start value.</li>
+<li>A variable whose <strong>type</strong> changed (for example <code>INT</code> to <code>DINT</code>) is converted where possible; otherwise it gets its start value.</li>
+<li>A changed <strong>start value</strong> in a declaration does not change a running variable. It only matters at the next Download.</li>
+<li>After <strong>Login</strong> TwinCAT shows which objects have changed. Read this list: when it is long, a Download in a safe state is the better choice.</li>
+</ul>
+<h2 id="pointers-after-an-online-change">Pointers after an Online Change</h2>
+<p>A pointer is just an address. When an Online Change moves the variable, the pointer still points to the old place. Reading it gives rubbish; writing through it can destroy other data.</p>
+<p>The safest way is not to keep addresses at all, but to take them fresh in every cycle:</p>
+<pre><code><span class="k">PROGRAM</span> P_RefEveryCycle
+<span class="k">VAR</span>
+    aTemps  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">REAL</span> := [<span class="n">20.5</span>, <span class="n">21.0</span>, <span class="n">22.5</span>, <span class="n">19.8</span>];
+    nSensor : <span class="t">INT</span> := <span class="n">2</span>;
+    refTemp : <span class="t">REFERENCE</span> <span class="k">TO</span> <span class="t">REAL</span>;
+    fCopy   : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// set the reference again in every cycle: an Online Change cannot leave it at the old place</span>
+nSensor := LIMIT(<span class="n">1</span>, nSensor, <span class="n">4</span>);
+refTemp REF= aTemps[nSensor];
+<span class="k">IF</span> <span class="k">__ISVALIDREF</span>(refTemp) <span class="k">THEN</span>
+    fCopy := refTemp;
+<span class="k">END_IF</span></code></pre>
+<p>If an address must be kept inside an FB, set it again in <code>FB_reinit</code>:</p>
+<pre><code><span class="k">METHOD</span> FB_reinit : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+_pFirst := ADR(_aValues[<span class="n">1</span>]);  <span class="g">      </span><span class="c">// the instance has moved: take the new address</span>
+FB_reinit := <span class="n">TRUE</span>;</code></pre>
+<h2 id="useful-attributes">Useful attributes</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{attribute &#39;call_after_init&#39;}</code> on the FB and on a method of the same name</td>
+<td>That method runs after <code>FB_init</code>, when the start values are set</td>
+</tr>
+<tr>
+<td><code>{attribute &#39;no_copy&#39;}</code> on a variable</td>
+<td>Not copied during an Online Change; it gets its start value. Useful for pointers and handles.</td>
+</tr>
+<tr>
+<td><code>{attribute &#39;hide&#39;}</code></td>
+<td>Hides a variable from the online view and the symbol list</td>
+</tr>
+</tbody></table></div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ol>
+<li><strong>Long work in FB_init.</strong> FB_init runs before the first cycle. No waiting loops, no file access, no ADS calls that wait for an answer. Do such things in the cyclic code with a state machine.</li>
+<li><strong>Using other instances in FB_init.</strong> The order of FB_init between instances is not fixed. A global FB may not be ready yet. Only set up your own instance.</li>
+<li><strong>Ignoring bInCopyCode.</strong> Memory is created twice or freed while still in use (see the buffer example).</li>
+<li><strong>Keeping a pointer for ever.</strong> Set it in every cycle or in <code>FB_reinit</code>. <code>REFERENCE TO</code> has the same problem.</li>
+<li><strong>Online Change of a state machine.</strong> If you delete or renumber an ENUM value, a running state can suddenly hold a value that no longer exists. Add new states at the end and use <code>ELSE</code> in the CASE.</li>
+<li><strong>Forgetting FB_exit.</strong> Memory from <code>__NEW</code> that is never freed stays lost until TwinCAT restarts.</li>
+</ol>
+<h2 id="checklist-before-an-online-change">Checklist before an Online Change</h2>
+<ul>
+<li><input disabled="" type="checkbox"> The machine is in a safe state and nobody is inside the protected area.</li>
+<li><input disabled="" type="checkbox"> I have read the list of changed objects after Login.</li>
+<li><input disabled="" type="checkbox"> No pointer or reference is kept from one cycle to the next without <code>FB_reinit</code>.</li>
+<li><input disabled="" type="checkbox"> No ENUM value used by a running state machine was deleted or renumbered.</li>
+<li><input disabled="" type="checkbox"> The project is saved and in version control, so that I can go back.</li>
+</ul>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/22-fb-init-and-online-change/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="21-object-oriented-programming.html"><small>Previous</small>21. Object-Oriented Programming</a><a href="23-memory-alignment.html"><small>Next</small>23. Memory alignment</a></nav>

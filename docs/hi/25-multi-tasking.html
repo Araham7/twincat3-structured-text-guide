@@ -17,13 +17,26 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me multi-tasking: cycle time aur priority","description":"TwinCAT 3 me kai tasks: cycle time, priority aur tasks ke beech data safely bhejna, Structured Text examples ke saath.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/25-multi-tasking.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me multi-tasking: cycle time aur priority"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me multi-tasking: cycle time aur priority","description":"TwinCAT 3 me kai tasks: cycle time, priority aur tasks ke beech data safely bhejna, Structured Text examples ke saath.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/25-multi-tasking.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me multi-tasking: cycle time aur priority"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/25-multi-tasking.html" hreflang="en">English</a></nav></header>
 <main>
 <h1 id="25-multi-tasking">25. Multi-tasking</h1>
 <aside><a class="go" href="../#hi/25-multi-tasking">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#task-banana">Task banana</a></li>
+<li><a href="#tasks-cpu-kaise-baant-te-hain">Tasks CPU kaise baant-te hain</a></li>
+<li><a href="#race-condition">Race condition</a></li>
+<li><a href="#sabse-aasan-tareeka-ek-writer">Sabse aasan tareeka: ek writer</a></li>
+<li><a href="#cycle-ke-start-par-ek-baar-copy">Cycle ke start par ek baar copy</a></li>
+<li><a href="#bina-lock-ke-struct-sequence-counter">Bina lock ke struct: sequence counter</a></li>
+<li><a href="#mera-task-kaafi-tez-hai">Mera task kaafi tez hai?</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
 <p>Ek project me kai tasks ho sakte hain:</p>
 <div class="tb"><table>
 <thead>
@@ -50,6 +63,39 @@
 </tr>
 </tbody></table></div>
 <p>TwinCAT me <strong>chhota priority number = zyada priority</strong>.</p>
+<p>Ek task se shuru karo. Doosra tabhi jodo jab wajah ho: kuch code ko tez chalna hai, ya slow code (files, communication) machine logic ko rokna nahi chahiye.</p>
+<h2 id="task-banana">Task banana</h2>
+<ol>
+<li>Solution Explorer me <strong>SYSTEM &gt; Tasks</strong> par right-click karo aur <strong>Add New Item</strong> chuno.</li>
+<li><strong>Cycle ticks</strong> (normal 1 ms base time par 10 ticks = 10 ms) aur <strong>priority</strong> set karo.</li>
+<li>PLC project par right-click karo, <strong>Add &gt; Referenced Task</strong> chuno aur naya task lo. Phir jo PROGRAM ye task chalaye, use naye task reference me jodo.</li>
+</ol>
+<p>Har PROGRAM ko sirf ek task se call karo. Function block usi task me chalta hai jis program ne use call kiya.</p>
+<h2 id="tasks-cpu-kaise-baant-te-hain">Tasks CPU kaise baant-te hain</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Slow task chal raha hai aur fast task ka time aa gaya (same core)</td>
+<td>Fast wala slow ko <strong>rok</strong> deta hai, poora chalta hai, phir slow aage chalta hai</td>
+</tr>
+<tr>
+<td>Do tasks <strong>alag cores</strong> par</td>
+<td>Bilkul ek hi time chalte hain. Wahan priority kuch protect nahi karti.</td>
+</tr>
+<tr>
+<td>Task ko apne cycle se zyada time lagta hai</td>
+<td>Cycle time <strong>exceed</strong> hota hai; agla cycle late shuru hota hai ya skip hota hai</td>
+</tr>
+</tbody></table></div>
+<p>Har task ka apna process image hai: cycle ke start par inputs padhe jate hain, end par outputs likhe jate hain. I/O variable ko usi task se link karo jo use sach me use karta hai.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Multi-core controller par alag cores ke tasks sach me parallel chalte hain. Jo code ek core par isliye &quot;chalta tha&quot; ki high-priority task kabhi rukta nahi tha, wo task ko doosre core par le jaate hi toot sakta hai.</p>
+</blockquote>
 <h2 id="race-condition">Race condition</h2>
 <p>Agar do tasks same data chhute hain aur kam se kam ek likhta hai, to protection chahiye, jaise RTOS me mutex:</p>
 <pre><code><span class="c">{attribute 'qualified_only'}</span>
@@ -68,6 +114,95 @@
 <li>Do locks ek saath mat lo, deadlock ho sakta hai.</li>
 <li>Ek hi FB instance ko do tasks se call mat karo.</li>
 </ul>
+<p><code>Enter()</code> intezaar nahi karta: jab doosra task andar ho to <code>FALSE</code> deta hai. Tab purani copy use karo aur agle cycle phir try karo.</p>
+<h2 id="sabse-aasan-tareeka-ek-writer">Sabse aasan tareeka: ek writer</h2>
+<p>Zyada tar problems ek rule se khatam: <strong>har shared variable ko sirf ek task likhta hai.</strong> Baaki tasks sirf padhte hain.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Kaun likhta hai</th>
+<th>Kaun padhta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GVL_FastToSlow</code> (actual position, force)</td>
+<td>Fast task</td>
+<td>Slow task, HMI</td>
+</tr>
+<tr>
+<td><code>GVL_SlowToFast</code> (HMI ke setpoints)</td>
+<td>Slow task</td>
+<td>Fast task</td>
+</tr>
+</tbody></table></div>
+<p>Tab bhi kai values ka struct aadha purana aadha naya padha ja sakta hai. Ek <code>BOOL</code>, <code>INT</code>, <code>DINT</code>, <code>REAL</code> ya <code>LREAL</code> (64-bit system par) hamesha ek tukde me padha jata hai; struct ya array nahi.</p>
+<h2 id="cycle-ke-start-par-ek-baar-copy">Cycle ke start par ek baar copy</h2>
+<p>Shared values apne program ke start par ek baar padho, aur sirf copy ke saath kaam karo. Tab tumhara poora code poore cycle me ek hi value dekhta hai:</p>
+<pre><code><span class="c">// GVL_SlowToFast: sirf slow task likhta hai</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    fSetpoint : <span class="t">LREAL</span> := <span class="n">50.0</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="c">// GVL_FastToSlow: sirf fast task likhta hai</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    fActual : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_FastControl
+<span class="k">VAR</span>
+    fSetpoint : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// is cycle ki copy</span>
+    fActual   : <span class="t">LREAL</span>;
+    fOutput   : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fSetpoint := GVL_SlowToFast.fSetpoint;  <span class="g"> </span><span class="c">// ek read, start me</span>
+fOutput   := (fSetpoint - fActual) * <span class="n">2.0</span>;
+GVL_FastToSlow.fActual := fActual;  <span class="g">     </span><span class="c">// ek write, end me</span></code></pre>
+<h2 id="bina-lock-ke-struct-sequence-counter">Bina lock ke struct: sequence counter</h2>
+<p>Jab fast task ko kabhi intezaar nahi karna, to writer data par counter se nishan laga sakta hai. Odd number = &quot;abhi likh raha hai&quot;:</p>
+<pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    nSeq   : <span class="t">UDINT</span>;  <span class="g">                    </span><span class="c">// even = data poora hai</span>
+    stData : ST_Motor;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="c">// writer (sirf ek task!)</span>
+GVL_Seq.nSeq := GVL_Seq.nSeq + <span class="n">1</span>;  <span class="g">      </span><span class="c">// odd: likhna shuru</span>
+GVL_Seq.stData := stNew;
+GVL_Seq.nSeq := GVL_Seq.nSeq + <span class="n">1</span>;  <span class="g">      </span><span class="c">// even: poora</span></code></pre>
+<pre><code><span class="c">// reader</span>
+nBefore := GVL_Seq.nSeq;
+stCopy  := GVL_Seq.stData;
+<span class="k">IF</span> nBefore = GVL_Seq.nSeq <span class="k">AND</span> (nBefore <span class="k">MOD</span> <span class="n">2</span>) = <span class="n">0</span> <span class="k">THEN</span>
+    stLocal := stCopy;  <span class="g">                 </span><span class="c">// copy poori aur consistent hai</span>
+<span class="k">END_IF</span>  <span class="g">                                 </span><span class="c">// warna purana stLocal rakho aur agle cycle try karo</span></code></pre>
+<p>Ye sirf ek writer ke saath chalta hai. Do writers ho to lock chahiye.</p>
+<h2 id="mera-task-kaafi-tez-hai">Mera task kaafi tez hai?</h2>
+<p>TwinCAT har task ko naapta hai. Values program me padh sakte ho:</p>
+<pre><code><span class="k">PROGRAM</span> P_TaskMonitor
+<span class="k">VAR</span>
+    nTask     : <span class="t">DINT</span>;
+    fCycleMs  : <span class="t">LREAL</span>;
+    fExecMs   : <span class="t">LREAL</span>;
+    bOverrun  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nTask    := GETCURTASKINDEXEX();
+fCycleMs := UDINT_TO_LREAL(TwinCAT_SystemInfoVarList._TaskInfo[nTask].CycleTime) / <span class="n">10000.0</span>;  <span class="g">   </span><span class="c">// 100 ns units</span>
+fExecMs  := UDINT_TO_LREAL(TwinCAT_SystemInfoVarList._TaskInfo[nTask].LastExecTime) / <span class="n">10000.0</span>;
+<span class="k">IF</span> TwinCAT_SystemInfoVarList._TaskInfo[nTask].CycleTimeExceeded <span class="k">THEN</span>
+    bOverrun := <span class="n">TRUE</span>;  <span class="g">                  </span><span class="c">// TRUE rehta hai jab tak koi dekh na le</span>
+<span class="k">END_IF</span></code></pre>
+<p>TwinCAT XAE me task ka online view (<strong>SYSTEM &gt; Tasks &gt; tumhara task &gt; Online</strong>) yahi values aur ek <strong>Exceed Counter</strong> dikhata hai. Execution time cycle time se kaafi neeche rakho, zyada se zyada uska lagbhag 50 se 70 %.</p>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>Ek FB instance do tasks me.</strong> Uska andar ka state mix ho jata hai; TON ya R_TRIG random behave karte hain.</li>
+<li><strong>Do tasks ek variable likhte hain.</strong> Ek doosre ko overwrite karta hai. Har variable ka owner task tay karo.</li>
+<li><strong>Fast task me lambe loops.</strong> 10,000 elements ka FOR loop slow task me jata hai.</li>
+<li><strong>Fast task me files aur communication.</strong> ADS calls, file access aur TCP kai cycles lete hain. Inhe low priority wale slow task me rakho.</li>
+<li><strong>Bina lock ke do tasks me ginti.</strong> Do tasks me <code>n := n + 1</code> counts kho deta hai, kyunki dono same purani value padhte hain.</li>
+<li><strong>Ye maan lena ki priority bachati hai.</strong> Alag cores par nahi bachati.</li>
+</ol>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/25-multi-tasking/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="24-persistent-data.html"><small>Pichla</small>24. Persistent data</a><a href="26-error-handling.html"><small>Agla</small>26. Error handling</a></nav>

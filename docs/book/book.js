@@ -131,7 +131,7 @@ function plain(root, wantMap) {
 /* ---------- Code that can be run ---------- */
 const MACH = ['motor', 'tank', 'light', 'conveyor'], PICS = [...MACH, 'hmi'], runs = {}, UNIT = /^(PROGRAM|FUNCTION_BLOCK|FUNCTION)\b/m, PART = /^(PROGRAM|FUNCTION_BLOCK|FUNCTION|METHOD|PROPERTY|INTERFACE|TYPE)\b/m;
 /* Things the simulator does not know: no Run button there. */
-const NORUN = /FB_WritePersistentData|GETCURTASKINDEXEX/;
+const NORUN = /FB_WritePersistentData|GETCURTASKINDEXEX|FB_init|TcUnit|FB_TcAlarm|FB_TcMessage|FB_TcSourceInfo|TC_EVENTS|FB_IecCriticalSection|_AppInfo|TcRpcEnable/;
 /* Objects that a chapter describes in words (or that come from another chapter): needed to run its examples. */
 const IMPL = '// ---------- Implementation ----------\n', prop = (n, t, get, set, v = '') => `PROPERTY ${n} : ${t}\n${v}${IMPL}${get}` + (set ? `\n// ---------- Set ----------\n${set}` : '');
 const GIVEN = {

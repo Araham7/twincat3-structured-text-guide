@@ -1,12 +1,12 @@
 # Structured Text (ST) for TwinCAT 3: From Basics to Advanced
 
-A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 41 chapters with examples, diagrams, 100 exercises with solutions, a quiz with 30 questions after every chapter and a final project.
+A free, step-by-step guide for people who **already know C** and want to learn **Structured Text in TwinCAT 3**: 44 chapters with examples, diagrams, 100 exercises with solutions, a quiz with 30 questions after every chapter and a final project.
 
 ## 📖 Read it as a digital book
 
 **[Open the book](https://araham7.github.io/twincat3-structured-text-guide/)**, with real page turning, find, bookmarks, 18 themes and 10 backgrounds. **Code examples and all 100 exercises can be run and changed right in the page**, with a simulated servo axis, simulated EtherCAT devices in 3D and a Scope. The code editor is split like TwinCAT (declaration on top, implementation below), has the project tree of the Solution Explorer on the left, and offers completion, automatic brackets and `END_IF`, live error checking and one-tap corrections. While a program runs, the values are shown inside the code, as in the TwinCAT online view. Every exercise can be **checked automatically**, and the book remembers which ones are done. You can set **breakpoints and run the code line by line**, and download your code and your HMI page as a complete TwinCAT 3 project (PLC HMI, TF1800, TF1810 and TE2000). Four simulated machines (motor, water tank, traffic light, conveyor) can be [run with your own code](https://araham7.github.io/twincat3-structured-text-guide/#en/36-simulated-machines). A [visualization editor](https://araham7.github.io/twincat3-structured-text-guide/#en/37-plc-visualization) like the one in TwinCAT lets you draw your own HMI page and connect it with your variables. There are [30 ready HMI projects](https://araham7.github.io/twincat3-structured-text-guide/#en/38-hmi-projects) to open and change.
 
-Every chapter ends with a **quiz of 30 questions** (1140 in all): the book says at once whether an answer is right and why, and lets you repeat only the wrong ones. When your code has an error, it explains **why the error appeared and how to fix it**. **Install as an app** puts the book on your home screen, and it then works without internet.
+Every chapter ends with a **quiz of 30 questions** (1320 in all): the book says at once whether an answer is right and why, and lets you repeat only the wrong ones. When your code has an error, it explains **why the error appeared and how to fix it**. **Install as an app** puts the book on your home screen, and it then works without internet.
 
 ![Simulated conveyor](docs/book/machines/conveyor.svg)
  It has its own layout for computers, tablets and phones, in English and Hinglish.
@@ -100,6 +100,14 @@ The editor in the book is built with [CodeMirror](https://codemirror.net) (MIT L
 | 39 | [Absolute encoder: Baumer EAL580-SC (EtherCAT)](docs/english-docs/39-encoder-baumer-eal580.md) | [Absolute encoder: Baumer EAL580-SC (EtherCAT)](docs/hinglish-docs/39-encoder-baumer-eal580.md) |
 | 40 | [Force/torque sensor: SCHUNK FTS 070-1200-28](docs/english-docs/40-force-torque-schunk-fts.md) | [Force/torque sensor: SCHUNK FTS 070-1200-28](docs/hinglish-docs/40-force-torque-schunk-fts.md) |
 | 41 | [Servo drive: Leadshine EL7-EC400S and a 750 W motor](docs/english-docs/41-servo-leadshine-el7.md) | [Servo drive: Leadshine EL7-EC400S aur 750 W motor](docs/hinglish-docs/41-servo-leadshine-el7.md) |
+
+### Part 7: Testing, Alarms and Communication
+
+| # | English | Hinglish |
+|---|---|---|
+| 42 | [Unit tests with TcUnit](docs/english-docs/42-unit-tests-tcunit.md) | [TcUnit se unit tests](docs/hinglish-docs/42-unit-tests-tcunit.md) |
+| 43 | [Alarms and messages with the EventLogger](docs/english-docs/43-alarms-eventlogger.md) | [EventLogger se alarms aur messages](docs/hinglish-docs/43-alarms-eventlogger.md) |
+| 44 | [OPC UA: connecting HMI and SCADA](docs/english-docs/44-opc-ua-server.md) | [OPC UA: HMI aur SCADA jodna](docs/hinglish-docs/44-opc-ua-server.md) |
 
 ## License
 

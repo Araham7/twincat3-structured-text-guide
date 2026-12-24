@@ -2,11 +2,25 @@
 
 **🌐 Language:** **English** | [Hinglish](../hinglish-docs/22-fb-init-and-online-change.md) · Part 4: Advanced
 
-<!-- toc -->
+**On this page:**
+
+- [The constructor: FB_init](#the-constructor-fb_init)
+- [The three special methods](#the-three-special-methods)
+- [The order of the calls](#the-order-of-the-calls)
+- [Example: a buffer from __NEW](#example-a-buffer-from-__new)
+- [Download vs Online Change](#download-vs-online-change)
+- [What an Online Change really does](#what-an-online-change-really-does)
+- [Pointers after an Online Change](#pointers-after-an-online-change)
+- [Useful attributes](#useful-attributes)
+- [Common mistakes](#common-mistakes)
+- [Checklist before an Online Change](#checklist-before-an-online-change)
+- [Quiz](#quiz)
+
+---
 
 In C++ every class has a constructor and a destructor. A function block in TwinCAT 3 has the same thing, only the names are different: `FB_init` and `FB_exit`. They matter most when the program changes while the machine is running, the **Online Change**.
 
-## Constructor
+## The constructor: FB_init
 
 Right-click the FB, choose **Add > Method** and pick `FB_init` from the dropdown. The first two parameters are fixed; you can add your own after them:
 

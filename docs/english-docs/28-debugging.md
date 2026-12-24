@@ -22,7 +22,7 @@ IF fbErrorEdge.Q THEN               // the edge is needed, otherwise you get a m
 END_IF
 ```
 
-For automated unit testing, look at the open-source framework **TcUnit**.
+For automated unit testing, look at the open-source framework **TcUnit**: [chapter 42](42-unit-tests-tcunit.md) shows how.
 
 ## Practise it here
 

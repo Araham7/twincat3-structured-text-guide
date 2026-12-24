@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 me Tc3_EventLogger se alarms aur messages</title>
+<meta name="description" content="FB_TcAlarm se alarm raise, clear aur confirm karo, FB_TcMessage se messages bhejo: event classes, arguments, severities.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/43-alarms-eventlogger.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/43-alarms-eventlogger.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/43-alarms-eventlogger.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/43-alarms-eventlogger.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 me Tc3_EventLogger se alarms aur messages">
+<meta property="og:description" content="FB_TcAlarm se alarm raise, clear aur confirm karo, FB_TcMessage se messages bhejo: event classes, arguments, severities.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/43-alarms-eventlogger.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me Tc3_EventLogger se alarms aur messages","description":"FB_TcAlarm se alarm raise, clear aur confirm karo, FB_TcMessage se messages bhejo: event classes, arguments, severities.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/43-alarms-eventlogger.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me Tc3_EventLogger se alarms aur messages"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/43-alarms-eventlogger.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="43-eventlogger-se-alarms-aur-messages">43. EventLogger se alarms aur messages</h1>
+<aside><a class="go" href="../#hi/43-alarms-eventlogger">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#shabd">Shabd</a></li>
+<li><a href="#step-1-event-class">Step 1: event class</a></li>
+<li><a href="#severities">Severities</a></li>
+<li><a href="#step-2-message-bhejna">Step 2: message bhejna</a></li>
+<li><a href="#step-3-alarm-raise-aur-clear-karna">Step 3: alarm raise aur clear karna</a></li>
+<li><a href="#alarm-ki-zindagi">Alarm ki zindagi</a></li>
+<li><a href="#source-ka-naam">Source ka naam</a></li>
+<li><a href="#events-kahan-dikhte-hain">Events kahan dikhte hain</a></li>
+<li><a href="#yahan-try-karo">Yahan try karo</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>HMI par lamp <code>bOverTemp</code> dikhata hai ki kuch gadbad hai. Asli machine ko isse zyada chahiye: kab hua, kaunsa motor, kitna garam tha, operator ne dekha ya nahi, aur text operator ki bhasha me. TwinCAT 3 me iske liye ek central service hai, <strong>EventLogger</strong>, aur PLC usse library <strong>Tc3_EventLogger</strong> ke through baat karta hai.</p>
+<h2 id="shabd">Shabd</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Shabd</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Event class</strong></td>
+<td>Events ka group, jaise ek machine ke saare events. Project me ek baar define hota hai.</td>
+</tr>
+<tr>
+<td><strong>Event</strong></td>
+<td>Class ki ek entry: naam, text aur severity</td>
+</tr>
+<tr>
+<td><strong>Message</strong></td>
+<td>Event jo ek baar bheja jata hai: &quot;Cycle started&quot;. Iska koi state nahi. Block: <code>FB_TcMessage</code>.</td>
+</tr>
+<tr>
+<td><strong>Alarm</strong></td>
+<td>State wala event: ye <strong>raised</strong> hota hai, baad me <strong>cleared</strong>, aur <strong>confirm</strong> ho sakta hai. Block: <code>FB_TcAlarm</code>.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td>Kaun report karta hai, jaise &quot;Pump 3&quot;. Normally FB ka path.</td>
+</tr>
+<tr>
+<td><strong>Arguments</strong></td>
+<td>Values jo text me <code>{0}</code>, <code>{1}</code>, ... ki jagah daali jati hain</td>
+</tr>
+</tbody></table></div>
+<h2 id="step-1-event-class">Step 1: event class</h2>
+<ol>
+<li>Solution Explorer me <strong>SYSTEM &gt; Type System</strong> kholo aur tab <strong>Event Classes</strong> chuno.</li>
+<li>Khaali list me right-click karke nayi event class banao. Ek editor khulta hai.</li>
+<li>Bina space ka naam do, yahan <code>MachineEvents</code>, aur ek display text.</li>
+<li>Events jodo:</li>
+</ol>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Naam</th>
+<th>Severity</th>
+<th>Text (English)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CycleStarted</code></td>
+<td>Info</td>
+<td>Cycle started</td>
+</tr>
+<tr>
+<td><code>DoorOpen</code></td>
+<td>Warning</td>
+<td>Safety door {0} is open</td>
+</tr>
+<tr>
+<td><code>MotorOverTemp</code></td>
+<td>Error</td>
+<td>Motor {0}: temperature {1} °C is too high</td>
+</tr>
+</tbody></table></div>
+<ol start="5">
+<li>PLC project me library <strong>Tc3_EventLogger</strong> jodo (<strong>References &gt; Add library...</strong>).</li>
+</ol>
+<p>Agle build ke baad har event PLC me <code>TcEventEntry</code> type ka ek constant hai: <code>TC_EVENTS.MachineEvents.MotorOverTemp</code>. Ye constants tum declare nahi karte; TwinCAT inhe event class se banata hai.</p>
+<p>Event class editor me har bhasha ka ek column hai (1033 = English, 1031 = German, aur bhi). PLC sirf event bhejta hai; HMI text operator ki bhasha me dikhata hai.</p>
+<h2 id="severities">Severities</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th><code>TcEventSeverity</code></th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Verbose</code></td>
+<td>Programmer ke liye details</td>
+</tr>
+<tr>
+<td><code>Info</code></td>
+<td>Normal events: start hua, khatam hua</td>
+</tr>
+<tr>
+<td><code>Warning</code></td>
+<td>Kisi cheez par dhyan chahiye, machine abhi chal rahi hai</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>Machine ya uska hissa rukta hai</td>
+</tr>
+<tr>
+<td><code>Critical</code></td>
+<td>Khatra ya nuksaan</td>
+</tr>
+</tbody></table></div>
+<h2 id="step-2-message-bhejna">Step 2: message bhejna</h2>
+<pre><code><span class="k">PROGRAM</span> P_Messages
+<span class="k">VAR</span>
+    fbMsg      : FB_TcMessage;
+    fbStart    : <span class="t">R_TRIG</span>;
+    bCreated   : <span class="t">BOOL</span>;
+    bStartBtn  : <span class="t">BOOL</span>;
+    hr         : HRESULT;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bCreated <span class="k">THEN</span>  <span class="g">                      </span><span class="c">// ek baar banao, har cycle nahi</span>
+    hr := fbMsg.CreateEx(TC_EVENTS.MachineEvents.CycleStarted, <span class="n">0</span>);
+    bCreated := SUCCEEDED(hr);
+<span class="k">END_IF</span>
+
+fbStart(CLK := bStartBtn);
+<span class="k">IF</span> fbStart.Q <span class="k">AND</span> bCreated <span class="k">THEN</span>
+    fbMsg.Send(<span class="n">0</span>);  <span class="g">                        </span><span class="c">// 0 = time stamp: abhi</span>
+<span class="k">END_IF</span></code></pre>
+<p><code>CreateEx</code> ka doosra parameter source hai. <code>0</code> matlab: is instance ka path use karo (yahan <code>P_Messages.fbMsg</code>).</p>
+<h2 id="step-3-alarm-raise-aur-clear-karna">Step 3: alarm raise aur clear karna</h2>
+<p>Alarm condition ke saath chalta hai: problem shuru ho to raise, problem chali jaye to clear. Confirmation ke saath operator ko use confirm bhi karna padta hai.</p>
+<pre><code><span class="k">PROGRAM</span> P_OverTemp
+<span class="k">VAR</span>
+    fbAlarm    : FB_TcAlarm;
+    fbHot      : <span class="t">R_TRIG</span>;
+    fbCool     : <span class="t">F_TRIG</span>;
+    fbAck      : <span class="t">R_TRIG</span>;
+    fTemp      : <span class="t">LREAL</span>;  <span class="g">                   </span><span class="c">// sensor se</span>
+    bTooHot    : <span class="t">BOOL</span>;
+    bAckBtn    : <span class="t">BOOL</span>;
+    bCreated   : <span class="t">BOOL</span>;
+    hr         : HRESULT;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bCreated <span class="k">THEN</span>
+    hr := fbAlarm.CreateEx(stEventEntry := TC_EVENTS.MachineEvents.MotorOverTemp,
+                           bWithConfirmation := <span class="n">TRUE</span>,
+                           ipSourceInfo := <span class="n">0</span>);
+    bCreated := SUCCEEDED(hr);
+<span class="k">END_IF</span>
+
+<span class="c">// hysteresis: 80 °C ke upar on, 75 °C ke neeche off, taaki alarm flicker na kare</span>
+<span class="k">IF</span> fTemp &gt; <span class="n">80.0</span> <span class="k">THEN</span>
+    bTooHot := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fTemp &lt; <span class="n">75.0</span> <span class="k">THEN</span>
+    bTooHot := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+fbHot(CLK := bTooHot);
+fbCool(CLK := bTooHot);
+fbAck(CLK := bAckBtn);
+
+<span class="k">IF</span> bCreated <span class="k">THEN</span>
+    <span class="k">IF</span> fbHot.Q <span class="k">THEN</span>
+        fbAlarm.ipArguments.Clear().AddString(<span class="s">'M1'</span>).AddLReal(fTemp);  <span class="g">  </span><span class="c">// {0} aur {1}</span>
+        fbAlarm.Raise(<span class="n">0</span>);
+    <span class="k">END_IF</span>
+    <span class="k">IF</span> fbCool.Q <span class="k">THEN</span>
+        fbAlarm.Clear(<span class="n">0</span>, <span class="n">FALSE</span>);  <span class="g">          </span><span class="c">// FALSE: operator ab bhi confirm kar sakta hai</span>
+    <span class="k">END_IF</span>
+    <span class="k">IF</span> fbAck.Q <span class="k">AND</span> fbAlarm.eConfirmationState = TcEventConfirmationState.WaitForConfirmation <span class="k">THEN</span>
+        fbAlarm.Confirm(<span class="n">0</span>);
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<p>Methods <code>HRESULT</code> dete hain. <code>SUCCEEDED(hr)</code> aur <code>FAILED(hr)</code> use check karte hain.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Kya karta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CreateEx(stEventEntry, bWithConfirmation, ipSourceInfo)</code></td>
+<td>Block ko ek event se jodta hai. Ek baar.</td>
+</tr>
+<tr>
+<td><code>Raise(nTimeStamp)</code></td>
+<td>Alarm ab raised hai; <code>0</code> = abhi</td>
+</tr>
+<tr>
+<td><code>Clear(nTimeStamp, bResetConfirmation)</code></td>
+<td>Alarm ab raised nahi. <code>TRUE</code> baaki confirmation bhi hata deta hai.</td>
+</tr>
+<tr>
+<td><code>Confirm(nTimeStamp)</code></td>
+<td>Operator ne dekh liya</td>
+</tr>
+<tr>
+<td><code>ipArguments.Clear().AddString(...).AddLReal(...)</code></td>
+<td><code>Raise</code> se pehle <code>{0}</code>, <code>{1}</code>, ... bharta hai</td>
+</tr>
+</tbody></table></div>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bRaised</code></td>
+<td>Alarm raised hai</td>
+</tr>
+<tr>
+<td><code>bActive</code></td>
+<td>Raised <strong>ya</strong> abhi confirmation ka intezaar</td>
+</tr>
+<tr>
+<td><code>eConfirmationState</code></td>
+<td><code>NotSupported</code>, <code>NotRequired</code>, <code>WaitForConfirmation</code>, <code>Confirmed</code>, <code>Reset</code></td>
+</tr>
+<tr>
+<td><code>nTimeRaised</code>, <code>nTimeCleared</code>, <code>nTimeConfirmed</code></td>
+<td>Time stamps, 1 January 1601 se 100 ns me (Windows FILETIME jaisa)</td>
+</tr>
+</tbody></table></div>
+<h2 id="alarm-ki-zindagi">Alarm ki zindagi</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>bRaised</th>
+<th>Confirmation</th>
+<th>bActive</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Problem shuru: <code>Raise</code></td>
+<td>TRUE</td>
+<td>WaitForConfirmation</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>Problem gayi: <code>Clear</code></td>
+<td>FALSE</td>
+<td>WaitForConfirmation</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>Operator confirm karta hai: <code>Confirm</code></td>
+<td>FALSE</td>
+<td>Confirmed</td>
+<td>FALSE</td>
+</tr>
+</tbody></table></div>
+<p>Operator pehle confirm kar sakta hai aur problem baad me jaye, ye bhi chalta hai. Jab dono ho jayen, tabhi alarm khatam. Alarm handling ka classic rule yahi hai: koi cheez gayab nahi hoti jab tak kisi ne use dekh na liya ho.</p>
+<h2 id="source-ka-naam">Source ka naam</h2>
+<p><code>ipSourceInfo := 0</code> par source program ka path hota hai. Operator ke liye &quot;Pump 3&quot; behtar hai:</p>
+<pre><code><span class="k">PROGRAM</span> P_SourceName
+<span class="k">VAR</span>
+    fbSource : FB_TcSourceInfo;
+    fbAlarm  : FB_TcAlarm;
+    bCreated : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> <span class="k">NOT</span> bCreated <span class="k">THEN</span>
+    fbSource.Clear();
+    fbSource.sName := <span class="s">'Pump 3'</span>;
+    bCreated := SUCCEEDED(fbAlarm.CreateEx(TC_EVENTS.MachineEvents.MotorOverTemp, <span class="n">TRUE</span>, fbSource));
+<span class="k">END_IF</span></code></pre>
+<h2 id="events-kahan-dikhte-hain">Events kahan dikhte hain</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kahan</th>
+<th>Kya dikhta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TwinCAT XAE, window <strong>Logged Events</strong></td>
+<td>Har message aur alarm time, source, text ke saath; local runtime se bhi</td>
+</tr>
+<tr>
+<td>TwinCAT HMI (TE2000)</td>
+<td>Control <strong>Event Grid</strong>: confirm button ke saath taiyaar alarm table</td>
+</tr>
+<tr>
+<td>Tumhara apna program</td>
+<td>Library ke listener se, jaise alarms ginne ke liye</td>
+</tr>
+</tbody></table></div>
+<h2 id="yahan-try-karo">Yahan try karo</h2>
+<p>Simulator me EventLogger nahi hai. Ye FB sirf uska state logic copy karta hai, taaki alarm ko live dekh sako: chalte hue <code>fTemp</code> aur <code>bConfirm</code> badlo.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_AlarmModel
+<span class="k">VAR_INPUT</span>
+    bCondition : <span class="t">BOOL</span>;
+    bConfirm   : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bRaised      : <span class="t">BOOL</span>;
+    bWaitConfirm : <span class="t">BOOL</span>;
+    bActive      : <span class="t">BOOL</span>;
+    nCount       : <span class="t">UDINT</span>;  <span class="g">             </span><span class="c">// kitni baar raise hua</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbUp   : <span class="t">R_TRIG</span>;
+    fbDown : <span class="t">F_TRIG</span>;
+    fbAck  : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbUp(CLK := bCondition);
+fbDown(CLK := bCondition);
+fbAck(CLK := bConfirm);
+<span class="k">IF</span> fbUp.Q <span class="k">THEN</span>
+    bRaised      := <span class="n">TRUE</span>;
+    bWaitConfirm := <span class="n">TRUE</span>;
+    nCount       := nCount + <span class="n">1</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> fbDown.Q <span class="k">THEN</span>
+    bRaised := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> fbAck.Q <span class="k">THEN</span>
+    bWaitConfirm := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+bActive := bRaised <span class="k">OR</span> bWaitConfirm;</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_TryAlarm
+<span class="k">VAR</span>
+    fbModel  : FB_AlarmModel;
+    fTemp    : <span class="t">LREAL</span> := <span class="n">70.0</span>;
+    bHeat    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">          </span><span class="c">// motor garam ho raha hai</span>
+    bTooHot  : <span class="t">BOOL</span>;
+    bConfirm : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bHeat <span class="k">THEN</span>
+    fTemp := fTemp + <span class="n">0.1</span>;
+<span class="k">ELSE</span>
+    fTemp := fTemp - <span class="n">0.1</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> fTemp &gt; <span class="n">85.0</span> <span class="k">THEN</span>
+    bHeat := <span class="n">FALSE</span>;  <span class="g">                   </span><span class="c">// fan chalu</span>
+<span class="k">ELSIF</span> fTemp &lt; <span class="n">72.0</span> <span class="k">THEN</span>
+    bHeat := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+
+<span class="k">IF</span> fTemp &gt; <span class="n">80.0</span> <span class="k">THEN</span>
+    bTooHot := <span class="n">TRUE</span>;
+<span class="k">ELSIF</span> fTemp &lt; <span class="n">75.0</span> <span class="k">THEN</span>
+    bTooHot := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+
+fbModel(bCondition := bTooHot, bConfirm := bConfirm);</code></pre>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>Har cycle CreateEx.</strong> Block ek baar banao (<code>bCreated</code> jaise flag se) aur instance rakho.</li>
+<li><strong>Har cycle Raise.</strong> Condition ki rising edge par raise, falling edge par clear. Warna logger bhar jata hai.</li>
+<li><strong>Hysteresis nahi.</strong> Theek 80.0 °C par temperature alarm ko second me kai baar raise aur clear karta hai. Hysteresis ya TON delay use karo.</li>
+<li><strong>Raise ke baad arguments.</strong> Text <code>Raise</code> par banta hai. <code>ipArguments</code> pehle bharo.</li>
+<li><strong>Clear bhool gaye.</strong> Problem chali gayi, phir bhi alarm hamesha raised rehta hai.</li>
+<li><strong>Alarm flood.</strong> Ek air-pressure fault 20 follow-up alarms raise karta hai. Wajah raise karo; jab tak wajah active hai, follow-up alarms block karo.</li>
+<li><strong>HRESULT ignore karna.</strong> Agar <code>CreateEx</code> fail hua (jaise event class badli aur build nahi hua), to baad ki har call kuch nahi karti. Check karo aur dikhao.</li>
+</ol>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/43-alarms-eventlogger/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="42-unit-tests-tcunit.html"><small>Pichla</small>42. TcUnit se unit tests</a><a href="44-opc-ua-server.html"><small>Agla</small>44. OPC UA: HMI aur SCADA jodna</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

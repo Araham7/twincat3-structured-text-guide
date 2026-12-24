@@ -2,7 +2,21 @@
 
 **🌐 Language:** **English** | [Hinglish](../hinglish-docs/42-unit-tests-tcunit.md) · Part 7: Testing, Alarms and Communication
 
-<!-- toc -->
+**On this page:**
+
+- [Install and reference the library](#install-and-reference-the-library)
+- [The code under test](#the-code-under-test)
+- [A test suite](#a-test-suite)
+- [Running the tests](#running-the-tests)
+- [Tests over several cycles](#tests-over-several-cycles)
+- [The assert methods](#the-assert-methods)
+- [Order, files and automatic runs](#order-files-and-automatic-runs)
+- [Try it here](#try-it-here)
+- [Write code that can be tested](#write-code-that-can-be-tested)
+- [Common mistakes](#common-mistakes)
+- [Quiz](#quiz)
+
+---
 
 In C you may know test frameworks such as Unity or GoogleTest: small functions that call your code with known inputs and compare the result with the expected one. For TwinCAT 3 the same exists: **TcUnit**, a free open-source library (MIT License). The tests are written in Structured Text, in the same project, and run on your engineering PC with the local runtime. No machine is needed.
 

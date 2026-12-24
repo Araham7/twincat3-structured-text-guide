@@ -17,14 +17,78 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me memory alignment aur pack_mode","description":"STRUCT apne hisson se bada kyun hota hai: TwinCAT 3 me 8-byte alignment, padding aur pack_mode, C ya C# ke saath kaam ke liye.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/23-memory-alignment.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me memory alignment aur pack_mode"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me memory alignment aur pack_mode","description":"STRUCT apne hisson se bada kyun hota hai: TwinCAT 3 me 8-byte alignment, padding aur pack_mode, C ya C# ke saath kaam ke liye.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/23-memory-alignment.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me memory alignment aur pack_mode"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/23-memory-alignment.html" hreflang="en">English</a></nav></header>
 <main>
 <h1 id="23-memory-alignment">23. Memory alignment</h1>
 <aside><a class="go" href="../#hi/23-memory-alignment">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
-<p>TwinCAT 3 me <strong>8-byte alignment</strong> hai, matlab C jaisi padding hoti hai:</p>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#rule">Rule</a></li>
+<li><a href="#sizeof-se-naapo">SIZEOF se naapo</a></li>
+<li><a href="#padding-kahan-hai-mixed-types-ka-struct">Padding kahan hai: mixed types ka struct</a></li>
+<li><a href="#pack_mode-bilkul-padding-nahi">pack_mode: bilkul padding nahi</a></li>
+<li><a href="#byte-order">Byte order</a></li>
+<li><a href="#bit-type">BIT type</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Jab tak data PLC ke andar rehta hai, memory layout ka pata bhi nahi chalta. Ye tab important hota hai jab data PLC se bahar jata hai: TCP ya serial ka telegram, ADS se C#, C++ ya Python ka padha struct, byte buffer me <code>MEMCPY</code>. Tab ek galat byte uske peeche ki har value ko khiska deta hai.</p>
+<h2 id="rule">Rule</h2>
+<p>TwinCAT 3 me <strong>8-byte alignment</strong> hai, matlab 64-bit PC ke C jaisi padding hoti hai: har member aise address par shuru hota hai jo uske apne size se (zyada se zyada 8) divide ho.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Size</th>
+<th>Kis multiple par shuru</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOOL</code>, <code>BYTE</code>, <code>SINT</code>, <code>USINT</code></td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>INT</code>, <code>UINT</code>, <code>WORD</code></td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>DINT</code>, <code>UDINT</code>, <code>DWORD</code>, <code>REAL</code>, <code>TIME</code></td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>LREAL</code>, <code>LINT</code>, <code>ULINT</code>, <code>LWORD</code>, <code>LTIME</code></td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>STRING(n)</code></td>
+<td>n + 1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>WSTRING(n)</code></td>
+<td>2 · (n + 1)</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>POINTER</code>, <code>REFERENCE</code>, interface</td>
+<td>64-bit system par 8, 32-bit par 4</td>
+<td>wahi</td>
+</tr>
+<tr>
+<td><code>STRUCT</code></td>
+<td>jod + padding</td>
+<td>uska sabse bada member</td>
+</tr>
+</tbody></table></div>
+<p>STRUCT ka total size bhi uske sabse bade member ke multiple tak round up hota hai. Isse uske array ka har element phir se aligned rehta hai.</p>
 <pre><code><span class="k">TYPE</span> ST_Bad :
 <span class="k">STRUCT</span>
     nSmall1 : <span class="t">SINT</span>;  <span class="g">               </span><span class="c">// 1 byte + 7 padding</span>
@@ -40,7 +104,47 @@
 <span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// total 16 bytes</span>
 <span class="k">END_TYPE</span></code></pre>
 <p><strong>Rule:</strong> bade types pehle, chhote baad me.</p>
-<p>Jab data bahar bhejna ho (TCP, serial, ADS se C/C++/Python), to dono side ka layout same hona chahiye:</p>
+<h2 id="sizeof-se-naapo">SIZEOF se naapo</h2>
+<p>Bytes kabhi haath se gin ke number code me mat likho. Compiler se poochho:</p>
+<pre><code><span class="k">PROGRAM</span> P_Sizes
+<span class="k">VAR</span>
+    stBad   : ST_Bad;
+    stGood  : ST_Good;
+    aGood   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">10</span>] <span class="k">OF</span> ST_Good;
+    nBad    : <span class="t">UDINT</span>;
+    nGood   : <span class="t">UDINT</span>;
+    nArray  : <span class="t">UDINT</span>;
+    nString : <span class="t">UDINT</span>;
+    sName   : <span class="t">STRING</span>(<span class="n">20</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nBad    := SIZEOF(stBad);  <span class="g">         </span><span class="c">// 24</span>
+nGood   := SIZEOF(stGood);  <span class="g">        </span><span class="c">// 16</span>
+nArray  := SIZEOF(aGood);  <span class="g">         </span><span class="c">// 160: 10 x 16, elements ke beech gap nahi</span>
+nString := SIZEOF(sName);  <span class="g">         </span><span class="c">// 21: 20 characters + aakhri 0</span></code></pre>
+<p>Chalao aur values ko comments se milao. TwinCAT me bhi online view yahi numbers dikhata hai.</p>
+<h2 id="padding-kahan-hai-mixed-types-ka-struct">Padding kahan hai: mixed types ka struct</h2>
+<pre><code><span class="k">TYPE</span> ST_Motor :
+<span class="k">STRUCT</span>
+    bEnable   : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// offset 0</span>
+    nMode     : <span class="t">INT</span>;  <span class="g">              </span><span class="c">// offset 2  (pehle 1 byte padding)</span>
+    fSpeed    : <span class="t">REAL</span>;  <span class="g">             </span><span class="c">// offset 4</span>
+    fPosition : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// offset 8</span>
+    sName     : <span class="t">STRING</span>(<span class="n">15</span>);  <span class="g">       </span><span class="c">// offset 16, 16 bytes</span>
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// 32 bytes, 8 ke multiple tak round up</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_Offsets
+<span class="k">VAR</span>
+    stMotor : ST_Motor;
+    nSize   : <span class="t">UDINT</span>;
+    nName   : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nSize := SIZEOF(stMotor);  <span class="g">         </span><span class="c">// 32</span>
+nName := SIZEOF(stMotor.sName);  <span class="g">   </span><span class="c">// 16</span></code></pre>
+<p>Har member ka offset (<code>ST_Motor</code> ke comments) wahi number hai jo doosri side ko use karna hai. Har interface ki documentation me aisi table likho.</p>
+<h2 id="pack_mode-bilkul-padding-nahi">pack_mode: bilkul padding nahi</h2>
+<p>Jab data bahar bhejna ho (TCP, serial, ADS se C/C++/Python) aur doosri side packed layout maange, to padding band karo:</p>
 <pre><code><span class="c">{attribute 'pack_mode' := '1'}</span>  <span class="g">    </span><span class="c">// C: #pragma pack(1)</span>
 <span class="k">TYPE</span> ST_Telegram :
 <span class="k">STRUCT</span>
@@ -49,6 +153,90 @@
     fValue  : <span class="t">REAL</span>;
 <span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// exactly 7 bytes</span>
 <span class="k">END_TYPE</span></code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>pack_mode</th>
+<th>Members kis multiple par shuru</th>
+<th>C me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&#39;1&#39;</code></td>
+<td>1 (koi padding nahi)</td>
+<td><code>#pragma pack(1)</code></td>
+</tr>
+<tr>
+<td><code>&#39;2&#39;</code></td>
+<td>zyada se zyada 2</td>
+<td><code>#pragma pack(2)</code></td>
+</tr>
+<tr>
+<td><code>&#39;4&#39;</code></td>
+<td>zyada se zyada 4</td>
+<td><code>#pragma pack(4)</code></td>
+</tr>
+<tr>
+<td><code>&#39;8&#39;</code></td>
+<td>zyada se zyada 8 (normal)</td>
+<td>normal</td>
+</tr>
+</tbody></table></div>
+<p>Attribute ke bina yahi struct 8 bytes ka hai: <code>nHeader</code> ke baad ek byte padding.</p>
+<blockquote>
+<p><strong>Note:</strong> Is book ka simulator <code>pack_mode</code> ko ignore karta hai aur hamesha normal layout leta hai. TwinCAT khud struct ko pack karta hai.</p>
+</blockquote>
+<p>Doosri side ka layout bhi same hona chahiye:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Packed struct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C / C++</td>
+<td><code>#pragma pack(push, 1)</code> ... <code>#pragma pack(pop)</code></td>
+</tr>
+<tr>
+<td>C#</td>
+<td><code>[StructLayout(LayoutKind.Sequential, Pack = 1)]</code></td>
+</tr>
+<tr>
+<td>Python (ctypes)</td>
+<td>class me <code>_pack_ = 1</code></td>
+</tr>
+</tbody></table></div>
+<p>Dono side packing na ho, to same member order ke liye TwinCAT ka 8-byte alignment x64 par C ke normal layout jaisa hai. Phir bhi ek baar dono side size check karo.</p>
+<h2 id="byte-order">Byte order</h2>
+<p>Intel ya AMD CPU wala Beckhoff IPC numbers <strong>little endian</strong> rakhta hai: low byte pehle, normal PC jaisa. Bahut se network protocols (Modbus TCP, kai sensors) <strong>big endian</strong> bhejte hain. Tab bytes ulatne padte hain. Library <code>Tc2_Utilities</code> me iske functions hain, jaise <code>HOST_TO_BE16</code>, <code>HOST_TO_BE32</code> aur <code>BE32_TO_HOST</code>.</p>
+<pre><code><span class="k">PROGRAM</span> P_ByteOrder
+<span class="k">VAR</span>
+    nValue : <span class="t">WORD</span> := <span class="n">16#1234</span>;
+    nSwap  : <span class="t">WORD</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nSwap := ROL(nValue, <span class="n">8</span>);  <span class="g">          </span><span class="c">// 16#3412: high aur low byte badal gaye</span></code></pre>
+<h2 id="bit-type">BIT type</h2>
+<p>STRUCT ya FB ke andar <code>BIT</code> type sirf ek bit leta hai. Lagatar kai <code>BIT</code> members ek byte share karte hain:</p>
+<pre><code><span class="k">TYPE</span> ST_StatusBits :
+<span class="k">STRUCT</span>
+    bReady   : <span class="t">BIT</span>;
+    bRunning : <span class="t">BIT</span>;
+    bError   : <span class="t">BIT</span>;
+    bWarning : <span class="t">BIT</span>;
+<span class="k">END_STRUCT</span>  <span class="g">                        </span><span class="c">// chaaron ke liye 1 byte</span>
+<span class="k">END_TYPE</span></code></pre>
+<p>Device se match karne wale status word ke liye ye kaam ka hai. Lekin <code>BIT</code> member ka <code>ADR()</code> nahi ho sakta, aur access <code>BOOL</code> se slow hai.</p>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>Hard-coded size.</strong> <code>MEMCPY(ADR(aBuf), ADR(stData), 12)</code> us din toot jata hai jab koi member jodta hai. <code>SIZEOF(stData)</code> use karo.</li>
+<li><strong>Dono side alag order.</strong> C# program me members doosre order me hain. Har value galat, bina error message ke.</li>
+<li><strong>pack_mode sirf ek side.</strong> PLC 7 bytes bhejta hai, PC 8 padhta hai. Phir koi error nahi, sirf galat values.</li>
+<li><strong>STRING length bhool gaye.</strong> Bina length ka <code>STRING</code> = <code>STRING(80)</code>, yaani 81 bytes. Doosri side ko exact length pata honi chahiye.</li>
+<li><strong>Packed member ka pointer.</strong> <code>pack_mode := &#39;1&#39;</code> wale struct me <code>REAL</code> odd address par shuru ho sakta hai. ARM wale controller par aisa access slow ho sakta hai ya PLC ko rok bhi sakta hai. Pointer ki jagah value ko <code>MEMCPY</code> se copy karo.</li>
+<li><strong>Byte order.</strong> 4660 (16#1234) ki value 13330 (16#3412) ban ke aati hai. Shuru me hi ek jaani-pehchaani value check karo.</li>
+</ol>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/23-memory-alignment/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="22-fb-init-and-online-change.html"><small>Pichla</small>22. FB_init, FB_exit aur Online Change</a><a href="24-persistent-data.html"><small>Agla</small>24. Persistent data</a></nav>

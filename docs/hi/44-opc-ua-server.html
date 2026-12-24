@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 OPC UA server (TF6100): HMI aur SCADA</title>
+<meta name="description" content="OPC UA attributes se PLC variables publish karo, saaf HMI interface banao, UaExpert ya Python jodo aur PLC methods call karo.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/44-opc-ua-server.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/44-opc-ua-server.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/44-opc-ua-server.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/44-opc-ua-server.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 OPC UA server (TF6100): HMI aur SCADA">
+<meta property="og:description" content="OPC UA attributes se PLC variables publish karo, saaf HMI interface banao, UaExpert ya Python jodo aur PLC methods call karo.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/44-opc-ua-server.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 OPC UA server (TF6100): HMI aur SCADA","description":"OPC UA attributes se PLC variables publish karo, saaf HMI interface banao, UaExpert ya Python jodo aur PLC methods call karo.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/44-opc-ua-server.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 OPC UA server (TF6100): HMI aur SCADA"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/44-opc-ua-server.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="44-opc-ua-hmi-aur-scada-jodna">44. OPC UA: HMI aur SCADA jodna</h1>
+<aside><a class="go" href="../#hi/44-opc-ua-server">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#kya-chahiye">Kya chahiye</a></li>
+<li><a href="#step-1-variables-chunna">Step 1: variables chunna</a></li>
+<li><a href="#step-2-saaf-interface">Step 2: saaf interface</a></li>
+<li><a href="#step-3-client-jodna">Step 3: client jodna</a></li>
+<li><a href="#python-me-client">Python me client</a></li>
+<li><a href="#methods-plc-function-jo-client-call-kar-sake">Methods: PLC function jo client call kar sake</a></li>
+<li><a href="#safety-aur-security">Safety aur security</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Der-sawer doosre programs tumhare PLC ka data maangte hain: control room ka SCADA system, kisi aur company ka HMI, database, analysis ke liye Python script. Iske liye open standard hai <strong>OPC UA</strong>. Har SCADA system aur har bada HMI ise bolta hai, Windows aur Linux dono par. TwinCAT 3 me server ka function hai <strong>TF6100 TwinCAT 3 OPC UA</strong>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>ADS</th>
+<th>OPC UA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kiska</td>
+<td>Beckhoff</td>
+<td>Open standard (IEC 62541)</td>
+</tr>
+<tr>
+<td>Clients</td>
+<td>TwinCAT, C#, C++, Python ki Beckhoff libraries</td>
+<td>Lagbhag har SCADA, HMI, MES aur kai languages</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Systems ke beech routes</td>
+<td>Certificates, encryption, user login</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Naam se variables</td>
+<td>Variables, structures, methods, alarms, history</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>48898</td>
+<td>4840 (normal)</td>
+</tr>
+</tbody></table></div>
+<h2 id="kya-chahiye">Kya chahiye</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Hissa</th>
+<th>Kahan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>License <strong>TF6100</strong></td>
+<td>TwinCAT XAE ke license dialog me; tests ke liye 7 din ka trial license chalta hai</td>
+</tr>
+<tr>
+<td>OPC UA server</td>
+<td>Controller par install (Beckhoff ka setup)</td>
+</tr>
+<tr>
+<td>Server ka pehla set-up</td>
+<td><strong>TwinCAT OPC UA Configurator</strong> se: ek user account banao jisse clients login karein</td>
+</tr>
+<tr>
+<td>Symbol file</td>
+<td>PLC project properties me <strong>TMC file</strong> ka automatic download on hona chahiye</td>
+</tr>
+</tbody></table></div>
+<h2 id="step-1-variables-chunna">Step 1: variables chunna</h2>
+<p>Server normally <strong>filtered mode</strong> me chalta hai: client sirf wahi dekhta hai jo tumne mark kiya. Variable ko uske upar wali line me attribute se mark karo:</p>
+<pre><code><span class="k">PROGRAM</span> MAIN
+<span class="k">VAR</span>
+    <span class="c">{attribute 'OPC.UA.DA' := '1'}</span>
+    nMyCounter : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nMyCounter := nMyCounter + <span class="n">1</span>;</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Values</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&#39;OPC.UA.DA&#39;</code></td>
+<td><code>&#39;0&#39;</code>, <code>&#39;1&#39;</code>, <code>&#39;2&#39;</code></td>
+<td>0 = chhupa, 1 = published, 2 = published, par structure ke members alag nodes nahi</td>
+</tr>
+<tr>
+<td><code>&#39;OPC.UA.DA.Access&#39;</code></td>
+<td><code>&#39;1&#39;</code>, <code>&#39;2&#39;</code>, <code>&#39;3&#39;</code></td>
+<td>1 = sirf read, 2 = sirf write, 3 = read aur write (normal)</td>
+</tr>
+<tr>
+<td><code>&#39;OPC.UA.DA.Alias&#39;</code></td>
+<td>text</td>
+<td>Node ka doosra naam</td>
+</tr>
+<tr>
+<td><code>&#39;OPC.UA.DA.Description&#39;</code></td>
+<td>text</td>
+<td>Description jo clients dikhate hain</td>
+</tr>
+<tr>
+<td><code>&#39;OPC.UA.DA.StructuredType&#39;</code></td>
+<td><code>&#39;0&#39;</code>, <code>&#39;1&#39;</code></td>
+<td>1 = structure ek OPC UA data type ke roop me bhi milti hai</td>
+</tr>
+</tbody></table></div>
+<p>Har attribute me key aur value quotes me hote hain: <code>{attribute &#39;OPC.UA.DA.Access&#39; := &#39;1&#39;}</code>.</p>
+<h2 id="step-2-saaf-interface">Step 2: saaf interface</h2>
+<p>Aadha project publish mat karo. Interface ke liye ek GVL banao: PLC kya report karta hai, aur HMI kya command de sakta hai.</p>
+<pre><code><span class="k">TYPE</span> ST_HmiStatus :
+<span class="k">STRUCT</span>
+    nState  : <span class="t">INT</span>;  <span class="g">                </span><span class="c">// machine ka state</span>
+    fSpeed  : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// actual speed mm/s me</span>
+    nParts  : <span class="t">UDINT</span>;
+    bAlarm  : <span class="t">BOOL</span>;
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">TYPE</span> ST_HmiCommand :
+<span class="k">STRUCT</span>
+    bStart    : <span class="t">BOOL</span>;
+    bStop     : <span class="t">BOOL</span>;
+    bReset    : <span class="t">BOOL</span>;
+    fSpeedSet : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// setpoint mm/s me</span>
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="c">// GVL_HMI: sirf yahi jagah client chhu sakta hai</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    <span class="c">{attribute 'OPC.UA.DA' := '1'}</span>
+    <span class="c">{attribute 'OPC.UA.DA.Access' := '1'}</span>  <span class="g">     </span><span class="c">// client sirf padh sakta hai</span>
+    stStatus  : ST_HmiStatus;
+    <span class="c">{attribute 'OPC.UA.DA' := '1'}</span>
+    <span class="c">{attribute 'OPC.UA.DA.Access' := '3'}</span>  <span class="g">     </span><span class="c">// client likh sakta hai</span>
+    stCommand : ST_HmiCommand := (fSpeedSet := <span class="n">1500.0</span>);
+<span class="k">END_VAR</span></code></pre>
+<p>PLC bahar se aayi har cheez ko request samjhe, order nahi: limits check karo, machine ka state dekho, aur command bits khud reset karo, taaki har click ek hi baar gina jaye.</p>
+<pre><code><span class="k">PROGRAM</span> P_HmiInterface
+<span class="k">VAR</span>
+    fbStart    : <span class="t">R_TRIG</span>;
+    fbStop     : <span class="t">R_TRIG</span>;
+    bRunning   : <span class="t">BOOL</span>;
+    fSpeed     : <span class="t">LREAL</span>;
+    nParts     : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cMaxSpeed  : <span class="t">LREAL</span> := <span class="n">1000.0</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// commands: edge par react karo, phir bit clear karo (handshake)</span>
+fbStart(CLK := GVL_HMI.stCommand.bStart);
+fbStop(CLK := GVL_HMI.stCommand.bStop);
+<span class="k">IF</span> fbStart.Q <span class="k">AND</span> <span class="k">NOT</span> GVL_HMI.stStatus.bAlarm <span class="k">THEN</span>
+    bRunning := <span class="n">TRUE</span>;
+<span class="k">END_IF</span>
+<span class="k">IF</span> fbStop.Q <span class="k">THEN</span>
+    bRunning := <span class="n">FALSE</span>;
+<span class="k">END_IF</span>
+GVL_HMI.stCommand.bStart := <span class="n">FALSE</span>;
+GVL_HMI.stCommand.bStop  := <span class="n">FALSE</span>;
+
+<span class="c">// bahar ka setpoint hamesha limit hota hai</span>
+fSpeed := SEL(bRunning, <span class="n">0.0</span>, LIMIT(<span class="n">0.0</span>, GVL_HMI.stCommand.fSpeedSet, cMaxSpeed));
+<span class="k">IF</span> bRunning <span class="k">THEN</span>
+    nParts := nParts + <span class="n">1</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// client ke liye status</span>
+GVL_HMI.stStatus.nState := SEL(bRunning, <span class="n">0</span>, <span class="n">1</span>);
+GVL_HMI.stStatus.fSpeed := fSpeed;
+GVL_HMI.stStatus.nParts := nParts;</code></pre>
+<p>Chalao, <code>GVL_HMI.stCommand.bStart</code> ko ek baar TRUE karo aur dekho: bit wapas FALSE ho jata hai, machine chalti hai, aur setpoint 1500 hone par bhi speed 1000 par limit hoti hai.</p>
+<h2 id="step-3-client-jodna">Step 3: client jodna</h2>
+<ol>
+<li>Configuration activate karo aur PLC start karo.</li>
+<li>Ek client kholo, jaise free <strong>UaExpert</strong> ya <strong>TwinCAT OPC UA Sample Client</strong>.</li>
+<li>Endpoint <code>opc.tcp://&lt;controller ka IP&gt;:4840</code> daalo aur endpoints maango.</li>
+<li>Secure endpoint chuno jaise <strong>SignAndEncrypt: Basic256Sha256</strong>. Server ka certificate accept karo, aur server par client ke certificate ko trust karo.</li>
+<li>Configurator wale user se login karo.</li>
+</ol>
+<p>Variables <strong>Objects &gt; PLC1</strong> ke neeche milte hain, jaise <strong>Objects &gt; PLC1 &gt; GVL_HMI &gt; stStatus &gt; nParts</strong>. PLC ke nodes ke string NodeIds symbol path se bante hain, jaise <code>ns=4;s=GVL_HMI.stStatus.nParts</code>. Namespace number (yahan 4) alag ho sakta hai: achha client use PLC ke namespace URI se dhoondhta hai, fixed number se nahi.</p>
+<p>Baar-baar poochhne ki jagah client <strong>subscription</strong> banata hai: server value tabhi bhejta hai jab wo badli ho. Sampling interval tay karta hai ki server kitni baar dekhe.</p>
+<h2 id="python-me-client">Python me client</h2>
+<p>Open-source package <code>asyncua</code> ke saath:</p>
+<pre><code>import asyncio
+from asyncua import Client
+
+async def main():
+    client = Client(<span class="s">&quot;opc.tcp://192.168.1.10:4840&quot;</span>)
+    client.set_user(<span class="s">&quot;hmiuser&quot;</span>)            # Configurator wala user
+    client.set_password(<span class="s">&quot;...&quot;</span>)
+    await client.set_security_string(<span class="s">&quot;Basic256Sha256,SignAndEncrypt,client_cert.der,client_key.pem&quot;</span>)
+    async with client:
+        parts = client.get_node(<span class="s">&quot;ns=4;s=GVL_HMI.stStatus.nParts&quot;</span>)
+        print(<span class="s">&quot;parts:&quot;</span>, await parts.read_value())
+        start = client.get_node(<span class="s">&quot;ns=4;s=GVL_HMI.stCommand.bStart&quot;</span>)
+        await start.write_value(True)     # PLC ise reset karta hai
+
+asyncio.run(main())</code></pre>
+<p>Password configuration file me likho ya poochho, source code me kabhi nahi.</p>
+<h2 id="methods-plc-function-jo-client-call-kar-sake">Methods: PLC function jo client call kar sake</h2>
+<p>FB ka method OPC UA method ke roop me diya ja sakta hai. Client use parameters ke saath function ki tarah call karta hai aur result wapas paata hai:</p>
+<pre><code><span class="c">{attribute 'TcRpcEnable' := '1'}</span>
+<span class="k">METHOD</span> M_Sum : <span class="t">INT</span>
+<span class="k">VAR_INPUT</span>
+    a : <span class="t">INT</span>;
+    b : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+M_Sum := a + b;</code></pre>
+<pre><code><span class="k">PROGRAM</span> MAIN
+<span class="k">VAR</span>
+    <span class="c">{attribute 'OPC.UA.DA' := '1'}</span>
+    fbMathematics : FB_Mathematics;  <span class="g">   </span><span class="c">// iske method M_Sum par TcRpcEnable hai</span>
+<span class="k">END_VAR</span></code></pre>
+<p>Method real-time task ke andar chalta hai. Use chhota rakho; lamba method task ka cycle exceed karwa deta hai. <code>VAR_IN_OUT</code> parameters allowed nahi hain.</p>
+<h2 id="safety-aur-security">Safety aur security</h2>
+<blockquote>
+<p><strong>Dhyan do:</strong> OPC UA safety function nahi hai. Emergency stop, guard door ya light curtain kabhi OPC UA ki value par depend nahi karne chahiye. Safety TwinSAFE ya hard wiring me hoti hai.</p>
+</blockquote>
+<ul>
+<li>Secure endpoint (<code>SignAndEncrypt</code>) use karo. Bina security wala endpoint sirf bina network wali test bench ke liye hai.</li>
+<li>Har client ko apna user aur sirf zaroori rights do.</li>
+<li>Sirf interface GVL publish karo, andar ke variables nahi.</li>
+<li>Jo Download ya Online Change published symbols badalta hai, usse server unhe dobara padhta hai. Clients ka connection thodi der toot sakta hai aur unhe khud dobara connect karna chahiye.</li>
+</ul>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>Client me kuch nahi dikhta.</strong> TMC file download nahi hui, attribute missing hai, ya license missing hai.</li>
+<li><strong>Client logic me likhta hai.</strong> HMI seedhe <code>MAIN.bRunning</code> me likhta hai. Tab PLC aur HMI ek variable par ladte hain. Sirf command structure me likho.</li>
+<li><strong>Command bits TRUE reh jate hain.</strong> PLC <code>bStart</code> reset na kare to agla click dikhta hi nahi. Edges aur handshake use karo.</li>
+<li><strong>Limits nahi.</strong> SCADA operator 1500 ki jagah 15000 type karta hai. PLC me har setpoint limit karo.</li>
+<li><strong>Fixed namespace number.</strong> <code>ns=4</code> ek controller par chalta hai, doosre par nahi. Namespace URI se dhoondho.</li>
+<li><strong>Bahut tez subscriptions.</strong> Har 10 ms par 500 variables controller aur network par bojh daalte hain. Zyada tar HMI values ko 100 se 500 ms kaafi hai.</li>
+<li><strong>Security hamesha ke liye band.</strong> &quot;Sirf pehle test ke liye&quot; aam taur par saalon baad bhi wahi rehta hai.</li>
+</ol>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/44-opc-ua-server/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="43-alarms-eventlogger.html"><small>Pichla</small>43. EventLogger se alarms aur messages</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

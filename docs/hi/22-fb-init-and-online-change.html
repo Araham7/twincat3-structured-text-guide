@@ -17,49 +17,176 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me FB_init, FB_exit aur Online Change","description":"FB_init, FB_reinit aur FB_exit: TwinCAT 3 function block ke constructor aur destructor. Online Change me kya hota hai.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/22-fb-init-and-online-change.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me FB_init, FB_exit aur Online Change"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me FB_init, FB_exit aur Online Change","description":"FB_init, FB_reinit aur FB_exit: TwinCAT 3 function block ke constructor aur destructor. Online Change me kya hota hai.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/22-fb-init-and-online-change.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me FB_init, FB_exit aur Online Change"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/22-fb-init-and-online-change.html" hreflang="en">English</a></nav></header>
 <main>
 <h1 id="22-fb_init-fb_exit-aur-online-change">22. FB_init, FB_exit aur Online Change</h1>
 <aside><a class="go" href="../#hi/22-fb-init-and-online-change">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
-<h2 id="constructor-NaN">Constructor</h2>
-<p>FB par right click, <strong>Add &gt; Method</strong>, dropdown se <code>FB_init</code> choose karo. Pehle do parameters fixed hain, uske baad apne add kar sakte ho:</p>
-<pre><code><span class="k">METHOD</span> FB_init : <span class="t">BOOL</span>
-<span class="k">VAR_INPUT</span>
-    bInitRetains : <span class="t">BOOL</span>;
-    bInCopyCode  : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = Online Change ki wajah se call hua</span>
-    nAxisId      : <span class="t">UINT</span>;  <span class="g">          </span><span class="c">// tumhara apna parameter</span>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#constructor-fb_init">Constructor: FB_init</a></li>
+<li><a href="#teen-special-methods">Teen special methods</a></li>
+<li><a href="#calls-ka-order">Calls ka order</a></li>
+<li><a href="#example-__new-se-buffer">Example: __NEW se buffer</a></li>
+<li><a href="#download-vs-online-change">Download vs Online Change</a></li>
+<li><a href="#online-change-asal-me-kya-karta-hai">Online Change asal me kya karta hai</a></li>
+<li><a href="#online-change-ke-baad-pointers">Online Change ke baad pointers</a></li>
+<li><a href="#kaam-ke-attributes">Kaam ke attributes</a></li>
+<li><a href="#aam-galtiyan">Aam galtiyan</a></li>
+<li><a href="#online-change-se-pehle-checklist">Online Change se pehle checklist</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>C++ me har class ka constructor aur destructor hota hai. TwinCAT 3 ke function block me bhi yahi cheez hai, bas naam alag hain: <code>FB_init</code> aur <code>FB_exit</code>. Ye sabse zyada tab kaam aate hain jab machine chalte-chalte program badla jata hai, yaani <strong>Online Change</strong> me.</p>
+<h2 id="constructor-fb_init">Constructor: FB_init</h2>
+<p>FB par right-click karo, <strong>Add &gt; Method</strong> chuno aur dropdown se <code>FB_init</code> lo. Pehle do parameters fixed hain; unke baad apne parameters jod sakte ho:</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Axis  <span class="g">            </span><span class="c">// apna number FB_init se leta hai (method neeche)</span>
+<span class="k">VAR</span>
+    _nAxisId : <span class="t">UINT</span>;
+    _bReady  : <span class="t">BOOL</span>;
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
-_nAxisId := nAxisId;</code></pre>
+_bReady := _nAxisId &gt; <span class="n">0</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> FB_init : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInitRetains : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = retain data set ho raha hai</span>
+    bInCopyCode  : <span class="t">BOOL</span>;  <span class="g">          </span><span class="c">// TRUE = Online Change ki wajah se call hua</span>
+    nAxisId      : <span class="t">UINT</span>;  <span class="g">          </span><span class="c">// apna parameter</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+_nAxisId := nAxisId;
+FB_init := <span class="n">TRUE</span>;</code></pre>
+<p>Har instance declaration me, type ke peeche, apni value deta hai:</p>
 <pre><code><span class="k">VAR</span>
     fbAxisX : FB_Axis(nAxisId := <span class="n">1</span>);
     fbAxisY : FB_Axis(nAxisId := <span class="n">2</span>);
 <span class="k">END_VAR</span></code></pre>
-<h2 id="teeno-special-methods">Teeno special methods</h2>
+<p>Input <code>nAxisId</code> sirf method chalne tak zinda rehta hai. Isliye use <code>_nAxisId</code> me copy karte hain, jo instance ka apna hai.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Jab FB ke apne FB_init parameters hon, to har instance ko unhe dena padta hai. Tab <code>fbAxisZ : FB_Axis;</code> compile error deta hai. Aise FBs ke array me har element ki value chahiye: <code>aAxes : ARRAY[1..2] OF FB_Axis[(nAxisId := 1), (nAxisId := 2)];</code></p>
+</blockquote>
+<h2 id="teen-special-methods">Teen special methods</h2>
 <div class="tb"><table>
 <thead>
 <tr>
 <th>Method</th>
 <th>Kab chalta hai</th>
+<th>Aam kaam</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>FB_init</code></td>
-<td>Instance bante waqt</td>
+<td>Jab instance banta hai: PLC start par, Download ke baad aur Online Change me</td>
+<td>Parameters copy karna, memory lena, settings check karna</td>
 </tr>
 <tr>
 <td><code>FB_reinit</code></td>
 <td>Online Change me instance copy hone ke baad</td>
+<td>Pointers aur references dobara set karna</td>
 </tr>
 <tr>
 <td><code>FB_exit</code></td>
-<td>Instance hatne se pehle (<code>__DELETE</code> yahan karo)</td>
+<td>Instance hatne se pehle: Download, Reset Origin, TwinCAT stop, Online Change</td>
+<td><code>__NEW</code> ki memory <code>__DELETE</code> se free karna, handles band karna</td>
 </tr>
 </tbody></table></div>
-<p>Inhe khud se call mat karo, TwinCAT automatically karta hai.</p>
+<p>Inhe khud call mat karo; TwinCAT apne aap karta hai. <code>FB_exit</code> ka bhi ek fixed parameter hai, <code>bInCopyCode</code>, bilkul <code>FB_init</code> jaisa.</p>
+<h2 id="calls-ka-order">Calls ka order</h2>
+<p>Normal start par:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Memory declaration ki start values se bharti hai</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Har instance ke liye <code>FB_init</code> chalta hai (andar wale FBs pehle)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Task ka pehla cycle shuru hota hai</td>
+</tr>
+</tbody></table></div>
+<p>Online Change me, jab FB ka layout badla ho:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Purane</strong> instance ka <code>FB_exit</code>, <code>bInCopyCode := TRUE</code> ke saath</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Naye</strong> instance ka <code>FB_init</code>, <code>bInCopyCode := TRUE</code> ke saath</td>
+</tr>
+<tr>
+<td>3</td>
+<td>TwinCAT un sab variables ki values copy karta hai jo ab bhi hain (same naam aur type)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Naye instance ka <code>FB_reinit</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Agla cycle naye code ke saath chalta hai</td>
+</tr>
+</tbody></table></div>
+<p>Seekh: <code>bInCopyCode = TRUE</code> hone par tumhare FB_init ke turant baad purani values wapas aa jati hain. Wahan aisa kaam mat karo jo copy ulta kar de, aur <code>FB_exit</code> me wo memory free mat karo jo naya instance abhi bhi use karta hai.</p>
+<h2 id="example-__new-se-buffer">Example: <code>__NEW</code> se buffer</h2>
+<p>Ek buffer jiska size har instance alag chunta hai. Memory router memory se <code>__NEW</code> se aati hai aur wapas free karni padti hai.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Buffer  <span class="g">          </span><span class="c">// memory FB_init se, free FB_exit me</span>
+<span class="k">VAR</span>
+    _pData  : <span class="t">POINTER</span> <span class="k">TO</span> <span class="t">LREAL</span>;
+    _nSize  : <span class="t">UDINT</span>;
+    _nWrite : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// cyclic code buffer ko tabhi use karta hai jab wo bana ho</span>
+<span class="k">IF</span> _pData = <span class="n">0</span> <span class="k">THEN</span>
+    <span class="k">RETURN</span>;
+<span class="k">END_IF</span></code></pre>
+<pre><code><span class="k">METHOD</span> FB_init : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInitRetains : <span class="t">BOOL</span>;
+    bInCopyCode  : <span class="t">BOOL</span>;
+    nSize        : <span class="t">UDINT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bInCopyCode <span class="k">THEN</span>
+    <span class="k">RETURN</span>;  <span class="g">                       </span><span class="c">// purana pointer abhi copy hoke aa jayega</span>
+<span class="k">END_IF</span>
+_nSize := nSize;
+_pData := <span class="k">__NEW</span>(<span class="t">LREAL</span>, nSize);  <span class="g">    </span><span class="c">// memory kam ho to 0</span>
+FB_init := _pData &lt;&gt; <span class="n">0</span>;</code></pre>
+<pre><code><span class="k">METHOD</span> FB_exit : <span class="t">BOOL</span>
+<span class="k">VAR_INPUT</span>
+    bInCopyCode : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">IF</span> bInCopyCode <span class="k">THEN</span>
+    <span class="k">RETURN</span>;  <span class="g">                       </span><span class="c">// naya instance ye memory use karta rahega</span>
+<span class="k">END_IF</span>
+<span class="k">IF</span> _pData &lt;&gt; <span class="n">0</span> <span class="k">THEN</span>
+    <span class="k">__DELETE</span>(_pData);  <span class="g">             </span><span class="c">// _pData ko 0 bhi kar deta hai</span>
+<span class="k">END_IF</span>
+FB_exit := <span class="n">TRUE</span>;</code></pre>
+<p>Dono <code>IF bInCopyCode</code> checks ke bina har Online Change ek doosra buffer banata aur wo wala free kar deta jo abhi use me hai. Online Change ke baad ye classic crash hai.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>__NEW</code> router memory se memory leta hai. Wo chhoti ho to <code>__NEW</code> 0 deta hai. Use karne se pehle pointer hamesha check karo.</p>
+</blockquote>
 <h2 id="download-vs-online-change">Download vs Online Change</h2>
 <div class="tb"><table>
 <thead>
@@ -80,19 +207,112 @@ _nAxisId := nAxisId;</code></pre>
 <td>Value bani rehti hai</td>
 </tr>
 <tr>
+<td>Persistent variables</td>
+<td>Value bani rehti hai</td>
+<td>Value bani rehti hai</td>
+</tr>
+<tr>
 <td>Pointers</td>
-<td>Fresh</td>
+<td>Naye</td>
 <td><strong>Invalid ho sakte hain</strong></td>
 </tr>
 <tr>
 <td>Kab</td>
-<td>Bada change, naya project</td>
-<td>Chalti machine par chhota change</td>
+<td>Bade changes, naya project</td>
+<td>Chalti machine par chhote changes</td>
 </tr>
 </tbody></table></div>
 <blockquote>
-<p>Chalti machine par Online Change se pehle socho ki naya logic turant lagu hoga. Agar motion chal raha hai to pehle machine ko safe state me lao.</p>
+<p>Chalti machine par Online Change se pehle yaad rakho ki naya logic turant lagu ho jata hai. Motion chal raha ho to pehle machine ko safe state me lao.</p>
 </blockquote>
+<h2 id="online-change-asal-me-kya-karta-hai">Online Change asal me kya karta hai</h2>
+<p>TwinCAT naye code ko controller wale code se compare karta hai aur sirf changes load karta hai. Teen tarah ke changes alag behave karte hain:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Asar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sirf implementation ka code</td>
+<td>Sabse sasta case. Data apni jagah rehta hai.</td>
+</tr>
+<tr>
+<td>FB me naya ya hataya variable, badla type</td>
+<td>Is FB ke har instance ko memory me move aur copy kiya jata hai (upar ke steps)</td>
+</tr>
+<tr>
+<td>Badla <code>TYPE</code> (STRUCT, ENUM)</td>
+<td>Is type ka har variable, har jagah, copy hota hai</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Rename</strong> kiya variable = delete + naya. Uski value chali jati hai aur use start value milti hai.</li>
+<li>Jis variable ka <strong>type</strong> badla (jaise <code>INT</code> se <code>DINT</code>), wo jahan ho sake convert hota hai; warna start value milti hai.</li>
+<li>Declaration me badli <strong>start value</strong> chalte variable ko nahi badalti. Wo sirf agle Download par kaam aati hai.</li>
+<li><strong>Login</strong> ke baad TwinCAT dikhata hai kaunse objects badle. Ye list padho: list lambi ho to safe state me Download behtar hai.</li>
+</ul>
+<h2 id="online-change-ke-baad-pointers">Online Change ke baad pointers</h2>
+<p>Pointer sirf ek address hai. Jab Online Change variable ko move karta hai, pointer purani jagah ko hi point karta rehta hai. Padhne par kachra milta hai; uske through likhne se doosra data kharab ho sakta hai.</p>
+<p>Sabse safe tareeka: address sambhal ke mat rakho, har cycle naya lo:</p>
+<pre><code><span class="k">PROGRAM</span> P_RefEveryCycle
+<span class="k">VAR</span>
+    aTemps  : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">REAL</span> := [<span class="n">20.5</span>, <span class="n">21.0</span>, <span class="n">22.5</span>, <span class="n">19.8</span>];
+    nSensor : <span class="t">INT</span> := <span class="n">2</span>;
+    refTemp : <span class="t">REFERENCE</span> <span class="k">TO</span> <span class="t">REAL</span>;
+    fCopy   : <span class="t">REAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="c">// reference har cycle dobara set karo: Online Change use purani jagah par nahi chhod sakta</span>
+nSensor := LIMIT(<span class="n">1</span>, nSensor, <span class="n">4</span>);
+refTemp REF= aTemps[nSensor];
+<span class="k">IF</span> <span class="k">__ISVALIDREF</span>(refTemp) <span class="k">THEN</span>
+    fCopy := refTemp;
+<span class="k">END_IF</span></code></pre>
+<p>Agar FB ke andar address rakhna hi pade, to use <code>FB_reinit</code> me dobara set karo:</p>
+<pre><code><span class="k">METHOD</span> FB_reinit : <span class="t">BOOL</span>
+<span class="c">// ---------- Implementation ----------</span>
+_pFirst := ADR(_aValues[<span class="n">1</span>]);  <span class="g">      </span><span class="c">// instance move ho gaya: naya address lo</span>
+FB_reinit := <span class="n">TRUE</span>;</code></pre>
+<h2 id="kaam-ke-attributes">Kaam ke attributes</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Asar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{attribute &#39;call_after_init&#39;}</code> FB par aur usi naam ke method par</td>
+<td>Wo method <code>FB_init</code> ke baad chalta hai, jab start values set ho chuki hon</td>
+</tr>
+<tr>
+<td><code>{attribute &#39;no_copy&#39;}</code> variable par</td>
+<td>Online Change me copy nahi hota; start value milti hai. Pointers aur handles ke liye kaam ka.</td>
+</tr>
+<tr>
+<td><code>{attribute &#39;hide&#39;}</code></td>
+<td>Variable ko online view aur symbol list se chhupata hai</td>
+</tr>
+</tbody></table></div>
+<h2 id="aam-galtiyan">Aam galtiyan</h2>
+<ol>
+<li><strong>FB_init me lamba kaam.</strong> FB_init pehle cycle se pehle chalta hai. Wait loops nahi, file access nahi, ADS calls nahi jo jawab ka intezaar karein. Ye sab cyclic code me state machine se karo.</li>
+<li><strong>FB_init me doosre instances use karna.</strong> Instances ke beech FB_init ka order fixed nahi hai. Global FB shayad abhi taiyaar na ho. Sirf apna instance set karo.</li>
+<li><strong>bInCopyCode ko ignore karna.</strong> Memory do baar banti hai ya use me rehte hue free ho jati hai (buffer example dekho).</li>
+<li><strong>Pointer hamesha ke liye rakhna.</strong> Har cycle ya <code>FB_reinit</code> me set karo. <code>REFERENCE TO</code> ki bhi yahi problem hai.</li>
+<li><strong>State machine ka Online Change.</strong> ENUM value delete ya renumber karoge to chalta state achanak aisi value rakh sakta hai jo ab hai hi nahi. Naye states end me jodo aur CASE me <code>ELSE</code> rakho.</li>
+<li><strong>FB_exit bhool jana.</strong> <code>__NEW</code> ki memory jo kabhi free nahi hui, TwinCAT restart tak gayi.</li>
+</ol>
+<h2 id="online-change-se-pehle-checklist">Online Change se pehle checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Machine safe state me hai aur protected area me koi nahi hai.</li>
+<li><input disabled="" type="checkbox"> Login ke baad badle objects ki list padh li.</li>
+<li><input disabled="" type="checkbox"> Koi pointer ya reference bina <code>FB_reinit</code> ke ek cycle se agle cycle tak nahi rakha.</li>
+<li><input disabled="" type="checkbox"> Chalti state machine ki koi ENUM value delete ya renumber nahi hui.</li>
+<li><input disabled="" type="checkbox"> Project save hai aur version control me hai, taaki wapas ja sakun.</li>
+</ul>
 <h2 id="quiz">Quiz</h2>
 <p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/22-fb-init-and-online-change/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
 <nav class="pn"><a href="21-object-oriented-programming.html"><small>Pichla</small>21. Object-Oriented Programming</a><a href="23-memory-alignment.html"><small>Agla</small>23. Memory alignment</a></nav>

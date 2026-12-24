@@ -17,13 +17,26 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Multiple tasks, cycle time and priority in TwinCAT 3","description":"Use several tasks in TwinCAT 3: cycle time, priority, exchanging data safely between tasks, with Structured Text examples.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Multiple tasks, cycle time and priority in TwinCAT 3"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Multiple tasks, cycle time and priority in TwinCAT 3","description":"Use several tasks in TwinCAT 3: cycle time, priority, exchanging data safely between tasks, with Structured Text examples.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/25-multi-tasking.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Multiple tasks, cycle time and priority in TwinCAT 3"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/25-multi-tasking.html" hreflang="hi-Latn">Hinglish</a></nav></header>
 <main>
 <h1 id="25-multi-tasking">25. Multi-tasking</h1>
 <aside><a class="go" href="../#en/25-multi-tasking">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
+<p><strong>On this page:</strong></p>
+<ul>
+<li><a href="#setting-up-a-task">Setting up a task</a></li>
+<li><a href="#how-tasks-share-the-cpu">How tasks share the CPU</a></li>
+<li><a href="#race-condition">Race condition</a></li>
+<li><a href="#the-simplest-way-one-writer">The simplest way: one writer</a></li>
+<li><a href="#copy-once-at-the-start-of-the-cycle">Copy once at the start of the cycle</a></li>
+<li><a href="#a-struct-without-a-lock-the-sequence-counter">A struct without a lock: the sequence counter</a></li>
+<li><a href="#is-my-task-fast-enough">Is my task fast enough?</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
 <p>A project can have several tasks:</p>
 <div class="tb"><table>
 <thead>
@@ -50,6 +63,39 @@
 </tr>
 </tbody></table></div>
 <p>In TwinCAT, a <strong>lower priority number means a higher priority</strong>.</p>
+<p>Start with one task. Add a second one only when there is a reason: some code must run faster, or slow code (files, communication) must not hold up the machine logic.</p>
+<h2 id="setting-up-a-task">Setting up a task</h2>
+<ol>
+<li>In the Solution Explorer, right-click <strong>SYSTEM &gt; Tasks</strong> and choose <strong>Add New Item</strong>.</li>
+<li>Set the <strong>cycle ticks</strong> (with the normal base time of 1 ms, 10 ticks = 10 ms) and the <strong>priority</strong>.</li>
+<li>Right-click the PLC project, choose <strong>Add &gt; Referenced Task</strong> and pick the new task. Then add the PROGRAM that this task should call to the new task reference.</li>
+</ol>
+<p>Call each PROGRAM from only one task. A function block runs in the task of the program that calls it.</p>
+<h2 id="how-tasks-share-the-cpu">How tasks share the CPU</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A fast task becomes due while a slow one runs (same core)</td>
+<td>The fast one <strong>interrupts</strong> the slow one, runs to the end, then the slow one goes on</td>
+</tr>
+<tr>
+<td>Two tasks on <strong>different cores</strong></td>
+<td>They run at the very same time. Priority does not protect anything there.</td>
+</tr>
+<tr>
+<td>A task needs longer than its cycle</td>
+<td>The cycle time is <strong>exceeded</strong>; the next cycle starts late or is skipped</td>
+</tr>
+</tbody></table></div>
+<p>Every task has its own process image: its inputs are read at the start of its cycle, its outputs are written at its end. Link an I/O variable to the task that really uses it.</p>
+<blockquote>
+<p><strong>Careful:</strong> On a multi-core controller, tasks on different cores run truly in parallel. Code that &quot;worked&quot; on one core because a high-priority task never got interrupted can break when you move a task to another core.</p>
+</blockquote>
 <h2 id="race-condition">Race condition</h2>
 <p>If two tasks access the same data and at least one of them writes to it, you need protection, like a mutex in an RTOS:</p>
 <pre><code><span class="c">{attribute 'qualified_only'}</span>
@@ -68,6 +114,95 @@
 <li>Do not hold two locks at once; that can cause a deadlock.</li>
 <li>Do not call the same FB instance from two tasks.</li>
 </ul>
+<p><code>Enter()</code> does not wait: it returns <code>FALSE</code> when the other task is inside. Then simply use the old copy and try again in the next cycle.</p>
+<h2 id="the-simplest-way-one-writer">The simplest way: one writer</h2>
+<p>Most trouble disappears with one rule: <strong>every shared variable is written by exactly one task.</strong> The other tasks only read it.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Written by</th>
+<th>Read by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GVL_FastToSlow</code> (actual position, force)</td>
+<td>Fast task</td>
+<td>Slow task, HMI</td>
+</tr>
+<tr>
+<td><code>GVL_SlowToFast</code> (setpoints from the HMI)</td>
+<td>Slow task</td>
+<td>Fast task</td>
+</tr>
+</tbody></table></div>
+<p>Even then, a struct of several values can be read half old and half new. A single <code>BOOL</code>, <code>INT</code>, <code>DINT</code>, <code>REAL</code> or <code>LREAL</code> (on a 64-bit system) is always read in one piece; a struct or an array is not.</p>
+<h2 id="copy-once-at-the-start-of-the-cycle">Copy once at the start of the cycle</h2>
+<p>Read shared values once at the start of your program, and work only with the copy. Then all your code sees the same value during the whole cycle:</p>
+<pre><code><span class="c">// GVL_SlowToFast: written only by the slow task</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    fSetpoint : <span class="t">LREAL</span> := <span class="n">50.0</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="c">// GVL_FastToSlow: written only by the fast task</span>
+<span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    fActual : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="k">PROGRAM</span> P_FastControl
+<span class="k">VAR</span>
+    fSetpoint : <span class="t">LREAL</span>;  <span class="g">                 </span><span class="c">// the copy for this cycle</span>
+    fActual   : <span class="t">LREAL</span>;
+    fOutput   : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fSetpoint := GVL_SlowToFast.fSetpoint;  <span class="g"> </span><span class="c">// one read, at the start</span>
+fOutput   := (fSetpoint - fActual) * <span class="n">2.0</span>;
+GVL_FastToSlow.fActual := fActual;  <span class="g">     </span><span class="c">// one write, at the end</span></code></pre>
+<h2 id="a-struct-without-a-lock-the-sequence-counter">A struct without a lock: the sequence counter</h2>
+<p>When the fast task must never wait, the writer can mark the data with a counter. An odd number means &quot;writing now&quot;:</p>
+<pre><code><span class="c">{attribute 'qualified_only'}</span>
+<span class="k">VAR_GLOBAL</span>
+    nSeq   : <span class="t">UDINT</span>;  <span class="g">                    </span><span class="c">// even = data is complete</span>
+    stData : ST_Motor;
+<span class="k">END_VAR</span></code></pre>
+<pre><code><span class="c">// writer (only one task!)</span>
+GVL_Seq.nSeq := GVL_Seq.nSeq + <span class="n">1</span>;  <span class="g">      </span><span class="c">// odd: writing begins</span>
+GVL_Seq.stData := stNew;
+GVL_Seq.nSeq := GVL_Seq.nSeq + <span class="n">1</span>;  <span class="g">      </span><span class="c">// even: complete</span></code></pre>
+<pre><code><span class="c">// reader</span>
+nBefore := GVL_Seq.nSeq;
+stCopy  := GVL_Seq.stData;
+<span class="k">IF</span> nBefore = GVL_Seq.nSeq <span class="k">AND</span> (nBefore <span class="k">MOD</span> <span class="n">2</span>) = <span class="n">0</span> <span class="k">THEN</span>
+    stLocal := stCopy;  <span class="g">                 </span><span class="c">// the copy is complete and consistent</span>
+<span class="k">END_IF</span>  <span class="g">                                 </span><span class="c">// otherwise keep the old stLocal and try next cycle</span></code></pre>
+<p>This works with exactly one writer. With two writers you need a lock.</p>
+<h2 id="is-my-task-fast-enough">Is my task fast enough?</h2>
+<p>TwinCAT measures every task. You can read the values in the program:</p>
+<pre><code><span class="k">PROGRAM</span> P_TaskMonitor
+<span class="k">VAR</span>
+    nTask     : <span class="t">DINT</span>;
+    fCycleMs  : <span class="t">LREAL</span>;
+    fExecMs   : <span class="t">LREAL</span>;
+    bOverrun  : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+nTask    := GETCURTASKINDEXEX();
+fCycleMs := UDINT_TO_LREAL(TwinCAT_SystemInfoVarList._TaskInfo[nTask].CycleTime) / <span class="n">10000.0</span>;  <span class="g">   </span><span class="c">// 100 ns units</span>
+fExecMs  := UDINT_TO_LREAL(TwinCAT_SystemInfoVarList._TaskInfo[nTask].LastExecTime) / <span class="n">10000.0</span>;
+<span class="k">IF</span> TwinCAT_SystemInfoVarList._TaskInfo[nTask].CycleTimeExceeded <span class="k">THEN</span>
+    bOverrun := <span class="n">TRUE</span>;  <span class="g">                  </span><span class="c">// stays TRUE until somebody looks at it</span>
+<span class="k">END_IF</span></code></pre>
+<p>In TwinCAT XAE, the online view of the task (<strong>SYSTEM &gt; Tasks &gt; your task &gt; Online</strong>) shows the same values and an <strong>Exceed Counter</strong>. Keep the execution time well below the cycle time, at most about 50 to 70 % of it.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ol>
+<li><strong>One FB instance in two tasks.</strong> Its internal state gets mixed up; a TON or R_TRIG then behaves randomly.</li>
+<li><strong>Two tasks write the same variable.</strong> One overwrites the other. Find out which task owns each variable.</li>
+<li><strong>Long loops in the fast task.</strong> A FOR loop over 10,000 elements belongs in the slow task.</li>
+<li><strong>Files and communication in the fast task.</strong> ADS calls, file access and TCP take several cycles. Put them in a slow task with a low priority.</li>
+<li><strong>Counting in two tasks without a lock.</strong> <code>n := n + 1</code> in two tasks loses counts, because both read the same old value.</li>
+<li><strong>Assuming that priority protects.</strong> On different cores it does not.</li>
+</ol>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/25-multi-tasking/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="24-persistent-data.html"><small>Previous</small>24. Persistent data</a><a href="26-error-handling.html"><small>Next</small>26. Error handling</a></nav>
