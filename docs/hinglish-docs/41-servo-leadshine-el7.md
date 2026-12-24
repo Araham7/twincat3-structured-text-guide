@@ -43,7 +43,7 @@ ESI file ek XML file hai. Isse TwinCAT ko pata chalta hai ki device ke process d
 
 - Drive aur downloads: [Leadshine EL7-EC750S](https://www.leadshine.com/product-detail/EL7-EC750S.html), saare manuals: [Leadshine Manuals](https://www.leadshine.com/download/Manuals.html), software: [Leadshine Software](https://www.leadshine.com/download/Software.html)
 - Manual: [EL7-ECS series (PDF)](https://www.leadshine.com/upfiles/downloads/8efffcb776a1e369e19c918b37ac029a_1788833384824.pdf)
-- S wale drive ke liye **EL7-ECS** series ki XML file lo, purani N series ki nahi. Page par na mile to Leadshine support se maango.
+- S wale drive ke liye **EL7-ECS** series ki XML file lo, purani N series ki nahi. Page par na mile to Leadshine support se maango. N series ki file `EL7-ECN_V1.00.xml` hai, usme device ka naam **EL7-ECN** hai.
 
 Phir TwinCAT 3 me:
 
@@ -83,61 +83,77 @@ flowchart TD
 |---|---|---|
 | 6040h | Control word | UINT |
 | 6060h | Modes of operation | SINT |
-| 607Ah | Target position | DINT |
+| 607Ah | Profile target position | DINT |
 | 60FFh | Target velocity | DINT |
-| 6071h | Target torque | INT |
+| 6071h | Target Torque | INT |
 
 | Drive se | Naam | Type |
 |---|---|---|
 | 6041h | Status word | UINT |
 | 6061h | Modes of operation display | SINT |
-| 6064h | Position actual value | DINT |
-| 606Ch | Velocity actual value | DINT |
-| 6077h | Torque actual value | INT |
-| 603Fh | Error code | UINT |
+| 6064h | Actual motor position | DINT |
+| 606Ch | Actual motor velocity | DINT |
+| 6077h | Actual motor torque | INT |
+| 603Fh | Last error code | UINT |
 
-Drive ke default sets (1600h se 1603h, 1A00h) me inme se kuch hi hote hain. **Process Data** tab me baaki jodo, jaise 6060h, 606Ch, 6077h, aur PP tatha homing ke liye 6081h, 6083h, 6084h, 6098h. Simulated drive me sab hain.
+Naam ESI file wale hain. Kuch na badlo to drive sirf itna bhejta aur leta hai:
+
+| Set | Bina badle kya hota hai |
+|---|---|
+| 1600h Receive PDO 1 | 6040h, 607Ah, 60B8h (touch probe): NC aur CSP ke liye kaafi |
+| 1601h Receive PDO 2 | 6040h, 60FFh, 60B2h, 6060h: speed ke liye |
+| 1602h Receive PDO 3 | 6040h, 6071h, 6087h, 6060h: torque ke liye |
+| 1603h Receive PDO 4 | 6040h, 6098h, 6099h, 609Ah, 607Ch, 6060h: homing ke liye |
+| 1A00h Transmit PDO 1 | 603Fh, 6041h, 6061h, 60F4h, 6077h, 6064h, 60B9h, 60BAh, 60FDh |
+
+Is chapter me ek hi program se saare modes try karte hain, isliye zyada chahiye. **Process Data** tab me:
+
+1. **Receive PDO 1**: 60B8h hatao, 6060h, 60FFh, 6071h, 6081h, 6083h, 6084h aur 6087h jodo. Ek set me zyada se zyada 10 entries aati hain.
+2. **Receive PDO 4**: ise bhi on karo aur 6040h tatha 6060h hatao, kyunki wo pehle set me hain.
+3. **Transmit PDO 1**: dasvi entry 606Ch jodo.
+
+> **Important:** ESI file har start par 6060h me mode 8 (CSP) likhti hai. 6060h process data me nahi hai to drive CSP me hi rahega, program kuch bhi chahe.
 
 ```iecst
 // GVL_Drive
 {attribute 'qualified_only'}
 VAR_GLOBAL
     // 10 000 units = motor ka ek chakkar
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Status word'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Status word'}
     nStatus AT %I* : UINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Error code'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Last error code'}
     nErrorCode AT %I* : UINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Modes of operation display'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Modes of operation display'}
     nModeNow AT %I* : SINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Position actual value'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Actual motor position'}
     nActPos AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Velocity actual value'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Actual motor velocity'}
     nActVel AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Torque actual value'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Actual motor torque'}
     nActTorque AT %I* : INT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Control word'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Control word'}
     nControl AT %Q* : UINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Modes of operation'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Modes of operation'}
     nMode AT %Q* : SINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target position'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target position'}
     nTargetPos AT %Q* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target velocity'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Target velocity'}
     nTargetVel AT %Q* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target torque'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Target Torque'}
     nTargetTorque AT %Q* : INT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing method'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 4^Homing method'}
     nHomeMethod AT %Q* : SINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing speed fast'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 4^Homing velocity (fast)'}
     nHomeFast AT %Q* : UDINT := 50000;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing speed slow'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 4^Homing velocity (slow)'}
     nHomeSlow AT %Q* : UDINT := 10000;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile velocity'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target velocity'}
     nProfVel AT %Q* : UDINT := 100000;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile acceleration'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target acceleration'}
     nProfAcc AT %Q* : UDINT := 500000;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile deceleration'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target deceleration'}
     nProfDec AT %Q* : UDINT := 500000;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Torque slope'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Torque slope'}
     nTorqueSlope AT %Q* : UDINT := 1000;
 END_VAR
 ```

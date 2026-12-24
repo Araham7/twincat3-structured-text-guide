@@ -256,9 +256,9 @@
 <li>Open TwinCAT again, or choose <strong>TwinCAT &gt; EtherCAT Devices &gt; Reload Device Descriptions</strong>.</li>
 <li>In Config mode, right-click <strong>I/O &gt; Devices</strong> and choose <strong>Scan</strong>. The device must now appear with its own name and not as an unknown box.</li>
 </ol>
-<p>In the list of devices you find the box under <strong>Schunk GmbH &amp; Co. KG</strong>.</p>
+<p>The file is called <code>SCHUNK_FTS_ESI_v2.3.0.xml</code>. In the list of devices you find the box under <strong>SCHUNK SE &amp; Co. KG</strong> as <strong>SCHUNK FTS V2.3</strong>. The number must fit the firmware of the box.</p>
 <h2 id="process-data">Process data</h2>
-<p>The box sends 34 bytes to the PLC and receives 6 bytes. This is the real layout from the commissioning instructions 1634813-EC (firmware 2.1.0).</p>
+<p>The box sends 34 bytes to the PLC and receives 6 bytes. This is the real layout from the commissioning instructions 1674269-EC (firmware 2.3) and the ESI file V2.3.0.</p>
 <div class="tb"><table>
 <thead>
 <tr>
@@ -268,14 +268,14 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>Status</td>
-<td>DWORD</td>
+<td>Status Double Word</td>
+<td>UDINT</td>
 <td>status bits, table below</td>
 </tr>
 <tr>
-<td>Measured value counter</td>
+<td>Sample Counter</td>
 <td>UINT</td>
-<td>normally grows by 2 with each new value</td>
+<td>normally grows by 2 with each new value; 1 or 3 is also fine</td>
 </tr>
 <tr>
 <td>Fx, Fy, Fz, Tx, Ty, Tz</td>
@@ -283,8 +283,8 @@
 <td>value x 1000: 12 345 means 12.345 N</td>
 </tr>
 <tr>
-<td>Reserve</td>
-<td>4 bytes</td>
+<td>Debug</td>
+<td>DINT</td>
 <td>not used</td>
 </tr>
 </tbody></table></div>
@@ -297,17 +297,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>Control word</td>
+<td>Command Word</td>
 <td>WORD</td>
-<td>bit 0 tare, bit 1 reset tare, bit 15 restart; only one bit at a time</td>
+<td>bit 0 tare, bit 1 reset tare, bit 14 release control, bit 15 restart; only one bit at a time</td>
 </tr>
 <tr>
-<td>Tool setting number</td>
+<td>Tool Settings Number</td>
 <td>UINT</td>
 <td>0 to 3: which stored tool is used</td>
 </tr>
 <tr>
-<td>Noise filter number</td>
+<td>Noise Reduction Filter Number</td>
 <td>UINT</td>
 <td>0 to 4: mean of 1, 2, 4, 8 or 16 values</td>
 </tr>
@@ -368,33 +368,35 @@
 <td>the firmware of sensor and box does not match</td>
 </tr>
 </tbody></table></div>
+<p>Status bit 2 (not valid) comes while the tool settings are unlocked, after a hardware error, after an overload and when the temperature is out of range.</p>
 <blockquote>
-<p><strong>Not certain:</strong> The exact names in your I/O tree come from the ESI file, and I could not open that file. The names above follow the manual. If yours differ, change only the links in the list below; the programs stay the same. SCHUNK says Tx, Ty, Tz for the torques; this guide writes Mx, My, Mz in the programs.</p>
+<p><strong>The names:</strong> These are the names of the ESI file V2.3.0. Older files use others, for example &quot;Status Bits&quot; and &quot;FT Sensor&quot;. If yours differ, change only the links in the list below; the programs stay the same. SCHUNK says Tx, Ty, Tz for the torques; this guide writes Mx, My, Mz in the programs.</p>
 </blockquote>
+<p>The ESI file offers no distributed clock (DC). So the box measures in its own rhythm, and the <strong>Sample Counter</strong> tells you whether a value is new.</p>
 <pre><code><span class="c">// GVL_Force</span>
 <span class="c">{attribute 'qualified_only'}</span>
 <span class="k">VAR_GLOBAL</span>
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Status'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Status Double Word'}</span>
     nStatus <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DWORD</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Measured value counter'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Sample Counter'}</span>
     nCounter <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fx'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Fx'}</span>
     nFx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fy'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Fy'}</span>
     nFy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fz'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Fz'}</span>
     nFz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Tx'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Tx'}</span>
     nMx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Ty'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Ty'}</span>
     nMy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Tz'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Tz'}</span>
     nMz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Control word'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^RxPDO^Command Word'}</span>
     nControl <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">WORD</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Tool setting number'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^RxPDO^Tool Settings Number'}</span>
     nToolNo <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Noise filter number'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^RxPDO^Noise Reduction Filter Number'}</span>
     nFilterNo <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UINT</span>;
 <span class="k">END_VAR</span></code></pre>
 <h2 id="how-a-command-works">How a command works</h2>
@@ -426,7 +428,7 @@
     nLast     : <span class="t">UINT</span>;
 <span class="k">END_VAR</span>
 <span class="k">VAR</span> <span class="k">CONSTANT</span>
-    cScale    : <span class="t">LREAL</span> := <span class="n">1000.0</span>;  <span class="g">  </span><span class="c">// parameter 3021h</span>
+    cScale    : <span class="t">LREAL</span> := <span class="n">1000.0</span>;  <span class="g">  </span><span class="c">// parameter 3021h:01</span>
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
 fFx := DINT_TO_LREAL(GVL_Force.nFx) / cScale;
@@ -439,7 +441,7 @@ fMz := DINT_TO_LREAL(GVL_Force.nMz) / cScale;
 <span class="c">// the counter must run, otherwise the values are old</span>
 tonDead(IN := GVL_Force.nCounter = nLast, PT := <span class="n">T#100MS</span>);
 nLast     := GVL_Force.nCounter;
-bValid    := GVL_Force.nStatus.<span class="n">0</span> <span class="k">AND</span> <span class="k">NOT</span> GVL_Force.nStatus.<span class="n">2</span> <span class="k">AND</span> <span class="k">NOT</span> tonDead.Q;
+bValid    := GVL_Force.nStatus.<span class="n">0</span> <span class="k">AND</span> GVL_Force.nStatus.<span class="n">1</span> <span class="k">AND</span> <span class="k">NOT</span> GVL_Force.nStatus.<span class="n">2</span> <span class="k">AND</span> <span class="k">NOT</span> tonDead.Q;
 bOverload := GVL_Force.nStatus.<span class="n">9</span>;
 bLimit    := GVL_Force.nStatus.<span class="n">10</span>;
 
@@ -576,26 +578,33 @@ bLamp := bHigh;</code></pre>
 </tr>
 </thead>
 <tbody><tr>
-<td>2060h</td>
+<td>2060h:01</td>
 <td>unlock: TRUE before writing, FALSE after it</td>
 </tr>
 <tr>
 <td>2061h, 2063h, 2065h, 2067h</td>
-<td>zero point of tool 0, 1, 2, 3: x, y, z in <strong>metres</strong>, then three angles in radians</td>
+<td>zero point of tool 0, 1, 2, 3; subindex 1 to 3: x, y, z in <strong>metres</strong>, 4 to 6: three angles in radians</td>
 </tr>
 <tr>
 <td>2062h, 2064h, 2066h, 2068h</td>
-<td>limits of tool 0, 1, 2, 3: upper and lower for each of the six values</td>
+<td>limits of tool 0, 1, 2, 3; subindex 1 Fx upper, 2 Fx lower, 3 Fy upper ... 12 Tz lower</td>
 </tr>
 <tr>
-<td>3021h</td>
+<td>3021h:01</td>
 <td>scaling, normally 1000</td>
 </tr>
 <tr>
-<td>2035h</td>
-<td>temperature</td>
+<td>2035h:01, 2036h:01</td>
+<td>temperature now, and the highest one so far</td>
+</tr>
+<tr>
+<td>2031h:01 ... 12</td>
+<td>how often the sensor was overloaded (only on the real box, not in the simulator)</td>
 </tr>
 </tbody></table></div>
+<blockquote>
+<p><strong>Manual and file differ:</strong> The manual counts the subindices from 0. The ESI file counts from 1, as EtherCAT does: subindex 0 is only the number of entries. So &quot;Translation z&quot; is 2063h:<strong>03</strong>, and not :02. Check it in the tab <strong>CoE - Online</strong> before you write.</p>
+</blockquote>
 <p>While the settings are unlocked, the measured values are not valid (status bit 2). So never write them while the robot works.</p>
 <pre><code><span class="k">PROGRAM</span> P_ToolSetting
 <span class="k">VAR</span>
@@ -614,16 +623,16 @@ bLamp := bHigh;</code></pre>
 <span class="k">CASE</span> nWrite <span class="k">OF</span>
     <span class="n">1</span>:  <span class="c">// unlock: the values are not valid from now on</span>
         bUnlock := <span class="n">TRUE</span>;
-        nIndex := <span class="n">16#2060</span>; nSub := <span class="n">0</span>; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
+        nIndex := <span class="n">16#2060</span>; nSub := <span class="n">1</span>; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
     <span class="n">2</span>:  <span class="c">// tool 1: the zero point is 150 mm further out, in metres</span>
         fValue := <span class="n">0.15</span>;
-        nIndex := <span class="n">16#2063</span>; nSub := <span class="n">2</span>; pSource := ADR(fValue); nLength := SIZEOF(fValue);
+        nIndex := <span class="n">16#2063</span>; nSub := <span class="n">3</span>; pSource := ADR(fValue); nLength := SIZEOF(fValue);
     <span class="n">3</span>:  <span class="c">// tool 1: lower limit of Fz, sets status bit 10</span>
         fValue := -<span class="n">300.0</span>;
-        nIndex := <span class="n">16#2064</span>; nSub := <span class="n">5</span>; pSource := ADR(fValue); nLength := SIZEOF(fValue);
+        nIndex := <span class="n">16#2064</span>; nSub := <span class="n">6</span>; pSource := ADR(fValue); nLength := SIZEOF(fValue);
     <span class="n">4</span>:  <span class="c">// lock: the box saves and uses the values</span>
         bUnlock := <span class="n">FALSE</span>;
-        nIndex := <span class="n">16#2060</span>; nSub := <span class="n">0</span>; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
+        nIndex := <span class="n">16#2060</span>; nSub := <span class="n">1</span>; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
 <span class="k">END_CASE</span>
 
 <span class="k">IF</span> nWrite &gt;= <span class="n">1</span> <span class="k">AND</span> nWrite &lt;= <span class="n">4</span> <span class="k">THEN</span>
@@ -636,6 +645,9 @@ bLamp := bHigh;</code></pre>
 <span class="k">END_IF</span>
 
 fbFts(nTool := BOOL_TO_UINT(bUse <span class="k">AND</span> nWrite = <span class="n">5</span>));</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> If the tool zero point is exactly where the force acts, the torque shows 0, although the sensor itself feels a large one. So never judge the overload from these torques; status bit 9 watches the sensor itself.</p>
+</blockquote>
 <p>Try it: press <strong>Press from above</strong> and <strong>Push from the side</strong>. With tool 1 the torque My changes, and Fz below -300 N sets status bit 10.</p>
 <h2 id="6-take-the-weight-of-the-tool-away">6. Take the weight of the tool away</h2>
 <p>Tare is right only for one position of the robot. When the tool tilts, its weight moves from the Z axis to the X axis. With the angle you can calculate it.</p>
@@ -681,8 +693,8 @@ fbFts();
     sText := <span class="s">'Everything is fine'</span>;
 <span class="k">END_IF</span>
 
-<span class="c">// the temperature every 2 seconds, parameter 2035h</span>
-fbRead(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1006</span>, nIndex := <span class="n">16#2035</span>, nSubIndex := <span class="n">0</span>,
+<span class="c">// the temperature every 2 seconds, parameter 2035h:01</span>
+fbRead(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1006</span>, nIndex := <span class="n">16#2035</span>, nSubIndex := <span class="n">1</span>,
     pDstBuf := ADR(fTemp), cbBufLen := SIZEOF(fTemp), bExecute := tonNext.Q, tTimeout := <span class="n">T#1S</span>);
 tonNext(IN := <span class="k">NOT</span> tonNext.Q, PT := <span class="n">T#2S</span>);</code></pre>
 <h2 id="8-press-fit-with-an-axis">8. Press-fit with an axis</h2>
@@ -793,7 +805,7 @@ fbUp(Axis := Axis1, Position := <span class="n">0.0</span>, Velocity := <span cl
 </tr>
 <tr>
 <td>values are 1000 times too large</td>
-<td>divide by the scaling, parameter 3021h</td>
+<td>divide by the scaling, parameter 3021h:01</td>
 </tr>
 <tr>
 <td>tare works only every second time</td>
@@ -805,7 +817,15 @@ fbUp(Axis := Axis1, Position := <span class="n">0.0</span>, Velocity := <span cl
 </tr>
 <tr>
 <td>status bit 2 stays TRUE</td>
-<td>the tool settings are still unlocked: write FALSE to 2060h</td>
+<td>the tool settings are still unlocked: write FALSE to 2060h:01</td>
+</tr>
+<tr>
+<td>writing a parameter gives an error</td>
+<td>subindex 0 cannot be written, the values start at 1; the tool settings must be unlocked</td>
+</tr>
+<tr>
+<td>status bit 1 is FALSE, the values stand still</td>
+<td>control bit 14 is set: the control was given to Ethernet</td>
 </tr>
 <tr>
 <td>unknown box in the I/O tree</td>
@@ -815,15 +835,19 @@ fbUp(Axis := Axis1, Position := <span class="n">0.0</span>, Velocity := <span cl
 <h2 id="the-schunk-control-center-over-ethercat">The SCHUNK Control Center over EtherCAT</h2>
 <p>The settings software of SCHUNK runs on the PC and speaks TCP/IP. It can use the EtherCAT cable that is already there (EoE, Ethernet over EtherCAT). In short:</p>
 <ol>
-<li>In the EtherCAT master, under <strong>Advanced Settings &gt; EoE Support</strong>, switch on <strong>Connect to TCP/IP Stack</strong> and <strong>IP Enable Router</strong>.</li>
-<li>In the box, under <strong>Advanced Settings &gt; Mailbox &gt; EoE</strong>, switch on <strong>Virtual Ethernet Port</strong> and give it an IP address.</li>
-<li>Activate the configuration and restart the PC if TwinCAT asks for it.</li>
-<li>Search for that IP address in the Control Center.</li>
+<li>Give the two network ports of the PLC fixed addresses, for example 192.168.0.22 (normal network) and 10.10.10.11 (EtherCAT).</li>
+<li>In the EtherCAT master, under <strong>Advanced Settings &gt; EoE Support</strong>, switch on <strong>Connect to TCP/IP Stack</strong> and <strong>IP Enable Router</strong>. This needs a restart of the PLC.</li>
+<li>In the box, under <strong>Advanced Settings &gt; Mailbox &gt; EoE</strong>, switch on <strong>Virtual Ethernet Port</strong> and <strong>IP Port</strong>. IP address: a free one, for example 10.10.10.233. Default gateway: the EtherCAT port, 10.10.10.11.</li>
+<li>Activate the configuration, go to Run mode, then switch the box off and on.</li>
+<li>If the Control Center runs on another PC, tell that PC the way, in a command prompt as administrator: <code>route ADD 10.10.10.0 MASK 255.255.255.0 192.168.0.22</code></li>
+<li>Test it with <code>ping 10.10.10.233</code>, then add this address in the Control Center.</li>
 </ol>
+<p>The box must be in OPERATIONAL for this. In the text of the manual the two addresses of step 3 are swapped; its picture shows them as here.</p>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>SCHUNK, Commissioning instructions &quot;FTS with EtherCAT interface&quot;, firmware 2.1.0, document 1634813-EC</li>
+<li>SCHUNK, Commissioning instructions &quot;FTS with EtherCAT interface&quot;, firmware 2.3.x, document 1674269-EC</li>
 <li>SCHUNK, Assembly and operating manual FTS, document 1635592</li>
+<li><code>SCHUNK_FTS_ESI_v2.3.0.xml</code>, the ESI file</li>
 <li>SCHUNK, catalog section FTS 070</li>
 </ul>
 <p>Search for the numbers on <a href="https://schunk.com/">schunk.com</a>.</p>

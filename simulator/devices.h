@@ -57,7 +57,7 @@ static void drive(double dt) {
   if (posm && d->st == D_OE && fabs(d->pref - d->rev) > 3) { d->st = D_FAULT; img->ec = 0x8611; d->moving = 0; }   /* position deviation too large */
   dv->lastcw = c;
 }
-/* Force/torque sensor with interface box, after the commissioning instructions for firmware 2.1.0. The sensor measures 1000 times
+/* Force/torque sensor with interface box, after the commissioning instructions for firmware 2.3 (1674269-EC). The sensor measures 1000 times
    a second here. Status: 0 ready, 1 fieldbus has control, 2 data invalid, 3 command error, 4 command done (toggles), 5 wrong number,
    6 number changed (toggles), 7 temperature, 8 hardware, 9 mechanical overrange, 10 own limit, 11 firmware mismatch. */
 enum { F_ERR = 8, F_DONE = 16, F_WRONG = 32, F_NUM = 64, F_FIL = 1 << 16 };
@@ -70,7 +70,8 @@ static void fts(int ms) {
   static const double res[6] = { .025, .025, .048, .00112, .00112, .00084 }; static const int W[5] = { 1, 2, 4, 8, 16 }; Dev *d = dv; uint16_t c = img->fcw, up = c & ~d->lastf; int over = 0, own = 0; double avg[6], out[6];
   if (up & 0x8000 && !(c & 0x7FFF)) { d->fboot = 1500; d->tcnt = 0; memset(d->tare, 0, sizeof d->tare); d->fbits = 0; }
   if (d->fboot) { d->fboot = d->fboot > (uint32_t)ms ? d->fboot - ms : 0; d->lastf = c; memset(img->ft, 0, sizeof img->ft); img->fst = 4; return; }   /* it starts again: not ready, data invalid */
-  if (up) { if (c & (c - 1) || c & 0x7FFC) d->fbits |= F_ERR; else { d->fbits &= ~F_ERR; if (up & 1) { d->tcnt = 10; memset(d->acc, 0, sizeof d->acc); } if (up & 2) { memset(d->tare, 0, sizeof d->tare); d->fbits ^= F_DONE; } } } d->lastf = c;
+  if (up) { if (c & (c - 1) || c & 0x3FFC) d->fbits |= F_ERR; else { d->fbits &= ~F_ERR; if (up & 1) { d->tcnt = 10; memset(d->acc, 0, sizeof d->acc); } if (up & 2) { memset(d->tare, 0, sizeof d->tare); d->fbits ^= F_DONE; } } } d->lastf = c;
+  if (c == 0x4000) { img->fst &= ~2u; return; }   /* control authority released: the values on the fieldbus stand still */
   if (img->ftool != d->ltool || img->ffil != d->lfil) { int bad = img->ftool > 3 || img->ffil > 4; d->fbits = bad ? d->fbits | F_WRONG : (d->fbits & ~F_WRONG) ^ F_NUM; d->ltool = img->ftool; d->lfil = img->ffil; }
   int b = d->ltool > 3 ? 0 : d->ltool, w = W[d->lfil > 4 ? 0 : d->lfil];
   for (int n = ms < 200 ? ms : 200; n > 0; n--) {
@@ -100,11 +101,13 @@ static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the n
     if (ix == 0x6003) { if (wr) { int64_t z = d->etmr, raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr); if (*v < 0 || *v >= z) return 0; d->eoff = *v - raw; d->epre = (uint32_t)*v; } else *v = d->epre; return 4; }
     if (ix == 0x6000) { if (wr) d->ecode = *v & 1; else *v = d->ecode | 4; return 2; } if (ix == 0x6001) { if (wr) { if (*v < 1 || *v > 8192) return 0; d->estr = (uint32_t)*v; d->etmr = d->estr * 65536u; } else *v = d->estr; return 4; } if (ix == 0x6002) { if (wr) { if (*v < 1 || *v > 536870912) return 0; d->etmr = (uint32_t)*v; } else *v = d->etmr; return 4; } if (!wr) { if (ix == 0x6004) { *v = img->epos; return 4; } if (ix == 0x6503) { *v = img->ealm; return 2; } if (ix == 0x6505) { *v = img->ewrn; return 2; } }
   }
-  if (addr == 1006) {   /* sensor 0x20.., interface box 0x30..; FLOAT values travel as their 4 bytes */
+  if (addr == 1006) {   /* sensor 0x20.., interface box 0x30..; as in the ESI file, subindex 0 is the number of entries, the values start at 1; FLOAT values travel as their 4 bytes */
+    static const struct { uint16_t ix; uint8_t n; } N[] = { { 0x2003, 3 }, { 0x2035, 1 }, { 0x2036, 1 }, { 0x2037, 1 }, { 0x2060, 1 }, { 0x2061, 6 }, { 0x2062, 12 }, { 0x2063, 6 }, { 0x2064, 12 }, { 0x2065, 6 }, { 0x2066, 12 }, { 0x2067, 6 }, { 0x2068, 12 }, { 0x3002, 4 }, { 0x3021, 1 }, { 0x3032, 1 } };
+    int cnt = 0; for (unsigned i = 0; i < sizeof N / sizeof *N; i++) if (N[i].ix == ix) cnt = N[i].n; if (sub > cnt || !cnt) return 0; if (!sub) { if (wr) return 0; *v = cnt; return 1; } sub--;
     float *q = 0; if (ix >= 0x2061 && ix <= 0x2068) { int b = (ix - 0x2061) / 2; if (ix & 1) q = sub < 6 ? &d->tcp[b][sub] : 0; else q = sub < 12 ? &d->flim[b][sub] : 0; }
     if (q) { uint32_t u; if (wr) { if (!d->unlock) return 0; u = (uint32_t)*v; memcpy(q, &u, 4); } else { memcpy(&u, q, 4); *v = u; } return 4; }
     if (ix == 0x2060) { if (wr) d->unlock = *v & 1; else *v = d->unlock; return 1; } if (ix == 0x3021) { if (wr) { if (*v < 1 || *v > 1000000) return 0; d->scale = (uint32_t)*v; } else *v = d->scale; return 4; }
-    if (!wr) { if (ix == 0x2035) { float t = (float)(31.5 + 4 * (1 - exp(-d->t / 300))); uint32_t u; memcpy(&u, &t, 4); *v = u; return 4; } if (ix == 0x3032) { *v = 1; return 1; } if ((ix == 0x2003 || ix == 0x3002) && sub == 1) { memcpy(v, "2.1.0\0\0", 8); return 8; } }
+    if (!wr) { if (ix == 0x2035 || ix == 0x2036) { float t = (float)(31.5 + 4 * (1 - exp(-d->t / 300))); uint32_t u; memcpy(&u, &t, 4); *v = u; return 4; } if (ix == 0x2037) { *v = 0; return 4; } if (ix == 0x3032) { *v = 1; return 1; } if ((ix == 0x2003 || ix == 0x3002) && sub == 1) { memcpy(v, "2.3.0\0\0", 8); return 8; } }
   }
   return 0;
 #undef OBJ
@@ -133,23 +136,23 @@ static void recstep(void) { for (int i = 0; i < 16; i++) if (rec[i].t) { Val v =
 API(st_recadd) int st_recadd(Type *t, char *p) { for (int i = 0; i < 16; i++) if (!rec[i].t) { if (!rec[i].b) rec[i].b = malloc(RECN * sizeof(double)); if (!rec[i].b) return -1; for (int k = 0; k < RECN; k++) rec[i].b[k] = NAN; rec[i].t = t; rec[i].p = p; return i; } return -1; }
 API(st_recdel) void st_recdel(int i) { rec[i].t = 0; } API(st_recbuf) double *st_recbuf(int i) { return rec[i].b; } API(st_reccount) double st_reccount(void) { return (double)recn; }
 
-/* The names of the process data, as in the I/O tree. A variable is linked with
-   {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Status word'} */
+/* The names of the process data, as in the ESI files of the makers (EL7-ECN V1.00, EAx580 V102, SCHUNK FTS V2.3.0). A variable is linked with
+   {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Status word'} */
 #define P_(f) offsetof(Img, f), sizeof(((Img *)0)->f)
 #define DRV "Drive 4 (EL7-EC400S)^"
-#define ENC "Box 5 (EAL580-SC)^Inputs^"
-#define FTS "Box 6 (FTS IFB-EC)^"
+#define ENC "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^"
+#define FTS "Box 6 (SCHUNK FTS V2.3)^"
 static const struct { const char *n; int off, size, out; const char *type; } chan[] = {
 #define E1(i) { "Term 1 (EK1200)^Term 2 (EL1004)^Channel " #i "^Input", i - 1, 1, 0, "BOOL" },
 #define E2(i) { "Term 1 (EK1200)^Term 3 (EL2008)^Channel " #i "^Output", 7 + i, 1, 1, "BOOL" },
   E1(1) E1(2) E1(3) E1(4) E2(1) E2(2) E2(3) E2(4) E2(5) E2(6) E2(7) E2(8)
-  { DRV "Inputs^Error code", P_(ec), 0, "UINT" }, { DRV "Inputs^Status word", P_(sw), 0, "UINT" }, { DRV "Inputs^Modes of operation display", P_(moded), 0, "SINT" }, { DRV "Inputs^Position actual value", P_(apos), 0, "DINT" }, { DRV "Inputs^Velocity actual value", P_(avel), 0, "DINT" }, { DRV "Inputs^Torque actual value", P_(atq), 0, "INT" }, { DRV "Inputs^Digital inputs", P_(din), 0, "UDINT" },
-  { DRV "Outputs^Control word", P_(cw), 1, "UINT" }, { DRV "Outputs^Modes of operation", P_(mode), 1, "SINT" }, { DRV "Outputs^Target position", P_(tpos), 1, "DINT" }, { DRV "Outputs^Target velocity", P_(tvel), 1, "DINT" }, { DRV "Outputs^Target torque", P_(ttq), 1, "INT" }, { DRV "Outputs^Homing method", P_(hm), 1, "SINT" }, { DRV "Outputs^Homing speed fast", P_(hv1), 1, "UDINT" }, { DRV "Outputs^Homing speed slow", P_(hv2), 1, "UDINT" },
-  { DRV "Outputs^Profile velocity", P_(pvel), 1, "UDINT" }, { DRV "Outputs^Profile acceleration", P_(pacc), 1, "UDINT" }, { DRV "Outputs^Profile deceleration", P_(pdec), 1, "UDINT" }, { DRV "Outputs^Torque slope", P_(slope), 1, "UDINT" },
-  { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed", P_(espd), 0, "DINT" }, { ENC "System time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "WORD" }, { ENC "Warnings", P_(ewrn), 0, "WORD" },
-#define F6(n, i) { FTS "Inputs^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
-  { FTS "Inputs^Status", P_(fst), 0, "DWORD" }, { FTS "Inputs^Measured value counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5)
-  { FTS "Outputs^Control word", P_(fcw), 1, "WORD" }, { FTS "Outputs^Tool setting number", P_(ftool), 1, "UINT" }, { FTS "Outputs^Noise filter number", P_(ffil), 1, "UINT" } };
+  { DRV "Transmit PDO 1^Last error code", P_(ec), 0, "UINT" }, { DRV "Transmit PDO 1^Status word", P_(sw), 0, "UINT" }, { DRV "Transmit PDO 1^Modes of operation display", P_(moded), 0, "SINT" }, { DRV "Transmit PDO 1^Actual motor position", P_(apos), 0, "DINT" }, { DRV "Transmit PDO 1^Actual motor velocity", P_(avel), 0, "DINT" }, { DRV "Transmit PDO 1^Actual motor torque", P_(atq), 0, "INT" }, { DRV "Transmit PDO 1^Digital inputs", P_(din), 0, "UDINT" },
+  { DRV "Receive PDO 1^Control word", P_(cw), 1, "UINT" }, { DRV "Receive PDO 1^Modes of operation", P_(mode), 1, "SINT" }, { DRV "Receive PDO 1^Profile target position", P_(tpos), 1, "DINT" }, { DRV "Receive PDO 1^Target velocity", P_(tvel), 1, "DINT" }, { DRV "Receive PDO 1^Target Torque", P_(ttq), 1, "INT" }, { DRV "Receive PDO 4^Homing method", P_(hm), 1, "SINT" }, { DRV "Receive PDO 4^Homing velocity (fast)", P_(hv1), 1, "UDINT" }, { DRV "Receive PDO 4^Homing velocity (slow)", P_(hv2), 1, "UDINT" },
+  { DRV "Receive PDO 1^Profile target velocity", P_(pvel), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target acceleration", P_(pacc), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target deceleration", P_(pdec), 1, "UDINT" }, { DRV "Receive PDO 1^Torque slope", P_(slope), 1, "UDINT" },
+  { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed value 4 bytes", P_(espd), 0, "DINT" }, { ENC "System Time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "UINT" }, { ENC "Warnings", P_(ewrn), 0, "UINT" },
+#define F6(n, i) { FTS "TxPDO^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
+  { FTS "TxPDO^Status Double Word", P_(fst), 0, "UDINT" }, { FTS "TxPDO^Sample Counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5)
+  { FTS "RxPDO^Command Word", P_(fcw), 1, "WORD" }, { FTS "RxPDO^Tool Settings Number", P_(ftool), 1, "UINT" }, { FTS "RxPDO^Noise Reduction Filter Number", P_(ffil), 1, "UINT" } };
 #define NCHAN ((int)(sizeof chan / sizeof *chan))
 API(st_chans) int st_chans(void) { return NCHAN; } API(st_chan) const char *st_chan(int i) { return chan[i].n; } API(st_chtype) const char *st_chtype(int i) { return chan[i].type; } API(st_choff) int st_choff(int i) { return chan[i].off | chan[i].size << 16 | chan[i].out << 24; }
 static int linkto(const char *s, char *p, Type *t, const char *name) {

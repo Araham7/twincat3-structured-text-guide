@@ -6,6 +6,7 @@
 
 - [The device](#the-device)
 - [Install the ESI file](#install-the-esi-file)
+- [How to read an ESI file](#how-to-read-an-esi-file)
 - [Process data](#process-data)
 - [Try it here](#try-it-here)
 - [1. Read angle, turns and speed](#1-read-angle-turns-and-speed)
@@ -52,6 +53,43 @@ Then in TwinCAT 3:
 3. Open TwinCAT again, or choose **TwinCAT > EtherCAT Devices > Reload Device Descriptions**.
 4. In Config mode, right-click **I/O > Devices** and choose **Scan**. The device must now appear with its own name and not as an unknown box.
 
+In the list of devices the encoder is called **Baumer EAx580 EtherCAT Encoder**. The file contains two entries with this name (product code 200h and 300h); a scan picks the right one by itself.
+
+## How to read an ESI file
+
+An ESI file is plain text. Open it in a browser or an editor: everything that TwinCAT shows about the device comes from here. This is a shortened example, not a real file.
+
+```xml
+<Vendor>  <Id>#x00001234</Id>  <Name>My Company</Name>  </Vendor>
+<Device>
+  <Type ProductCode="#x10" RevisionNo="#x1">My Sensor</Type>
+  <RxPdo Sm="2">
+    <Index>#x1600</Index>  <Name>Commands</Name>
+    <Entry>
+      <Index>#x7000</Index>  <SubIndex>1</SubIndex>
+      <BitLen>16</BitLen>  <Name>Control</Name>  <DataType>UINT</DataType>
+    </Entry>
+  </RxPdo>
+  <TxPdo Sm="3"> ... </TxPdo>
+  <Mailbox>  <CoE/>  </Mailbox>
+  <Dc> ... </Dc>
+</Device>
+```
+
+| In the file | What it means for you |
+|---|---|
+| `Vendor`, `ProductCode`, `RevisionNo` | the scan compares them with the real device |
+| `Type` | the name in the I/O tree |
+| `RxPdo` | outputs: from the PLC to the device |
+| `TxPdo` | inputs: from the device to the PLC |
+| `Entry`, `DataType` | one value; your variable needs the same size |
+| `Fixed="1"` | you cannot change this set |
+| `Exclude` | these sets do not work together |
+| `CoE`, `EoE`, `FoE` | parameters, Ethernet, files (firmware) over EtherCAT |
+| `Dc` | the device can use the common clock |
+
+The link of a variable is made of these names: `TIID^Device 1 (EtherCAT)^Box 5 (`**Type**`)^`**name of the set**`^`**name of the entry**.
+
 ## Process data
 
 The encoder offers seven sets of process data (TxPDO). You choose one in the tab **Process Data**. After power-on, set 1 is active.
@@ -66,21 +104,21 @@ The encoder offers seven sets of process data (TxPDO). You choose one in the tab
 | 6 | 1A05h | position, warnings, system time |
 | 7 | 1A06h | position in 2 bytes 2003h |
 
-The programs here use set 3. The links stand in the code, in the attribute `TcLinkTo`. TwinCAT reads it too, so you need no clicking. Change the names if your I/O tree calls the device differently.
+The programs here use set 3. The links stand in the code, in the attribute `TcLinkTo`, with the names from the ESI file V102. TwinCAT reads it too, so you need no clicking. Change the names if your I/O tree calls the device differently.
 
 ```iecst
 // GVL_Encoder
 {attribute 'qualified_only'}
 VAR_GLOBAL
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Position value'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Position value'}
     nPosition AT %I* : UDINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Speed'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Speed value 4 bytes'}
     nSpeed AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^System time'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^System Time'}
     nTime AT %I* : UDINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Alarms'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Alarms'}
     nAlarms AT %I* : WORD;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Warnings'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Warnings'}
     nWarnings AT %I* : WORD;
 END_VAR
 ```
@@ -292,7 +330,7 @@ bUsable  := NOT bAlarm AND NOT bFrozen;
 | 1 SM3 | when the frame reads the data; the cycle time stands in 2201h | normal PLC tasks |
 | 2 DC Sync0 | at the same moment as all other devices | axes, several encoders together |
 
-In TwinCAT you choose the mode in the tab **DC** of the device. From a cycle of 100 microseconds on, every set of process data works. Below that, down to 62.5 microseconds, only set 4 works fully.
+In TwinCAT you choose the mode in the tab **DC** of the device: **DcOff** or **DcSync0**. From a cycle of 100 microseconds on, every set of process data works. Below that, down to 62.5 microseconds, only set 4 works fully.
 
 ## Lamps on the housing
 

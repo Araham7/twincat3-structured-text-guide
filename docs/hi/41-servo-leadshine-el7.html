@@ -78,7 +78,7 @@
 <ul>
 <li>Drive aur downloads: <a href="https://www.leadshine.com/product-detail/EL7-EC750S.html">Leadshine EL7-EC750S</a>, saare manuals: <a href="https://www.leadshine.com/download/Manuals.html">Leadshine Manuals</a>, software: <a href="https://www.leadshine.com/download/Software.html">Leadshine Software</a></li>
 <li>Manual: <a href="https://www.leadshine.com/upfiles/downloads/8efffcb776a1e369e19c918b37ac029a_1788833384824.pdf">EL7-ECS series (PDF)</a></li>
-<li>S wale drive ke liye <strong>EL7-ECS</strong> series ki XML file lo, purani N series ki nahi. Page par na mile to Leadshine support se maango.</li>
+<li>S wale drive ke liye <strong>EL7-ECS</strong> series ki XML file lo, purani N series ki nahi. Page par na mile to Leadshine support se maango. N series ki file <code>EL7-ECN_V1.00.xml</code> hai, usme device ka naam <strong>EL7-ECN</strong> hai.</li>
 </ul>
 <p>Phir TwinCAT 3 me:</p>
 <ol>
@@ -152,7 +152,7 @@
 </tr>
 <tr>
 <td>607Ah</td>
-<td>Target position</td>
+<td>Profile target position</td>
 <td>DINT</td>
 </tr>
 <tr>
@@ -162,7 +162,7 @@
 </tr>
 <tr>
 <td>6071h</td>
-<td>Target torque</td>
+<td>Target Torque</td>
 <td>INT</td>
 </tr>
 </tbody></table></div>
@@ -186,65 +186,102 @@
 </tr>
 <tr>
 <td>6064h</td>
-<td>Position actual value</td>
+<td>Actual motor position</td>
 <td>DINT</td>
 </tr>
 <tr>
 <td>606Ch</td>
-<td>Velocity actual value</td>
+<td>Actual motor velocity</td>
 <td>DINT</td>
 </tr>
 <tr>
 <td>6077h</td>
-<td>Torque actual value</td>
+<td>Actual motor torque</td>
 <td>INT</td>
 </tr>
 <tr>
 <td>603Fh</td>
-<td>Error code</td>
+<td>Last error code</td>
 <td>UINT</td>
 </tr>
 </tbody></table></div>
-<p>Drive ke default sets (1600h se 1603h, 1A00h) me inme se kuch hi hote hain. <strong>Process Data</strong> tab me baaki jodo, jaise 6060h, 606Ch, 6077h, aur PP tatha homing ke liye 6081h, 6083h, 6084h, 6098h. Simulated drive me sab hain.</p>
+<p>Naam ESI file wale hain. Kuch na badlo to drive sirf itna bhejta aur leta hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Bina badle kya hota hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1600h Receive PDO 1</td>
+<td>6040h, 607Ah, 60B8h (touch probe): NC aur CSP ke liye kaafi</td>
+</tr>
+<tr>
+<td>1601h Receive PDO 2</td>
+<td>6040h, 60FFh, 60B2h, 6060h: speed ke liye</td>
+</tr>
+<tr>
+<td>1602h Receive PDO 3</td>
+<td>6040h, 6071h, 6087h, 6060h: torque ke liye</td>
+</tr>
+<tr>
+<td>1603h Receive PDO 4</td>
+<td>6040h, 6098h, 6099h, 609Ah, 607Ch, 6060h: homing ke liye</td>
+</tr>
+<tr>
+<td>1A00h Transmit PDO 1</td>
+<td>603Fh, 6041h, 6061h, 60F4h, 6077h, 6064h, 60B9h, 60BAh, 60FDh</td>
+</tr>
+</tbody></table></div>
+<p>Is chapter me ek hi program se saare modes try karte hain, isliye zyada chahiye. <strong>Process Data</strong> tab me:</p>
+<ol>
+<li><strong>Receive PDO 1</strong>: 60B8h hatao, 6060h, 60FFh, 6071h, 6081h, 6083h, 6084h aur 6087h jodo. Ek set me zyada se zyada 10 entries aati hain.</li>
+<li><strong>Receive PDO 4</strong>: ise bhi on karo aur 6040h tatha 6060h hatao, kyunki wo pehle set me hain.</li>
+<li><strong>Transmit PDO 1</strong>: dasvi entry 606Ch jodo.</li>
+</ol>
+<blockquote>
+<p><strong>Important:</strong> ESI file har start par 6060h me mode 8 (CSP) likhti hai. 6060h process data me nahi hai to drive CSP me hi rahega, program kuch bhi chahe.</p>
+</blockquote>
 <pre><code><span class="c">// GVL_Drive</span>
 <span class="c">{attribute 'qualified_only'}</span>
 <span class="k">VAR_GLOBAL</span>
     <span class="c">// 10 000 units = motor ka ek chakkar</span>
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Status word'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Status word'}</span>
     nStatus <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Error code'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Last error code'}</span>
     nErrorCode <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Modes of operation display'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Modes of operation display'}</span>
     nModeNow <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">SINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Position actual value'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Actual motor position'}</span>
     nActPos <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Velocity actual value'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Actual motor velocity'}</span>
     nActVel <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Torque actual value'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Transmit PDO 1^Actual motor torque'}</span>
     nActTorque <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">INT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Control word'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Control word'}</span>
     nControl <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Modes of operation'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Modes of operation'}</span>
     nMode <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">SINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target position'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target position'}</span>
     nTargetPos <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target velocity'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Target velocity'}</span>
     nTargetVel <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Target torque'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Target Torque'}</span>
     nTargetTorque <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">INT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing method'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 4^Homing method'}</span>
     nHomeMethod <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">SINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing speed fast'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 4^Homing velocity (fast)'}</span>
     nHomeFast <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">50000</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Homing speed slow'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 4^Homing velocity (slow)'}</span>
     nHomeSlow <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">10000</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile velocity'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target velocity'}</span>
     nProfVel <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">100000</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile acceleration'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target acceleration'}</span>
     nProfAcc <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">500000</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Profile deceleration'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Profile target deceleration'}</span>
     nProfDec <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">500000</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Outputs^Torque slope'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Receive PDO 1^Torque slope'}</span>
     nTorqueSlope <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UDINT</span> := <span class="n">1000</span>;
 <span class="k">END_VAR</span></code></pre>
 <h2 id="state-machine-ke-liye-ek-block">State machine ke liye ek block</h2>

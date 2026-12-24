@@ -28,6 +28,7 @@
 <ul>
 <li><a href="#device">Device</a></li>
 <li><a href="#esi-file-install-karo">ESI file install karo</a></li>
+<li><a href="#esi-file-kaise-padhte-hain">ESI file kaise padhte hain</a></li>
 <li><a href="#process-data">Process data</a></li>
 <li><a href="#yahin-try-karo">Yahin try karo</a></li>
 <li><a href="#1-angle-chakkar-aur-speed-padho">1. Angle, chakkar aur speed padho</a></li>
@@ -94,6 +95,68 @@
 <li>TwinCAT dobara kholo, ya <strong>TwinCAT &gt; EtherCAT Devices &gt; Reload Device Descriptions</strong> chuno.</li>
 <li>Config mode me <strong>I/O &gt; Devices</strong> par right-click karke <strong>Scan</strong> chuno. Ab device apne naam se dikhna chahiye, unknown box ki tarah nahi.</li>
 </ol>
+<p>Devices ki list me encoder ka naam <strong>Baumer EAx580 EtherCAT Encoder</strong> hai. File me is naam ki do entries hain (product code 200h aur 300h); scan apne aap sahi wali chunta hai.</p>
+<h2 id="esi-file-kaise-padhte-hain">ESI file kaise padhte hain</h2>
+<p>ESI file ek saada text hai. Ise browser ya editor me kholo: TwinCAT device ke baare me jo bhi dikhata hai, yahin se aata hai. Ye chhota kiya hua example hai, asli file nahi.</p>
+<pre><code>&lt;Vendor&gt;  &lt;Id&gt;#x00001234&lt;/Id&gt;  &lt;Name&gt;My Company&lt;/Name&gt;  &lt;/Vendor&gt;
+&lt;Device&gt;
+  &lt;Type ProductCode=<span class="s">&quot;#x10&quot;</span> RevisionNo=<span class="s">&quot;#x1&quot;</span>&gt;My Sensor&lt;/Type&gt;
+  &lt;RxPdo Sm=<span class="s">&quot;2&quot;</span>&gt;
+    &lt;Index&gt;#x1600&lt;/Index&gt;  &lt;Name&gt;Commands&lt;/Name&gt;
+    &lt;Entry&gt;
+      &lt;Index&gt;#x7000&lt;/Index&gt;  &lt;SubIndex&gt;<span class="n">1</span>&lt;/SubIndex&gt;
+      &lt;BitLen&gt;<span class="n">16</span>&lt;/BitLen&gt;  &lt;Name&gt;Control&lt;/Name&gt;  &lt;DataType&gt;UINT&lt;/DataType&gt;
+    &lt;/Entry&gt;
+  &lt;/RxPdo&gt;
+  &lt;TxPdo Sm=<span class="s">&quot;3&quot;</span>&gt; ... &lt;/TxPdo&gt;
+  &lt;Mailbox&gt;  &lt;CoE/&gt;  &lt;/Mailbox&gt;
+  &lt;Dc&gt; ... &lt;/Dc&gt;
+&lt;/Device&gt;</code></pre>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>File me</th>
+<th>Tumhare liye matlab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Vendor</code>, <code>ProductCode</code>, <code>RevisionNo</code></td>
+<td>scan inhe asli device se milata hai</td>
+</tr>
+<tr>
+<td><code>Type</code></td>
+<td>I/O tree me naam</td>
+</tr>
+<tr>
+<td><code>RxPdo</code></td>
+<td>outputs: PLC se device ko</td>
+</tr>
+<tr>
+<td><code>TxPdo</code></td>
+<td>inputs: device se PLC ko</td>
+</tr>
+<tr>
+<td><code>Entry</code>, <code>DataType</code></td>
+<td>ek value; tumhare variable ka size same hona chahiye</td>
+</tr>
+<tr>
+<td><code>Fixed=&quot;1&quot;</code></td>
+<td>ye set badal nahi sakte</td>
+</tr>
+<tr>
+<td><code>Exclude</code></td>
+<td>ye sets ek saath nahi chalte</td>
+</tr>
+<tr>
+<td><code>CoE</code>, <code>EoE</code>, <code>FoE</code></td>
+<td>EtherCAT par parameters, Ethernet, files (firmware)</td>
+</tr>
+<tr>
+<td><code>Dc</code></td>
+<td>device common clock use kar sakta hai</td>
+</tr>
+</tbody></table></div>
+<p>Variable ka link inhi naamon se banta hai: <code>TIID^Device 1 (EtherCAT)^Box 5 (</code><strong>Type</strong><code>)^</code><strong>set ka naam</strong><code>^</code><strong>entry ka naam</strong>.</p>
 <h2 id="process-data">Process data</h2>
 <p>Encoder me process data ke saat sets (TxPDO) hain. <strong>Process Data</strong> tab me ek chuno. Power on ke baad set 1 active hota hai.</p>
 <div class="tb"><table>
@@ -140,19 +203,19 @@
 <td>position 2 bytes me, 2003h</td>
 </tr>
 </tbody></table></div>
-<p>Yahan ke programs set 3 use karte hain. Links code me hi likhe hain, <code>TcLinkTo</code> attribute me. TwinCAT bhi ise padhta hai, isliye click karke link karne ki zaroorat nahi. Tumhare I/O tree me device ka naam alag ho to naam badlo.</p>
+<p>Yahan ke programs set 3 use karte hain. Naam ESI file V102 wale hain. Links code me hi likhe hain, <code>TcLinkTo</code> attribute me. TwinCAT bhi ise padhta hai, isliye click karke link karne ki zaroorat nahi. Tumhare I/O tree me device ka naam alag ho to naam badlo.</p>
 <pre><code><span class="c">// GVL_Encoder</span>
 <span class="c">{attribute 'qualified_only'}</span>
 <span class="k">VAR_GLOBAL</span>
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Position value'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Position value'}</span>
     nPosition <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UDINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Speed'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Speed value 4 bytes'}</span>
     nSpeed <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^System time'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^System Time'}</span>
     nTime <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UDINT</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Alarms'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Alarms'}</span>
     nAlarms <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">WORD</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Warnings'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Warnings'}</span>
     nWarnings <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">WORD</span>;
 <span class="k">END_VAR</span></code></pre>
 <h2 id="yahin-try-karo">Yahin try karo</h2>
@@ -343,7 +406,7 @@ bUsable  := <span class="k">NOT</span> bAlarm <span class="k">AND</span> <span c
 <td>axes, kai encoders saath</td>
 </tr>
 </tbody></table></div>
-<p>TwinCAT me mode device ke <strong>DC</strong> tab me chunte hain. Cycle 100 microseconds ya zyada ho to process data ke saare sets chalte hain. Usse neeche, 62.5 microseconds tak, sirf set 4 poora chalta hai.</p>
+<p>TwinCAT me mode device ke <strong>DC</strong> tab me chunte hain: <strong>DcOff</strong> ya <strong>DcSync0</strong>. Cycle 100 microseconds ya zyada ho to process data ke saare sets chalte hain. Usse neeche, 62.5 microseconds tak, sirf set 4 poora chalta hai.</p>
 <h2 id="housing-ki-lamps">Housing ki lamps</h2>
 <div class="tb"><table>
 <thead>

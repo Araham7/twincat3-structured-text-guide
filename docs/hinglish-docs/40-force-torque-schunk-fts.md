@@ -119,24 +119,24 @@ Phir TwinCAT 3 me:
 3. TwinCAT dobara kholo, ya **TwinCAT > EtherCAT Devices > Reload Device Descriptions** chuno.
 4. Config mode me **I/O > Devices** par right-click karke **Scan** chuno. Ab device apne naam se dikhna chahiye, unknown box ki tarah nahi.
 
-Devices ki list me box **Schunk GmbH & Co. KG** ke neeche milta hai.
+File ka naam `SCHUNK_FTS_ESI_v2.3.0.xml` hai. Devices ki list me box **SCHUNK SE & Co. KG** ke neeche **SCHUNK FTS V2.3** naam se milta hai. Number box ke firmware se milna chahiye.
 
 ## Process data
 
-Box PLC ko 34 bytes bhejta hai aur 6 bytes leta hai. Ye asli layout hai, commissioning instructions 1634813-EC se (firmware 2.1.0).
+Box PLC ko 34 bytes bhejta hai aur 6 bytes leta hai. Ye asli layout hai, commissioning instructions 1674269-EC (firmware 2.3) aur ESI file V2.3.0 se.
 
 | PLC ko | Type | Matlab |
 |---|---|---|
-| Status | DWORD | status bits, neeche table |
-| Measured value counter | UINT | aam taur par har nayi value par 2 badhta hai |
+| Status Double Word | UDINT | status bits, neeche table |
+| Sample Counter | UINT | aam taur par har nayi value par 2 badhta hai; 1 ya 3 bhi theek hai |
 | Fx, Fy, Fz, Tx, Ty, Tz | 6 x DINT | value x 1000: 12 345 matlab 12.345 N |
-| Reserve | 4 bytes | use nahi hota |
+| Debug | DINT | use nahi hota |
 
 | PLC se | Type | Matlab |
 |---|---|---|
-| Control word | WORD | bit 0 tare, bit 1 reset tare, bit 15 restart; ek baar me ek hi bit |
-| Tool setting number | UINT | 0 se 3: kaunsa saved tool use ho |
-| Noise filter number | UINT | 0 se 4: 1, 2, 4, 8 ya 16 values ka average |
+| Command Word | WORD | bit 0 tare, bit 1 reset tare, bit 14 control chhodo, bit 15 restart; ek baar me ek hi bit |
+| Tool Settings Number | UINT | 0 se 3: kaunsa saved tool use ho |
+| Noise Reduction Filter Number | UINT | 0 se 4: 1, 2, 4, 8 ya 16 values ka average |
 
 | Status bit | Matlab |
 |---|---|
@@ -153,33 +153,37 @@ Box PLC ko 34 bytes bhejta hai aur 6 bytes leta hai. Ye asli layout hai, commiss
 | 10 | tumhari apni limit paar hui |
 | 11 | sensor aur box ka firmware match nahi karta |
 
-> **Pakka nahi:** Tumhare I/O tree me exact naam ESI file se aate hain, aur wo file main khol nahi paya. Upar ke naam manual ke hisaab se hain. Alag hon to sirf neeche ki list ke links badlo, programs wahi rahenge. SCHUNK torque ko Tx, Ty, Tz kehta hai; is guide ke programs me Mx, My, Mz likha hai.
+Status bit 2 (valid nahi) tab aata hai jab tool settings unlock hon, hardware error ho, overload hua ho, ya temperature range ke bahar ho.
+
+> **Naam:** Ye naam ESI file V2.3.0 ke hain. Purani files me alag hain, jaise "Status Bits" aur "FT Sensor". Alag hon to sirf neeche ki list ke links badlo, programs wahi rahenge. SCHUNK torque ko Tx, Ty, Tz kehta hai; is guide ke programs me Mx, My, Mz likha hai.
+
+ESI file me distributed clock (DC) nahi hai. Yaani box apne rhythm me measure karta hai, aur **Sample Counter** batata hai ki value nayi hai ya nahi.
 
 ```iecst
 // GVL_Force
 {attribute 'qualified_only'}
 VAR_GLOBAL
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Status'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Status Double Word'}
     nStatus AT %I* : DWORD;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Measured value counter'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Sample Counter'}
     nCounter AT %I* : UINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fx'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Fx'}
     nFx AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fy'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Fy'}
     nFy AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fz'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Fz'}
     nFz AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Tx'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Tx'}
     nMx AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Ty'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Ty'}
     nMy AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Tz'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^TxPDO^Tz'}
     nMz AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Control word'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^RxPDO^Command Word'}
     nControl AT %Q* : WORD;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Tool setting number'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^RxPDO^Tool Settings Number'}
     nToolNo AT %Q* : UINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Noise filter number'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (SCHUNK FTS V2.3)^RxPDO^Noise Reduction Filter Number'}
     nFilterNo AT %Q* : UINT;
 END_VAR
 ```
@@ -227,7 +231,7 @@ VAR
     nLast     : UINT;
 END_VAR
 VAR CONSTANT
-    cScale    : LREAL := 1000.0;    // parameter 3021h
+    cScale    : LREAL := 1000.0;    // parameter 3021h:01
 END_VAR
 // ---------- Implementation ----------
 fFx := DINT_TO_LREAL(GVL_Force.nFx) / cScale;
@@ -240,7 +244,7 @@ fMz := DINT_TO_LREAL(GVL_Force.nMz) / cScale;
 // counter chalna chahiye, warna values purani hain
 tonDead(IN := GVL_Force.nCounter = nLast, PT := T#100MS);
 nLast     := GVL_Force.nCounter;
-bValid    := GVL_Force.nStatus.0 AND NOT GVL_Force.nStatus.2 AND NOT tonDead.Q;
+bValid    := GVL_Force.nStatus.0 AND GVL_Force.nStatus.1 AND NOT GVL_Force.nStatus.2 AND NOT tonDead.Q;
 bOverload := GVL_Force.nStatus.9;
 bLimit    := GVL_Force.nStatus.10;
 
@@ -392,11 +396,14 @@ Box me chaar **tool settings** rehti hain, 0 se 3. Har ek me do cheezein hoti ha
 
 | Object | Kya hai |
 |---|---|
-| 2060h | unlock: likhne se pehle TRUE, baad me FALSE |
-| 2061h, 2063h, 2065h, 2067h | tool 0, 1, 2, 3 ka zero point: x, y, z **metre** me, phir teen angle radian me |
-| 2062h, 2064h, 2066h, 2068h | tool 0, 1, 2, 3 ki limits: chhe values me har ek ki upar aur neeche wali |
-| 3021h | scaling, aam taur par 1000 |
-| 2035h | temperature |
+| 2060h:01 | unlock: likhne se pehle TRUE, baad me FALSE |
+| 2061h, 2063h, 2065h, 2067h | tool 0, 1, 2, 3 ka zero point; subindex 1 se 3: x, y, z **metre** me, 4 se 6: teen angle radian me |
+| 2062h, 2064h, 2066h, 2068h | tool 0, 1, 2, 3 ki limits; subindex 1 Fx upar, 2 Fx neeche, 3 Fy upar ... 12 Tz neeche |
+| 3021h:01 | scaling, aam taur par 1000 |
+| 2035h:01, 2036h:01 | temperature abhi ka, aur ab tak ka sabse zyada |
+| 2031h:01 ... 12 | sensor kitni baar overload hua (sirf asli box me, simulator me nahi) |
+
+> **Manual aur file me fark:** Manual subindex 0 se ginta hai. ESI file 1 se ginti hai, jaise EtherCAT me hota hai: subindex 0 sirf entries ki ginti hai. Yaani "Translation z" 2063h:**03** hai, :02 nahi. Likhne se pehle **CoE - Online** tab me check karo.
 
 Settings unlock hone par measured values valid nahi hoti (status bit 2). Isliye robot kaam kar raha ho tab kabhi mat likho.
 
@@ -418,16 +425,16 @@ END_VAR
 CASE nWrite OF
     1:  // unlock: ab se values valid nahi
         bUnlock := TRUE;
-        nIndex := 16#2060; nSub := 0; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
+        nIndex := 16#2060; nSub := 1; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
     2:  // tool 1: zero point 150 mm aage, metre me
         fValue := 0.15;
-        nIndex := 16#2063; nSub := 2; pSource := ADR(fValue); nLength := SIZEOF(fValue);
+        nIndex := 16#2063; nSub := 3; pSource := ADR(fValue); nLength := SIZEOF(fValue);
     3:  // tool 1: Fz ki neeche wali limit, status bit 10 deti hai
         fValue := -300.0;
-        nIndex := 16#2064; nSub := 5; pSource := ADR(fValue); nLength := SIZEOF(fValue);
+        nIndex := 16#2064; nSub := 6; pSource := ADR(fValue); nLength := SIZEOF(fValue);
     4:  // lock: box values save karke use karta hai
         bUnlock := FALSE;
-        nIndex := 16#2060; nSub := 0; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
+        nIndex := 16#2060; nSub := 1; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
 END_CASE
 
 IF nWrite >= 1 AND nWrite <= 4 THEN
@@ -441,6 +448,8 @@ END_IF
 
 fbFts(nTool := BOOL_TO_UINT(bUse AND nWrite = 5));
 ```
+
+> **Dhyan do:** Tool zero point theek wahin ho jahan force lagta hai, to torque 0 dikhata hai, jabki sensor khud bada torque jhel raha hota hai. Isliye in torques se overload ka andaza mat lagao; status bit 9 sensor par khud nazar rakhta hai.
 
 Try karo: **Upar se dabao** aur **Side se dhakka** dabao. Tool 1 ke saath torque My badalta hai, aur Fz -300 N se neeche jaye to status bit 10 aata hai.
 
@@ -496,8 +505,8 @@ ELSE
     sText := 'Sab theek hai';
 END_IF
 
-// har 2 second me temperature, parameter 2035h
-fbRead(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1006, nIndex := 16#2035, nSubIndex := 0,
+// har 2 second me temperature, parameter 2035h:01
+fbRead(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1006, nIndex := 16#2035, nSubIndex := 1,
     pDstBuf := ADR(fTemp), cbBufLen := SIZEOF(fTemp), bExecute := tonNext.Q, tTimeout := T#1S);
 tonNext(IN := NOT tonNext.Q, PT := T#2S);
 ```
@@ -593,25 +602,32 @@ fbUp(Axis := Axis1, Position := 0.0, Velocity := 200.0);
 | Kya dikhta hai | Ye karo |
 |---|---|
 | counter ruka hua hai | COM lamp band? Sensor cable aur dono plugs check karo |
-| values 1000 guna badi | scaling se divide karo, parameter 3021h |
+| values 1000 guna badi | scaling se divide karo, parameter 3021h:01 |
 | tare har doosri baar hi chalta hai | status bit 4 ke **badalne** ka wait karo, TRUE ka nahi |
 | status bit 3 | do control bits ek saath set the; 0 bhejo, phir ek bit |
-| status bit 2 TRUE hi rehta hai | tool settings abhi bhi unlock hain: 2060h me FALSE likho |
+| status bit 2 TRUE hi rehta hai | tool settings abhi bhi unlock hain: 2060h:01 me FALSE likho |
+| parameter likhne par error | subindex 0 me likh nahi sakte, values 1 se shuru hoti hain; tool settings unlock honi chahiye |
+| status bit 1 FALSE hai, values ruki hain | control bit 14 set hai: control Ethernet ko de diya hai |
 | I/O tree me unknown box | ESI file install karke device descriptions reload karo |
 
 ## SCHUNK Control Center, EtherCAT ke through
 
 SCHUNK ka settings software PC par chalta hai aur TCP/IP bolta hai. Wo pehle se lagi EtherCAT cable use kar sakta hai (EoE, Ethernet over EtherCAT). Chhote me:
 
-1. EtherCAT master me **Advanced Settings > EoE Support** ke neeche **Connect to TCP/IP Stack** aur **IP Enable Router** on karo.
-2. Box me **Advanced Settings > Mailbox > EoE** ke neeche **Virtual Ethernet Port** on karo aur IP address do.
-3. Configuration activate karo, aur TwinCAT kahe to PC restart karo.
-4. Control Center me wahi IP address dhoondo.
+1. PLC ke dono network ports ko fixed address do, jaise 192.168.0.22 (normal network) aur 10.10.10.11 (EtherCAT).
+2. EtherCAT master me **Advanced Settings > EoE Support** ke neeche **Connect to TCP/IP Stack** aur **IP Enable Router** on karo. Iske baad PLC restart karna padta hai.
+3. Box me **Advanced Settings > Mailbox > EoE** ke neeche **Virtual Ethernet Port** aur **IP Port** on karo. IP address: koi khaali address, jaise 10.10.10.233. Default gateway: EtherCAT port, 10.10.10.11.
+4. Configuration activate karo, Run mode me jao, phir box ko band karke on karo.
+5. Control Center doosre PC par hai to us PC ko raasta batao, administrator command prompt me: `route ADD 10.10.10.0 MASK 255.255.255.0 192.168.0.22`
+6. `ping 10.10.10.233` se test karo, phir Control Center me yahi address jodo.
+
+Iske liye box OPERATIONAL me hona chahiye. Manual ke text me step 3 ke dono address ulte likhe hain; uski picture me waise hi hain jaise yahan.
 
 ## Sources
 
-- SCHUNK, Commissioning instructions "FTS with EtherCAT interface", firmware 2.1.0, document 1634813-EC
+- SCHUNK, Commissioning instructions "FTS with EtherCAT interface", firmware 2.3.x, document 1674269-EC
 - SCHUNK, Assembly and operating manual FTS, document 1635592
+- `SCHUNK_FTS_ESI_v2.3.0.xml`, ESI file
 - SCHUNK, catalog section FTS 070
 
 Ye numbers yahan search karo [schunk.com](https://schunk.com/).

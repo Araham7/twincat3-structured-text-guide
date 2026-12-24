@@ -6,6 +6,7 @@
 
 - [Device](#device)
 - [ESI file install karo](#esi-file-install-karo)
+- [ESI file kaise padhte hain](#esi-file-kaise-padhte-hain)
 - [Process data](#process-data)
 - [Yahin try karo](#yahin-try-karo)
 - [1. Angle, chakkar aur speed padho](#1-angle-chakkar-aur-speed-padho)
@@ -52,6 +53,43 @@ Phir TwinCAT 3 me:
 3. TwinCAT dobara kholo, ya **TwinCAT > EtherCAT Devices > Reload Device Descriptions** chuno.
 4. Config mode me **I/O > Devices** par right-click karke **Scan** chuno. Ab device apne naam se dikhna chahiye, unknown box ki tarah nahi.
 
+Devices ki list me encoder ka naam **Baumer EAx580 EtherCAT Encoder** hai. File me is naam ki do entries hain (product code 200h aur 300h); scan apne aap sahi wali chunta hai.
+
+## ESI file kaise padhte hain
+
+ESI file ek saada text hai. Ise browser ya editor me kholo: TwinCAT device ke baare me jo bhi dikhata hai, yahin se aata hai. Ye chhota kiya hua example hai, asli file nahi.
+
+```xml
+<Vendor>  <Id>#x00001234</Id>  <Name>My Company</Name>  </Vendor>
+<Device>
+  <Type ProductCode="#x10" RevisionNo="#x1">My Sensor</Type>
+  <RxPdo Sm="2">
+    <Index>#x1600</Index>  <Name>Commands</Name>
+    <Entry>
+      <Index>#x7000</Index>  <SubIndex>1</SubIndex>
+      <BitLen>16</BitLen>  <Name>Control</Name>  <DataType>UINT</DataType>
+    </Entry>
+  </RxPdo>
+  <TxPdo Sm="3"> ... </TxPdo>
+  <Mailbox>  <CoE/>  </Mailbox>
+  <Dc> ... </Dc>
+</Device>
+```
+
+| File me | Tumhare liye matlab |
+|---|---|
+| `Vendor`, `ProductCode`, `RevisionNo` | scan inhe asli device se milata hai |
+| `Type` | I/O tree me naam |
+| `RxPdo` | outputs: PLC se device ko |
+| `TxPdo` | inputs: device se PLC ko |
+| `Entry`, `DataType` | ek value; tumhare variable ka size same hona chahiye |
+| `Fixed="1"` | ye set badal nahi sakte |
+| `Exclude` | ye sets ek saath nahi chalte |
+| `CoE`, `EoE`, `FoE` | EtherCAT par parameters, Ethernet, files (firmware) |
+| `Dc` | device common clock use kar sakta hai |
+
+Variable ka link inhi naamon se banta hai: `TIID^Device 1 (EtherCAT)^Box 5 (`**Type**`)^`**set ka naam**`^`**entry ka naam**.
+
 ## Process data
 
 Encoder me process data ke saat sets (TxPDO) hain. **Process Data** tab me ek chuno. Power on ke baad set 1 active hota hai.
@@ -66,21 +104,21 @@ Encoder me process data ke saat sets (TxPDO) hain. **Process Data** tab me ek ch
 | 6 | 1A05h | position, warnings, system time |
 | 7 | 1A06h | position 2 bytes me, 2003h |
 
-Yahan ke programs set 3 use karte hain. Links code me hi likhe hain, `TcLinkTo` attribute me. TwinCAT bhi ise padhta hai, isliye click karke link karne ki zaroorat nahi. Tumhare I/O tree me device ka naam alag ho to naam badlo.
+Yahan ke programs set 3 use karte hain. Naam ESI file V102 wale hain. Links code me hi likhe hain, `TcLinkTo` attribute me. TwinCAT bhi ise padhta hai, isliye click karke link karne ki zaroorat nahi. Tumhare I/O tree me device ka naam alag ho to naam badlo.
 
 ```iecst
 // GVL_Encoder
 {attribute 'qualified_only'}
 VAR_GLOBAL
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Position value'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Position value'}
     nPosition AT %I* : UDINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Speed'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Speed value 4 bytes'}
     nSpeed AT %I* : DINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^System time'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^System Time'}
     nTime AT %I* : UDINT;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Alarms'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Alarms'}
     nAlarms AT %I* : WORD;
-    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (EAL580-SC)^Inputs^Warnings'}
+    {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Warnings'}
     nWarnings AT %I* : WORD;
 END_VAR
 ```
@@ -292,7 +330,7 @@ bUsable  := NOT bAlarm AND NOT bFrozen;
 | 1 SM3 | jab frame data padhta hai; cycle time 2201h me hota hai | normal PLC tasks |
 | 2 DC Sync0 | baaki sabhi devices ke saath, ek hi pal me | axes, kai encoders saath |
 
-TwinCAT me mode device ke **DC** tab me chunte hain. Cycle 100 microseconds ya zyada ho to process data ke saare sets chalte hain. Usse neeche, 62.5 microseconds tak, sirf set 4 poora chalta hai.
+TwinCAT me mode device ke **DC** tab me chunte hain: **DcOff** ya **DcSync0**. Cycle 100 microseconds ya zyada ho to process data ke saare sets chalte hain. Usse neeche, 62.5 microseconds tak, sirf set 4 poora chalta hai.
 
 ## Housing ki lamps
 
