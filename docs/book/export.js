@@ -48,7 +48,7 @@ function plcproj(name, F, visu, code, opt) {
 }
 /* U: the objects, o: { page, visu (STTcVisu with its data), src, lang, ms }. Gives { name, plc, hmi, files } */
 function project(U, o) {
-  const prog = U.find(u => u.kind === 'PROGRAM'), main = prog ? S.nameOf(prog.decl) : null, name = 'Book_' + (main || S.nameOf(U[0].decl)), P = o.page && o.page.el.length && main ? o.page : null, V = o.visu, used = new Set(U.map(u => low(S.nameOf(u.decl) || ''))), free = n => { let k = n, i = 2; while (used.has(low(k))) k = n + i++; used.add(low(k)); return k; };
+  const prog = S.mainOf(U), main = prog ? S.nameOf(prog.decl) : null, name = 'Book_' + (main || S.nameOf(U[0].decl)), P = o.page && o.page.el.length && main ? o.page : null, V = o.visu, used = new Set(U.map(u => low(S.nameOf(u.decl) || ''))), free = n => { let k = n, i = 2; while (used.has(low(k))) k = n + i++; used.add(low(k)); return k; };
   const code = U.map(u => u.decl + '\n' + u.impl.filter(Boolean).join('\n')).join('\n'), F = files(P ? U.map(u => u === prog ? { ...u, decl: V.mapped(u.decl, P) } : u) : U).map(f => ({ ...f, name: `${DIR[f.name.split('.').pop()]}/${f.name}` })), progs = main ? [main] : [], hmi = []; let notes = [];
   F.forEach(f => used.add(low(f.name.replace(/^.*\/|\.\w+$/g, ''))));
   if (P) {

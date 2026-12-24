@@ -1,6 +1,6 @@
 # st: Structured Text checker and simulator in C
 
-One file, no libraries. It checks Structured Text code and runs it cycle by cycle, like a PLC.
+Two files (`st.c` and `motion.h`), no libraries. It checks Structured Text code and runs it cycle by cycle, like a PLC.
 For learning and testing logic only, **not** for controlling real machines.
 
 ## Build
@@ -22,11 +22,16 @@ On Windows, use MinGW, or WSL with the same command.
 
 ## What it supports
 
-PROGRAM, FUNCTION, FUNCTION_BLOCK, methods, properties, interfaces, EXTENDS, ABSTRACT, structures, enums,
-arrays, pointers, all whole-number types, REAL, LREAL, STRING, TIME, conversions, string and maths functions,
-TON, TOF, TP, R_TRIG, F_TRIG, CTU, CTD, CTUD, SR, RS.
+- PROGRAM (also calling each other), FUNCTION, FUNCTION_BLOCK, methods, properties, interfaces, EXTENDS, ABSTRACT, global variables
+- structures, enums, UNION, arrays, `ARRAY[*]`, POINTER, REFERENCE TO, `SIZEOF`, `MEMCPY`, `MEMSET`, `MEMMOVE`, `MEMCMP`
+- all whole-number types, REAL, LREAL, STRING, WSTRING, TIME, LTIME, DATE, DT, TOD, conversions, string and maths functions
+- `__TRY` `__CATCH` `__FINALLY`, `__NEW` and `__DELETE`, `__ISVALIDREF`, `__QUERYINTERFACE`, `F_RaiseException`
+- TON, TOF, TP, R_TRIG, F_TRIG, CTU, CTD, CTUD, SR, RS, FB_FormatString, FB_LocalSystemTime
+- a simulated NC axis: AXIS_REF, MC_Power, MC_Reset, MC_Home, MC_MoveAbsolute, MC_MoveRelative, MC_MoveAdditive, MC_MoveModulo, MC_MoveVelocity, MC_Halt, MC_Stop, MC_Jog, MC_SetPosition, MC_ReadActualPosition, MC_ReadActualVelocity, MC_ReadStatus
 
-Not supported: REFERENCE TO, UNION, WSTRING, DATE types, SIZEOF, __NEW, __TRY, FB_init, libraries such as Tc2_MC2.
+Structures have the same size and layout as in TwinCAT 3 (8 byte alignment). Every pointer is checked before it is used.
+
+Not supported: FB_init, coupled axes (MC_GearIn, cam tables), persistent data, and other libraries. The axis has no jerk limit; Jerk is accepted but not used.
 
 Paste methods and properties below their function block, as in the guide.
 

@@ -130,7 +130,17 @@ function plain(root, wantMap) {
 /* ---------- Code that can be run ---------- */
 const MACH = ['motor', 'tank', 'light', 'conveyor'], PICS = [...MACH, 'hmi'], runs = {}, UNIT = /^(PROGRAM|FUNCTION_BLOCK|FUNCTION)\b/m, PART = /^(PROGRAM|FUNCTION_BLOCK|FUNCTION|METHOD|PROPERTY|INTERFACE|TYPE)\b/m;
 /* Things the simulator does not know: no Run button there. */
-const NORUN = /FUNCTION_BLOCK ABSTRACT|ARRAY\[\*\]|REFERENCE TO|\b__\w|\bMC_|AXIS_REF|FB_(LocalSystemTime|FormatString|WritePersistentData|SortingStation|ActuatorBase|DolMotor)|I_Actuator|GETCURTASKINDEXEX|P_(CounterDemo|Pointers|TimeMath)\b/;
+const NORUN = /FB_WritePersistentData|GETCURTASKINDEXEX/;
+/* Objects that a chapter describes in words (or that come from another chapter): needed to run its examples. */
+const IMPL = '// ---------- Implementation ----------\n', prop = (n, t, get, set, v = '') => `PROPERTY ${n} : ${t}\n${v}${IMPL}${get}` + (set ? `\n// ---------- Set ----------\n${set}` : '');
+const GIVEN = {
+  20: { ST_Motor: "TYPE ST_Motor :\nSTRUCT\n    sName       : STRING(20) := 'Motor';\n    bEnable     : BOOL;\n    fSetSpeed   : LREAL;\n    fActSpeed   : LREAL;\n    nErrorCode  : UDINT;\nEND_STRUCT\nEND_TYPE" },
+  21: { I_Actuator: 'INTERFACE I_Actuator\n\n' + ['METHOD Start : BOOL', 'METHOD Stop : BOOL', 'METHOD Reset : BOOL', 'METHOD Cyclic', 'PROPERTY IsRunning : BOOL', 'PROPERTY HasError : BOOL'].join('\n\n') }
+}, ADDS = { 21: {
+  FB_Counter: prop('Value', 'UDINT', 'Value := _nValue;'), FB_ActuatorBase: prop('IsRunning', 'BOOL', 'IsRunning := _bCmdRun;') + '\n\n' + prop('HasError', 'BOOL', 'HasError := _bError;'),
+  FB_VfdMotor: prop('Speed', 'LREAL', 'Speed := _fSetSpeed;', '_fSetSpeed := LIMIT(0.0, Speed, cMaxSpeed);'),
+  FB_ActuatorGroup: prop('AnyError', 'BOOL', 'AnyError := FALSE;\nFOR i := 1 TO _nCount DO\n    IF _aItems[i].HasError THEN\n        AnyError := TRUE;\n    END_IF\nEND_FOR', '', 'VAR\n    i : INT;\nEND_VAR\n')
+} };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>';
 const START = 'PROGRAM P_Test\nVAR\n    bStart : BOOL;\nEND_VAR\n// ---------- Implementation ----------\n\n';
 const runBtn = id => { const b = el('button', 'run', PLAY + esc(T.run)); b.dataset.run = id; return b; };
@@ -228,12 +238,15 @@ function parse(c, l) {
     });
   })(root, null);
   if (c.kind === 'ch') {   // examples in the text; other parts of the same section are used if one block is not enough
-    let sec = [], title = c.title;
+    let sec = [], title = c.title; const no = c.id.slice(0, 2), pool = new Map(Object.entries(GIVEN[no] || {})), late = [];   // pool: name -> code that defines it, with its methods
+    const nm = t => (t.match(/^(?:PROGRAM|FUNCTION_BLOCK|FUNCTION|INTERFACE|TYPE)\b(?:\s+(?:ABSTRACT|FINAL|PUBLIC|INTERNAL))*\s+(\w+)/m) || [])[1], defs = t => [...t.matchAll(/^(?:PROGRAM|FUNCTION_BLOCK|FUNCTION|INTERFACE|TYPE)\b(?:\s+(?:ABSTRACT|FINAL|PUBLIC|INTERNAL))*\s+(\w+)/gm)].map(m => m[1]);
+    const whole = code => { const have = new Set(defs(code)); let out = code; for (let more = true; more;) { more = false; for (const [n, t] of pool) if (!have.has(n) && !/^PROGRAM\b/m.test(t) && new RegExp(`\\b${n}\\b`).test(out)) { defs(t).forEach(x => have.add(x)); out = t + '\n\n' + out; more = true; } } return out; };
     const flush = () => {
-      const all = sec.filter(p => PART.test(p.dataset.src)), alt = all.map(x => x.dataset.src).join('\n\n'); sec = [];
-      all.forEach(p => { const s = p.dataset.src; if (!UNIT.test(s) || NORUN.test(s)) return; const k = c.id + '-' + hash(s); p.dataset.run = k; runs[l + k] = { code: s, alt, title: p.dataset.h, key: k }; });
+      const all = sec.filter(p => PART.test(p.dataset.src)), alt = all.map(x => x.dataset.src).join('\n\n'); sec = []; let last = null; all.forEach(p => { const t = p.dataset.src, n = nm(t); if (n && UNIT.test(t) || /^(INTERFACE|TYPE)\b/m.test(t)) { if (n && !pool.has(n)) { pool.set(n, t); last = n; } else last = null; } else if (last && /^(METHOD|PROPERTY)\b/m.test(t)) pool.set(last, pool.get(last) + '\n\n' + t); });
+      all.forEach(p => { const s = p.dataset.src; if (!UNIT.test(s) || NORUN.test(s) || (/^FUNCTION_BLOCK ABSTRACT/m.test(s) && !/^(PROGRAM|FUNCTION_BLOCK(?! ABSTRACT))\b/m.test(s))) return; const k = c.id + '-' + hash(s); p.dataset.run = k; runs[l + k] = { code: s, alt, title: p.dataset.h, key: k }; late.push(runs[l + k]); });
     };
-    blocks.forEach(b => { if (b.tagName === 'H2') { flush(); title = b.textContent; } else if (/^H\d/.test(b.tagName)) title = b.textContent; else if (b.dataset.st && !b.dataset.g) { b.dataset.h = title; sec.push(b); } }); flush();
+    blocks.forEach(b => { if (b.tagName === 'H2') { flush(); title = b.textContent; } else if (/^H\d/.test(b.tagName)) title = b.textContent; else if (b.dataset.st && !b.dataset.g) { b.dataset.h = title; sec.push(b); } }); flush(); for (const [n, t] of Object.entries(ADDS[no] || {})) if (pool.has(n)) pool.set(n, pool.get(n) + '\n\n' + t);
+    late.forEach(o => { const n = nm(o.code), w = whole(pool.has(n) && !/^PROGRAM\b/m.test(o.code) ? pool.get(n) : o.code); if (w !== o.code) o.alt = w; });
   }
   if (/^36-/.test(c.id)) { let n = 0; blocks.forEach(b => { if (b.tagName === 'H2') n++; if (n) b.dataset.ex = n; }); }
   if (/^37-/.test(c.id)) { let i = blocks.findIndex(b => b.className === 'spw'); while (i > 0 && blocks[i].tagName !== 'H2') i--; if (i > 0) for (let k = i; k < blocks.length; k++) blocks[k].dataset.ex = 1; }

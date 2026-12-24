@@ -3,10 +3,10 @@
 window.STEdit = (() => {
 'use strict';
 /* ---------- what the editor knows ---------- */
-const KWI = 'IF THEN ELSIF ELSE END_IF CASE OF END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD AND_THEN OR_ELSE TRUE FALSE THIS SUPER'.split(' ');
-const KWD = 'PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY INTERFACE TYPE END_TYPE STRUCT END_STRUCT VAR VAR_INPUT VAR_OUTPUT VAR_IN_OUT VAR_TEMP VAR_GLOBAL END_VAR CONSTANT PERSISTENT ARRAY OF POINTER TO EXTENDS IMPLEMENTS ABSTRACT FINAL PUBLIC PRIVATE PROTECTED INTERNAL TRUE FALSE'.split(' ');
+const KWI = 'IF THEN ELSIF ELSE END_IF CASE OF END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD AND_THEN OR_ELSE TRUE FALSE THIS SUPER __TRY __CATCH __FINALLY __ENDTRY'.split(' ');
+const KWD = 'PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY INTERFACE TYPE END_TYPE STRUCT END_STRUCT UNION END_UNION VAR VAR_INPUT VAR_OUTPUT VAR_IN_OUT VAR_TEMP VAR_GLOBAL END_VAR CONSTANT PERSISTENT ARRAY OF POINTER REFERENCE TO EXTENDS IMPLEMENTS ABSTRACT FINAL PUBLIC PRIVATE PROTECTED INTERNAL TRUE FALSE'.split(' ');
 const TYPES = 'BOOL BYTE WORD DWORD LWORD SINT INT DINT LINT USINT UINT UDINT ULINT REAL LREAL TIME LTIME STRING'.split(' ');
-const ONLYTC = 'WSTRING DATE TOD DT TIME_OF_DAY DATE_AND_TIME'.split(' ');   // types of TwinCAT that the simulator cannot run
+const MORE = 'WSTRING DATE TOD DT TIME_OF_DAY DATE_AND_TIME PVOID T_MaxString'.split(' ');   // types that are needed less often
 const ALL = new Set([...KWI, ...KWD, ...TYPES]);
 /* name: [inputs, outputs, English, Hinglish] */
 const FBS = {
@@ -19,14 +19,44 @@ const FBS = {
   CTD: ['CD:BOOL LOAD:BOOL PV:WORD', 'Q:BOOL CV:WORD', 'Counts down from PV, Q is TRUE at 0', 'PV se neeche ginta hai, 0 par Q TRUE'],
   CTUD: ['CU:BOOL CD:BOOL RESET:BOOL LOAD:BOOL PV:WORD', 'QU:BOOL QD:BOOL CV:WORD', 'Counts up and down', 'Upar aur neeche dono ginta hai'],
   SR: ['SET1:BOOL RESET:BOOL', 'Q1:BOOL', 'Memory, setting has priority', 'Memory, SET ki priority zyada'],
-  RS: ['SET:BOOL RESET1:BOOL', 'Q1:BOOL', 'Memory, resetting has priority', 'Memory, RESET ki priority zyada']
+  RS: ['SET:BOOL RESET1:BOOL', 'Q1:BOOL', 'Memory, resetting has priority', 'Memory, RESET ki priority zyada'],
+  FB_FormatString: ['sFormat:T_MaxString arg1:T_Arg arg2:T_Arg arg3:T_Arg arg4:T_Arg', 'bError:BOOL nErrId:UDINT sOut:T_MaxString', 'Builds a text with values, like sprintf in C', 'Values wala text banata hai, C ke sprintf jaisa'],
+  FB_LocalSystemTime: ['bEnable:BOOL dwCycle:DWORD', 'bValid:BOOL systemTime:TIMESTRUCT', 'Date and time of the controller', 'Controller ki date aur time'],
+  AXIS_REF: ['PlcToNc:PLCTONC_AXIS_REF', 'NcToPlc:NCTOPLC_AXIS_REF Status:ST_AxisStatus', 'The connection to one NC axis', 'Ek NC axis se connection'],
+  MC_Power: ['Axis:AXIS_REF Enable:BOOL Enable_Positive:BOOL Enable_Negative:BOOL Override:LREAL', 'Status:BOOL Busy:BOOL Active:BOOL Error:BOOL ErrorID:UDINT', 'Switches the drive on, call it in every cycle', 'Drive ko ON karta hai, har cycle me call karo'],
+  MC_Reset: ['Axis:AXIS_REF Execute:BOOL', 'Done:BOOL Busy:BOOL Error:BOOL ErrorID:UDINT', 'Clears an error of the axis', 'Axis ka error hatata hai'],
+  MC_Home: ['Axis:AXIS_REF Execute:BOOL Position:LREAL HomingMode:MC_HomingMode bCalibrationCam:BOOL', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Finds the reference position', 'Reference position dhoondta hai'],
+  MC_MoveAbsolute: ['Axis:AXIS_REF Execute:BOOL Position:LREAL Velocity:LREAL Acceleration:LREAL Deceleration:LREAL Jerk:LREAL BufferMode:MC_BufferMode', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Moves to a position', 'Ek position par jata hai'],
+  MC_MoveRelative: ['Axis:AXIS_REF Execute:BOOL Distance:LREAL Velocity:LREAL Acceleration:LREAL Deceleration:LREAL Jerk:LREAL BufferMode:MC_BufferMode', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Moves by a distance from here', 'Yahan se itni doori chalta hai'],
+  MC_MoveAdditive: ['Axis:AXIS_REF Execute:BOOL Distance:LREAL Velocity:LREAL Acceleration:LREAL Deceleration:LREAL Jerk:LREAL BufferMode:MC_BufferMode', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Adds a distance to the present target', 'Abhi ke target me doori jodta hai'],
+  MC_MoveModulo: ['Axis:AXIS_REF Execute:BOOL Position:LREAL Velocity:LREAL Acceleration:LREAL Deceleration:LREAL Jerk:LREAL Direction:MC_Direction BufferMode:MC_BufferMode', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Moves a round axis to an angle, 0 to 360', 'Gol axis ko 0 se 360 ke angle par le jata hai'],
+  MC_MoveVelocity: ['Axis:AXIS_REF Execute:BOOL Velocity:LREAL Acceleration:LREAL Deceleration:LREAL Jerk:LREAL Direction:MC_Direction BufferMode:MC_BufferMode', 'InVelocity:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Runs with a constant speed until it is stopped', 'Stop hone tak ek hi speed par chalta hai'],
+  MC_Halt: ['Axis:AXIS_REF Execute:BOOL Deceleration:LREAL Jerk:LREAL BufferMode:MC_BufferMode', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Stops, a new movement may take over at any time', 'Rokta hai, naya move kabhi bhi le sakta hai'],
+  MC_Stop: ['Axis:AXIS_REF Execute:BOOL Deceleration:LREAL Jerk:LREAL', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Stops and locks the axis as long as Execute is TRUE', 'Rokta hai aur Execute TRUE rehne tak axis lock rakhta hai'],
+  MC_Jog: ['Axis:AXIS_REF JogForward:BOOL JogBackwards:BOOL Mode:E_JogMode Position:LREAL Velocity:LREAL Acceleration:LREAL Deceleration:LREAL Jerk:LREAL', 'Done:BOOL Busy:BOOL Active:BOOL CommandAborted:BOOL Error:BOOL ErrorID:UDINT', 'Moves as long as a button is pressed', 'Button dabe rehne tak chalta hai'],
+  MC_SetPosition: ['Axis:AXIS_REF Execute:BOOL Position:LREAL Mode:BOOL', 'Done:BOOL Busy:BOOL Error:BOOL ErrorID:UDINT', 'Gives the present place another number', 'Abhi ki jagah ko naya number deta hai'],
+  MC_ReadActualPosition: ['Axis:AXIS_REF Enable:BOOL', 'Valid:BOOL Busy:BOOL Error:BOOL ErrorID:UDINT Position:LREAL', 'Reads the real position', 'Asli position padhta hai'],
+  MC_ReadActualVelocity: ['Axis:AXIS_REF Enable:BOOL', 'Valid:BOOL Busy:BOOL Error:BOOL ErrorID:UDINT ActualVelocity:LREAL', 'Reads the real speed', 'Asli speed padhta hai'],
+  MC_ReadStatus: ['Axis:AXIS_REF Enable:BOOL', 'Valid:BOOL Busy:BOOL Error:BOOL ErrorID:UDINT ErrorStop:BOOL Disabled:BOOL Stopping:BOOL StandStill:BOOL DiscreteMotion:BOOL ContinuousMotion:BOOL Status:ST_AxisStatus', 'Reads the state of the axis', 'Axis ki haalat padhta hai']
+};
+/* Structures and enums of the libraries, for the suggestions after a point. */
+const LIBT = {
+  PLCTONC_AXIS_REF: 'ControlDWord:DWORD Override:UDINT', NCTOPLC_AXIS_REF: 'StateDWord:DWORD ErrorCode:UDINT ActPos:LREAL ModuloActPos:LREAL ActVelo:LREAL PosDiff:LREAL SetPos:LREAL SetVelo:LREAL SetAcc:LREAL TargetPos:LREAL ActTorque:LREAL',
+  ST_AxisStatus: 'Error:BOOL ErrorID:UDINT MotionState:MC_AxisStates ' + 'ErrorStop Disabled Stopping StandStill DiscreteMotion ContinuousMotion SynchronizedMotion Homing ConstantVelocity Accelerating Decelerating Operational Homed Moving PositiveDirection NegativeDirection InPositionArea InTargetPosition HasJob'.replace(/\w+/g, '$&:BOOL'),
+  TIMESTRUCT: 'wYear wMonth wDayOfWeek wDay wHour wMinute wSecond wMilliseconds'.replace(/\w+/g, '$&:WORD'),
+  MC_BufferMode: ['MC_Aborting', 'MC_Buffered', 'MC_BlendingLow', 'MC_BlendingPrevious', 'MC_BlendingNext', 'MC_BlendingHigh'], MC_Direction: ['MC_Positive_Direction', 'MC_Shortest_Way', 'MC_Negative_Direction', 'MC_Current_Direction'], MC_HomingMode: ['MC_DefaultHoming', 'MC_Direct', 'MC_ForceCalibration', 'MC_ResetCalibration'],
+  E_JogMode: ['MC_JOGMODE_STANDARD_SLOW', 'MC_JOGMODE_STANDARD_FAST', 'MC_JOGMODE_CONTINOUS', 'MC_JOGMODE_INCHING'], MC_AxisStates: 'UNDEFINED DISABLED STANDSTILL ERRORSTOP STOPPING HOMING DISCRETEMOTION CONTINUOUSMOTION SYNCHRONIZEDMOTION'.split(' ').map(x => 'MC_AXISSTATE_' + x)
 };
 const FNS = {
   ABS: ['value', 'Removes the minus sign', 'Minus sign hatata hai'], MIN: ['a, b', 'The smaller value', 'Chhoti value'], MAX: ['a, b', 'The larger value', 'Badi value'],
   LIMIT: ['min, value, max', 'Keeps a value between min and max', 'Value ko min aur max ke beech rakhta hai'], SEL: ['bool, ifFALSE, ifTRUE', 'Picks one of two values, FALSE comes first', 'Do me se ek value, FALSE wali pehle'], MUX: ['index, value0, value1', 'Picks a value by its number', 'Number se value chunta hai'],
   SQRT: ['x', 'Square root', 'Square root'], SIN: ['radians', 'Sine', 'Sine'], COS: ['radians', 'Cosine', 'Cosine'], TAN: ['radians', 'Tangent', 'Tangent'], ASIN: ['x', 'Inverse sine', 'Ulta sine'], ACOS: ['x', 'Inverse cosine', 'Ulta cosine'], ATAN: ['x', 'Inverse tangent', 'Ulta tangent'], LN: ['x', 'Natural logarithm', 'Natural log'], LOG: ['x', 'Logarithm, base 10', 'Log, base 10'], EXP: ['x', 'e to the power of x', 'e ki power x'], EXPT: ['base, exponent', 'Power', 'Power'], TRUNC: ['x', 'Cuts off the decimal part, gives DINT', 'Decimal hata kar DINT deta hai'],
   SHL: ['value, bits', 'Shifts bits to the left', 'Bits left khiskata hai'], SHR: ['value, bits', 'Shifts bits to the right', 'Bits right khiskata hai'], ROL: ['value, bits', 'Rotates bits to the left', 'Bits left ghumata hai'], ROR: ['value, bits', 'Rotates bits to the right', 'Bits right ghumata hai'],
-  LEN: ['text', 'Length of a text', 'Text ki length'], LEFT: ['text, count', 'First characters', 'Shuru ke characters'], RIGHT: ['text, count', 'Last characters', 'Aakhri characters'], MID: ['text, length, position', 'Part of a text', 'Text ka beech ka hissa'], CONCAT: ['text1, text2', 'Joins two texts', 'Do text jodta hai'], FIND: ['text, wanted', 'Position of a text, 0 = not found', 'Text ki position, 0 = nahi mila'], INSERT: ['text, new, position', 'Inserts a text', 'Text beech me daalta hai'], DELETE: ['text, length, position', 'Removes characters', 'Characters hatata hai'], REPLACE: ['text, new, length, position', 'Replaces characters', 'Characters badalta hai'], ADR: ['variable', 'Address of a variable', 'Variable ka address']
+  LEN: ['text', 'Length of a text', 'Text ki length'], LEFT: ['text, count', 'First characters', 'Shuru ke characters'], RIGHT: ['text, count', 'Last characters', 'Aakhri characters'], MID: ['text, length, position', 'Part of a text', 'Text ka beech ka hissa'], CONCAT: ['text1, text2', 'Joins two texts', 'Do text jodta hai'], FIND: ['text, wanted', 'Position of a text, 0 = not found', 'Text ki position, 0 = nahi mila'], INSERT: ['text, new, position', 'Inserts a text', 'Text beech me daalta hai'], DELETE: ['text, length, position', 'Removes characters', 'Characters hatata hai'], REPLACE: ['text, new, length, position', 'Replaces characters', 'Characters badalta hai'], ADR: ['variable', 'Address of a variable', 'Variable ka address'],
+  SIZEOF: ['variable', 'Size in bytes', 'Size bytes me'], MEMCPY: ['destAddr, srcAddr, n', 'Copies n bytes', 'n bytes copy karta hai'], MEMMOVE: ['destAddr, srcAddr, n', 'Copies n bytes, the areas may overlap', 'n bytes copy karta hai, overlap chalega'], MEMSET: ['destAddr, fillByte, n', 'Fills n bytes with one value', 'n bytes me ek value bharta hai'], MEMCMP: ['pBuf1, pBuf2, n', 'Compares n bytes, 0 = equal', 'n bytes compare karta hai, 0 = barabar'],
+  LOWER_BOUND: ['array, dimension', 'First index of an ARRAY[*]', 'ARRAY[*] ka pehla index'], UPPER_BOUND: ['array, dimension', 'Last index of an ARRAY[*]', 'ARRAY[*] ka aakhri index'], WLEN: ['wtext', 'Length of a WSTRING', 'WSTRING ki length'], WCONCAT: ['wtext1, wtext2', 'Joins two WSTRING', 'Do WSTRING jodta hai'], WLEFT: ['wtext, count', 'First letters of a WSTRING', 'WSTRING ke pehle letters'], WRIGHT: ['wtext, count', 'Last letters of a WSTRING', 'WSTRING ke aakhri letters'], WMID: ['wtext, length, position', 'Part of a WSTRING', 'WSTRING ka hissa'], WFIND: ['wtext, wanted', 'Position in a WSTRING, 0 = not found', 'WSTRING me position, 0 = nahi mila'],
+  CONCAT_DATE_TOD: ['date, tod', 'Joins a date and a time of day to DT', 'Date aur time ko DT me jodta hai'], __NEW: ['type, count', 'Creates an object while the program runs, 0 = no memory', 'Chalte program me object banata hai, 0 = memory nahi'], __DELETE: ['pointer', 'Deletes an object of __NEW', '__NEW ka object hatata hai'], __ISVALIDREF: ['reference', 'TRUE when the reference points to a variable', 'Reference kisi variable par ho to TRUE'], __QUERYINTERFACE: ['interface1, interface2', 'Asks an object for another interface', 'Object se doosra interface maangta hai'], F_RaiseException: ['code', 'Raises an exception for __CATCH', '__CATCH ke liye exception uthata hai'],
+  F_INT: ['nValue', 'Argument for FB_FormatString', 'FB_FormatString ka argument'], F_DINT: ['nValue', 'Argument for FB_FormatString', 'FB_FormatString ka argument'], F_UDINT: ['nValue', 'Argument for FB_FormatString', 'FB_FormatString ka argument'], F_REAL: ['fValue', 'Argument for FB_FormatString', 'FB_FormatString ka argument'], F_LREAL: ['fValue', 'Argument for FB_FormatString', 'FB_FormatString ka argument'], F_STRING: ['sValue', 'Argument for FB_FormatString', 'FB_FormatString ka argument']
 };
 const CONV = ['INT_TO_DINT', 'INT_TO_REAL', 'INT_TO_LREAL', 'INT_TO_STRING', 'DINT_TO_INT', 'DINT_TO_REAL', 'DINT_TO_LREAL', 'DINT_TO_STRING', 'UINT_TO_INT', 'UDINT_TO_LREAL', 'UDINT_TO_STRING', 'REAL_TO_INT', 'REAL_TO_DINT', 'REAL_TO_STRING', 'LREAL_TO_INT', 'LREAL_TO_DINT', 'LREAL_TO_REAL', 'LREAL_TO_STRING', 'LREAL_TO_TIME', 'TIME_TO_DINT', 'TIME_TO_LREAL', 'BYTE_TO_WORD', 'BYTE_TO_INT', 'WORD_TO_INT', 'WORD_TO_BYTE', 'INT_TO_BYTE', 'INT_TO_WORD', 'STRING_TO_INT', 'STRING_TO_DINT', 'STRING_TO_LREAL', 'BOOL_TO_INT', 'TO_INT', 'TO_DINT', 'TO_REAL', 'TO_LREAL', 'TO_STRING'];
 const SNIP = [
@@ -93,12 +123,13 @@ const pairs = (s, sec) => s ? s.split(' ').map(x => { const [n, t] = x.split(':'
 function scan(U) {
   let names = null; const db = { t: {}, f: {}, g: [], l: {} }; const low = s => s.toLowerCase();
   for (const k in FBS) db.t[low(k)] = { kind: 'fb', n: k, v: [...pairs(FBS[k][0], 'input'), ...pairs(FBS[k][1], 'output')], m: [], lib: true };
+  for (const k in LIBT) db.t[low(k)] = Array.isArray(LIBT[k]) ? { kind: 'enum', n: k, v: LIBT[k].map(n => ({ n, t: k, s: 'enum' })), m: [], lib: true } : { kind: 'struct', n: k, v: pairs(LIBT[k], 'field'), m: [], lib: true };
   for (const u of U) {
     const n = nameOf(u.decl), c = clean(u.decl), h = c.match(/\bEXTENDS\s+([\w\s,]+?)(?=\bIMPLEMENTS\b|\n|$)/), i = c.match(/\bIMPLEMENTS\s+([\w ,]+)/), ext = [...(h ? h[1].split(',') : []), ...(i ? i[1].split(',') : [])].map(x => x.trim()).filter(Boolean);
     if (u.kind === 'FUNCTION_BLOCK' || u.kind === 'PROGRAM') db.t[low(n)] = { kind: u.kind === 'PROGRAM' ? 'prog' : 'fb', n, v: varsOf(u.decl), m: [], ext };
     else if (u.kind === 'INTERFACE') db.t[low(n)] = { kind: 'itf', n, v: [], m: [], ext };
     else if (u.kind === 'VAR_GLOBAL') { const v = varsOf(u.decl), n = (names = names || gvlNames(U)).get(u); db.g.push(...v); db.l[low(n)] = { kind: 'gvl', n, v, m: [] }; }
-    else if (u.kind === 'TYPE') { const e = c.match(/:\s*\(([\s\S]*?)\)/), s = c.match(/\bSTRUCT\b([\s\S]*?)(?:END_STRUCT|$)/); db.t[low(n)] = s ? { kind: 'struct', n, v: fieldsIn(s[1], [], 'field'), m: [], ext } : e ? { kind: 'enum', n, v: e[1].split(',').map(x => x.split(':=')[0].trim()).filter(Boolean).map(x => ({ n: x, t: n, s: 'enum' })), m: [] } : { kind: 'alias', n, v: [], m: [] }; }
+    else if (u.kind === 'TYPE') { const e = c.match(/:\s*\(([\s\S]*?)\)/), s = c.match(/\b(?:STRUCT|UNION)\b([\s\S]*?)(?:END_STRUCT|END_UNION|$)/); db.t[low(n)] = s ? { kind: 'struct', n, v: fieldsIn(s[1], [], 'field'), m: [], ext } : e ? { kind: 'enum', n, v: e[1].split(',').map(x => x.split(':=')[0].trim()).filter(Boolean).map(x => ({ n: x, t: n, s: 'enum' })), m: [] } : { kind: 'alias', n, v: [], m: [] }; }
     else { const r = c.split('\n').find(x => HEAD.test(x))?.match(/:\s*([^;\n]+)/), f = { n, v: varsOf(u.decl), r: r ? r[1].trim() : '', prop: u.kind === 'PROPERTY', hid: /\b(PRIVATE|PROTECTED)\b/.test(c) }; if (u.kind === 'FUNCTION') db.f[low(n)] = f; else db.t[low(u.owner || '')]?.m.push(f); }
   }
   return db;
@@ -161,19 +192,19 @@ function rename(text, from, to, w) {
 const apply = (text, ch) => { for (const c of [...ch].reverse()) text = text.slice(0, c.from) + c.insert + text.slice(c.to); return text; };
 
 /* ---------- layout of the text ---------- */
-const OPEN = /^(IF\b.*\bTHEN|CASE\b.*\bOF|FOR\b.*\bDO|WHILE\b.*\bDO|REPEAT|VAR(_\w+)?(\s+(CONSTANT|PERSISTENT|RETAIN))*|STRUCT)$/, bare = l => l.replace(/'(?:\$.|[^'$])*'/g, "''").replace(/\/\/.*|\(\*.*?\*\)|\{[^}]*\}/g, '').trim();
+const OPEN = /^(IF\b.*\bTHEN|CASE\b.*\bOF|FOR\b.*\bDO|WHILE\b.*\bDO|REPEAT|VAR(_\w+)?(\s+(CONSTANT|PERSISTENT|RETAIN))*|STRUCT|UNION|__TRY|__CATCH\b.*|__FINALLY)$/, bare = l => l.replace(/'(?:\$.|[^'$])*'/g, "''").replace(/\/\/.*|\(\*.*?\*\)|\{[^}]*\}/g, '').trim();
 const LABEL = /^[\w.\s,'-]+(\.\.[\w.\s]+)?:(?!=)/;
 function indents(text) {   /* for every line: how far it should be moved in */
   const out = []; const st = []; let d = 0, multi = 0, com = false, cont = false;
   for (const raw of text.split('\n')) {
     const l = bare(raw); let x = d;
     if (com) { out.push(-1); if (raw.includes('*)')) com = false; continue; }
-    if (/^(END_IF|END_FOR|END_WHILE|END_VAR|END_STRUCT|UNTIL)\b/.test(l)) { st.pop(); d = Math.max(0, d - 1); x = d; if (/^UNTIL/.test(l)) st.push('U'), x = d; }
+    if (/^(END_IF|END_FOR|END_WHILE|END_VAR|END_STRUCT|END_UNION|UNTIL|__CATCH|__FINALLY|__ENDTRY)\b/.test(l)) { st.pop(); d = Math.max(0, d - 1); x = d; if (/^UNTIL/.test(l)) st.push('U'), x = d; }
     else if (/^END_REPEAT\b/.test(l)) { if (st[st.length - 1] === 'U') st.pop(); x = d; }
     else if (/^END_CASE\b/.test(l)) { while (st.length && st[st.length - 1] !== 'C') { st.pop(); d--; } st.pop(); d = Math.max(0, d - 1); x = d; }
     else if (/^(ELSE|ELSIF)\b/.test(l)) { if (/^ELSE\b/.test(l) && st[st.length - 1] === 'L') { st.pop(); d--; st.pop(); d--; x = d; st.push('C'); d++; } else x = st[st.length - 1] === 'C' ? d - 1 : d - 1; }
     else if ((st[st.length - 1] === 'C' || st[st.length - 1] === 'L') && LABEL.test(l)) { if (st[st.length - 1] === 'L') { st.pop(); d--; } x = d; st.push('L'); d++; }
-    if ((multi > 0 || cont) && l) x = -1; if (l) cont = !(/[;:]$/.test(l) || OPEN.test(l) || /THEN$/.test(l) || /^(ELSE|END_\w+|UNTIL\b.*)$/.test(l) || HEAD.test(l) || /^[()]/.test(l));
+    if ((multi > 0 || cont) && l) x = -1; if (l) cont = !(/[;:]$/.test(l) || OPEN.test(l) || /THEN$/.test(l) || /^(ELSE|END_\w+|UNTIL\b.*|__\w+.*)$/.test(l) || HEAD.test(l) || /^[()]/.test(l));
     out.push(!raw.trim() ? 0 : x);
     if (OPEN.test(l)) { st.push(/^CASE/.test(l) ? 'C' : 'B'); d++; }
     for (const c of l.replace(/''/g, '')) { if (c === '(' || c === '[') multi++; else if (c === ')' || c === ']') multi--; } if (multi < 0) multi = 0;
@@ -223,7 +254,7 @@ function pane(parent, part, host) {
       if (st.c) { if (s.skipTo('*)')) { s.next(); s.next(); st.c = false; } else s.skipToEnd(); return 'comment'; }
       if (s.eatSpace()) return null; if (s.match('//')) { s.skipToEnd(); return 'comment'; } if (s.match('(*')) { st.c = true; return 'comment'; } if (s.match(/^\{[^}]*\}?/)) return 'meta'; if (s.match(/^'(?:\$.|[^'$])*'?/)) return 'string';
       if (s.match(/^(L?TIME|T|LT)#[\w.]+/i) || s.match(/^\d+#[0-9A-Fa-f_]+/) || s.match(/^\d[\d_]*(\.\d+)?([eE][+-]?\d+)?/)) return 'number';
-      const m = s.match(/^[A-Za-z_]\w*/); if (m) { const w = m[0], u = w.toUpperCase(); if (w === 'TRUE' || w === 'FALSE') return 'number'; if (TYPES.includes(w) || ONLYTC.includes(w) || FBS[w]) return 'typeName'; if (w === u && ALL.has(u)) return 'keyword'; if (typeOf(db(), w)) return 'typeName'; if (FNS[w] || /^([A-Z]+_)?TO_[A-Z]+$/.test(w)) return 'propertyName'; return 'variableName'; }
+      const m = s.match(/^[A-Za-z_]\w*/); if (m) { const w = m[0], u = w.toUpperCase(); if (w === 'TRUE' || w === 'FALSE') return 'number'; if (TYPES.includes(w) || MORE.includes(w) || FBS[w]) return 'typeName'; if (w === u && ALL.has(u)) return 'keyword'; if (typeOf(db(), w)) return 'typeName'; if (FNS[w] || /^([A-Z]+_)?TO_[A-Z]+$/.test(w)) return 'propertyName'; return 'variableName'; }
       s.next(); return 'operator';
     },
     languageData: { commentTokens: { line: '//', block: { open: '(*', close: '*)' } }, closeBrackets: { brackets: ['(', '[', "'"], before: ')]:;>,' }, indentOnInput: /^\s*(END_\w+|ELSE|ELSIF|UNTIL)$/, wordChars: '_' }
@@ -278,13 +309,12 @@ function pane(parent, part, host) {
   }
   /* ' := FALSE' and the like for the declaration that ends at the cursor; null if no declaration ends here */
   function startValue(v, p) {
-    const ln = v.state.doc.lineAt(p), a = ln.text.slice(0, p - ln.from); if (HEAD.test(a) || /^\s*[^\s/(]/.test(ln.text.slice(p - ln.from))) return null; const all = clean(v.state.sliceDoc(0, p)), m = a.match(/^\s*[A-Za-z_]\w*(?:\s*,\s*\w+)*(\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;=]*?[\w)])\s*$/), blk = all.match(/\b(VAR(?:_\w+)?|STRUCT)\b(?![\s\S]*\b(?:VAR(?:_\w+)?|STRUCT|END_VAR|END_STRUCT)\b)/); if (!m || !blk || inComment(v.state.sliceDoc(0, p))) return null;
+    const ln = v.state.doc.lineAt(p), a = ln.text.slice(0, p - ln.from); if (HEAD.test(a) || /^\s*[^\s/(]/.test(ln.text.slice(p - ln.from))) return null; const all = clean(v.state.sliceDoc(0, p)), m = a.match(/^\s*[A-Za-z_]\w*(?:\s*,\s*\w+)*(\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;=]*?[\w)])\s*$/), blk = all.match(/\b(VAR(?:_\w+)?|STRUCT|UNION)\b(?![\s\S]*\b(?:VAR(?:_\w+)?|STRUCT|UNION|END_VAR|END_STRUCT|END_UNION)\b)/); if (!m || !blk || inComment(v.state.sliceDoc(0, p))) return null;
     const B = db(), t = m[2]; if (/\b(OF|TO|ARRAY|POINTER|REFERENCE)$/i.test(t) || !(prefixes(t, x => typeOf(B, x)?.kind) || typeOf(B, t))) return null; const x = m[1] || /^VAR_(IN_OUT|EXTERNAL)$/.test(blk[1]) ? '' : firstValue(t, q => typeOf(B, q)); return x ? ' := ' + x : '';
   }
   const semicolon = (v, p) => { const x = D ? startValue(v, p) : null; if (x === null) return false; const q = p - v.state.sliceDoc(v.state.doc.lineAt(p).from, p).match(/\s*$/)[0].length; v.dispatch({ changes: { from: q, to: p, insert: x + ';' }, selection: { anchor: q + x.length + 1 }, scrollIntoView: true, userEvent: 'input.type' }); return true; };
   const ending = w => { const c = clean(view.state.doc.toString()).replace(/'[^'\n]*'/g, "''"), n = x => (c.match(new RegExp(`\\b${x}\\b`, 'g')) || []).length, [k, ...L] = TAILS[w]; return [sym(k, k), ...(n(w) > n('END_' + w) ? L.map(([l, s]) => ({ label: l, type: 'keyword', detail: '', info: plainOf(s), apply: C.snippet(s) })) : [])]; };
   const TAIL = /(?:[\w\])']|\^)$/, notOp = s => { const m = s.match(/([A-Za-z_]\w*)$/); return !m || !ALL.has(m[1].toUpperCase()) || /^(TRUE|FALSE)$/i.test(m[1]); };
-  const tcOnly = x => x === 'REFERENCE' || ONLYTC.includes(x) ? doc('TwinCAT only', 'sirf TwinCAT me') : '';
   function symbols(cx, all) {
     const { pos } = cx, ln = cx.state.doc.lineAt(pos), L = ln.text.slice(0, pos - ln.from); let m;
     if (/\{$/.test(all) && !inComment(all.slice(0, -1))) return list(pos - 1, [["{attribute 'qualified_only'}", doc('enum: name must be written in front', 'enum: naam aage likhna zaroori')], ["{attribute 'strict'}", doc('enum: only its own values', 'enum: sirf apni values')], ["{region 'Name'}", doc('foldable section', 'band hone wala hissa')], ['{endregion}', ''], ["{warning 'Text'}", doc('own warning in TwinCAT', 'TwinCAT me apni warning')]].map(([a, b]) => ({ label: a, type: 'keyword', detail: b })));
@@ -292,8 +322,8 @@ function pane(parent, part, host) {
     if ((m = L.match(/\b(L?TIME|L?T)#(\d*)$/i))) { const h = m[1].toUpperCase() + '#', u = { MS: doc('milliseconds', 'milliseconds'), S: doc('seconds', 'seconds'), M: doc('minutes', 'minutes'), H: doc('hours', 'hours'), D: doc('days', 'din') }; return list(pos - m[0].length, m[2] ? Object.keys(u).map(k => ({ label: h + m[2] + k, type: 'constant', detail: u[k] })) : ['100MS', '500MS', '1S', '5S', '1M', '1H', '1M30S'].map(k => ({ label: h + k, type: 'constant' }))); }
     const B = db(), sc = scope(B, unit()), sp = n => /\s$/.test(L.slice(0, -n)) || L.length === n ? '' : ' ', space = /\S\s$/.test(L);
     if (D) {
-      if (HEAD.test(L) || /^\s*END_/.test(L)) return null; const names = '^\\s*([A-Za-z_]\\w*)(?:\\s*,\\s*\\w+)*(?:\\s+AT\\s+%[\\w*.]+)?', inVar = /\b(VAR(_\w+)?|STRUCT)\b(?![\s\S]*\b(END_VAR|END_STRUCT)\b)/.test(clean(all)); if (!inVar) return null;
-      if ((m = L.match(new RegExp(names + '\\s*:$')))) { const g = guess(m[1], ''), t0 = [g, 'BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING(80)', 'TON', 'R_TRIG', ...Object.values(B.t).filter(x => !x.lib && x.kind !== 'prog').map(x => x.n), ...TYPES, ...Object.keys(FBS), ...ONLYTC]; return list(pos, [...new Set(t0)].filter(x => x !== 'STRING').map(x => ({ label: x, type: FBS[x] ? 'class' : 'type', detail: tcOnly(x), apply: ' ' + x }))); }
+      if (HEAD.test(L) || /^\s*END_/.test(L)) return null; const names = '^\\s*([A-Za-z_]\\w*)(?:\\s*,\\s*\\w+)*(?:\\s+AT\\s+%[\\w*.]+)?', inVar = /\b(VAR(_\w+)?|STRUCT|UNION)\b(?![\s\S]*\b(END_VAR|END_STRUCT|END_UNION)\b)/.test(clean(all)); if (!inVar) return null;
+      if ((m = L.match(new RegExp(names + '\\s*:$')))) { const g = guess(m[1], ''), t0 = [g, 'BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING(80)', 'TON', 'R_TRIG', ...Object.values(B.t).filter(x => !x.lib && x.kind !== 'prog').map(x => x.n), ...TYPES, ...Object.keys(FBS), ...MORE]; return list(pos, [...new Set(t0)].filter(x => x !== 'STRING').map(x => ({ label: x, type: FBS[x] ? 'class' : 'type', apply: ' ' + x }))); }
       if ((m = L.match(/^\s*([A-Za-z_]\w*)(?:\s+AT\s+%[\w*.]+)?\s*:(?!=)\s*([A-Za-z_][^:;]*?)\s*(:=[^;]*)?(;| |)$/)) && (m[4] || / $/.test(L) || cx.explicit) && !(m[3] && m[4] !== ';')) {
         const N = nameStyles(B, sc, m[1], m[2]), ty = m[2], keep = { label: m[1], type: 'variable', detail: doc('keep this name', 'yahi naam rakho'), apply(v) { C.closeCompletion(v); enter(v) || C.insertNewlineAndIndent(v); } };
         if (m[4] === ';') { if (N.length) return list(pos, naming === pos ? [...N, keep] : [keep, ...N]); }
@@ -337,10 +367,10 @@ function pane(parent, part, host) {
     }
     const o = [], want = D ? null : wanted(B, sc, base);
     if (D) {
-      const inVar = /\bVAR(_\w+)?\b(?![\s\S]*\bEND_VAR\b)/.test(clean(base)) || /\bSTRUCT\b(?![\s\S]*END_STRUCT)/.test(clean(base));
+      const inVar = /\bVAR(_\w+)?\b(?![\s\S]*\bEND_VAR\b)/.test(clean(base)) || /\b(STRUCT|UNION)\b(?![\s\S]*END_(STRUCT|UNION))/.test(clean(base));
       if (/:\s*(ARRAY\s*\[.*\]\s*OF\s+|POINTER\s+TO\s+)?$/.test(before)) {
-        if (!cx.explicit && !w.text && !/ $/.test(before)) return null; for (const x of TYPES) o.push({ label: x, type: 'type', boost: ['BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING'].includes(x) ? 3 : 0 }); for (const x of ONLYTC) o.push({ label: x, type: 'type', detail: tcOnly(x), boost: -2 }); for (const k in FBS) o.push({ label: k, type: 'class', detail: 'FB', info: callText(B.t[k.toLowerCase()]), boost: 1 }); for (const k in B.t) if (!B.t[k].lib && B.t[k].kind !== 'prog') o.push({ label: B.t[k].n, type: B.t[k].kind === 'enum' ? 'enum' : 'class', detail: B.t[k].kind, boost: 4 });
-        o.push({ label: 'ARRAY', type: 'keyword', detail: '[0..9] OF', apply: C.snippet('ARRAY[${0}..${9}] OF ${INT}') }, { label: 'POINTER TO', type: 'keyword', apply: 'POINTER TO ' }, { label: 'REFERENCE TO', type: 'keyword', detail: tcOnly('REFERENCE'), apply: 'REFERENCE TO ' }, { label: 'STRING(80)', type: 'type' });
+        if (!cx.explicit && !w.text && !/ $/.test(before)) return null; for (const x of TYPES) o.push({ label: x, type: 'type', boost: ['BOOL', 'INT', 'DINT', 'LREAL', 'TIME', 'STRING'].includes(x) ? 3 : 0 }); for (const x of MORE) o.push({ label: x, type: 'type', boost: -2 }); for (const k in FBS) o.push({ label: k, type: 'class', detail: 'FB', info: callText(B.t[k.toLowerCase()]), boost: 1 }); for (const k in B.t) if (!B.t[k].lib && B.t[k].kind !== 'prog') o.push({ label: B.t[k].n, type: B.t[k].kind === 'enum' ? 'enum' : 'class', detail: B.t[k].kind, boost: 4 });
+        o.push({ label: 'ARRAY', type: 'keyword', detail: '[0..9] OF', apply: C.snippet('ARRAY[${0}..${9}] OF ${INT}') }, { label: 'POINTER TO', type: 'keyword', apply: 'POINTER TO ' }, { label: 'REFERENCE TO', type: 'keyword', apply: 'REFERENCE TO ' }, { label: 'STRING(80)', type: 'type' });
       } else if (/:=\s*$/.test(before)) { o.push({ label: 'TRUE', type: 'constant' }, { label: 'FALSE', type: 'constant' }, { label: 'T#', type: 'constant', detail: 'TIME', apply: 'T#' }); for (const k in B.t) if (B.t[k].kind === 'enum') o.push({ label: B.t[k].n, type: 'enum', apply: B.t[k].n + '.' }); }
       else if (/^\s*$/.test(before)) { if (!w.text && !cx.explicit) return null; if (inVar) o.push({ label: 'END_VAR', type: 'keyword' }, { label: 'END_STRUCT', type: 'keyword' }); else for (const [l, d, s] of SNIPD) o.push({ label: l, type: 'keyword', detail: d, apply: C.snippet(s) }); }
       else if (HEAD.test(line.text)) for (const k of ['EXTENDS', 'IMPLEMENTS', 'ABSTRACT', 'PUBLIC', 'PRIVATE', 'PROTECTED']) o.push({ label: k, type: 'keyword' }); else return null;
@@ -381,12 +411,12 @@ function pane(parent, part, host) {
     else { const first = /^\s*$/.test(pre); if (!(D && first && !/^(VAR|END_|TYPE|STRUCT)/.test(up))) { if (!D) r = scope(db(), unit()).v.find(x => x.n.toUpperCase() === up)?.n; if (!r && (ALL.has(up) || FBS[up] || (!D && (FNS[up] || /^([A-Z]+_)?TO_[A-Z]+$/.test(up) && CONV.includes(up))))) r = up; if (!r) r = typeOf(db(), w)?.n; } }
     if (r && r !== w) view.dispatch({ changes: { from: a, to: pos, insert: r }, userEvent: 'input.fix' });
   }
-  const END = { IF: 'END_IF', CASE: 'END_CASE', FOR: 'END_FOR', WHILE: 'END_WHILE', REPEAT: 'UNTIL \nEND_REPEAT', VAR: 'END_VAR', STRUCT: 'END_STRUCT' };
+  const END = { IF: 'END_IF', CASE: 'END_CASE', FOR: 'END_FOR', WHILE: 'END_WHILE', REPEAT: 'UNTIL \nEND_REPEAT', VAR: 'END_VAR', STRUCT: 'END_STRUCT', UNION: 'END_UNION', __TRY: '__CATCH\n__ENDTRY' };
   function enter(view) {
     if (!view.state.selection.main.empty) return false; const pos0 = view.state.selection.main.head; if (inComment(view.state.sliceDoc(0, pos0)) > 1) return false; fixCase(view, pos0);
     const s = view.state, pos = s.selection.main.head, line = s.doc.lineAt(pos), l = bare(line.text.slice(0, pos - line.from)), ind = line.text.match(/^\s*/)[0], rest = line.text.slice(pos - line.from);
     if (OPEN.test(l) && !rest.trim()) {
-      const w = l.match(/^[A-Z]+/)[0], e = END[w], c = clean(s.doc.toString()).replace(/'[^'\n]*'/g, "''"), n = x => (c.match(new RegExp(`\\b${x}\\b`, 'g')) || []).length, close = w === 'REPEAT' ? 'END_REPEAT' : e, op = w === 'VAR' ? (c.match(/\bVAR(_\w+)?\b/g) || []).length : n(w), miss = op > n(close);
+      const w = (l.match(/^__[A-Z]+|^[A-Z]+/) || [''])[0], e = END[w], c = clean(s.doc.toString()).replace(/'[^'\n]*'/g, "''"), n = x => (c.match(new RegExp(`\\b${x}\\b`, 'g')) || []).length, close = w === 'REPEAT' ? 'END_REPEAT' : w === '__TRY' ? '__ENDTRY' : e, op = w === 'VAR' ? (c.match(/\bVAR(_\w+)?\b/g) || []).length : n(w), miss = e && op > n(close);
       const ins = '\n' + ind + '    ' + (miss ? '\n' + ind + e.replace('\n', '\n' + ind) : ''); view.dispatch({ changes: { from: pos, to: line.to, insert: ins }, selection: { anchor: pos + 1 + ind.length + 4 }, scrollIntoView: true, userEvent: 'input' }); return true;
     }
     const a = s.sliceDoc(pos - 1, pos), b = s.sliceDoc(pos, pos + 1); if (a === '(' && b === ')') { view.dispatch({ changes: { from: pos, insert: '\n' + ind + '    ' + '\n' + ind }, selection: { anchor: pos + 1 + ind.length + 4 }, userEvent: 'input' }); return true; }
@@ -456,5 +486,7 @@ function pane(parent, part, host) {
   };
 }
 const WORDS = new Set((KWD + ' IF THEN ELSIF ELSE END_IF CASE END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN AND OR XOR NOT MOD TRUE FALSE THIS SUPER BOOL BYTE WORD DWORD LWORD SINT USINT INT UINT DINT UDINT LINT ULINT REAL LREAL STRING WSTRING TIME LTIME DATE TOD DT').toLowerCase().split(/\s+/)), word = n => WORDS.has(n.toLowerCase());
-return { word, gvlNames, split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
+/* The PROGRAM that the task calls: MAIN, otherwise the last one that no other program calls. The engine decides in the same way. */
+function mainOf(U) { const L = U.filter(u => u.kind === 'PROGRAM'); return L.find(u => /^main$/i.test(nameOf(u.decl))) || [...L].reverse().find(u => { const re = new RegExp(`\\b${nameOf(u.decl).replace(/\W/g, '')}\\s*[(.]`, 'i'); return !U.some(x => x !== u && (x.impl || []).some(t => t && re.test(clean(t)))); }) || L[0]; }
+return { mainOf, word, gvlNames, split, join, locate, near, nameOf, format, declare, guess, load, pane, scan, clean, varsOf, styles, firstValue, rename, apply, bare, MARK };
 })();

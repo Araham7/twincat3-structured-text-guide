@@ -24,7 +24,7 @@ class Rig {
     return { t, p };
   }
   read({ t, p }) {
-    const Y = this.Y, k = Y.st_kind(t); if (k === K.BOOL) return !!Y.st_geti(t, p); if (k === K.STR) return this.str(p);
+    const Y = this.Y, k = Y.st_kind(t); if (k === K.BOOL) return !!Y.st_geti(t, p); if (k === K.STR) return this.str(Y.st_text(t, p));
     if (k === K.ARRAY) { const e = Y.st_elem(t), z = Y.st_size(e), o = []; for (let i = 0; i < Y.st_size(t); i += z) o.push(this.read({ t: e, p: p + i })); return o; } return Y.st_geti(t, p);
   }
   write({ t, p }, v) {
