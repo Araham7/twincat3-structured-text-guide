@@ -34,8 +34,10 @@ function ifbBox(b) {
   /* back: black clip for the 35 mm rail, 70.25 mm above the lower edge; screw for the functional earth */
   b.in(g => {
     const at = v => HH - v, c = (v0, v1, z0, z1, w = 29.5, u = 0) => g.box(u, at((v0 + v1) / 2), (z0 + z1) / 2, w, v1 - v0, z1 - z0, CLIP, .3); c(31.7, 75.1, 0, 4.8);
-    [-10.5, 10.5].forEach(u => { c(31.7, 36.6, 4.8, 6.4, 8, u); c(31.7, 34.9, 6.2, 8.3, 8, u); c(68.6, 75, 4.8, 6.4, 3, u * 1.25); }); g.in(k => k.slab([[-6.8, 0], [-6.8, -1.6], [-11, -1.6], [-6.6, 2.4], [-4.8, 2.4], [-4.8, -1.6]].map(([a, d]) => [a, d]).reverse(), -7, 7, CLIP, { b: .2, b0: .2 }), move(0, at(70.8), 0), rot(1, H));
-    [40.6, 60].forEach(v => g.in(k => { k.turn([[2.9, 4.8], [2.9, 6], [2.4, 6.4], [1.4, 6.4]], NICK, 28); k.patch(circ(1.4, 6), 6.42, HOLE); }, move(0, at(v), 0))); [-8.6, 8.6].forEach(u => g.in(k => { k.turn([[3.3, 4.8], [3.3, 5.6], [2.5, 5.6], [2.5, 4.9]], CLIP, 28); k.patch(circ(2.5, 24), 4.92, HOLE); }, move(u, at(50.4), 0)));
+    /* the rail edge (1 mm) sits between the plate and the lips: fixed hooks above, spring latch below, 35 mm apart */
+    [-10.5, 10.5].forEach(u => { c(31.7, 35.15, 4.7, 8.3, 8, u); c(31.7, 37.8, 6, 8.3, 8, u); c(70.4, 75, 4.7, 6.4, 3, u * 1.25); });
+    g.in(k => k.slab([[-4.7, -1.2], [-4.7, .45], [-6, .45], [-6, 2.8], [-7, 2.8], [-11, -.5], [-11, -1.2]].reverse(), -7, 7, CLIP, { b: .2, b0: .2 }), move(0, at(70.8), 0), rot(1, H));
+    [40.6, 60].forEach(v => g.in(k => { k.patch(circ(3.2, 28), 4.82, BLK); k.patch(circ(2.8, 28), 4.84, NICK); k.patch(circ(1.4, 6), 4.86, HOLE); }, move(0, at(v), 0))); [-8.6, 8.6].forEach(u => g.in(k => { k.turn([[3.3, 4.8], [3.3, 5.6], [2.5, 5.6], [2.5, 4.9]], CLIP, 28); k.patch(circ(2.5, 24), 4.92, HOLE); }, move(u, at(50.4), 0)));
     g.in(k => { k.slab(circ(4.9, 6), 0, 2.6, NICK, { b: .3 }); k.rod(5, 2.9, 3.9, NICK, 30, .1); k.rod(5, 4.6, 5.6, NICK, 30, .1); k.slab(circ(4.9, 6, 0, 0, .4), 6.2, 9.4, NICK, { b: .4 }); k.rod(2.4, 0, 10.4, STEEL, 24, .3); }, move(0, at(19.9), 0));
   }, move(0, 0, -ZF), rot(1, Math.PI));
   /* type plate */
@@ -49,7 +51,8 @@ function ifbAlone() { const b = new Mesh(), led = ifbBox(b); return { parts: [{ 
 /* box on the rail, the sensor in front of it, joined by the cable */
 function ifb() {
   const b = new Mesh(), X0 = -52; let led; b.in(m => { led = ifbBox(m); }, move(X0, 0, 0));
-  { const yc = HH - 52.7, zb = -ZF - 4.8; [1, -1].forEach(q => { b.box(6, yc + q * 15.2, zb - .5, 92, 4.6, 1, STEEL, .1); b.box(6, yc + q * 13, zb - 3.8, 92, 1, 7.4, STEEL, .1); }); b.box(6, yc, zb - 7.2, 92, 26.6, 1, STEEL, .1); for (let i = 0; i < 4; i++) b.in(g => g.patch(rr(13, 5.4, 2.6, 6), .02, HOLE), move(-28 + i * 23, yc, zb - 6.68)); }
+  /* 35 mm rail: it runs through the clip behind the box */
+  { const yc = HH - 52.7, zb = -ZF - 4.8, L = 150, cx = -26; [1, -1].forEach(q => { b.box(cx, yc + q * 15.2, zb - .5, L, 4.6, 1, STEEL, .1); b.box(cx, yc + q * 13, zb - 3.8, L, 1, 7.4, STEEL, .1); }); b.box(cx, yc, zb - 7.2, L, 26.6, 1, STEEL, .1); [-88, -14, 9, 32].forEach(u => b.in(g => g.patch(rr(13, 5.4, 2.6, 6), .02, HOLE), move(u, yc, zb - 6.68))); }
   /* plug of the supply with its two wires */
   { const X = X0 + x(18.4), Y = y(93); b.box(X, Y, ZF + 8, 8.6, 12, 13, BLK, .6); [90.4, 95.5].forEach((v, i) => { b.in(g => { g.turn([[1.6, 0], [1.6, .3], [0, .3]], GREY, 18); g.box(0, 0, .32, 2.4, .5, .1, HOLE); }, move(X + 1.6, y(v), ZF + 14.5)); b.tube([[X - 2, y(v), ZF + 13], [X - 2.4, y(v) - 1, ZF + 21], [X - 4 - 3 * i, y(112), ZF + 24], [X - 9 - 3 * i, y(122), ZF + 14], [X - 11 - 3 * i, y(124.5), ZF - 6], [X - 12 - 3 * i, y(124.8), -ZF - 14]], 1.05, mat(i ? '#2a56b8' : '#c8322a', 0, .5), 8); }); }
   const S = [move(58, -HH - 17.5, 34), rot(0, -H), rot(2, -.5)], a = new Mesh(), t = new Mesh(); a.m = on(...S); sensor(a, t); const at = p => pt(on(...S), p).slice(0, 3);
@@ -57,7 +60,7 @@ function ifb() {
   const C0 = [X0 + x(14), y(26.75)]; b.in(K.m12plug, move(...C0, ZF - 2.1)); a.in(K.m8elbow, move(-31.4, 0, 11.4), rot(1, -H), move(0, 0, 2.8));
   const q = d => at([-48.3, 0, 38.2 + d]), e = q(0), z0 = ZF + 52.5; b.tube([[...C0, z0 - 2], [...C0, z0 + 8], [C0[0] + 9, C0[1] + 4, z0 + 24], [C0[0] + 34, C0[1] + 10, z0 + 30], [e[0] - 12, e[1] + 62, e[2] + 30], [e[0] - 2, e[1] + 36, e[2] + 8], q(10), q(-2)], 3, K.CABLE, 14);
   const F = [C0[0] + 24, C0[1] + 7.6, z0 + 29.6]; b.in(m => { m.box(0, -5.2, 0, 1.4, 5.4, .5, WHT, .1); m.box(0, -13, 0, 31, 11, .6, WHT, .1); [0, Math.PI].forEach(r => m.in(g => g.text('FTS C-M8-M12-15', 0, -10.9, .34, 2.5, '#202428').text('15 m   ID 1608058', 0, -15.3, .34, 2.4, '#202428'), rot(1, r))); }, move(...F));
-  return { parts: [{ mesh: b }, { mesh: a }, { mesh: t, base: on(...S) }, ...lamps(led, X0)], r: 95, mid: [2, -11, 24], sun: -.35, view: [.34, .26], tags: [...TAGS(X0, 34), [[X0 + 46, HH - 52.7, -52], 'rail'], [[C0[0] + 40, C0[1] + 4, z0 + 20], 'cable'], [at([0, 0, 42]), 'fts']] };
+  return { parts: [{ mesh: b }, { mesh: a }, { mesh: t, id: 'tool', base: on(...S) }, ...K.ftsArrows(on(...S)), ...lamps(led, X0)], r: 95, mid: [2, -11, 24], sun: -.35, view: [.34, .26], tags: [...TAGS(X0, 34), [[X0 + 46, HH - 52.7, -52], 'rail'], [[C0[0] + 40, C0[1] + 4, z0 + 20], 'cable'], [at([0, 0, 42]), 'fts']] };
 }
 Object.assign(window.STModel.MODELS, { ifb, ifb_ec: ifbAlone });
 })();

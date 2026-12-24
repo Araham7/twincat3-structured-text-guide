@@ -17,12 +17,16 @@ function sensor(b, t) {   /* after the dimension drawing: 70 x 42 mm; z = 0 robo
   { const h = [{ p: circ(15.75, 72), d: 6.2, w: ALU, f: ALU, c: .5 }]; [45, 135, 225, 315].forEach(g => h.push(bore(...pol(25, g), 2.7, 6, ALU, 28))); [0, 180].forEach(g => h.push(bore(...pol(25, g), 3, 6, ALU, 28))); [22.7, -22.7, 90, -90, 157.3, -157.3].forEach(g => h.push({ p: circ(2.95, 28, ...pol(28.2, g)), d: 3.4, w: ALU, f: HOLE, c: .25 })); [67, 113].forEach(g => h.push(bore(...pol(28.2, g), 1.5, 4, ALU, 18))); t.slab(circ(R, 96), 35, 42, ALU, { b: .6, b0: .25, holes: h, cone: .004 }); [22.7, -22.7, 90, -90, 157.3, -157.3].forEach(g => t.in(m => screw(m, ...pol(28.2, g), 2.65, DSCR, .7), move(0, 0, 42))); }
   t.text('X', 21.2, 0, 42.1, 2.4, '#3a3e42', { a: -H }).text('Y', 0, 20.4, 42.1, 2.4, '#3a3e42');
 }
-function fts() {
-  const b = new Mesh(), t = new Mesh(); sensor(b, t);
+/* arrows for the forces and rings for the torques; base = place of the sensor */
+function arrows(base) {
   const kx = mat('#e0452f', 0, .35), ky = mat('#1f9d4d', 0, .35), kz = mat('#2b74d6', 0, .35), arrow = k => { const a = new Mesh(); a.rod(1.5, 0, 24, k, 20, .1); a.turn([[0, 24], [3.6, 24], [0, 34]], k, 28); return a; };
   const ringm = k => { const a = new Mesh(), r = 14, N = 40; for (let i = 0; i < N; i++) { const p = i / N * 4.6, q = (i + 1) / N * 4.6; for (let j = 0; j < 10; j++) { const u = j / 10 * TAU, w = (j + 1) / 10 * TAU, P = (x, y) => [(r + 1.2 * Math.cos(y)) * Math.cos(x), (r + 1.2 * Math.cos(y)) * Math.sin(x), 1.2 * Math.sin(y)], n = (x, y) => [Math.cos(y) * Math.cos(x), Math.cos(y) * Math.sin(x), Math.sin(y)]; a.quad(P(p, u), P(q, u), P(q, w), P(p, w), [n(p, u), n(q, u), n(q, w), n(p, w)], k); } } a.at(rot(2, 4.6), move(r, 0, 0), rot(0, -H)).turn([[0, 0], [3.4, 0], [0, 9]], k, 20); return a; };
-  return { parts: [{ mesh: b }, { mesh: t, id: 'tool' }, { mesh: arrow(kx), id: 'fx', thin: 1 }, { mesh: arrow(ky), id: 'fy', thin: 1 }, { mesh: arrow(kz), id: 'fz', thin: 1 }, { mesh: ringm(kx), id: 'mx', thin: 1 }, { mesh: ringm(ky), id: 'my', thin: 1 }, { mesh: ringm(kz), id: 'mz', thin: 1 }], r: 50, mid: [0, 0, 31], sun: -1.05, view: [1.02, .46], up: 1, floor: 0, tags: [[[-18, 26, 42], 'tool'], [[-26, -24, 3], 'robot'], [[-43, 0, 11], 'cable']] };
+  return [{ mesh: arrow(kx), id: 'fx', thin: 1 }, { mesh: arrow(ky), id: 'fy', thin: 1 }, { mesh: arrow(kz), id: 'fz', thin: 1 }, { mesh: ringm(kx), id: 'mx', thin: 1 }, { mesh: ringm(ky), id: 'my', thin: 1 }, { mesh: ringm(kz), id: 'mz', thin: 1 }].map(q => ({ ...q, ...(base ? { base } : {}) }));
+}
+function fts() {
+  const b = new Mesh(), t = new Mesh(); sensor(b, t);
+  return { parts: [{ mesh: b }, { mesh: t, id: 'tool' }, ...arrows()], r: 50, mid: [0, 0, 31], sun: -1.05, view: [1.02, .46], up: 1, floor: 0, tags: [[[-18, 26, 42], 'tool'], [[-26, -24, 3], 'robot'], [[-43, 0, 11], 'cable']] };
 }
 window.STModel.MODELS.fts = fts;
-window.STModel.kit.sensor = sensor;   // used by ifb-ec.js
+Object.assign(window.STModel.kit, { sensor, ftsArrows: arrows });   // used by ifb-ec.js
 })();
