@@ -84,6 +84,8 @@ The sensor cable M8 to M12 comes in fixed lengths:
 
 This chapter and the 3D model use the **FTS C-M8-M12-15**. It is 15 m long, 6 mm thick, shielded and suitable for energy chains ([SCHUNK](https://schunk.com/us/en/gripping-systems/accessories/sensor-cable-fts/fts-c-m8-m12-15/p/000000000001608058)).
 
+![Sensor cable FTS C-M8-M12-15, own drawing](../book/devices/fts_cable.webp)
+
 1. Switch the supply of the box off.
 2. Push the **M8** plug (6 pins) on the sensor. It has a key, so it fits in one position only. Then tighten the ring.
 3. Lay the cable to the cabinet and connect the **M12** plug to the socket **SENSOR** of the box.
@@ -283,7 +285,7 @@ The sensor is no drive, so it needs no NC axis. Forces and status go to variable
 
 ## Try it here
 
-Press **Run** at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: push and twist the sensor with the sliders. The button **Interface box** above the model shows the box with its lamps; below stand all status and control bits.
+Press **Run** at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: push and twist the sensor with the sliders. The buttons above the model show the sensor, everything connected, the interface box alone (with its lamps) and the cable; below stand all status and control bits.
 
 > **Careful:** The simulated device was written from the public manual, for learning. Before you use a real one, compare the names, units and defaults with the manual and the ESI file of your version.
 

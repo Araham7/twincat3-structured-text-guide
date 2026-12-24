@@ -84,6 +84,8 @@ Sensor cable M8 se M12 in lengths me milti hai:
 
 Is chapter aur 3D model me **FTS C-M8-M12-15** hai. Ye 15 m lambi, 6 mm moti, shielded aur energy chain ke liye sahi hai ([SCHUNK](https://schunk.com/us/en/gripping-systems/accessories/sensor-cable-fts/fts-c-m8-m12-15/p/000000000001608058)).
 
+![Sensor cable FTS C-M8-M12-15, apna drawing](../book/devices/fts_cable.webp)
+
 1. Box ki supply band karo.
 2. **M8** plug (6 pins) sensor par lagao. Isme key hai, isliye ek hi position me baithta hai. Phir ring kaso.
 3. Cable cabinet tak le jao aur **M12** plug box ke **SENSOR** socket me lagao.
@@ -283,7 +285,7 @@ Sensor drive nahi hai, isliye NC axis nahi chahiye. Force aur status `AT %I*` wa
 
 ## Yahin try karo
 
-Is page ke kisi bhi program par **Run** dabao. Code ke saath device khulta hai: 3D model, live process data aur controls: sliders se sensor ko dabao aur marodo. Model ke upar **Interface box** button box ko uske lamps ke saath dikhata hai; neeche saare status aur control bits hain.
+Is page ke kisi bhi program par **Run** dabao. Code ke saath device khulta hai: 3D model, live process data aur controls: sliders se sensor ko dabao aur marodo. Model ke upar ke buttons sensor, poora juda hua system, akela interface box (lamps ke saath) aur cable dikhate hain; neeche saare status aur control bits hain.
 
 > **Dhyan do:** Simulated device public manual dekhkar seekhne ke liye banaya gaya hai. Asli device lagane se pehle naam, units aur defaults apne version ke manual aur ESI file se milao.
 

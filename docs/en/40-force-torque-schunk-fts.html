@@ -191,6 +191,7 @@
 </tr>
 </tbody></table></div>
 <p>This chapter and the 3D model use the <strong>FTS C-M8-M12-15</strong>. It is 15 m long, 6 mm thick, shielded and suitable for energy chains (<a href="https://schunk.com/us/en/gripping-systems/accessories/sensor-cable-fts/fts-c-m8-m12-15/p/000000000001608058">SCHUNK</a>).</p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/fts_cable.webp" alt="Sensor cable FTS C-M8-M12-15, own drawing"></p>
 <ol>
 <li>Switch the supply of the box off.</li>
 <li>Push the <strong>M8</strong> plug (6 pins) on the sensor. It has a key, so it fits in one position only. Then tighten the ring.</li>
@@ -474,7 +475,7 @@ tonWait(IN := bBusy, PT := <span class="n">T#500MS</span>);</code></pre>
 <p><a href="https://araham7.github.io/twincat3-structured-text-guide/#en/40-force-torque-schunk-fts" title="Scan fts">Open the practice</a></p>
 <p>The sensor is no drive, so it needs no NC axis. Forces and status go to variables with <code>AT %I*</code>, the command word comes from a variable with <code>AT %Q*</code>. Swap Fx and Fz once, or leave out the command word, and see what happens. The scan and the device are simulated.</p>
 <h2 id="try-it-here">Try it here</h2>
-<p>Press <strong>Run</strong> at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: push and twist the sensor with the sliders. The button <strong>Interface box</strong> above the model shows the box with its lamps; below stand all status and control bits.</p>
+<p>Press <strong>Run</strong> at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: push and twist the sensor with the sliders. The buttons above the model show the sensor, everything connected, the interface box alone (with its lamps) and the cable; below stand all status and control bits.</p>
 <blockquote>
 <p><strong>Careful:</strong> The simulated device was written from the public manual, for learning. Before you use a real one, compare the names, units and defaults with the manual and the ESI file of your version.</p>
 </blockquote>
