@@ -70,6 +70,7 @@ Every chapter ends with a quiz of 30 questions in the [digital book](https://ara
 39. [Absolute encoder: Baumer EAL580-SC (EtherCAT)](39-encoder-baumer-eal580.md)
 40. [Force/torque sensor: SCHUNK FTS 070 with interface box FTS IFB-EC](40-force-torque-schunk-fts.md)
 41. [Servo drive: Leadshine EL7-EC400S and a 750 W motor](41-servo-leadshine-el7.md)
+42. [SEW MOVIDRIVE modular: drives for a robot with 1 to 4 axes](42-sew-movidrive-modular.md)
 
 ---
 

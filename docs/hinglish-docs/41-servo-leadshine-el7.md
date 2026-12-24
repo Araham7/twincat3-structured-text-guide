@@ -506,4 +506,4 @@ Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-
 
 ---
 
-[← 40. Force/torque sensor: SCHUNK FTS 070, interface box FTS IFB-EC ke saath](40-force-torque-schunk-fts.md) | [Saare chapters](README.md)
+[← 40. Force/torque sensor: SCHUNK FTS 070, interface box FTS IFB-EC ke saath](40-force-torque-schunk-fts.md) | [Saare chapters](README.md) | [42. SEW MOVIDRIVE modular: 1 se 4 axis wale robot ke drives →](42-sew-movidrive-modular.md)

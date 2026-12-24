@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinCAT 3 ke saath SEW MOVIDRIVE modular: 4 axis robot</title>
+<meta name="description" content="SEW MOVIDRIVE modular MDA90A aur MDP90A TwinCAT 3 ke saath: parts ka kram, terminals, CiA 402 variant, ESI file, NC scaling aur 3D model.">
+<meta name="author" content="Araham Abeddin">
+<link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/hi/42-sew-movidrive-modular.html">
+<link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-sew-movidrive-modular.html">
+<link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/42-sew-movidrive-modular.html">
+<link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/42-sew-movidrive-modular.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinCAT 3 ke saath SEW MOVIDRIVE modular: 4 axis robot">
+<meta property="og:description" content="SEW MOVIDRIVE modular MDA90A aur MDP90A TwinCAT 3 ke saath: parts ka kram, terminals, CiA 402 variant, ESI file, NC scaling aur 3D model.">
+<meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/hi/42-sew-movidrive-modular.html">
+<meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
+<link rel="icon" href="../book/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/page.css?v=9a442476">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 ke saath SEW MOVIDRIVE modular: 4 axis robot","description":"SEW MOVIDRIVE modular MDA90A aur MDP90A TwinCAT 3 ke saath: parts ka kram, terminals, CiA 402 variant, ESI file, NC scaling aur 3D model.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/42-sew-movidrive-modular.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 ke saath SEW MOVIDRIVE modular: 4 axis robot"}]}]</script>
+</head>
+<body>
+<header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/42-sew-movidrive-modular.html" hreflang="en">English</a></nav></header>
+<main>
+<h1 id="42-sew-movidrive-modular-1-se-4-axis-wale-robot-ke-drives">42. SEW MOVIDRIVE modular: 1 se 4 axis wale robot ke drives</h1>
+<aside><a class="go" href="../#hi/42-sew-movidrive-modular">Ye chapter digital book me kholo</a><p>Wahan code chala sakte ho, badal sakte ho aur quiz de sakte ho. Free hai.</p></aside>
+<p><strong>Is chapter me:</strong></p>
+<ul>
+<li><a href="#system-ko-3d-me-dekho">System ko 3D me dekho</a></li>
+<li><a href="#bijli-ka-raasta">Bijli ka raasta</a></li>
+<li><a href="#kaunsa-drive-kis-motor-ko-chalata-hai">Kaunsa drive kis motor ko chalata hai</a></li>
+<li><a href="#cover-ke-peeche">Cover ke peeche</a></li>
+<li><a href="#cabinet-ke-rules">Cabinet ke rules</a></li>
+<li><a href="#order-se-pehle-e-ya-s">Order se pehle: E ya S</a></li>
+<li><a href="#esi-file-install-karo">ESI file install karo</a></li>
+<li><a href="#twincat-me-step-by-step">TwinCAT me, step by step</a></li>
+<li><a href="#degree-se-increments">Degree se increments</a></li>
+<li><a href="#jab-na-chale">Jab na chale</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+<hr>
+<p>Chaar joint wale robot me chaar motors hote hain, aur har motor ko apna drive chahiye. <strong>Modular</strong> system me har drive alag se mains par nahi lagta: ek power supply sabko chalati hai. Is chapter me SEW-EURODRIVE ka aisa hi system hai, ek-ek part ke saath, aur ye bhi ki uske axis TwinCAT me kaise aate hain.</p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/sew.webp" alt="SEW drive system, chaar axis, apna drawing"></p>
+<h2 id="system-ko-3d-me-dekho">System ko 3D me dekho</h2>
+<p>Ghumao, zoom karo, 1 se 4 axis chuno, cover hatao aur motors chalao.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/42-sew-movidrive-modular" title="3D">3D model kholo</a></p>
+<blockquote>
+<p><strong>Note:</strong> SEW parts ka size un CAD files par naapa gaya hai jo SEW-EURODRIVE download ke liye deta hai. Cables ke raste apne hisab se banaye gaye hain. Model dikhata hai ki parts aapas me kaise jude hain; ye <strong>wiring plan nahi hai</strong>.</p>
+</blockquote>
+<h2 id="bijli-ka-raasta">Bijli ka raasta</h2>
+<p>Current in parts se isi order me guzarta hai:</p>
+<ol>
+<li><strong>Fuse F1</strong> line ko bachata hai.</li>
+<li><strong>Line contactor K1</strong> mains ko on aur off karta hai.</li>
+<li><strong>Line choke ND0300-503</strong> mains se aane wale current ko smooth karta hai. Ye optional hai.</li>
+<li><strong>Line filter NF0420-513</strong> electrical noise ko mains me jaane se rokta hai. Filter aur power supply ke beech aur kuch nahi lagna chahiye.</li>
+<li><strong>Power supply MDP90A-0100</strong> AC voltage se DC voltage banata hai: yahi <strong>DC link</strong> hai.</li>
+<li><strong>Axis modules MDA90A</strong> DC link lekar apne motor ke liye current banate hain.</li>
+<li><strong>Braking resistor BW047-010-T</strong> motor ke brake lagne par energy ko garmi me badalta hai.</li>
+</ol>
+<p>Ek alag <strong>24 V supply</strong> saare modules ke electronics ko chalati hai. Isliye mains off ho tab bhi drives EtherCAT par baat kar sakte hain.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> Braking resistor ki satah 250 °C tak ja sakti hai. Achhi jagah cabinet ki chhat hai, cables aur plastic se door.</p>
+</blockquote>
+<h2 id="kaunsa-drive-kis-motor-ko-chalata-hai">Kaunsa drive kis motor ko chalata hai</h2>
+<p>3D model wala robot ye hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Joint</th>
+<th>Drive</th>
+<th>Rated current</th>
+<th>Gear motor</th>
+<th>Gear ratio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>MDA90A-0080</td>
+<td>8 A</td>
+<td>P5CG42 / CM3C71S</td>
+<td>100:1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>MDA90A-0040</td>
+<td>4 A</td>
+<td>P5CG32 / CM3C63S</td>
+<td>100:1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>MDA90A-0020</td>
+<td>2 A</td>
+<td>P5CG22 / CM3C63S</td>
+<td>28:1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MDA90A-0020</td>
+<td>2 A</td>
+<td>P5CG22 / CM3C63S</td>
+<td>28:1</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Drive ke aakhri chaar digit uska current hain: 0080 matlab 8 A.</li>
+<li>Joint 1 poori arm uthata hai, isliye sabse bada motor aur sabse bada drive wahin hai.</li>
+<li>100:1 ka matlab: joint ek baar ghoomta hai, tab tak motor 100 baar ghoom chuka hota hai. Joint dheere chalta hai par taakatwar hota hai.</li>
+</ul>
+<h2 id="cover-ke-peeche">Cover ke peeche</h2>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/sew-open.webp" alt="Drives bina cover ke, apna drawing"></p>
+<p>Modules aapas me metal ki patti (bars) se jude hote hain. Power ke liye unke beech koi cable nahi lagti.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Terminal</th>
+<th>Kis kaam ka</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>X5</td>
+<td>electronics ke liye 24 V aur GND, patti se agle module tak</td>
+</tr>
+<tr>
+<td>PE</td>
+<td>protective conductor (earth), patti se agle module tak</td>
+</tr>
+<tr>
+<td>X4</td>
+<td>DC link, +UZ aur -UZ, patti se agle module tak</td>
+</tr>
+<tr>
+<td>X30 IN, X30 OUT</td>
+<td>EtherCAT, module ke upar</td>
+</tr>
+<tr>
+<td>X2</td>
+<td>motor, neeche</td>
+</tr>
+<tr>
+<td>X10</td>
+<td>motor ka brake aur temperature, neeche</td>
+</tr>
+<tr>
+<td>X16</td>
+<td>motor ki data line (MOVILINK DDI), neeche</td>
+</tr>
+<tr>
+<td>X15</td>
+<td>encoder, bina data line wale motors ke liye</td>
+</tr>
+<tr>
+<td>X20, X21</td>
+<td>digital inputs aur outputs</td>
+</tr>
+<tr>
+<td>X31</td>
+<td>SEW ke software ke liye service interface</td>
+</tr>
+<tr>
+<td>X6</td>
+<td>Safe Torque Off (STO), module ke upar</td>
+</tr>
+</tbody></table></div>
+<p>EtherCAT ek module ke <strong>X30 OUT</strong> se uske daayein wale module ke <strong>X30 IN</strong> me jaata hai. OUT ka plug laal hai, IN ka kaala.</p>
+<blockquote>
+<p><strong>Khatra:</strong> Mains off hone ke baad bhi DC link me charge rehta hai, aur isse jaan ja sakti hai. Cover tab tak mat kholo jab tak device par likha waiting time poora na ho aur electrician naap kar na bata de ki voltage nahi hai. 3D model me jab chaaho andar dekh lo.</p>
+</blockquote>
+<h2 id="cabinet-ke-rules">Cabinet ke rules</h2>
+<ul>
+<li>Power supply sabse baayein. Uske daayein axis modules, <strong>sabse zyada current wala pehle</strong>.</li>
+<li>Modules ek-doosre se sate hue, <strong>beech me gap nahi</strong>.</li>
+<li>Upar aur neeche kam se kam <strong>100 mm khali jagah</strong>, taaki hawa nikal sake.</li>
+<li>Seedhe khade, bina paint wali galvanized metal plate par. Paint earth ka connection rok deta hai.</li>
+<li>Motor cable ka shield drive ke neeche wali shield plate se jodo.</li>
+</ul>
+<h2 id="order-se-pehle-e-ya-s">Order se pehle: E ya S</h2>
+<p>Type code batata hai ki drive ko kaun control kar sakta hai. Aakhri hisse ka letter dekho, jaise <code>MDA90A-0080-503-X-S00</code>:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Drive ko kaun control karta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>E</strong></td>
+<td>CiA 402 wala koi bhi EtherCAT master, jaise <strong>TwinCAT</strong></td>
+</tr>
+<tr>
+<td><strong>S</strong></td>
+<td>SEW ka MOVI-C CONTROLLER</td>
+</tr>
+</tbody></table></div>
+<p>Is chapter ke liye <strong>E</strong> chahiye. Order se pehle SEW se likhit me confirm karwao: bahar se dono ek jaise dikhte hain.</p>
+<h2 id="esi-file-install-karo">ESI file install karo</h2>
+<p>E variant ki files:</p>
+<ul>
+<li><code>SEW_MOVI-C_MOVIDRIVE_CiA402.xml</code></li>
+<li><code>SEW_SharedModulesDescription_CiA402_Vxxxx.xml</code> (xxxx version hai)</li>
+</ul>
+<p>MDA90A ke saare sizes ke liye ek hi file hai. Ye <a href="https://www.seweurodrive.com">SEW-EURODRIVE ki website</a> par milti hai. Dono files usi folder me copy karo jo <a href="41-servo-leadshine-el7.html#esi-file-install-karo">chapter 41</a> me likha hai, phir device descriptions reload karo.</p>
+<p>Manuals:</p>
+<ul>
+<li><a href="https://media.sew-eurodrive.com/sew_in/media/sew-eurodrive/sew-ind-pdf/manuals-electronics/25931873-movidrive-modular-system-with-cia402-device-profile.pdf">MOVIDRIVE modular aur system, CiA 402 ke saath (PDF)</a></li>
+<li><a href="https://download.sew-eurodrive.com/download/pdf/33349126.pdf">MOVIDRIVE modular, operating instructions (PDF)</a></li>
+</ul>
+<h2 id="twincat-me-step-by-step">TwinCAT me, step by step</h2>
+<ol>
+<li><strong>Pehle SEW ka software MOVISUITE:</strong> motor, gear unit aur brake daalo, aur har axis ko manual mode me chala kar dekho. TwinCAT iske baad.</li>
+<li>TwinCAT ko Config mode me karo, <strong>I/O &gt; Devices</strong> par right-click karke <strong>Scan</strong> chuno.</li>
+<li>Drives <strong>MOVI-C MOVIDRIVE CiA402</strong> naam se dikhenge. TwinCAT NC axis se link karne ko pooche to haan bolo.</li>
+<li>Har axis ki scaling set karo, agla section dekho.</li>
+<li>Cycle time milao. TwinCAT ka NC task aam taur par <strong>2 ms</strong> par chalta hai; drive ka interpolation time <code>0x60C2.1</code> bhi wahi hona chahiye.</li>
+<li>Har joint ko akela, dheere, aur robot ke aas-paas khali jagah ke saath test karo.</li>
+</ol>
+<p>Drive CiA 402 follow karta hai, isliye state machine, control word aur status word <a href="41-servo-leadshine-el7.html#state-machine">chapter 41</a> wale hi hain. Isme ye modes hain:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>PP, ek position tak jao</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PV, ek speed par ghumo</td>
+</tr>
+<tr>
+<td>6</td>
+<td>HM, zero point dhoondo</td>
+</tr>
+<tr>
+<td>8</td>
+<td>CSP, har cycle me nayi position</td>
+</tr>
+<tr>
+<td>9</td>
+<td>CSV, har cycle me nayi speed</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CST, har cycle me naya torque</td>
+</tr>
+</tbody></table></div>
+<p>Chapter 41 wala PT mode isme nahi hai. Robot ke liye CSP use hota hai: raasta NC nikalta hai aur saare joints saath me us par chalte hain.</p>
+<h2 id="degree-se-increments">Degree se increments</h2>
+<p>Drive <strong>increments</strong> me ginta hai: <strong>motor</strong> ke ek chakkar me 65 536. Gear unit ka use kuch pata nahi; wo hisab tumhara kaam hai.</p>
+<pre><code>increments = degrees / 360 * gear ratio * 65536</code></pre>
+<p>NC axis me bas do number daalne hain, phir TwinCAT degree me hisab karta hai:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Joint</th>
+<th>Scaling factor numerator</th>
+<th>Scaling factor denominator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 aur 2, 100:1</td>
+<td>360 / 100 = 3.6</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>3 aur 4, 28:1</td>
+<td>360 / 28 = 12.857142857</td>
+<td>65536</td>
+</tr>
+</tbody></table></div>
+<p>Ye program chaaron joints ka hisab karta hai. <code>aTarget</code> ya <code>fMotorRpm</code> badlo aur result dekho:</p>
+<pre><code><span class="k">TYPE</span> ST_Joint :
+<span class="k">STRUCT</span>
+    fRatio     : <span class="t">LREAL</span>;  <span class="g">   </span><span class="c">// joint ke ek chakkar me motor ke chakkar</span>
+    fTarget    : <span class="t">LREAL</span>;  <span class="g">   </span><span class="c">// degree</span>
+    nTarget    : <span class="t">DINT</span>;  <span class="g">    </span><span class="c">// increments, drive ke liye</span>
+    fSpeed     : <span class="t">LREAL</span>;  <span class="g">   </span><span class="c">// fMotorRpm par degree per second</span>
+    fTime      : <span class="t">LREAL</span>;  <span class="g">   </span><span class="c">// target tak seconds, bina ramp ke</span>
+<span class="k">END_STRUCT</span>
+<span class="k">END_TYPE</span></code></pre>
+<pre><code><span class="k">FUNCTION</span> F_DegToInc : <span class="t">DINT</span>
+<span class="k">VAR_INPUT</span>
+    fDeg   : <span class="t">LREAL</span>;
+    fRatio : <span class="t">LREAL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cIncPerTurn : <span class="t">LREAL</span> := <span class="n">65536.0</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+F_DegToInc := LREAL_TO_DINT(fDeg / <span class="n">360.0</span> * fRatio * cIncPerTurn);</code></pre>
+<pre><code><span class="k">PROGRAM</span> P_FourJoints
+<span class="k">VAR</span>
+    aRatio    : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">100.0</span>, <span class="n">100.0</span>, <span class="n">28.0</span>, <span class="n">28.0</span>];
+    aTarget   : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">90.0</span>, -<span class="n">45.0</span>, <span class="n">30.0</span>, <span class="n">180.0</span>];
+    aJoint    : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> ST_Joint;
+    fMotorRpm : <span class="t">LREAL</span> := <span class="n">1500.0</span>;
+    fLongest  : <span class="t">LREAL</span>;  <span class="g">    </span><span class="c">// sabse dheema joint tay karta hai</span>
+    i         : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fLongest := <span class="n">0.0</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> <span class="n">4</span> <span class="k">DO</span>
+    aJoint[i].fRatio  := aRatio[i];
+    aJoint[i].fTarget := aTarget[i];
+    aJoint[i].nTarget := F_DegToInc(fDeg := aTarget[i], fRatio := aRatio[i]);
+    aJoint[i].fSpeed  := fMotorRpm / <span class="n">60.0</span> * <span class="n">360.0</span> / aRatio[i];
+    <span class="k">IF</span> aJoint[i].fSpeed &gt; <span class="n">0.0</span> <span class="k">THEN</span>
+        aJoint[i].fTime := ABS(aTarget[i]) / aJoint[i].fSpeed;
+    <span class="k">END_IF</span>
+    fLongest := MAX(fLongest, aJoint[i].fTime);
+<span class="k">END_FOR</span></code></pre>
+<p>Joint 1 ko 90 degree ke liye 1 638 400 increments chahiye. 1500 rpm par wo 90 degree per second ghoomta hai, joint 3 aur 4 lagbhag 321 degree per second.</p>
+<blockquote>
+<p><strong>Dhyan do:</strong> <code>DINT</code> 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.</p>
+</blockquote>
+<h2 id="jab-na-chale">Jab na chale</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kya dikhta hai</th>
+<th>Yahan dekho</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scan me unknown box aata hai</td>
+<td>ESI file nahi hai, ya drive S variant ka hai</td>
+</tr>
+<tr>
+<td>Scan me sirf shuru ke drives milte hain</td>
+<td>X30 OUT aur X30 IN ulte lage hain, ya plug dheela hai</td>
+</tr>
+<tr>
+<td>Drives jawab dete hain, par DC link nahi hai</td>
+<td>mains off hai: F1, K1 dekho; 24 V supply akeli chal rahi hai</td>
+</tr>
+<tr>
+<td>Joint 100 guna zyada ya kam ghoomta hai</td>
+<td>scaling me gear ratio nahi hai, ya do baar aa gaya hai</td>
+</tr>
+<tr>
+<td>Har movement me lag error</td>
+<td>NC ka cycle time aur <code>0x60C2.1</code> alag hain</td>
+</tr>
+<tr>
+<td>Drive &quot;Switch on disabled&quot; me atka hai</td>
+<td>X6 par STO release nahi hai</td>
+</tr>
+</tbody></table></div>
+<h2 id="quiz">Quiz</h2>
+<p>Khud ko test karo: <a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/42-sew-movidrive-modular/~quiz">is chapter ke 30 sawaal</a>. Turant dikhta hai ki jawab sahi hai ya nahi, aur kyun.</p>
+<nav class="pn"><a href="41-servo-leadshine-el7.html"><small>Pichla</small>41. Servo drive: Leadshine EL7-EC400S aur 750 W motor</a></nav>
+</main>
+<footer><p>Araham Abeddin. Unofficial guide, Beckhoff se juda nahi. Code asli hardware par poora test nahi hua hai.</p><p>Text: CC BY 4.0. Code: MIT. <a href="https://github.com/Araham7/twincat3-structured-text-guide">GitHub</a></p></footer>
+</body>
+</html>

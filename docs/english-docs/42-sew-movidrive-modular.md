@@ -1,0 +1,230 @@
+# 42. SEW MOVIDRIVE modular: drives for a robot with 1 to 4 axes
+
+**🌐 Language:** **English** | [Hinglish](../hinglish-docs/42-sew-movidrive-modular.md) · Part 6: Real Devices
+
+**On this page:**
+
+- [See the system in 3D](#see-the-system-in-3d)
+- [The way of the power](#the-way-of-the-power)
+- [Which drive moves which motor](#which-drive-moves-which-motor)
+- [Behind the covers](#behind-the-covers)
+- [Rules for the cabinet](#rules-for-the-cabinet)
+- [Before you order: E or S](#before-you-order-e-or-s)
+- [Install the ESI file](#install-the-esi-file)
+- [Into TwinCAT, step by step](#into-twincat-step-by-step)
+- [From degrees to increments](#from-degrees-to-increments)
+- [When it does not run](#when-it-does-not-run)
+- [Quiz](#quiz)
+
+---
+
+A robot with four joints needs four motors, and each motor needs its own drive. In a **modular** system the drives do not each connect to the mains: one power supply feeds all of them. This chapter shows such a system from SEW-EURODRIVE, part by part, and how its axes come into TwinCAT.
+
+![SEW drive system with four axes, own drawing](../book/devices/sew.webp)
+
+## See the system in 3D
+
+Turn it, zoom in, choose 1 to 4 axes, take the covers off and let the motors turn.
+
+[Open the 3D model](https://araham7.github.io/twincat3-structured-text-guide/#en/42-sew-movidrive-modular "3D")
+
+> **Note:** The sizes of the SEW parts were measured on the CAD files that SEW-EURODRIVE offers for download. The ways of the cables are drawn freely. The model shows how the parts belong together; it is **not a wiring plan**.
+
+## The way of the power
+
+The current passes the parts in this order:
+
+1. **Fuses F1** protect the line.
+2. **Line contactor K1** switches the mains on and off.
+3. **Line choke ND0300-503** smooths the current from the mains. It is optional.
+4. **Line filter NF0420-513** keeps electrical noise out of the mains. Nothing else may sit between the filter and the power supply.
+5. **Power supply MDP90A-0100** makes DC voltage out of AC voltage: the **DC link**.
+6. **Axis modules MDA90A** take the DC link and make the currents for their motors.
+7. **Braking resistor BW047-010-T** turns energy into heat when the motors brake.
+
+A separate **24 V supply** feeds the electronics of all modules. So the drives can already talk over EtherCAT while the mains is still off.
+
+> **Careful:** The surface of the braking resistor can reach 250 °C. A good place is the roof of the cabinet, away from cables and plastic.
+
+## Which drive moves which motor
+
+This is the robot of the 3D model:
+
+| Joint | Drive | Rated current | Gear motor | Gear ratio |
+|---|---|---|---|---|
+| 1 | MDA90A-0080 | 8 A | P5CG42 / CM3C71S | 100:1 |
+| 2 | MDA90A-0040 | 4 A | P5CG32 / CM3C63S | 100:1 |
+| 3 | MDA90A-0020 | 2 A | P5CG22 / CM3C63S | 28:1 |
+| 4 | MDA90A-0020 | 2 A | P5CG22 / CM3C63S | 28:1 |
+
+- The last four digits of the drive are its current: 0080 is 8 A.
+- Joint 1 carries the whole arm, so it gets the largest motor and the largest drive.
+- A ratio of 100:1 means: the motor turns 100 times while the joint turns once. The joint is slow and strong.
+
+## Behind the covers
+
+![The drives without their covers, own drawing](../book/devices/sew-open.webp)
+
+Bars connect the modules side by side. No cable is needed between them for power.
+
+| Terminal | What it is for |
+|---|---|
+| X5 | 24 V and GND for the electronics, bar from module to module |
+| PE | protective conductor, bar from module to module |
+| X4 | DC link, +UZ and -UZ, bar from module to module |
+| X30 IN, X30 OUT | EtherCAT, on top of the module |
+| X2 | motor, below |
+| X10 | brake and temperature of the motor, below |
+| X16 | data line of the motor (MOVILINK DDI), below |
+| X15 | encoder, for motors without the data line |
+| X20, X21 | digital inputs and outputs |
+| X31 | service interface for the software of SEW |
+| X6 | Safe Torque Off (STO), on top of the module |
+
+EtherCAT goes from **X30 OUT** of one module to **X30 IN** of the next one at its right. The plug for OUT is red, the plug for IN is black.
+
+> **Danger:** The DC link stays charged after the mains is off, and it can kill. Never take a cover off before the waiting time printed on the device is over and an electrician has measured that there is no voltage. In the 3D model you may look inside at any time.
+
+## Rules for the cabinet
+
+- The power supply is on the left. The axis modules follow at its right, **the largest current first**.
+- The modules stand side by side **without a gap**.
+- Leave at least **100 mm free above and below** them, so that the air can pass.
+- Mount them upright on a plate of bare, galvanized metal. Paint would stop the connection to earth.
+- Connect the shield of the motor cable to the shield plate below the drive.
+
+## Before you order: E or S
+
+The type code decides who may control the drive. Look at the letter in the last group, for example `MDA90A-0080-503-X-S00`:
+
+| Letter | Who controls the drive |
+|---|---|
+| **E** | any EtherCAT master with CiA 402, for example **TwinCAT** |
+| **S** | the MOVI-C CONTROLLER of SEW |
+
+For this chapter you need **E**. Ask SEW to confirm it in writing before you order: the housing looks the same.
+
+## Install the ESI file
+
+The files for the variant E are:
+
+- `SEW_MOVI-C_MOVIDRIVE_CiA402.xml`
+- `SEW_SharedModulesDescription_CiA402_Vxxxx.xml` (xxxx is the version)
+
+One file covers all sizes of the MDA90A. You find it on the [website of SEW-EURODRIVE](https://www.seweurodrive.com). Copy both files to the folder that [chapter 41](41-servo-leadshine-el7.md#install-the-esi-file) names, and read the device descriptions again.
+
+Manuals:
+
+- [MOVIDRIVE modular and system with CiA 402 (PDF)](https://media.sew-eurodrive.com/sew_in/media/sew-eurodrive/sew-ind-pdf/manuals-electronics/25931873-movidrive-modular-system-with-cia402-device-profile.pdf)
+- [MOVIDRIVE modular, operating instructions (PDF)](https://download.sew-eurodrive.com/download/pdf/33349126.pdf)
+
+## Into TwinCAT, step by step
+
+1. **First the software of SEW, MOVISUITE:** enter motor, gear unit and brake, and move every axis in manual mode. TwinCAT comes after that.
+2. Set TwinCAT to Config mode, right-click **I/O > Devices** and choose **Scan**.
+3. The drives appear as **MOVI-C MOVIDRIVE CiA402**. Say yes when TwinCAT offers to link them to NC axes.
+4. Set the scaling of every axis, see the next section.
+5. Compare the cycle time. The NC task of TwinCAT normally runs with **2 ms**; the interpolation time `0x60C2.1` of the drive must be the same.
+6. Test every joint alone, slowly and with free space around the robot.
+
+The drive follows CiA 402, so state machine, control word and status word are the ones of [chapter 41](41-servo-leadshine-el7.md#the-state-machine). It knows these modes:
+
+| Number | Mode |
+|---|---|
+| 1 | PP, drive to a position |
+| 3 | PV, turn with a speed |
+| 6 | HM, find the zero point |
+| 8 | CSP, a new position in every cycle |
+| 9 | CSV, a new speed in every cycle |
+| 10 | CST, a new torque in every cycle |
+
+There is no PT mode as in chapter 41. For a robot you use CSP: the NC calculates the path, all joints follow it together.
+
+## From degrees to increments
+
+The drive counts in **increments**: 65 536 for one turn of the **motor**. It knows nothing about the gear unit; that is your part.
+
+```text
+increments = degrees / 360 * gear ratio * 65536
+```
+
+With an NC axis you only enter two numbers, and TwinCAT calculates in degrees:
+
+| Joint | Scaling factor numerator | Scaling factor denominator |
+|---|---|---|
+| 1 and 2, 100:1 | 360 / 100 = 3.6 | 65536 |
+| 3 and 4, 28:1 | 360 / 28 = 12.857142857 | 65536 |
+
+This program calculates it for all four joints. Change `aTarget` or `fMotorRpm` and watch the results:
+
+```iecst
+TYPE ST_Joint :
+STRUCT
+    fRatio     : LREAL;     // motor turns for one turn of the joint
+    fTarget    : LREAL;     // degrees
+    nTarget    : DINT;      // increments, for the drive
+    fSpeed     : LREAL;     // degrees per second at fMotorRpm
+    fTime      : LREAL;     // seconds to the target, without ramps
+END_STRUCT
+END_TYPE
+```
+
+```iecst
+FUNCTION F_DegToInc : DINT
+VAR_INPUT
+    fDeg   : LREAL;
+    fRatio : LREAL;
+END_VAR
+VAR CONSTANT
+    cIncPerTurn : LREAL := 65536.0;
+END_VAR
+// ---------- Implementation ----------
+F_DegToInc := LREAL_TO_DINT(fDeg / 360.0 * fRatio * cIncPerTurn);
+```
+
+```iecst
+PROGRAM P_FourJoints
+VAR
+    aRatio    : ARRAY[1..4] OF LREAL := [100.0, 100.0, 28.0, 28.0];
+    aTarget   : ARRAY[1..4] OF LREAL := [90.0, -45.0, 30.0, 180.0];
+    aJoint    : ARRAY[1..4] OF ST_Joint;
+    fMotorRpm : LREAL := 1500.0;
+    fLongest  : LREAL;      // the slowest joint decides
+    i         : INT;
+END_VAR
+// ---------- Implementation ----------
+fLongest := 0.0;
+FOR i := 1 TO 4 DO
+    aJoint[i].fRatio  := aRatio[i];
+    aJoint[i].fTarget := aTarget[i];
+    aJoint[i].nTarget := F_DegToInc(fDeg := aTarget[i], fRatio := aRatio[i]);
+    aJoint[i].fSpeed  := fMotorRpm / 60.0 * 360.0 / aRatio[i];
+    IF aJoint[i].fSpeed > 0.0 THEN
+        aJoint[i].fTime := ABS(aTarget[i]) / aJoint[i].fSpeed;
+    END_IF
+    fLongest := MAX(fLongest, aJoint[i].fTime);
+END_FOR
+```
+
+Joint 1 needs 1 638 400 increments for 90 degrees. At 1500 rpm it turns with 90 degrees per second, joints 3 and 4 with about 321 degrees per second.
+
+> **Careful:** A `DINT` ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.
+
+## When it does not run
+
+| What you see | Look here |
+|---|---|
+| Scan finds an unknown box | ESI file is missing, or the drive is the variant S |
+| Scan finds only the first drives | X30 OUT and X30 IN are swapped, or a plug is loose |
+| Drives answer, but report no DC link | mains is off: F1, K1; the 24 V supply works alone |
+| The joint turns 100 times too far or too little | the gear ratio is missing in the scaling, or it is there twice |
+| Lag error in every movement | cycle time of the NC and `0x60C2.1` are different |
+| Drive stays in "Switch on disabled" | STO at X6 has no release |
+
+## Quiz
+
+Test yourself: [30 questions about this chapter](https://araham7.github.io/twincat3-structured-text-guide/#en/42-sew-movidrive-modular/~quiz). You see at once whether an answer is right, and why.
+
+---
+
+[← 41. Servo drive: Leadshine EL7-EC400S and a 750 W motor](41-servo-leadshine-el7.md) | [All chapters](README.md)
