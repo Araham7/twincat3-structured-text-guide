@@ -255,7 +255,7 @@
 <h2 id="degree-se-increments">Degree se increments</h2>
 <p>Drive <strong>increments</strong> me ginta hai: <strong>motor</strong> ke ek chakkar me 65 536. Gear unit ka use kuch pata nahi; wo hisab tumhara kaam hai.</p>
 <pre><code>increments = degrees / 360 * gear ratio * 65536</code></pre>
-<p>NC axis me bas do number daalne hain, phir TwinCAT degree me hisab karta hai:</p>
+<p>Ye do number tum khud type karte ho, har axis me: <strong>MOTION &gt; NC-Task 1 SAF &gt; Axes &gt; Axis 1 &gt; Enc &gt; Parameter</strong>. Axis ka unit <strong>Degree</strong> ho. Numerator = 360 / gear ratio, denominator = 65536:</p>
 <div class="tb"><table>
 <thead>
 <tr>

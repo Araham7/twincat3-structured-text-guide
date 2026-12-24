@@ -10,6 +10,7 @@
 - [ESI file install karo](#esi-file-install-karo)
 - [Process data](#process-data)
 - [Command kaise chalta hai](#command-kaise-chalta-hai)
+- [Practice: scan aur link](#practice-scan-aur-link)
 - [Yahin try karo](#yahin-try-karo)
 - [1. Force padho](#1-force-padho)
 - [2. Tare: abhi ka load zero](#2-tare-abhi-ka-load-zero)
@@ -271,6 +272,14 @@ tonWait(IN := bBusy, PT := T#500MS);
 ```
 
 > **Important:** Box start hote waqt control word me zero bhejo. Power on par pehle se set bit saaf command nahi hota.
+
+## Practice: scan aur link
+
+Khaali project se pehli force value tak ka raasta khud karo, bina hardware ke: Config mode, **Scan** (ya haath se Add New Item), variables link karo, Activate Configuration, Login, Start.
+
+[Practice kholo](https://araham7.github.io/twincat3-structured-text-guide/#hi/40-force-torque-schunk-fts "Scan fts")
+
+Sensor drive nahi hai, isliye NC axis nahi chahiye. Force aur status `AT %I*` wale variables me aate hain, command word `AT %Q*` wale variable se jaata hai. Ek baar Fx aur Fz ulte link karo, ya command word chhod do, aur dekho kya hota hai. Scan aur device yahan simulate hote hain.
 
 ## Yahin try karo
 

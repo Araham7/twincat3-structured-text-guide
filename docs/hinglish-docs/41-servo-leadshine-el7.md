@@ -12,6 +12,7 @@
 - [Yahin try karo](#yahin-try-karo)
 - [Saat modes](#saat-modes)
 - [Normal tareeka: NC ko karne do](#normal-tareeka-nc-ko-karne-do)
+- [Practice: scan aur link](#practice-scan-aur-link)
 - [Jab na chale](#jab-na-chale)
 - [Quiz](#quiz)
 
@@ -489,6 +490,33 @@ flowchart LR
     D --> E["6064h<br/>asli position"]
     E --> B
 ```
+
+### Scaling: kahan aur kaise
+
+TwinCAT ko tumhara gearbox pata nahi hota. Do number khud type karne hote hain, **MOTION > NC-Task 1 SAF > Axes > Axis 1 > Enc > Parameter** par. Axis ka unit **Degree** rakho:
+
+```text
+Scaling Factor Numerator   = 360 / gear ratio
+Scaling Factor Denominator = 10000
+```
+
+10000 wo ginti hai jo EL7 motor ke ek chakkar me karta hai (object 6092h:01).
+
+| Gearbox | Numerator | Denominator |
+|---|---|---|
+| nahi | 360 | 10000 |
+| 5:1 | 72 | 10000 |
+| 10:1 | 36 | 10000 |
+
+**5:1 ka example:** output ek baar ghoome to motor 5 baar ghoomta hai. Yaani motor ka ek chakkar output par 360 / 5 = 72 degree hai. 90 degree ke liye TwinCAT 90 / 72 * 10000 = 12500 units bhejta hai.
+
+## Practice: scan aur link
+
+Ab khud karo, bina hardware ke: Config mode, **Scan** (ya haath se Add New Item), NC axis, scaling, `AXIS_REF` se link, Activate Configuration, Login, Start. Gearbox nahi, 5:1 ya 10:1 chuno aur scaling khud type karo.
+
+[Practice kholo](https://araham7.github.io/twincat3-structured-text-guide/#hi/41-servo-leadshine-el7 "Scan drv")
+
+Galat number daal kar bhi dekho: table batata hai ki shaft asal me kitna ghooma. Scan aur drive yahan simulate hote hain.
 
 ## Jab na chale
 

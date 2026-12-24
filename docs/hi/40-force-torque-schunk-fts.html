@@ -32,6 +32,7 @@
 <li><a href="#esi-file-install-karo">ESI file install karo</a></li>
 <li><a href="#process-data">Process data</a></li>
 <li><a href="#command-kaise-chalta-hai">Command kaise chalta hai</a></li>
+<li><a href="#practice-scan-aur-link">Practice: scan aur link</a></li>
 <li><a href="#yahin-try-karo">Yahin try karo</a></li>
 <li><a href="#1-force-padho">1. Force padho</a></li>
 <li><a href="#2-tare-abhi-ka-load-zero">2. Tare: abhi ka load zero</a></li>
@@ -468,6 +469,10 @@ tonWait(IN := bBusy, PT := <span class="n">T#500MS</span>);</code></pre>
 <blockquote>
 <p><strong>Important:</strong> Box start hote waqt control word me zero bhejo. Power on par pehle se set bit saaf command nahi hota.</p>
 </blockquote>
+<h2 id="practice-scan-aur-link">Practice: scan aur link</h2>
+<p>Khaali project se pehli force value tak ka raasta khud karo, bina hardware ke: Config mode, <strong>Scan</strong> (ya haath se Add New Item), variables link karo, Activate Configuration, Login, Start.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/40-force-torque-schunk-fts" title="Scan fts">Practice kholo</a></p>
+<p>Sensor drive nahi hai, isliye NC axis nahi chahiye. Force aur status <code>AT %I*</code> wale variables me aate hain, command word <code>AT %Q*</code> wale variable se jaata hai. Ek baar Fx aur Fz ulte link karo, ya command word chhod do, aur dekho kya hota hai. Scan aur device yahan simulate hote hain.</p>
 <h2 id="yahin-try-karo">Yahin try karo</h2>
 <p>Is page ke kisi bhi program par <strong>Run</strong> dabao. Code ke saath device khulta hai: 3D model, live process data aur controls: sliders se sensor ko dabao aur marodo. Model ke upar <strong>Interface box</strong> button box ko uske lamps ke saath dikhata hai; neeche saare status aur control bits hain.</p>
 <blockquote>

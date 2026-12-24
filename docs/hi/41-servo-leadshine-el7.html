@@ -34,6 +34,7 @@
 <li><a href="#yahin-try-karo">Yahin try karo</a></li>
 <li><a href="#saat-modes">Saat modes</a></li>
 <li><a href="#normal-tareeka-nc-ko-karne-do">Normal tareeka: NC ko karne do</a></li>
+<li><a href="#practice-scan-aur-link">Practice: scan aur link</a></li>
 <li><a href="#jab-na-chale">Jab na chale</a></li>
 <li><a href="#quiz">Quiz</a></li>
 </ul>
@@ -597,6 +598,40 @@ GVL_Drive.nTargetTorque := LREAL_TO_INT(fTorque * <span class="n">10.0</span>);<
 <h2 id="normal-tareeka-nc-ko-karne-do">Normal tareeka: NC ko karne do</h2>
 <p>Asli project me control word khud kam hi likhte hain. CiA 402 drive scan hote hi TwinCAT NC axis banane ka option deta hai. Phir CSP mode aur scaling (ek chakkar ki doori divided by 10 000) set karo aur <a href="27-motion-control.html">chapter 27</a> ke <code>MC_</code> blocks use karo.</p>
 <p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/14f6ae95.svg" width="1015" height="111" loading="lazy" alt="MC_MoveAbsolute; NC axis har 2 ms nayi position; 607Ah mode CSP; Drive aur motor; 6064h asli position"></p>
+<h3 id="scaling-kahan-aur-kaise">Scaling: kahan aur kaise</h3>
+<p>TwinCAT ko tumhara gearbox pata nahi hota. Do number khud type karne hote hain, <strong>MOTION &gt; NC-Task 1 SAF &gt; Axes &gt; Axis 1 &gt; Enc &gt; Parameter</strong> par. Axis ka unit <strong>Degree</strong> rakho:</p>
+<pre><code>Scaling Factor Numerator   = 360 / gear ratio
+Scaling Factor Denominator = 10000</code></pre>
+<p>10000 wo ginti hai jo EL7 motor ke ek chakkar me karta hai (object 6092h:01).</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Gearbox</th>
+<th>Numerator</th>
+<th>Denominator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>nahi</td>
+<td>360</td>
+<td>10000</td>
+</tr>
+<tr>
+<td>5:1</td>
+<td>72</td>
+<td>10000</td>
+</tr>
+<tr>
+<td>10:1</td>
+<td>36</td>
+<td>10000</td>
+</tr>
+</tbody></table></div>
+<p><strong>5:1 ka example:</strong> output ek baar ghoome to motor 5 baar ghoomta hai. Yaani motor ka ek chakkar output par 360 / 5 = 72 degree hai. 90 degree ke liye TwinCAT 90 / 72 * 10000 = 12500 units bhejta hai.</p>
+<h2 id="practice-scan-aur-link">Practice: scan aur link</h2>
+<p>Ab khud karo, bina hardware ke: Config mode, <strong>Scan</strong> (ya haath se Add New Item), NC axis, scaling, <code>AXIS_REF</code> se link, Activate Configuration, Login, Start. Gearbox nahi, 5:1 ya 10:1 chuno aur scaling khud type karo.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/41-servo-leadshine-el7" title="Scan drv">Practice kholo</a></p>
+<p>Galat number daal kar bhi dekho: table batata hai ki shaft asal me kitna ghooma. Scan aur drive yahan simulate hote hain.</p>
 <h2 id="jab-na-chale">Jab na chale</h2>
 <div class="tb"><table>
 <thead>

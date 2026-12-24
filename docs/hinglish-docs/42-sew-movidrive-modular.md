@@ -151,7 +151,7 @@ Drive **increments** me ginta hai: **motor** ke ek chakkar me 65 536. Gear unit 
 increments = degrees / 360 * gear ratio * 65536
 ```
 
-NC axis me bas do number daalne hain, phir TwinCAT degree me hisab karta hai:
+Ye do number tum khud type karte ho, har axis me: **MOTION > NC-Task 1 SAF > Axes > Axis 1 > Enc > Parameter**. Axis ka unit **Degree** ho. Numerator = 360 / gear ratio, denominator = 65536:
 
 | Joint | Scaling factor numerator | Scaling factor denominator |
 |---|---|---|

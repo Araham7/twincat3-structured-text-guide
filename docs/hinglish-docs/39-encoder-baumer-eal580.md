@@ -8,6 +8,7 @@
 - [ESI file install karo](#esi-file-install-karo)
 - [ESI file kaise padhte hain](#esi-file-kaise-padhte-hain)
 - [Process data](#process-data)
+- [Practice: scan aur link](#practice-scan-aur-link)
 - [Yahin try karo](#yahin-try-karo)
 - [1. Angle, chakkar aur speed padho](#1-angle-chakkar-aur-speed-padho)
 - [2. Length bina jump ke](#2-length-bina-jump-ke)
@@ -122,6 +123,14 @@ VAR_GLOBAL
     nWarnings AT %I* : WORD;
 END_VAR
 ```
+
+## Practice: scan aur link
+
+Khaali project se pehli value tak ka raasta khud karo, bina hardware ke: Config mode, **Scan** (ya haath se Add New Item), process data chuno, variables link karo, Activate Configuration, Login, Start.
+
+[Practice kholo](https://araham7.github.io/twincat3-structured-text-guide/#hi/39-encoder-baumer-eal580 "Scan enc")
+
+Encoder drive nahi hai, isliye TwinCAT me iske liye NC axis nahi chahiye. Iski values seedhe `AT %I*` wale variables me jaati hain. Yahan tum **Linked to...** se haath se link karte ho; neeche ke programs me ye kaam `TcLinkTo` karta hai. Scan aur device yahan simulate hote hain.
 
 ## Yahin try karo
 

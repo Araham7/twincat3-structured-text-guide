@@ -8,6 +8,7 @@
 - [Install the ESI file](#install-the-esi-file)
 - [How to read an ESI file](#how-to-read-an-esi-file)
 - [Process data](#process-data)
+- [Practice: scan and link](#practice-scan-and-link)
 - [Try it here](#try-it-here)
 - [1. Read angle, turns and speed](#1-read-angle-turns-and-speed)
 - [2. A length without jumps](#2-a-length-without-jumps)
@@ -122,6 +123,14 @@ VAR_GLOBAL
     nWarnings AT %I* : WORD;
 END_VAR
 ```
+
+## Practice: scan and link
+
+Try the way from the empty project to the first value, without hardware: Config mode, **Scan** (or Add New Item by hand), choose the process data, link the variables, Activate Configuration, Login, Start.
+
+[Open the practice](https://araham7.github.io/twincat3-structured-text-guide/#en/39-encoder-baumer-eal580 "Scan enc")
+
+An encoder is no drive, so TwinCAT needs no NC axis for it. Its values go straight to variables with `AT %I*`. Here you link them by hand with **Linked to...**; in the programs below `TcLinkTo` does it. The scan and the device are simulated.
 
 ## Try it here
 

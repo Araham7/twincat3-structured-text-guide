@@ -10,6 +10,7 @@
 - [Install the ESI file](#install-the-esi-file)
 - [Process data](#process-data)
 - [How a command works](#how-a-command-works)
+- [Practice: scan and link](#practice-scan-and-link)
 - [Try it here](#try-it-here)
 - [1. Read the forces](#1-read-the-forces)
 - [2. Tare: the load now is zero](#2-tare-the-load-now-is-zero)
@@ -271,6 +272,14 @@ tonWait(IN := bBusy, PT := T#500MS);
 ```
 
 > **Important:** Send zero in the control word while the box starts. A bit that is already set at power-on is not a clean command.
+
+## Practice: scan and link
+
+Try the way from the empty project to the first force value, without hardware: Config mode, **Scan** (or Add New Item by hand), link the variables, Activate Configuration, Login, Start.
+
+[Open the practice](https://araham7.github.io/twincat3-structured-text-guide/#en/40-force-torque-schunk-fts "Scan fts")
+
+The sensor is no drive, so it needs no NC axis. Forces and status go to variables with `AT %I*`, the command word comes from a variable with `AT %Q*`. Swap Fx and Fz once, or leave out the command word, and see what happens. The scan and the device are simulated.
 
 ## Try it here
 

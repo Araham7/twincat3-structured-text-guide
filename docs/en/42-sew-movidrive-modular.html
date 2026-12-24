@@ -255,7 +255,7 @@
 <h2 id="from-degrees-to-increments">From degrees to increments</h2>
 <p>The drive counts in <strong>increments</strong>: 65 536 for one turn of the <strong>motor</strong>. It knows nothing about the gear unit; that is your part.</p>
 <pre><code>increments = degrees / 360 * gear ratio * 65536</code></pre>
-<p>With an NC axis you only enter two numbers, and TwinCAT calculates in degrees:</p>
+<p>You type these two numbers in yourself, for every axis: <strong>MOTION &gt; NC-Task 1 SAF &gt; Axes &gt; Axis 1 &gt; Enc &gt; Parameter</strong>, with the unit of the axis set to <strong>Degree</strong>. Numerator = 360 / gear ratio, denominator = 65536:</p>
 <div class="tb"><table>
 <thead>
 <tr>

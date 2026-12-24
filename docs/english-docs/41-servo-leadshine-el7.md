@@ -12,6 +12,7 @@
 - [Try it here](#try-it-here)
 - [The seven modes](#the-seven-modes)
 - [The normal way: let the NC do it](#the-normal-way-let-the-nc-do-it)
+- [Practice: scan and link](#practice-scan-and-link)
 - [When it does not run](#when-it-does-not-run)
 - [Quiz](#quiz)
 
@@ -489,6 +490,33 @@ flowchart LR
     D --> E["6064h<br/>real position"]
     E --> B
 ```
+
+### Scaling: where and how
+
+TwinCAT does not know your gearbox. You type two numbers in yourself, at **MOTION > NC-Task 1 SAF > Axes > Axis 1 > Enc > Parameter**, with the unit of the axis set to **Degree**:
+
+```text
+Scaling Factor Numerator   = 360 / gear ratio
+Scaling Factor Denominator = 10000
+```
+
+10000 is what the EL7 counts in one turn of the motor (object 6092h:01).
+
+| Gearbox | Numerator | Denominator |
+|---|---|---|
+| none | 360 | 10000 |
+| 5:1 | 72 | 10000 |
+| 10:1 | 36 | 10000 |
+
+**Example with 5:1:** the motor turns 5 times while the output turns once. One motor turn is 360 / 5 = 72 degrees at the output. For 90 degrees TwinCAT then sends 90 / 72 * 10000 = 12500 units.
+
+## Practice: scan and link
+
+Now do it yourself, without hardware: Config mode, **Scan** (or Add New Item by hand), NC axis, scaling, link to `AXIS_REF`, Activate Configuration, Login, Start. Choose no gearbox, 5:1 or 10:1 and type the scaling in yourself.
+
+[Open the practice](https://araham7.github.io/twincat3-structured-text-guide/#en/41-servo-leadshine-el7 "Scan drv")
+
+A wrong number is allowed: the table shows the angle the shaft really reaches. The scan and the drive are simulated.
 
 ## When it does not run
 

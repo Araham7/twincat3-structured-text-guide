@@ -34,6 +34,7 @@
 <li><a href="#try-it-here">Try it here</a></li>
 <li><a href="#the-seven-modes">The seven modes</a></li>
 <li><a href="#the-normal-way-let-the-nc-do-it">The normal way: let the NC do it</a></li>
+<li><a href="#practice-scan-and-link">Practice: scan and link</a></li>
 <li><a href="#when-it-does-not-run">When it does not run</a></li>
 <li><a href="#quiz">Quiz</a></li>
 </ul>
@@ -597,6 +598,40 @@ GVL_Drive.nTargetTorque := LREAL_TO_INT(fTorque * <span class="n">10.0</span>);<
 <h2 id="the-normal-way-let-the-nc-do-it">The normal way: let the NC do it</h2>
 <p>In a real project you rarely write the control word yourself. TwinCAT offers to create an NC axis when it scans a CiA 402 drive. Then set the mode CSP, the scaling (distance of one turn divided by 10 000) and use the <code>MC_</code> blocks of <a href="27-motion-control.html">chapter 27</a>.</p>
 <p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/772e0118.svg" width="1015" height="111" loading="lazy" alt="MC_MoveAbsolute; NC axis new position every 2 ms; 607Ah mode CSP; Drive and motor; 6064h real position"></p>
+<h3 id="scaling-where-and-how">Scaling: where and how</h3>
+<p>TwinCAT does not know your gearbox. You type two numbers in yourself, at <strong>MOTION &gt; NC-Task 1 SAF &gt; Axes &gt; Axis 1 &gt; Enc &gt; Parameter</strong>, with the unit of the axis set to <strong>Degree</strong>:</p>
+<pre><code>Scaling Factor Numerator   = 360 / gear ratio
+Scaling Factor Denominator = 10000</code></pre>
+<p>10000 is what the EL7 counts in one turn of the motor (object 6092h:01).</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Gearbox</th>
+<th>Numerator</th>
+<th>Denominator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>none</td>
+<td>360</td>
+<td>10000</td>
+</tr>
+<tr>
+<td>5:1</td>
+<td>72</td>
+<td>10000</td>
+</tr>
+<tr>
+<td>10:1</td>
+<td>36</td>
+<td>10000</td>
+</tr>
+</tbody></table></div>
+<p><strong>Example with 5:1:</strong> the motor turns 5 times while the output turns once. One motor turn is 360 / 5 = 72 degrees at the output. For 90 degrees TwinCAT then sends 90 / 72 * 10000 = 12500 units.</p>
+<h2 id="practice-scan-and-link">Practice: scan and link</h2>
+<p>Now do it yourself, without hardware: Config mode, <strong>Scan</strong> (or Add New Item by hand), NC axis, scaling, link to <code>AXIS_REF</code>, Activate Configuration, Login, Start. Choose no gearbox, 5:1 or 10:1 and type the scaling in yourself.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#en/41-servo-leadshine-el7" title="Scan drv">Open the practice</a></p>
+<p>A wrong number is allowed: the table shows the angle the shaft really reaches. The scan and the drive are simulated.</p>
 <h2 id="when-it-does-not-run">When it does not run</h2>
 <div class="tb"><table>
 <thead>

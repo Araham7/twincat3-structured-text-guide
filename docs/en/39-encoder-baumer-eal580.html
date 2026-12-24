@@ -30,6 +30,7 @@
 <li><a href="#install-the-esi-file">Install the ESI file</a></li>
 <li><a href="#how-to-read-an-esi-file">How to read an ESI file</a></li>
 <li><a href="#process-data">Process data</a></li>
+<li><a href="#practice-scan-and-link">Practice: scan and link</a></li>
 <li><a href="#try-it-here">Try it here</a></li>
 <li><a href="#1-read-angle-turns-and-speed">1. Read angle, turns and speed</a></li>
 <li><a href="#2-a-length-without-jumps">2. A length without jumps</a></li>
@@ -218,6 +219,10 @@
     <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^Warnings'}</span>
     nWarnings <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">WORD</span>;
 <span class="k">END_VAR</span></code></pre>
+<h2 id="practice-scan-and-link">Practice: scan and link</h2>
+<p>Try the way from the empty project to the first value, without hardware: Config mode, <strong>Scan</strong> (or Add New Item by hand), choose the process data, link the variables, Activate Configuration, Login, Start.</p>
+<p><a href="https://araham7.github.io/twincat3-structured-text-guide/#en/39-encoder-baumer-eal580" title="Scan enc">Open the practice</a></p>
+<p>An encoder is no drive, so TwinCAT needs no NC axis for it. Its values go straight to variables with <code>AT %I*</code>. Here you link them by hand with <strong>Linked to...</strong>; in the programs below <code>TcLinkTo</code> does it. The scan and the device are simulated.</p>
 <h2 id="try-it-here">Try it here</h2>
 <p>Press <strong>Run</strong> at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: turn the shaft with the slider, or couple it with the motor of the drive.</p>
 <blockquote>
