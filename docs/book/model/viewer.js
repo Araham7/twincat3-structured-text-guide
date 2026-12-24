@@ -151,22 +151,33 @@ class View {
     const fb = g.createFramebuffer(), rb = g.createRenderbuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.dt, 0); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT16, SM, SM); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rb);
     g.enable(g.DEPTH_TEST); g.viewport(0, 0, SM, SM); g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(this.pz.p); g.uniformMatrix4fv(this.pz.V, false, this.S); g.uniformMatrix4fv(this.pz.S, false, this.S); for (const q of D.parts) if (!q.thin) this.part(q, this.pz); g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(fb); g.deleteRenderbuffer(rb);
     const y = lo - .3, s = D.r * 2.2, m = pt(up, D.mid), c = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) => pt(iu, [m[0] + a, y, m[2] + b]).slice(0, 3)), F = []; for (const i of [0, 1, 2, 0, 2, 3]) F.push(...c[i], 0, 1, 0, 0, 0, 0, 0, 1); this.floor = { b: buf(new Float32Array(F)), n: 6, m: ID() };
-    [this.yaw, this.pitch] = D.view; this.zoom = 1; this.dirty = true; const pts = new Map(); let d0 = 0; cv.style.touchAction = 'none';
-    cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch { /* old browser */ } pts.set(e.pointerId, [e.clientX, e.clientY]); d0 = 0; };
-    cv.onpointermove = e => { const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; if (pts.size === 1) this.turn((n[0] - o[0]) * .009, (n[1] - o[1]) * .009); pts.set(e.pointerId, n); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) this.scale(d / d0); d0 = d; } };
-    cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); d0 = 0; }; cv.onwheel = e => { e.preventDefault(); this.scale(Math.exp(-e.deltaY * .0012)); };
+    [this.yaw, this.pitch] = D.view; this.zoom = 1; this.pan = [0, 0]; this.dirty = true; const pts = new Map(); let d0 = 0, m0 = null, slide = false; const two = () => { const [a, b] = [...pts.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]; }; cv.style.touchAction = 'none';
+    cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch { /* old browser */ } pts.set(e.pointerId, [e.clientX, e.clientY]); slide = e.button > 0 || e.shiftKey; if (pts.size === 2) [d0, m0] = two(); };
+    cv.oncontextmenu = e => e.preventDefault();
+    cv.onpointermove = e => { const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; if (pts.size === 1) { if (slide) this.shift(n[0] - o[0], n[1] - o[1]); else this.turn((n[0] - o[0]) * .009, (n[1] - o[1]) * .009); } pts.set(e.pointerId, n);
+      if (pts.size === 2) { const [d, m] = two(); this.shift(m[0] - m0[0], m[1] - m0[1]); if (d0 > 10) this.scale(d / d0, m); d0 = d; m0 = m; } };   // two fingers: move and zoom
+    cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); if (pts.size === 2) [d0, m0] = two(); }; cv.onwheel = e => { e.preventDefault(); this.scale(Math.exp(-e.deltaY * .0012), [e.clientX, e.clientY]); };
     cv.onkeydown = e => { const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (k) { e.preventDefault(); this.turn(...k); } else if (e.key === '+' || e.key === '=') this.scale(1.12); else if (e.key === '-') this.scale(1 / 1.12); };
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.dead = true; });
   }
   part(q, P) { const g = this.g; g.uniformMatrix4fv(P.M, false, q.m); g.bindBuffer(g.ARRAY_BUFFER, q.b); [[3, 0], [3, 12], [3, 24], [2, 36]].forEach(([n, o], i) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 44, o); }); g.drawArrays(g.TRIANGLES, 0, q.n); }
   turn(a, b) { this.yaw += a; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + b)); this.dirty = true; }
-  scale(k) { this.zoom = Math.max(.5, Math.min(6, this.zoom * k)); this.dirty = true; }
-  home() { [this.yaw, this.pitch] = this.D.view; this.zoom = 1; this.dirty = true; }
+  /* distance of the eye, and millimetres for one pixel of the page in the middle of the model */
+  dist() { const c = this.cv; return this.D.r * 3.4 * 1.12 / Math.min(1, c.clientWidth / c.clientHeight || 1) / this.zoom; }
+  mm() { return 2 * this.dist() / 3.4 / (this.cv.clientHeight || 1); }
+  shift(x, y) { const u = this.mm(), L = this.D.r * 1.3, f = v => Math.max(-L, Math.min(L, v)); this.pan = [f(this.pan[0] + x * u), f(this.pan[1] - y * u)]; this.dirty = true; }
+  /* at = place on the page that stays under the fingers or the mouse */
+  scale(k, at) {
+    const u = this.mm(); this.zoom = Math.max(.5, Math.min(6, this.zoom * k)); this.dirty = true; if (!at) return;
+    const q = this.cv.getBoundingClientRect(), g = 1 - this.mm() / u, w = this.mm(), x = at[0] - q.left - q.width / 2, y = at[1] - q.top - q.height / 2;
+    this.shift(-(x * u * g) / w, -(y * u * g) / w);
+  }
+  home() { [this.yaw, this.pitch] = this.D.view; this.zoom = 1; this.pan = [0, 0]; this.dirty = true; }
   set(id, ...m) { const q = this.D.parts.find(x => x.id === id), n = on(...(q.base ? [q.base] : []), ...(m.length ? m : [ID()])); for (let i = 0; i < 16; i++) if (n[i] !== q.m[i]) { q.m = n; this.dirty = true; return; } }
   draw() {
     if (this.dead) return false; const c = this.cv, r = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r); if (!w || !h) return false; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; this.dirty = true; } if (!this.dirty) return false; this.dirty = false;
     const g = this.g, D = this.D, f = 3.4, as = w / h, dist = D.r * f * 1.12 / Math.min(1, as) / this.zoom, near = Math.max(dist - D.r * 2.6, dist * .08), far = dist + D.r * 4, P = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
-    const W = on(rot(0, this.pitch), rot(1, this.yaw), this.up), V = this.V = on(P, move(0, 0, -dist), W, move(-D.mid[0], -D.mid[1], -D.mid[2])), e = [0, 1, 2].map(i => W[i * 4 + 2] * dist + D.mid[i]), p = this.pm, u = this.eu;
+    const W = on(rot(0, this.pitch), rot(1, this.yaw), this.up), V = this.V = on(P, move(this.pan[0], this.pan[1], -dist), W, move(-D.mid[0], -D.mid[1], -D.mid[2])), e = [0, 1, 2].map(i => W[i * 4 + 2] * dist - W[i * 4] * this.pan[0] - W[i * 4 + 1] * this.pan[1] + D.mid[i]), p = this.pm, u = this.eu;
     g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.disable(g.BLEND); g.useProgram(p.p); g.uniformMatrix4fv(p.V, false, V); g.uniformMatrix4fv(p.S, false, this.S); g.uniform3fv(p.E, e); g.uniform3fv(p.L, this.L); g.uniformMatrix3fv(p.U, false, [u[0], u[1], u[2], u[4], u[5], u[6], u[8], u[9], u[10]]); g.bindTexture(g.TEXTURE_2D, this.dt); g.uniform1i(p.D, 0); g.uniform1f(p.G, 0);
     for (const q of D.parts) if (!q.off) { g.uniform1f(p.Z, q.glow ? 1 : 0); this.part(q, p); } g.uniform1f(p.Z, 0);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); if (this.pitch > .02) { g.uniform1f(p.G, 1); this.part(this.floor, p); }
