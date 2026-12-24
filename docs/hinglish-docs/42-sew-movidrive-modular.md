@@ -247,6 +247,10 @@ END_FOR
 
 tonWait(IN := nStep = 30, PT := T#1S);
 
+IF NOT bAllOn THEN
+    nStep := 0;                     // koi drive band hai: shuru se
+END_IF
+
 CASE nStep OF
     0:  // jab tak saare drives ready na hon
         IF bAllOn THEN

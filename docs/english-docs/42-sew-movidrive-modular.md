@@ -247,6 +247,10 @@ END_FOR
 
 tonWait(IN := nStep = 30, PT := T#1S);
 
+IF NOT bAllOn THEN
+    nStep := 0;                     // a drive is off: start again
+END_IF
+
 CASE nStep OF
     0:  // wait until all drives are ready
         IF bAllOn THEN

@@ -351,6 +351,10 @@ bAllOn := <span class="n">TRUE</span>;
 
 tonWait(IN := nStep = <span class="n">30</span>, PT := <span class="n">T#1S</span>);
 
+<span class="k">IF</span> <span class="k">NOT</span> bAllOn <span class="k">THEN</span>
+    nStep := <span class="n">0</span>;  <span class="g">                   </span><span class="c">// a drive is off: start again</span>
+<span class="k">END_IF</span>
+
 <span class="k">CASE</span> nStep <span class="k">OF</span>
     <span class="n">0</span>:  <span class="c">// wait until all drives are ready</span>
         <span class="k">IF</span> bAllOn <span class="k">THEN</span>
