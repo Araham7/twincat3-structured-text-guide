@@ -117,7 +117,8 @@ API(st_axcmd) int st_axcmd(char *p, int k, double x, double y) {
   }
   axshow(a); return e;
 }
-API(st_nctask) void st_nctask(int ms) { for (int i = 0; i < naxes; i++) if (!axes[i].a->man) axes[i].a->o.ctl = 0; nctask(ms); }   /* the NC also runs while the PLC stands still */
+static void recstep(void);
+API(st_nctask) void st_nctask(int ms) { for (int i = 0; i < naxes; i++) if (!axes[i].a->man) axes[i].a->o.ctl = 0; nctask(ms); recstep(); }   /* the NC also runs while the PLC stands still */
 
 static Type *mkenum(const char *name, const char *names) {   /* "A B C=5 D" */
   Type *t = bas(mkt(K_ENUM, name, 2)); t->sg = 1; int64_t k = 0; const char *p = names; while (*p) { const char *q = p; while (*q && *q != ' ' && *q != '=') q++; char *n = mem(q - p + 1); memcpy(n, p, q - p); if (*q == '=') k = strtoll(q + 1, (char **)&q, 0); Var *v = addv(&t->vars, &t->last, n, t, S_CONST); v->isk = 1; v->k.i = k++; p = q; while (*p == ' ') p++; } return t;

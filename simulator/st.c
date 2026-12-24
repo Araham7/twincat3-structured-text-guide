@@ -33,7 +33,7 @@ typedef struct Type Type; typedef struct Var Var; typedef struct Func Func; type
 enum { K_BOOL, K_INT, K_REAL, K_TIME, K_STR, K_ENUM, K_STRUCT, K_ARRAY, K_FB, K_IFACE, K_PTR, K_LIT, K_RLIT, K_VOID, K_DATE };
 enum { S_VAR, S_IN, S_OUT, S_INOUT, S_TEMP, S_CONST, S_RET };
 enum { M_ABSTRACT = 1, M_FINAL = 2, M_HIDDEN = 4, M_CALLED = 8 };
-struct Var  { const char *low, *name; Type *t; int sec, tok, line; long off; int isk; Val k; Var *next; };
+struct Var  { const char *low, *name, *link; Type *t; int sec, tok, line; long off; int isk; Val k; Var *next; };
 struct Type { int kind; const char *name, *low; long size; int align; int bits, sg; int64_t lo, hi; int len;
               int nd; int64_t dl[4], dh[4]; Type *elem; Var *vars, *last; Type *base; Type *impl[8]; int nimpl;
               Func *meth; int flags, prog, laid, declared; char *img; long tsize; char *timg; int b0, b1; Node *body;
@@ -79,13 +79,13 @@ static const char *intern(const char *s, int n, int lower) {
 
 /* ---------- lexer ---------- */
 enum { T_EOF, T_KW, T_ID, T_INT, T_REAL, T_STR, T_TIME, T_OP, T_SET, T_DATE, T_WSTR };
-typedef struct { int k, line; const char *s, *low; Val v; int len; } Tok;
-static Tok *T; static int nT, cT, P;
+typedef struct { int k, line; const char *s, *low; Val v; int len; const char *lk; } Tok;   /* lk: the TcLinkTo attribute before it */
+static const char *pendlk; static Tok *T; static int nT, cT, P;
 static const char *KWS = " IF THEN ELSIF ELSE END_IF CASE OF END_CASE FOR TO BY DO END_FOR WHILE END_WHILE REPEAT UNTIL END_REPEAT EXIT CONTINUE RETURN VAR VAR_INPUT VAR_OUTPUT VAR_IN_OUT VAR_TEMP VAR_STAT VAR_INST VAR_GLOBAL VAR_EXTERNAL END_VAR CONSTANT PERSISTENT RETAIN AND OR XOR NOT MOD AND_THEN OR_ELSE TRUE FALSE ARRAY POINTER REFERENCE PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY INTERFACE TYPE END_TYPE STRUCT END_STRUCT UNION END_UNION __TRY __CATCH __FINALLY __ENDTRY IMPLEMENTS EXTENDS ABSTRACT FINAL PUBLIC PRIVATE PROTECTED INTERNAL THIS SUPER END_PROGRAM END_FUNCTION END_FUNCTION_BLOCK END_METHOD END_PROPERTY END_INTERFACE AT ";
 static int iskw(const char *up) { char b[140]; snprintf(b, sizeof b, " %s ", up); return strstr(KWS, b) != 0; }
 static Tok *tok(int k, int line) {
   if (nT == cT) T = realloc(T, (cT = cT * 2 + 1024) * sizeof *T);
-  Tok *t = &T[nT++]; memset(t, 0, sizeof *t); t->k = k; t->line = line; t->s = t->low = ""; return t;
+  Tok *t = &T[nT++]; memset(t, 0, sizeof *t); t->k = k; t->line = line; t->s = t->low = ""; t->lk = pendlk; pendlk = 0; return t;
 }
 static int64_t timelit(const char *s, int n, int line) {
   static const char *U[] = { "d", "h", "m", "s", "ms" }; static const double F[] = { 86400000, 3600000, 60000, 1000, 1 }, X[] = { 0, 24, 60, 60, 1000 };
@@ -113,7 +113,7 @@ static int64_t datelit(const char *s, int n, int what, int line) {
   return what == 2 ? h * 3600000LL + i * 60000LL + (int64_t)(c * 1000 + .5) : daynum(y, m, d) * 86400 + h * 3600 + i * 60 + (int64_t)c;
 }
 static void lex(const char *s) {
-  int line = 1;
+  int line = 1; pendlk = 0;
   while (*s) {
     const char *b = s; unsigned char c = *s;
     if (c == '\n') { line++; s++; continue; } if (isspace(c)) { s++; continue; }
@@ -122,7 +122,9 @@ static void lex(const char *s) {
       if (q > b + 6 && !strncmp(q, "Set ", 4) && q[4] == '-') tok(T_SET, line); continue;
     }
     if (c == '(' && s[1] == '*') { int l0 = line; s += 2; while (*s && !(*s == '*' && s[1] == ')')) { if (*s == '\n') line++; s++; } if (!*s) fail(l0, "comment (* without *)"); s += 2; continue; }
-    if (c == '{') { while (*s && *s != '}') { if (*s == '\n') line++; s++; } if (*s) s++; continue; }
+    if (c == '{') {
+      const char *e = strchr(s, '}'), *q = s; while (e && q < e && strncasecmp(q, "TcLinkTo", 8)) q++; if (e && q < e) { q = memchr(q + 8, '=', e - q - 8); const char *a = q ? memchr(q, '\'', e - q) : 0, *z = a ? memchr(a + 1, '\'', e - a - 1) : 0; if (z) { char *m = mem(z - a); memcpy(m, a + 1, z - a - 1); pendlk = m; } }
+      while (*s && *s != '}') { if (*s == '\n') line++; s++; } if (*s) s++; continue; }
     if (c == '\'' || c == '"') {
       char w[256]; int n = 0; s++;
       while (*s && *s != c) {
@@ -175,7 +177,7 @@ static Tok *ident(void) { if (C.k != T_ID) fail(C.line, C.k == T_KW ? "'%s' is a
 /* ---------- types ---------- */
 static Type *types, *tBOOL, *tREAL, *tLREAL, *tTIME, *tLTIME, *tDATE, *tDT, *tTOD, *tWSTR, *tARG, *tEXC, *tAXIS, *tSTR, *tLIT, *tRLIT, *tVOID, *tDINT, *tINT, *tLINT, *glob;
 static Func *funcs; static Type *mainprog;
-static struct { const char *low; Type *t; } base[120]; static int nbase;
+static struct { const char *low; Type *t; } base[140]; static int nbase;
 static Type *mkt(int kind, const char *name, int size) { Type *t = mem(sizeof *t); t->kind = kind; t->name = name; t->low = intern(name, strlen(name), 1); t->size = t->align = size; t->laid = size > 0; return t; }
 static Type *bas(Type *t) { base[nbase].low = t->low; base[nbase++].t = t; return t; }
 static Type *mki(const char *n, int bits, int sg) { Type *t = bas(mkt(K_INT, n, bits / 8)); t->bits = bits; t->sg = sg; t->hi = bits == 64 ? INT64_MAX : ((int64_t)1 << (bits - sg)) - 1; t->lo = sg ? -t->hi - 1 : 0; return t; }
@@ -525,6 +527,7 @@ EV(e_st2dt) { Tstr *t = A.p; I_(daynum(t->y, t->m, t->d) * 86400 + t->h * 3600 +
 EV(e_dt2st) { char *b = text("                       ", 23), *q = (char *)(((uintptr_t)b + 7) & ~(uintptr_t)7); Tstr t = tstr((double)A.i); memcpy(q, &t, sizeof t); return (Val){ .p = q }; }
 static Type *tTSTR;
 #include "motion.h"
+#include "devices.h"
 #undef N
 #undef A
 #undef B
@@ -881,7 +884,7 @@ static void varblocks(Var **h, Var **l, Type *fb) {
       if (eat("AT")) P++; need(":"); Type *t = typ(); int tk = -1; if (C.k == T_ID && C.low == SYM("ref")) fail(C.line, "set the reference in the code: name REF= variable;"); if (t->star && s != 3) fail(C.line, "ARRAY[*] is only possible in VAR_IN_OUT"); if (eat(":=")) { tk = P; skipinit(); } need(";");
       for (int i = 0; i < n; i++) {
         if (findv(*h, nm[i]->low) || (fb && fb->base && fieldof(fb->base, nm[i]->low))) fail(nm[i]->line, "%s is declared twice", nm[i]->s); Type *x = findt(nm[i]->low); if (x && x->kind != K_ENUM && x->kind != K_STRUCT && x->kind != K_FB) fail(nm[i]->line, "%s is a type and cannot be a variable name", nm[i]->s);
-        Var *v = addv(h, l, nm[i]->s, t, k ? S_CONST : s); v->tok = tk; v->line = nm[i]->line; if (k && tk < 0) fail(v->line, "the constant %s needs a value", v->name);
+        Var *v = addv(h, l, nm[i]->s, t, k ? S_CONST : s); v->tok = tk; v->line = nm[i]->line; v->link = nm[i]->lk; if (k && tk < 0) fail(v->line, "the constant %s needs a value", v->name);
         if (k && t->kind <= K_ENUM) { int p0 = P; P = tk; Node *e = coerce(expr(), t, "Constant"); P = p0; if (!e->isk) fail(v->line, "the value of %s is not constant", v->name); v->isk = 1; v->k = e->k; }
       }
     }
@@ -1003,7 +1006,7 @@ static void setup(void) {
   t = nat("CTD", sizeof(Ctr), n_ctd); nf(t, "CD", b, S_IN, offsetof(Ctr, cd)); nf(t, "LOAD", b, S_IN, offsetof(Ctr, load)); nf(t, "PV", w, S_IN, offsetof(Ctr, pv)); nf(t, "Q", b, S_OUT, offsetof(Ctr, q)); nf(t, "CV", w, S_OUT, offsetof(Ctr, cv));
   t = nat("CTUD", sizeof(Ctr), n_ctud); nf(t, "CU", b, S_IN, offsetof(Ctr, cu)); nf(t, "CD", b, S_IN, offsetof(Ctr, cd)); nf(t, "RESET", b, S_IN, offsetof(Ctr, reset)); nf(t, "LOAD", b, S_IN, offsetof(Ctr, load)); nf(t, "PV", w, S_IN, offsetof(Ctr, pv)); nf(t, "QU", b, S_OUT, offsetof(Ctr, qu)); nf(t, "QD", b, S_OUT, offsetof(Ctr, qd)); nf(t, "CV", w, S_OUT, offsetof(Ctr, cv));
   t = nat("SR", sizeof(Lat), n_sr); nf(t, "SET1", b, S_IN, offsetof(Lat, a)); nf(t, "RESET", b, S_IN, offsetof(Lat, b)); nf(t, "Q1", b, S_OUT, offsetof(Lat, q)); t = nat("RS", sizeof(Lat), n_rs); nf(t, "SET", b, S_IN, offsetof(Lat, a)); nf(t, "RESET1", b, S_IN, offsetof(Lat, b)); nf(t, "Q1", b, S_OUT, offsetof(Lat, q));
-  libsetup();
+  libsetup(); devsetup();
 }
 
 /* ---------- interface for the command line, the browser and tests ---------- */
@@ -1013,7 +1016,7 @@ static void setup(void) {
 #define TRY(bad) errmsg[0] = 0; if (setjmp(trap)) return bad;
 #endif
 API(st_free) void st_free(void) {
-  for (int i = 0; i < nblocks; i++) free(blocks[i]); free(blocks); blocks = 0; nblocks = cblocks = 0; free(T); T = 0; nT = cT = P = 0; memset(names, 0, sizeof names); types = glob = mainprog = own = 0; funcs = cfn = 0; nbase = 0; nregs = lastreg = 0; heap = 0; exc = hard = 0; naxes = 0; now = 0; warns[0] = 0; sp = tp = 0; loops = nest = depth = 0;
+  for (int i = 0; i < nblocks; i++) free(blocks[i]); free(blocks); blocks = 0; nblocks = cblocks = 0; free(T); T = 0; nT = cT = P = 0; memset(names, 0, sizeof names); types = glob = mainprog = own = 0; funcs = cfn = 0; nbase = 0; nregs = lastreg = 0; heap = 0; exc = hard = 0; naxes = 0; for (int i = 0; i < 16; i++) rec[i].t = 0; recn = 0; nlinks = 0; now = 0; warns[0] = 0; sp = tp = 0; loops = nest = depth = 0;
   dbg = ndl = dhold = 0; dpos = 0; dsave = dobj = dstmt = dbp = 0; pokes = pokel = 0;
 }
 /* Which PROGRAM the task calls: MAIN if there is one, otherwise the last one that no other calls. */
@@ -1024,7 +1027,7 @@ API(st_load) int st_load(const char *src) {
   for (Func *f = funcs; f; f = f->next) prepfunc(f); for (Type *t = types; t; t = t->next) for (Func *m = t->meth; m; m = m->next) prepfunc(m);
   for (Type *t = types; t; t = t->next) if (t->kind == K_FB) checkfb(t);
   for (Func *f = funcs; f; f = f->next) compfunc(f); for (Type *t = types; t; t = t->next) { for (Func *m = t->meth; m; m = m->next) compfunc(m); if (t->kind == K_FB) { own = t; cfn = 0; t->body = body(t->b0, t->b1); } }
-  choose(); findaxes(); return 1;
+  choose(); findaxes(); findlinks(); return 1;
 }
 API(st_error) const char *st_error(void) { return errmsg; }
 API(st_errline) int st_errline(void) { return errline; }
@@ -1034,7 +1037,7 @@ API(st_type) Type *st_type(const char *n) { return n ? findt(intern(n, strlen(n)
 API(st_global) Type *st_global(void) { return glob; } API(st_gimg) char *st_gimg(void) { return glob ? glob->img : 0; }
 API(st_new) char *st_new(Type *t) { TRY(0) if (!t) fail(0, "nothing to run: a PROGRAM is missing"); if (t->flags & M_ABSTRACT) fail(0, "%s is ABSTRACT, no instance is possible", t->name); if (t->prog) { for (Type *x = types; x; x = x->next) if (x->prog) memcpy(x->inst, x->img, x->size); return t->inst; } char *m = mem(t->size); memcpy(m, image(t), t->size); region(m, t->size, 1); return m; }
 API(st_inst) char *st_inst(Type *t) { return t ? t->inst : 0; }
-API(st_run) int st_run(char *o, int n, int ms) { dbg = 0; exc = hard = 0; sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; runfb(*(Type **)o, o); now += ms; nctask(ms); } return 1; }
+API(st_run) int st_run(char *o, int n, int ms) { dbg = 0; exc = hard = 0; sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; devio(0); runfb(*(Type **)o, o); devio(1); now += ms; nctask(ms); devstep(ms); recstep(); } return 1; }
 /* Debugger. st_break(line, on) sets a breakpoint. st_debug runs until the next stop or the end of the cycle; mode: 0 to the next
    breakpoint, 1 next statement, 2 next statement without going into calls, 3 out of the present call. After it, st_held() tells
    if the program stands inside a cycle; otherwise the cycle is finished, or there was an error. */
@@ -1046,7 +1049,7 @@ API(st_debug) int st_debug(char *o, int ms, int mode) {
 #ifndef __wasm__
   errmsg[0] = 0; if (setjmp(trap)) { dbg = 0; if (!dhold) { dend(); return 0; } return 2; }
 #endif
-  runfb(*(Type **)o, o); now += ms; nctask(ms); dend(); return 1;
+  devio(0); runfb(*(Type **)o, o); devio(1); now += ms; nctask(ms); devstep(ms); recstep(); dend(); return 1;
 }
 API(st_hold) int st_hold(void) { dbg = 0; if (!dhold) dend(); return dhold; }   /* the browser calls this after an error: was it a stop? */
 API(st_break) void st_break(int line, int on) { if (line > 0 && line < ndl) dbp[line] = on && dstmt[line]; else if (!line && ndl) memset(dbp, 0, ndl); }

@@ -80,8 +80,9 @@ if (!BGS[bgId]) bgId = 'plain';
 let pics = null;
 function loadPics() {
   let e = $('#pics'); if (!e) { e = document.createElement('i'); e.id = 'pics'; e.className = 'si'; e.setAttribute('aria-hidden', 'true'); document.body.append(e); }
-  const u = getComputedStyle(e).backgroundImage.match(/url\("?([^")]+)/)?.[1]; if (!u || pics?.src === u) return; const im = pics = new Image(); im.src = u;
-  const job = window.__pics = im.decode().catch(() => {}).then(() => { if (window.__pics === job) window.__pics = null; });
+  let e2 = $('#pics2'); if (!e2) { e2 = document.createElement('i'); e2.id = 'pics2'; e2.className = 'si q'; e2.setAttribute('aria-hidden', 'true'); document.body.append(e2); }
+  const u = getComputedStyle(e).backgroundImage.match(/url\("?([^")]+)/)?.[1]; if (!u || pics?.src === u) return; const im = pics = new Image(), i2 = pics.io = new Image(); im.src = u; i2.src = u.replace(/\.webp.*/, '-io.webp') + (getComputedStyle(e2).backgroundImage.match(/\?v=\w+/) || [''])[0];
+  const job = window.__pics = Promise.all([im.decode(), i2.decode()]).catch(() => {}).then(() => { if (window.__pics === job) window.__pics = null; });
 }
 function theme(t, b = bgId) {
   themeId = t; bgId = b; const d = document.documentElement, v = THEMES[t];

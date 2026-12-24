@@ -1,0 +1,136 @@
+/* devices.h - a small simulated EtherCAT line and a recorder for the Scope, included by st.c.
+ *
+ * Term 2 EL1004 (4 inputs), Term 3 EL2008 (8 outputs), Drive 4: a servo drive with CiA 402 state machine and seven modes,
+ * Box 5: an absolute encoder, Box 6: a 6-axis force/torque sensor. The behaviour was written from the public manuals.
+ * It is for learning; a real device differs in details.   Copyright (c) 2026 Araham Abeddin. MIT License. */
+typedef struct __attribute__((packed)) {   /* the process image: what travels over the cable */
+  uint8_t di[8], dq[8], pad0[16];
+  uint16_t cw; int8_t mode; uint8_t p1; int32_t tpos, tvel; int16_t ttq; int8_t hm; uint8_t p2; uint32_t pvel, pacc, pdec, hv1, hv2, slope; uint8_t pad1[24];   /* 32: PLC to drive */
+  uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; uint8_t pad2[40];   /* 96: drive to PLC */
+  uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint8_t pad3[16];   /* 160: encoder */
+  float ft[6]; uint32_t fst; uint16_t fcnt, fcw; uint8_t pad4[32];   /* 192: force/torque sensor, fcw goes to the sensor */
+} Img;
+enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
+typedef struct {
+  int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre; double f[6], tare[6], filt[6]; int32_t noise, lastf; uint32_t rnd, ovr; double t;
+} Dev;
+static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
+#define INC 10000.0
+#define ERPM (1 / 60.0)
+static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; for (int i = 0; i < 6; i++) dv->tare[i] = 0; }
+static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
+static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
+static void drive(double dt) {
+  uint16_t c = img->cw; int up = c & ~dv->lastcw; int low = c & 15; Dev *d = dv;
+  if (d->st == D_FAULT) { if (up & 0x80) { d->st = D_SOD; img->ec = 0; d->lagt = 0; } }
+  else {
+    if (!(c & 2)) { if (d->st != D_SOD) d->st = D_SOD; } else if (!(c & 4)) { if (d->st == D_OE) d->st = D_QS; else if (d->st != D_QS) d->st = D_SOD; }
+    else if ((c & 7) == 6) { if (d->st == D_SOD || d->st == D_SO || d->st == D_OE) d->st = D_RTSO; } else if (low == 7) { if (d->st == D_RTSO || d->st == D_OE) d->st = D_SO; } else if (low == 15) { if (d->st == D_RTSO) d->st = D_SO; else if (d->st == D_SO) { d->st = D_OE; d->pref = d->rev; d->wref = 0; d->target = d->rev; d->hst = 0; d->reach = 1; d->tqref = 0; d->integ = 0; d->moving = 0; } }
+    if (d->st == D_QS && fabs(d->w) < .02) d->st = D_SOD;
+  }
+  int m = img->moded, want = img->mode; if (want != m && (want == 0 || want == 1 || want == 3 || want == 4 || want == 6 || want == 8 || want == 9 || want == 10)) { img->moded = m = want; d->pref = d->rev; d->wref = d->w; d->target = d->rev; d->hst = 0; d->reach = 0; d->moving = 0; d->tqref = d->tq; }
+  double acc = img->pacc / INC, dec = img->pdec / INC, vm = img->pvel / INC; if (acc < .1) acc = .1; if (dec < .1) dec = .1; int posm = 0, tqm = 0; double ff = 0;
+  if (d->st == D_OE) switch (m) {
+  case 1:
+    if (up & 16) { double t = img->tpos / INC + (c & 64 ? ((c & 32) || !d->moving ? d->pref : d->target) : d->home); d->target = t; d->moving = 1; d->reach = 0; d->ack = 1; } if (!(c & 16)) d->ack = 0;
+    ff = d->moving ? toward2(d->pref, d->wref, d->target, c & 256 ? 0 : vm, acc, dec, dt) : 0; d->wref = ff; d->pref += ff * dt; posm = 1; if (d->moving && fabs(d->target - d->pref) < 1e-9) { d->moving = 0; d->wref = 0; } d->reach = !d->moving && fabs(d->rev - d->target) < .003; break;
+  case 3: { double t = c & 256 ? 0 : img->tvel / INC; d->wref = ramp(d->wref, t, (fabs(t) > fabs(d->wref) ? acc : dec) * dt); d->reach = fabs(d->w - t) < .1; break; }
+  case 4: { double t = c & 256 ? 0 : img->ttq / 10.; d->tqref = ramp(d->tqref, t, img->slope / 10. * dt); d->reach = fabs(d->tqref - t) < .01; tqm = 1; break; }
+  case 6: {
+    double v1 = img->hv1 / INC, v2 = img->hv2 / INC; int h = img->hm; if (!(c & 16)) { if (d->hst && d->hst < 9) d->hst = 0; } else if (up & 16) { d->hst = h == 35 || h == 37 ? 5 : h == 17 || h == 18 ? 1 : h == 33 || h == 34 ? 3 : 8; if (d->hst == 3) d->target = h == 33 ? ceil(d->rev - 1e-4) - 1 : floor(d->rev + 1e-4) + 1; }
+    double v = 0; int lim = h == 17 ? d->rev <= -5 : d->rev >= 5; if (d->hst == 1) { v = h == 17 ? -v1 : v1; if (lim) d->hst = 2; } else if (d->hst == 2) { v = h == 17 ? v2 : -v2; if (!lim) d->hst = 5; }
+    if (d->hst == 3) { v = toward2(d->pref, d->wref, d->target, v2, 200, 200, dt); d->wref = v; if (fabs(d->pref + v * dt - d->target) < 1e-9 && fabs(d->rev - d->target) < .003) d->hst = 5; } else d->wref = v = ramp(d->wref, v, 100 * dt);
+    d->pref += v * dt; ff = v; posm = 1; if (d->hst == 5) { d->home = d->rev; d->hst = 9; } d->reach = d->hst == 9 || !d->hst; break; }
+  case 8: { double t = img->tpos / INC + d->home; ff = (t - d->pref) / dt; if (fabs(ff) > 120) ff = ff > 0 ? 120 : -120; d->pref += ff * dt; posm = 1; ff = d->wref = d->wref * .9 + ff * .1; break; }
+  case 9: d->wref = img->tvel / INC; break;
+  case 10: d->tqref = img->ttq / 10.; tqm = 1; break;
+  default: d->wref = ramp(d->wref, 0, dec * dt); }
+  double T = 0, wc = d->wref; if (d->st == D_QS) d->wref = wc = ramp(d->wref, 0, 200 * dt);
+  /* the motor: torque in % of the rated torque, inertia so that 100 % gives 600 turns/s2 */
+  if (d->st == D_OE || d->st == D_QS) { if (posm) wc = ff + 60 * (d->pref - d->rev); if (wc > 60) wc = 60; if (wc < -60) wc = -60; if (tqm) { T = d->tqref; if (fabs(d->w) > 50 && T * d->w > 0) T *= fmax(0, 1 - (fabs(d->w) - 50) / 2); } else { double e = wc - d->w; if (fabs(e * 40 + d->integ) < 290 || e * d->integ < 0) d->integ += e * dt * 600; if (d->integ > 300) d->integ = 300; if (d->integ < -300) d->integ = -300; T = e * 40 + d->integ; } } else { d->integ = 0; d->wref = d->w; d->pref = d->rev; }
+  if (T > 300) T = 300; if (T < -300) T = -300; d->tq += (T - d->tq) * fmin(1, dt / .0005); double fr = d->w * .15 + (d->w > .01 ? 2 : d->w < -.01 ? -2 : d->w * 200); double A_ = (d->tq - fr - (fabs(d->w) > .005 ? (d->w > 0 ? d->load : -d->load) : fabs(d->tq) < d->load ? d->tq - fr : d->tq > 0 ? d->load : -d->load)) * 6;
+  if (d->blocked || (d->st < D_OE && d->estop)) d->w = 0; else { double w1 = d->w + A_ * dt; if (d->st != D_OE && d->st != D_QS && d->w * w1 < 0) w1 = 0; d->w = w1; } d->rev += d->w * dt;
+  if (posm && d->st == D_OE && fabs(d->pref - d->rev) > 3) { d->st = D_FAULT; img->ec = 0x8611; d->moving = 0; }   /* position deviation too large */
+  dv->lastcw = c;
+}
+static void devstep(int ms) {
+  if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode) k = 0; for (int i = 0; i < k; i++) drive(dt); int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
+  uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
+  img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
+  /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */
+  double e0 = d->erev; if (d->coupled) d->erev += d->rev - r0; else d->erev += d->erpm / 60 * sec; double rpm = (d->erev - e0) / sec * 60; d->espdf += (rpm - d->espdf) * fmin(1, sec / .04); int64_t raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr) + d->eoff, z = d->etmr; raw %= z; if (raw < 0) raw += z;
+  img->epos = (uint32_t)raw; img->espd = (int32_t)lround(d->ecode ? -d->espdf : d->espdf); img->etime = (uint32_t)(int64_t)(d->t * 1e6); img->ewrn = fabs(rpm) > 6000 ? 1 : 0; img->ealm = 0;
+  /* force/torque sensor: value + tool weight + noise, then filter and tare */
+  static const double res[6] = { .025, .025, .048, .00112, .00112, .00084 }, lim[6] = { 500, 500, 1200, 28, 28, 28 }; int over = 0; uint16_t fc = img->fcw; int fl = fc >> 2 & 7;
+  for (int i = 0; i < 6; i++) { d->rnd = d->rnd * 1103515245u + 12345u; double n = ((d->rnd >> 16 & 0x7FFF) / 16384. - 1) * res[i] * 4 * d->noise, v = d->f[i] + (i == 2 ? -d->tool / 10. : 0) + n; if (fabs(v) > lim[i]) over = 1; static const int F_[5] = { 1, 2, 4, 8, 16 }; d->filt[i] += (v - d->filt[i]) / F_[fl > 4 ? 4 : fl]; }
+  if ((fc & 1) && !(d->lastf & 1)) memcpy(d->tare, d->filt, sizeof d->tare); if ((fc & 2) && !(d->lastf & 2)) memset(d->tare, 0, sizeof d->tare); d->lastf = fc; for (int i = 0; i < 6; i++) { double v = d->filt[i]; if (v > lim[i] * 1.1) v = lim[i] * 1.1; if (v < -lim[i] * 1.1) v = -lim[i] * 1.1; img->ft[i] = (float)(v - d->tare[i]); }
+  img->fst = 1 | (over ? 0x10 : 0); img->fcnt += ms;
+}
+static void devio(int out) { for (int i = 0; i < nlinks; i++) { Link *l = &links[i]; char *q = (char *)img + l->off; if (l->out != out) continue; if (out) memcpy(q, l->p, l->n); else memcpy(l->p, q, l->n); } }
+/* CoE: the parameters of the devices, read and written with FB_EcCoESdoRead and FB_EcCoESdoWrite. */
+static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the number of bytes, 0 = there is no such object */
+  Dev *d = dv; (void)sub;
+#define OBJ(i, n, x) if (ix == (i)) { if (wr) x = *v; else *v = (int64_t)(x); return n; }
+  if (addr == 1004) { OBJ(0x6060, 1, img->mode) OBJ(0x6081, 4, img->pvel) OBJ(0x6083, 4, img->pacc) OBJ(0x6084, 4, img->pdec) OBJ(0x6087, 4, img->slope) OBJ(0x6098, 1, img->hm) if (ix == 0x6099 && sub == 2) { OBJ(0x6099, 4, img->hv2) } OBJ(0x6099, 4, img->hv1) if (!wr && ix == 0x603F) { *v = img->ec; return 2; } }
+  if (addr == 1005) {
+    if (ix == 0x6003) { if (wr) { int64_t z = d->etmr, raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr); if (*v < 0 || *v >= z) return 0; d->eoff = *v - raw; d->epre = (uint32_t)*v; } else *v = d->epre; return 4; }
+    if (ix == 0x6000) { if (wr) d->ecode = *v & 1; else *v = d->ecode | 4; return 2; } if (ix == 0x6001) { if (wr) { if (*v < 1 || *v > 8192) return 0; d->estr = (uint32_t)*v; d->etmr = d->estr * 65536u; } else *v = d->estr; return 4; } if (ix == 0x6002) { if (wr) { if (*v < 1 || *v > 536870912) return 0; d->etmr = (uint32_t)*v; } else *v = d->etmr; return 4; } if (!wr) { if (ix == 0x6004) { *v = img->epos; return 4; } if (ix == 0x6503) { *v = img->ealm; return 2; } if (ix == 0x6505) { *v = img->ewrn; return 2; } }
+  }
+  return 0;
+#undef OBJ
+}
+typedef struct { Type *h; uint8_t ex, px, busy, err; uint8_t sub, abort; uint16_t addr, ix; uint32_t len, id, n; void *buf; uint32_t to; int64_t t; char net[24]; } Sdo;
+static void n_sdo(char *p, int wr) {
+  Sdo *s = (void *)p; if (s->ex && !s->px) { s->busy = 1; s->err = 0; s->id = 0; s->t = now; } if (!s->ex && !s->busy) { s->err = 0; s->id = 0; } s->px = s->ex; if (!s->busy || now - s->t < 20) return;   /* a real answer also takes several cycles */
+  s->busy = 0; int64_t v = 0; if (!s->buf || !okptr(s->buf, s->len) || s->len > 8) { s->err = 1; s->id = 0x705; return; } int n = sdo(s->addr, s->ix, s->sub, &v, 0); if (!n) { s->err = 1; s->id = s->addr < 1001 || s->addr > 1006 ? 0x6 : 0x700; return; } if (s->len < (uint32_t)n) { s->err = 1; s->id = 0x705; return; }
+  if (wr) { v = 0; memcpy(&v, s->buf, n); if (!sdo(s->addr, s->ix, s->sub, &v, 1)) { s->err = 1; s->id = 0x70B; } } else { memset(s->buf, 0, s->len); memcpy(s->buf, &v, n); s->n = n; }
+}
+static void n_sdor(char *p) { n_sdo(p, 0); } static void n_sdow(char *p) { n_sdo(p, 1); }
+static void devsetup(void) {
+  img = mem(512); dv = mem(sizeof *dv); region((char *)img, 512, 1); region((char *)dv, sizeof *dv, 1); nlinks = 0; devreset(); Type *b = tBOOL, *t, *ns = mks(23), *w = findt(SYM("word")), *u = findt(SYM("udint")), *by = findt(SYM("byte")), *pv = findt(SYM("pvoid")); base[nbase].low = SYM("t_amsnetid"); base[nbase++].t = ns;
+  for (int i = 0; i < 2; i++) { t = nat(i ? "FB_EcCoESdoWrite" : "FB_EcCoESdoRead", sizeof(Sdo), i ? n_sdow : n_sdor); nf(t, "sNetId", ns, S_IN, offsetof(Sdo, net)); nf(t, "nSlaveAddr", findt(SYM("uint")), S_IN, offsetof(Sdo, addr)); nf(t, "nSubIndex", by, S_IN, offsetof(Sdo, sub)); nf(t, "nIndex", w, S_IN, offsetof(Sdo, ix)); nf(t, i ? "pSrcBuf" : "pDstBuf", pv, S_IN, offsetof(Sdo, buf)); nf(t, "cbBufLen", u, S_IN, offsetof(Sdo, len)); nf(t, "bExecute", b, S_IN, offsetof(Sdo, ex)); nf(t, "tTimeout", tTIME, S_IN, offsetof(Sdo, to)); nf(t, "bBusy", b, S_OUT, offsetof(Sdo, busy)); nf(t, "bError", b, S_OUT, offsetof(Sdo, err)); nf(t, "nErrId", u, S_OUT, offsetof(Sdo, id)); if (!i) nf(t, "cbRead", u, S_OUT, offsetof(Sdo, n)); }
+}
+API(st_image) char *st_image(void) { return (char *)img; }
+API(st_unlink) void st_unlink(void) { nlinks = 0; }
+API(st_link) int st_link(char *p, int off, int n, int out) { if (nlinks == 128 || off < 0 || off + n > 256) return 0; links[nlinks++] = (Link){ p, off, n, out }; return 1; }
+API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
+API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
+
+/* The recorder: one value of every channel after each cycle. */
+#define RECN 32768
+typedef struct { Type *t; char *p; double *b; } Rec; static Rec rec[16]; static int64_t recn;
+static void recstep(void) { for (int i = 0; i < 16; i++) if (rec[i].t) { Val v = load(rec[i].t, rec[i].p); rec[i].b[recn & (RECN - 1)] = rec[i].t->kind == K_REAL ? v.r : (double)v.i; } recn++; }
+API(st_recadd) int st_recadd(Type *t, char *p) { for (int i = 0; i < 16; i++) if (!rec[i].t) { if (!rec[i].b) rec[i].b = malloc(RECN * sizeof(double)); if (!rec[i].b) return -1; for (int k = 0; k < RECN; k++) rec[i].b[k] = NAN; rec[i].t = t; rec[i].p = p; return i; } return -1; }
+API(st_recdel) void st_recdel(int i) { rec[i].t = 0; } API(st_recbuf) double *st_recbuf(int i) { return rec[i].b; } API(st_reccount) double st_reccount(void) { return (double)recn; }
+
+/* The names of the process data, as in the I/O tree. A variable is linked with
+   {attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Drive 4 (EL7-EC400S)^Inputs^Status word'} */
+#define P_(f) offsetof(Img, f), sizeof(((Img *)0)->f)
+#define DRV "Drive 4 (EL7-EC400S)^"
+#define ENC "Box 5 (EAL580-SC)^Inputs^"
+#define FTS "Box 6 (FTS 070-1200-28)^"
+static const struct { const char *n; int off, size, out; const char *type; } chan[] = {
+#define E1(i) { "Term 1 (EK1200)^Term 2 (EL1004)^Channel " #i "^Input", i - 1, 1, 0, "BOOL" },
+#define E2(i) { "Term 1 (EK1200)^Term 3 (EL2008)^Channel " #i "^Output", 7 + i, 1, 1, "BOOL" },
+  E1(1) E1(2) E1(3) E1(4) E2(1) E2(2) E2(3) E2(4) E2(5) E2(6) E2(7) E2(8)
+  { DRV "Inputs^Error code", P_(ec), 0, "UINT" }, { DRV "Inputs^Status word", P_(sw), 0, "UINT" }, { DRV "Inputs^Modes of operation display", P_(moded), 0, "SINT" }, { DRV "Inputs^Position actual value", P_(apos), 0, "DINT" }, { DRV "Inputs^Velocity actual value", P_(avel), 0, "DINT" }, { DRV "Inputs^Torque actual value", P_(atq), 0, "INT" }, { DRV "Inputs^Digital inputs", P_(din), 0, "UDINT" },
+  { DRV "Outputs^Control word", P_(cw), 1, "UINT" }, { DRV "Outputs^Modes of operation", P_(mode), 1, "SINT" }, { DRV "Outputs^Target position", P_(tpos), 1, "DINT" }, { DRV "Outputs^Target velocity", P_(tvel), 1, "DINT" }, { DRV "Outputs^Target torque", P_(ttq), 1, "INT" }, { DRV "Outputs^Homing method", P_(hm), 1, "SINT" }, { DRV "Outputs^Homing speed fast", P_(hv1), 1, "UDINT" }, { DRV "Outputs^Homing speed slow", P_(hv2), 1, "UDINT" },
+  { DRV "Outputs^Profile velocity", P_(pvel), 1, "UDINT" }, { DRV "Outputs^Profile acceleration", P_(pacc), 1, "UDINT" }, { DRV "Outputs^Profile deceleration", P_(pdec), 1, "UDINT" }, { DRV "Outputs^Torque slope", P_(slope), 1, "UDINT" },
+  { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed", P_(espd), 0, "DINT" }, { ENC "System time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "WORD" }, { ENC "Warnings", P_(ewrn), 0, "WORD" },
+#define F6(n, i) { FTS "Inputs^" n, offsetof(Img, ft) + 4 * i, 4, 0, "REAL" },
+  F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Mx", 3) F6("My", 4) F6("Mz", 5) { FTS "Inputs^Status", P_(fst), 0, "DWORD" }, { FTS "Inputs^Counter", P_(fcnt), 0, "UINT" }, { FTS "Outputs^Control", P_(fcw), 1, "WORD" } };
+#define NCHAN ((int)(sizeof chan / sizeof *chan))
+API(st_chans) int st_chans(void) { return NCHAN; } API(st_chan) const char *st_chan(int i) { return chan[i].n; } API(st_chtype) const char *st_chtype(int i) { return chan[i].type; } API(st_choff) int st_choff(int i) { return chan[i].off | chan[i].size << 16 | chan[i].out << 24; }
+static int linkto(const char *s, char *p, Type *t, const char *name) {
+  const char *q = strstr(s, "(EtherCAT)^"); q = q ? q + 11 : s; for (int i = 0; i < NCHAN; i++) if (!strcasecmp(chan[i].n, q)) {
+    if (t->kind > K_REAL || t->size != chan[i].size || (t->kind == K_REAL) != !strcmp(chan[i].type, "REAL")) { warn("%s cannot be linked: %s has the type %s", name, q, chan[i].type); return 0; } return st_link(p, chan[i].off, chan[i].size, chan[i].out); }
+  warn("%s: there is no '%s' in the I/O tree", name, q); return 0;
+}
+static void linkwalk(Type *t, char *p, int d) {
+  if (t->native || t->star || d > 6) return; if (t->kind == K_ARRAY && t->elem->kind >= K_STRUCT && t->elem->kind <= K_FB && t->elem->size) for (long i = 0; i < t->size / t->elem->size && i < 200; i++) linkwalk(t->elem, p + i * t->elem->size, d + 1);
+  if (t->kind == K_STRUCT || t->kind == K_FB) for (Type *x = t; x; x = x->base) for (Var *v = x->vars; v; v = v->next) { if (v->sec == S_INOUT || v->sec == S_TEMP || v->isk) continue; if (v->link) { curline = v->line; linkto(v->link, p + v->off, v->t, v->name); } linkwalk(v->t, p + v->off, d + 1); }
+}
+static void findlinks(void) { nlinks = 0; if (glob) linkwalk(glob, glob->img, 0); for (Type *t = types; t; t = t->next) if (t->prog) linkwalk(t, t->inst, 0); }
+API(st_sdo) int st_sdo(int addr, int ix, int sub, char *v, int wr) { int64_t x; memcpy(&x, v, 8); int n = sdo(addr, ix, sub, &x, wr); memcpy(v, &x, 8); return n; }
+API(st_dev) char *st_dev(void) { return (char *)dv; } API(st_devsize) int st_devsize(void) { return sizeof *dv; }

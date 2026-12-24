@@ -5,12 +5,19 @@ window.STTree = (() => {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* The icons are drawn by Araham Abeddin, one set for every theme of the book: icons/<theme>.webp. They lie side by side in this order. The few small signs below are drawn here. */
 const PICS = 'sln tc sys motion plc prjf prj ext ref duts gvls pous visus tmc task lic rt tasks routes com inst safety cpp io dev map prg fb fun itf str enm gvl'.split(' ');
+/* The second sheet, icons/<theme>-io.webp: signs of the I/O tree. */
+const PICS2 = 'pin pout vin vout ecat sync img imgi ek el1 el2 ch wc inf'.split(' ');
 const disc = (c, t) => `<circle cx="12" cy="12" r="10.500" style="fill:${c}" stroke="none"/><text x="12" y="17.400" font-size="15.500" font-weight="700" text-anchor="middle" fill="#fff">${t}</text>`;
 const I = {
   met: disc('var(--m1,#73429F)', 'M'), prop: disc('var(--m2,#4B5C6A)', 'P'), acc: '<circle cx="12" cy="12" r="4.500" style="fill:var(--m3,#6B7F8E)" stroke="none"/>', call: '<path d="M3 12h15M12 5.500l6.500 6.500-6.500 6.500" style="stroke:var(--m3,#2E9D5C)" stroke-width="2.800" fill="none"/>',
+  axis: '<path d="M2 19h20" style="stroke:var(--m1,#33566B)" stroke-width="2.600"/><path d="M4 19V9M20 19V9" style="stroke:var(--m2,#4B5C6A)" stroke-width="2.200"/><path d="M4 12h16" style="stroke:var(--m2,#4B5C6A)" stroke-width="2" stroke-dasharray="2.200 1.800"/><rect x="8" y="7" width="8" height="10" rx="1.500" style="fill:var(--m3,#2E9D5C)" stroke="none"/>',
+  scope: '<rect x="1.500" y="3" width="21" height="18" rx="2.500" style="fill:var(--m1,#223846)" stroke="none"/><path d="M4 13c1.800 0 2-6 4-6s2.200 10 4.200 10 2.200-8 4-8 1.600 4 3.800 4" style="stroke:var(--m4,#5BE08B)" stroke-width="2.200" fill="none"/>',
+  drv: '<rect x="2" y="2" width="9.500" height="20" rx="1.500" fill="#e6e8ea" style="stroke:var(--m2,#59636b)" stroke-width="1.600"/><rect x="4.200" y="4.500" width="5.200" height="4" fill="#123" stroke="none"/><rect x="4.200" y="16" width="5.200" height="3.500" fill="#1f8f4d" stroke="none"/><rect x="13.500" y="10" width="6" height="9" rx="1" style="fill:var(--m1,#2c3238)" stroke="none"/><path d="M19.500 14.500H23" style="stroke:var(--m2,#8a949c)" stroke-width="2.600"/>',
+  enc: '<circle cx="12" cy="12" r="9.500" style="fill:var(--m1,#2c3238)" stroke="none"/><circle cx="12" cy="12" r="6.800" fill="#d6dbdf" stroke="none"/><circle cx="12" cy="12" r="2.800" style="fill:var(--m2,#6b757d)" stroke="none"/><path d="M12 12V5.500" stroke="#e2701f" stroke-width="2.200"/>',
+  fts: '<path d="M3 10v7c0 2 4 3.500 9 3.500s9-1.500 9-3.500v-7" style="fill:var(--m1,#2c3238)" stroke="none"/><ellipse cx="12" cy="10" rx="9" ry="4" fill="#d6dbdf" style="stroke:var(--m2,#6b757d)" stroke-width="1.200"/><path d="M12 1.500V9M9.200 6.500L12 9.500l2.800-3" stroke="#e2701f" stroke-width="2.200" fill="none"/>',
   vis: '<rect x="1.500" y="3" width="21" height="14.500" rx="2" fill="#fff" style="stroke:var(--m1,#33566B)" stroke-width="2"/><path d="M6 13V9.500M10 13V7M14 13v-2.500M18 13V8" style="stroke:var(--m3,#2E9D5C)" stroke-width="2.400"/><path d="M8 21.500h8" style="stroke:var(--m1,#33566B)" stroke-width="2.200"/>'
 };
-const svg = k => { const n = PICS.indexOf(k); return n < 0 ? `<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${I[k] || I.acc}</svg>` : `<i class="si" style="--i:${n}" aria-hidden="true"></i>`; }, ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l7 6-7 6z"/></svg>';
+const svg = k => { const n = PICS.indexOf(k), q = PICS2.indexOf(k); return q >= 0 ? `<i class="si q" style="--i:${q}" aria-hidden="true"></i>` : n < 0 ? `<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${I[k] || I.acc}</svg>` : `<i class="si" style="--i:${n}" aria-hidden="true"></i>`; }, ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l7 6-7 6z"/></svg>';
 class Tree {
   constructor(root, host) {
     this.root = root; this.host = host; this.cur = null; this.html = '';
