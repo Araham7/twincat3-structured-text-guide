@@ -68,7 +68,7 @@ Har chapter ke end me 30 sawaalon ka quiz hai, [digital book](https://araham7.gi
 ## Part 6: Asli Devices
 
 39. [Absolute encoder: Baumer EAL580-SC (EtherCAT)](39-encoder-baumer-eal580.md)
-40. [Force/torque sensor: SCHUNK FTS 070-1200-28](40-force-torque-schunk-fts.md)
+40. [Force/torque sensor: SCHUNK FTS 070, interface box FTS IFB-EC ke saath](40-force-torque-schunk-fts.md)
 41. [Servo drive: Leadshine EL7-EC400S aur 750 W motor](41-servo-leadshine-el7.md)
 
 ---

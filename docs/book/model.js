@@ -12,7 +12,7 @@ const PI = Math.PI, H = PI / 2, TAU = PI * 2;
 /* ---------- materials: color, metal 0..1, roughness 0..1 ---------- */
 const mat = (c, metal, rough) => [...[1, 3, 5].map(i => parseInt(c.substr(i, 2), 16) / 255), metal, rough];
 const TURN = mat('#e3e6e8', 1, .2), ALU = mat('#cfd3d6', 1, .36), CAST = mat('#94999e', .25, .62), CAST2 = mat('#868b90', .25, .62), STEEL = mat('#d6d9db', 1, .16), NICK = mat('#c3c6c6', 1, .24), DSCR = mat('#77797c', 1, .3), GOLD = mat('#e0b75c', 1, .22),
-  PLA = mat('#3c3e44', 0, .5), PLA2 = mat('#33353a', 0, .5), BLK = mat('#1b1c1f', 0, .4), HOLE = mat('#08090a', 0, .9), RUB = mat('#202124', 0, .72), WHT = mat('#eceded', 0, .4), FIN = mat('#2b2c2f', .55, .42), PLATE = mat('#b9bdc0', 1, .32), GLASS = mat('#0c0d10', 0, .06), ORA = mat('#f07818', 0, .45), LG = mat('#38d860', 0, .25), LEDOFF = mat('#4a4f49', 0, .2), GREY = mat('#6d7175', 0, .6), BAND = mat('#4b4e52', .1, .55), RED = mat('#a01c10', 0, .5), INK = mat('#33373b', 0, .6), PRN = mat('#d4d7da', 0, .5), BLU = mat('#2f5fc0', 0, .45);
+  PLA = mat('#3c3e44', 0, .5), PLA2 = mat('#33353a', 0, .5), BLK = mat('#1b1c1f', 0, .4), HOLE = mat('#08090a', 0, .9), RUB = mat('#202124', 0, .72), WHT = mat('#eceded', 0, .4), FIN = mat('#2b2c2f', .55, .42), PLATE = mat('#b9bdc0', 1, .32), GLASS = mat('#0c0d10', 0, .06), ORA = mat('#f07818', 0, .45), LG = mat('#38d860', 0, .25), LEDOFF = mat('#4a4f49', 0, .2), GREY = mat('#6d7175', 0, .6), BAND = mat('#303236', .1, .5), RED = mat('#a01c10', 0, .5), INK = mat('#33373b', 0, .6), PRN = mat('#d4d7da', 0, .5), BLU = mat('#2f5fc0', 0, .45);
 /* ---------- outlines ---------- */
 const rr = (w, h, r, s = 5) => { const o = []; if (!r) return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]; for (let q = 0; q < 4; q++) for (let i = 0; i <= s; i++) { const a = (q - 1 + i / s) * H; o.push([(q < 2 ? 1 : -1) * (w / 2 - r) + r * Math.cos(a), (q === 1 || q === 2 ? 1 : -1) * (h / 2 - r) + r * Math.sin(a)]); } return o; };
 const circ = (r, n = 32, x = 0, y = 0, a0 = 0) => Array.from({ length: n }, (_, i) => [x + r * Math.cos(a0 + i / n * TAU), y + r * Math.sin(a0 + i / n * TAU)]);
@@ -119,8 +119,8 @@ function encoder() {   /* after the dimension drawing: flange 58, collar 36, sha
   s.rod(5, -3, 5, STEEL, 48, .1); s.slab(cut(5, 4), 5, 20, STEEL, { b: .6 }); s.box(4, 0, 12.6, .12, 1.6, 13, ORA); s.box(2, 0, 20, 3.2, 1.1, .12, ORA);
   return { parts: [{ mesh: b }, { mesh: s, id: 'shaft' }], r: 56, mid: [0, 20, -17], sun: -.75, view: [.72, .42], tags: [[[0, 0, 20], 'shaft'], [[-20, -20, -10], 'flange'], [[-18, 58, -28], 'conn'], [[-18, 49, -42], 'led']] };
 }
-function fts() {   /* after the dimension drawing: 70 x 42 mm; z = 0 robot side, z = 42 tool side, connector at -X */
-  const b = new Mesh(), t = new Mesh(), pol = (r, g) => [r * Math.cos(g * PI / 180), r * Math.sin(g * PI / 180)], R = 35;
+function sensor(b, t) {   /* after the dimension drawing: 70 x 42 mm; z = 0 robot side, z = 42 tool side, connector at -X */
+  const pol = (r, g) => [r * Math.cos(g * PI / 180), r * Math.sin(g * PI / 180)], R = 35;
   /* robot side with the electronics, 24 mm high, with a milled pocket for the connector */
   const notch = []; { const w = 8.7, d = 31.4, a = Math.asin(w / R); for (let i = 0; i <= 96; i++) { const q = PI + a + i / 96 * (TAU - 2 * a); notch.push([R * Math.cos(q), R * Math.sin(q)]); } notch.push([-d, w], [-d, -w]); }
   b.in(m => { const h = [bore(0, 0, 5, 4, ALU, 40)]; [22.5, 97, 142, -22.5, -97, -142].forEach(g => h.push({ p: circ(2.9, 26, ...pol(12, g)), d: 3, w: ALU, f: HOLE })); [60, -60].forEach(g => h.push({ p: circ(2, 20, ...pol(12, g)), d: 3, w: ALU, f: HOLE })); [22.5, 90, 157.5, -22.5, -90, -157.5].forEach(g => h.push(bore(...pol(30, g), 1.4, 5, ALU, 18))); [0, 180].forEach(g => h.push(bore(...pol(30, g), 2.5, 2, ALU, 24))); m.slab(circ(R, 96), -4.4, 0, ALU, { b: .6, nobot: 1, holes: h, cone: .004 }); [22.5, 97, 142, -22.5, -97, -142].forEach(g => screw(m, ...pol(12, g), 2.6, DSCR, .8)); [60, -60].forEach(g => screw(m, ...pol(12, g), 1.8, DSCR, .8)); }, rot(0, PI));
@@ -133,9 +133,49 @@ function fts() {   /* after the dimension drawing: 70 x 42 mm; z = 0 robot side,
   /* tool side: bore 31.5, 4 x M6 on 50 mm, two pins, six screws */
   { const h = [{ p: circ(15.75, 72), d: 6.2, w: ALU, f: ALU, c: .5 }]; [45, 135, 225, 315].forEach(g => h.push(bore(...pol(25, g), 2.7, 6, ALU, 28))); [0, 180].forEach(g => h.push(bore(...pol(25, g), 3, 6, ALU, 28))); [22.7, -22.7, 90, -90, 157.3, -157.3].forEach(g => h.push({ p: circ(2.95, 28, ...pol(28.2, g)), d: 3.4, w: ALU, f: HOLE, c: .25 })); [67, 113].forEach(g => h.push(bore(...pol(28.2, g), 1.5, 4, ALU, 18))); t.slab(circ(R, 96), 35, 42, ALU, { b: .6, b0: .25, holes: h, cone: .004 }); [22.7, -22.7, 90, -90, 157.3, -157.3].forEach(g => t.in(m => screw(m, ...pol(28.2, g), 2.65, DSCR, .7), move(0, 0, 42))); }
   t.text('X', 21.2, 0, 42.1, 2.4, '#3a3e42', { a: -H }).text('Y', 0, 20.4, 42.1, 2.4, '#3a3e42');
+}
+function fts() {
+  const b = new Mesh(), t = new Mesh(); sensor(b, t);
   const kx = mat('#e0452f', 0, .35), ky = mat('#1f9d4d', 0, .35), kz = mat('#2b74d6', 0, .35), arrow = k => { const a = new Mesh(); a.rod(1.5, 0, 24, k, 20, .1); a.turn([[0, 24], [3.6, 24], [0, 34]], k, 28); return a; };
   const ringm = k => { const a = new Mesh(), r = 14, N = 40; for (let i = 0; i < N; i++) { const p = i / N * 4.6, q = (i + 1) / N * 4.6; for (let j = 0; j < 10; j++) { const u = j / 10 * TAU, w = (j + 1) / 10 * TAU, P = (x, y) => [(r + 1.2 * Math.cos(y)) * Math.cos(x), (r + 1.2 * Math.cos(y)) * Math.sin(x), 1.2 * Math.sin(y)], n = (x, y) => [Math.cos(y) * Math.cos(x), Math.cos(y) * Math.sin(x), Math.sin(y)]; a.quad(P(p, u), P(q, u), P(q, w), P(p, w), [n(p, u), n(q, u), n(q, w), n(p, w)], k); } } a.at(rot(2, 4.6), move(r, 0, 0), rot(0, -H)).turn([[0, 0], [3.4, 0], [0, 9]], k, 20); return a; };
   return { parts: [{ mesh: b }, { mesh: t, id: 'tool' }, { mesh: arrow(kx), id: 'fx', thin: 1 }, { mesh: arrow(ky), id: 'fy', thin: 1 }, { mesh: arrow(kz), id: 'fz', thin: 1 }, { mesh: ringm(kx), id: 'mx', thin: 1 }, { mesh: ringm(ky), id: 'my', thin: 1 }, { mesh: ringm(kz), id: 'mz', thin: 1 }], r: 50, mid: [0, 0, 31], sun: -1.05, view: [1.02, .46], up: 1, floor: 0, tags: [[[-18, 26, 42], 'tool'], [[-26, -24, 3], 'robot'], [[-43, 0, 11], 'cable']] };
+}
+function ifb() {   /* interface box after the catalog drawing: 32.5 x 105.5 x 84 mm, on a 35 mm rail; with cable and sensor */
+  const b = new Mesh(), X0 = -52, W = 32.5, H0 = 105.5, HH = H0 / 2, ZF = 42, CASE = mat('#c4c8cb', .35, .46), FR = mat('#d3d6d8', .3, .5), GRN = mat('#2f9a4a', 0, .45), led = [], x = v => v - W / 2, y = v => HH - v, INK2 = '#3f4448';
+  /* case: an extruded profile with grooves on top, front and back plate with four screws */
+  const P = [[-W / 2, -HH], [W / 2, -HH], [W / 2, HH - 1.6]]; for (let i = 0; i < 7; i++) { const c = W / 2 - 3 - i * 4.4; P.push([c + 1.5, HH - .4], [c + .7, HH - .4], [c + .5, HH - 1.7], [c - .5, HH - 1.7], [c - .7, HH - .4], [c - 1.5, HH - .4]); } P.push([-W / 2, HH - 1.6]);
+  b.at(move(X0, 0, 0)); b.slab(P, -ZF + 2, ZF - 2, CASE, { open: 1 }); [[-W / 2 - .05, -1], [W / 2 + .05, 1]].forEach(([q, d]) => [-HH + 3, HH - 5].forEach(v => b.box(q, v, 0, .3, 1, 78, mat('#a9adb1', .35, .5)))); b.box(0, 0, -ZF + 1, W, H0, 2, CASE, .4, 1.2);
+  b.in(f => {
+    const rj = v => ({ p: [[-6.2, -7], [6.2, -7], [6.2, 7], [-6.2, 7]].map(p => [p[0] + x(16), p[1] + y(v)]), d: 13, w: BLK, f: HOLE });
+    f.slab(rr(W, H0, 1.2, 5), -2, 0, FR, { b: .5, nobot: 1, holes: [rj(57), rj(76), { p: at2(rr(9.6, 12.4, .5), x(18.6), y(94.4)), d: 6, w: GRN, f: HOLE }] });
+    [[4.6, 5], [W - 4.6, 5], [4.6, H0 - 5], [W - 4.6, H0 - 5]].forEach(([p, q]) => pan(f, x(p), y(q), 0, 2.7));
+    [37, 86].forEach(v => f.box(0, y(v), .02, W - .6, .28, .06, mat('#6f757a', 0, .6)));
+    /* antenna socket, only for Bluetooth */
+    f.in(g => { g.slab(circ(4.4, 6), 0, 2.2, GOLD, { b: .3 }); g.turn([[3.2, 2.2], [3.2, 3.4], ...thread(3.1, 3.6, 10.4, .7), [2.5, 10.8], [2, 10.8], [2, 6]], GOLD, 32); g.turn([[2, 10], [0, 10]], WHT, 20); g.rod(.45, 9, 10.6, GOLD, 10, .1); }, move(x(10.4), y(12.6), 0)); f.text('ANT', x(3), y(12.6), .1, 1.8, INK2, { a: H });
+    /* sensor socket M12 with the plug of the cable */
+    f.in(g => { g.slab(circ(9, 6, 0, 0, .3), 0, 2.6, NICK, { b: .5 }); g.turn([[7.2, 2.6], [7.2, 9], [6.7, 9.5], [5.6, 9.5]], NICK, 40); g.turn([[6.5, 9.2], [7.4, 9.6], [7.4, 17], [6.8, 17.6], [6.3, 17.6]], NICK, 22); g.turn([[6.3, 17], [6.3, 29], [5.8, 30], [4.4, 39], [3.4, 42], [3, 42]], RUB, 36); }, move(x(12.6), y(28), 0)); f.text('SENSOR', x(3), y(28), .1, 1.8, INK2, { a: H });
+    /* lamps: [x, y, name, color, where the word stands] */
+    const L = [['status', 20.6, 9.6, 'STATUS', 1], ['com', 20.6, 14.8, 'COM', 1], ['sys', 14.6, 40.6, 'SYS', -1], ['rdy', 20.6, 40.6, 'RDY', 1], ['run', 14.6, 45.4, 'RUN/MS', -1], ['err', 20.6, 45.4, 'ERR/NS', 1]];
+    L.forEach(([id, px, py, n, sd]) => { const X = x(px), Y = y(py); f.in(g => { g.turn([[1.5, 0], [1.5, .3], [1.25, .3]], GREY, 22); g.turn([[1.25, .2], [.8, .55], [0, .7]], LEDOFF, 22); }, move(X, Y, 0)); f.text(n, X + sd * (2.5 + n.length * .56), Y, .1, 1.5, INK2); led.push([id, X, Y, 1.35, .74]); });
+    /* two network sockets with link and activity lamps */
+    [['in', 57, 'IN'], ['out', 76, 'OUT']].forEach(([id, v, n]) => { const X = x(16), Y = y(v); [[-6.5, 0, .7, 14.8], [6.5, 0, .7, 14.8], [0, 7.2, 13.6, .7], [0, -7.2, 13.6, .7]].forEach(([dx, dy, w, h]) => f.box(X + dx, Y + dy, .1, w, h, .7, NICK, .1)); for (let i = 0; i < 8; i++) f.box(X - 4.8, Y - 4 + i * 1.15, -4.4, 1.6, .5, 7, GOLD); f.box(X + 5, Y, -3, 1.6, 6, 6, HOLE); [[5.6, 'l'], [-5.6, 'a']].forEach(([dy, k]) => { f.box(X + 5, Y + dy, -.2, 2, 2.2, .6, LEDOFF, .1); led.push([k + id, X + 5, Y + dy, 0, .16]); }); f.text(n, x(27.4), Y, .1, 2.5, INK2).text('LINK', x(26.6), Y + 5.7, .1, 1.4, INK2).text('ACT', x(26.2), Y - 5.7, .1, 1.4, INK2); });
+    /* supply: green terminal with its plug */
+    f.box(x(18.6), y(94.4), 4.4, 9, 11.6, 11, GRN, .5); [91.6, 97.2].forEach((v, i) => { f.in(g => g.rod(1.5, 0, .3, DSCR, 18, .05), move(x(18.6), y(v), 9.85)); f.box(x(18.6), y(v), 10.1, 2.2, .4, .2, HOLE); f.text(i ? 'GND' : '24V', x(27.4), y(v), .1, 2.1, INK2); });
+  }, move(0, 0, ZF));
+  b.in(g => { g.slab(rr(48, 30, 1), 0, .18, mat('#dfe2e4', 0, .5), {}); g.text('INTERFACE BOX', 0, 9.4, .26, 3.5, '#202428').text('IFB-EC   ID 1603604', 0, 3.4, .26, 2.7, '#202428').text('EtherCAT', 0, -1.6, .26, 2.7, '#202428').text('12 / 24 / 48 V', 0, -6.4, .26, 2.7, '#202428').text('0.4 / 0.2 / 0.1 A', 0, -10.8, .26, 2.7, '#202428'); }, move(W / 2, -10, -4), rot(1, H));
+  /* rail 35 mm with the clip behind the box */
+  { const yc = 70.25 - 17.5 - HH, zb = -ZF; b.box(0, yc, zb - 1.6, 22, 44, 3, mat('#8c9195', .8, .4), .3); [1, -1].forEach(q => { b.box(0, yc + q * 18.4, zb - 4.4, 20, 4, 3.4, mat('#8c9195', .8, .4), .3); b.box(6, yc + q * 15.2, zb - 4.1, 92, 4.6, 1, STEEL, .1); b.box(6, yc + q * 13, zb - 7.4, 92, 1, 7.4, STEEL, .1); }); b.box(6, yc, zb - 10.8, 92, 26.6, 1, STEEL, .1); for (let i = 0; i < 4; i++) b.in(g => g.patch(rr(13, 5.4, 2.6, 6), .02, HOLE), move(-28 + i * 23, yc, zb - 10.28)); }
+  b.at();
+  /* two wires of the supply */
+  ['#c8322a', '#2a56b8'].forEach((c, i) => b.tube([[X0 + x(18.6) - 1.5, y(91.6 + i * 5.6) - .4, ZF + 9], [X0 + x(18.6) - 2, y(93 + i * 5) - 1, ZF + 17], [X0 + x(17) - 3 * i, y(110) - 6, ZF + 22], [X0 + x(12) - 3 * i, y(122), ZF + 14], [X0 + x(9) - 3 * i, y(124.5), ZF - 6], [X0 + x(7) - 3 * i, y(124.8), -ZF - 14]], 1.05, mat(c, 0, .5), 8));
+  /* the sensor lies in front to the right, its plug looks to the box */
+  const S = [move(58, -HH - 17.5, 34), rot(0, -H), rot(2, -.5)], a = new Mesh(), t = new Mesh(); a.m = on(...S); sensor(a, t);
+  const at = p => pt(on(...S), p).slice(0, 3); a.in(g => { g.turn([[4.9, 5], [4.9, 11.4], [4.4, 12], [3.6, 12]], NICK, 22); g.box(0, 0, 16, 10, 10, 10, RUB, 1.6, 2.4); g.in(k => k.turn([[4.6, 3], [4.6, 8], [3.7, 16], [3.2, 18], [3, 18]], RUB, 28), move(0, 0, 16), rot(1, H)); }, move(-31.4, 0, 11.4), rot(1, -H));
+  const q0 = at([-47.4, 0, 27]), q1 = at([-47.4, 0, 33]), q2 = at([-48, 0, 46]), C0 = [X0 + x(12.6), y(28)]; b.tube([[...C0, ZF + 40], [...C0, ZF + 46], [C0[0] + 6, C0[1] + 3, ZF + 57], [C0[0] + 25, C0[1] + 3, ZF + 58], [C0[0] + 47, C0[1] - 9, ZF + 38], [C0[0] + 58, C0[1] - 22, ZF + 6], [q2[0] - 4, q2[1] + 16, q2[2] + 1], [q2[0] - .5, q2[1] + 6, q2[2]], q1, q0], 3, RUB, 14);
+  /* name flag on the cable */
+  b.at(move(C0[0] + 25, C0[1] + 3, ZF + 57), rot(1, .12)); b.in(g => g.turn([[3, -1.6], [3.7, -1.6], [3.7, 1.6], [3, 1.6]], WHT, 26), rot(1, H - .15)); b.box(0, -5.6, 0, 1.4, 5.4, .5, WHT, .1); b.box(0, -13, 0, 31, 11, .6, WHT, .1); [0, Math.PI].forEach(r => b.in(g => g.text('FTS C-M8-M12-15', 0, -10.9, .34, 2.5, '#202428').text('15 m   ID 1608058', 0, -15.3, .34, 2.4, '#202428'), rot(1, r))); b.at();
+  const lamp = ([id, X, Y, r, h]) => [LG, mat('#ff4a30', 0, .25), mat('#ffc21c', 0, .25)].slice(0, r ? 3 : 1).map((k, i) => { const m = new Mesh(); m.at(move(X0 + X, Y, ZF)); if (r) m.turn([[r, .1], [r, .3], [r * .7, h - .1], [0, h]], k, 22); else m.box(0, 0, h, 1.9, 2.1, .1, k); return { mesh: m, id: id + i, thin: 1, off: true, glow: 1 }; });
+  return { parts: [{ mesh: b }, { mesh: a }, { mesh: t, base: on(...S) }, ...led.flatMap(lamp)], r: 90, mid: [2, -11, 14], sun: -.35, view: [.34, .26], tags: [[[X0 + x(10.4), y(12.6), ZF + 10], 'ant'], [[X0 + x(12.6), y(28), ZF + 20], 'sens'], [[X0 + x(27), y(43), ZF], 'leds'], [[X0 + x(16), y(57), ZF], 'net'], [[X0 + x(16), y(76), ZF], 'net2'], [[X0 + x(18.6), y(94.4), ZF + 9], 'pwr'], [[X0 + 38, 12, -50], 'rail'], [[C0[0] + 40, C0[1] - 3, ZF + 48], 'cable'], [at([0, 0, 42]), 'fts']] };
 }
 function drive() {   /* drive 40 x 168 x 155 mm, motor with 80 mm flange (shaft 19 x 35, key 6) */
   const b = new Mesh(), m = new Mesh(), s = new Mesh(), W = 40, Y = 84, ZF = 72, ZM = -28, ZB = -80, X0 = -88, A = move(X0, 0, 0), T1 = '#d4d7da';
@@ -187,11 +227,11 @@ function drive() {   /* drive 40 x 168 x 155 mm, motor with 80 mm flange (shaft 
   b.in(g => { g.box(0, 0, 4, 9.6, 20.6, 14, BLK, .6); }, move(X0 + x(14.6), y(129) - 17.5, ZF)); ['#d93025', '#f2f2f2', '#2f6fd8', '#8ebf2f'].forEach((c, i) => b.tube([[X0 + x(14.6), y(129) - 10 - i * 5, ZF + 9], [X0 + x(15), y(129) - 11 - i * 5, ZF + 18], [X0 + x(19), y(129) - 21 - i * 3, ZF + 25], [X0 + x(26), y(129) - 33 - i * 1.4, ZF + 24], [X0 + x(32), y(129) - 39, ZF + 21]], 1.15, mat(c, 0, .5), 8)); b.tube([[X0 + x(27), y(129) - 34, ZF + 24.5], [X0 + x(36), y(129) - 41, ZF + 18], [X0 + 48, y(176), ZF - 6], [X0 + 80, y(160), ZF - 60], [X0 + 104, y(110), ZB + 14], [X0 + 130, y(82), ZB + 14], [66, 24, -56], [66, 12, -53], [66, 7, -53]], 3.8, RUB, 14);
   return { parts: [{ mesh: b }, { mesh: m }, { mesh: s, id: 'shaft', base: move(66, -44, -6) }], r: 128, mid: [-14, 6, 0], view: [-.52, .3], floor: -89, tags: [[[X0 + 8, y(10), ZF], 'disp'], [[X0 + 10, y(44), ZF], 'ecat'], [[X0 + 0, y(70), ZF], 'cn1'], [[X0, Y, 24], 'sto'], [[X0 + 2, y(129), ZF], 'power'], [[66, 4, -60], 'motor'], [[66, -44, 29], 'shaft']] };
 }
-const MODELS = { enc: encoder, fts, drive };
+const MODELS = { enc: encoder, fts, ifb, drive };
 /* ---------- viewer ---------- */
 const VS = 'attribute vec3 p,n,c;attribute vec2 k;uniform mat4 M,V,S;varying vec3 N,C,P,Q;varying vec2 K;void main(){vec4 w=M*vec4(p,1.);P=w.xyz;N=mat3(M)*n;C=c;K=k;Q=(S*w).xyz*.5+.5;gl_Position=V*w;}';
 /* a small studio: bright ceiling, two long soft boxes, dark floor; metals show it as a mirror, a rough surface blurs it */
-const FS = `precision highp float;varying vec3 N,C,P,Q;varying vec2 K;uniform vec3 E,L;uniform mat3 U;uniform sampler2D D;uniform float G;
+const FS = `precision highp float;varying vec3 N,C,P,Q;varying vec2 K;uniform vec3 E,L;uniform mat3 U;uniform sampler2D D;uniform float G,Z;
 float un(vec4 v){return dot(v,vec4(1.,1./255.,1./65025.,1./16581375.));}
 float ha(vec2 v){return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}
 float sh(float b,float w){float s=0.,a=ha(gl_FragCoord.xy)*6.283;for(int i=0;i<12;i++){float f=float(i),r=sqrt((f+.5)/12.)*w;vec2 o=vec2(cos(f*2.4+a),sin(f*2.4+a))*r;s+=step(Q.z-b,un(texture2D(D,Q.xy+o)));}return s/12.;}
@@ -209,7 +249,7 @@ vec3 f0=mix(vec3(.04),k,me),F=f0+(max(vec3(1.-g),f0)-f0)*pow(1.-nv,5.);
 vec3 nw=U*n,rw=U*reflect(-v,n);float a=g*g,a2=a*a,nh=max(dot(n,h),0.),q=nh*nh*(a2-1.)+1.,sp=min(a2/(3.1416*q*q)/(4.*mix(nl*nv,1.,a*.5)+.05),12.);
 float ao=mix(.72,1.,s*smoothstep(0.,.45,nl)*.6+.4);vec3 am=mix(vec3(.34,.34,.36),vec3(.86,.88,.92),nw.y*.5+.5);
 vec3 o=k*(1.-me)*(am*.72*ao+vec3(1.,.97,.93)*nl*s*1.15)+env(rw,g)*F*ao*(1.-.45*g)+F*sp*nl*s*vec3(1.,.97,.93)*.9;
-gl_FragColor=vec4(sqrt(tone(o*.78)),1.);}`;
+if(Z>.5)o=k*1.5+pow(1.-nv,3.)*.25;gl_FragColor=vec4(sqrt(tone(o*.78)),1.);}`;
 const ZF = 'precision highp float;varying vec3 Q;void main(){vec4 v=fract(Q.z*vec4(1.,255.,65025.,16581375.));v-=v.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=v;}';
 const TV = 'attribute vec3 p;attribute vec2 t;uniform mat4 M,V;varying vec2 T;void main(){T=t;gl_Position=V*M*vec4(p,1.);gl_Position.z-=.00012*gl_Position.w;}', TF = 'precision mediump float;varying vec2 T;uniform sampler2D D;void main(){gl_FragColor=texture2D(D,T);if(gl_FragColor.a<.02)discard;}';
 const SM = 2048;
@@ -226,7 +266,7 @@ class View {
     this.cv = cv; const g = this.g = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!g) { this.dead = true; return; }
     const D = this.D = MODELS[model](), sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; };
     const prog = (v, f, A, L) => { const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, v)); g.attachShader(p, sh(g.FRAGMENT_SHADER, f)); A.forEach((n, i) => g.bindAttribLocation(p, i, n)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { this.dead = true; this.why = g.getShaderInfoLog(g.getAttachedShaders(p)[1]); } const o = { p }; for (const n of L) o[n] = g.getUniformLocation(p, n); return o; };
-    this.pm = prog(VS, FS, ['p', 'n', 'c', 'k'], ['M', 'V', 'S', 'E', 'L', 'U', 'D', 'G']); this.pz = prog(VS, ZF, ['p', 'n', 'c', 'k'], ['M', 'V', 'S']); this.pt = prog(TV, TF, ['p', 't'], ['M', 'V', 'D']); if (this.dead) return;
+    this.pm = prog(VS, FS, ['p', 'n', 'c', 'k'], ['M', 'V', 'S', 'E', 'L', 'U', 'D', 'G', 'Z']); this.pz = prog(VS, ZF, ['p', 'n', 'c', 'k'], ['M', 'V', 'S']); this.pt = prog(TV, TF, ['p', 't'], ['M', 'V', 'D']); if (this.dead) return;
     const buf = v => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, v, g.STATIC_DRAW); return b; }, pic = words(D.parts), up = this.up = D.up ? rot(0, -H) : ID(); let lo = 1e9, hi = 0;
     D.parts.forEach(q => { const v = new Float32Array(q.mesh.v); q.m = q.base || ID(); if (!q.thin) for (let i = 0; i < v.length; i += 11) { const w = pt(mul(up, q.m), [v[i], v[i + 1], v[i + 2]]); if (w[1] < lo) lo = w[1]; } q.n = v.length / 11; q.b = buf(v); if (q.t.length) { q.tn = q.t.length / 5; q.tb = buf(q.t); } q.mesh = q.t = null; hi += q.n; }); this.corners = hi;
     if (pic) { this.tx = g.createTexture(); g.bindTexture(g.TEXTURE_2D, this.tx); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, pic); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); const a = g.getExtension('EXT_texture_filter_anisotropic'); if (a) g.texParameterf(g.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
@@ -253,7 +293,7 @@ class View {
     const g = this.g, D = this.D, f = 3.4, as = w / h, dist = D.r * f * 1.12 / Math.min(1, as) / this.zoom, near = Math.max(dist - D.r * 2.6, dist * .08), far = dist + D.r * 4, P = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
     const W = on(rot(0, this.pitch), rot(1, this.yaw), this.up), V = this.V = on(P, move(0, 0, -dist), W, move(-D.mid[0], -D.mid[1], -D.mid[2])), e = [0, 1, 2].map(i => W[i * 4 + 2] * dist + D.mid[i]), p = this.pm, u = this.eu;
     g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.disable(g.BLEND); g.useProgram(p.p); g.uniformMatrix4fv(p.V, false, V); g.uniformMatrix4fv(p.S, false, this.S); g.uniform3fv(p.E, e); g.uniform3fv(p.L, this.L); g.uniformMatrix3fv(p.U, false, [u[0], u[1], u[2], u[4], u[5], u[6], u[8], u[9], u[10]]); g.bindTexture(g.TEXTURE_2D, this.dt); g.uniform1i(p.D, 0); g.uniform1f(p.G, 0);
-    for (const q of D.parts) if (!q.off) this.part(q, p);
+    for (const q of D.parts) if (!q.off) { g.uniform1f(p.Z, q.glow ? 1 : 0); this.part(q, p); } g.uniform1f(p.Z, 0);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); if (this.pitch > .02) { g.uniform1f(p.G, 1); this.part(this.floor, p); }
     if (this.tx) { const t = this.pt; g.useProgram(t.p); g.uniformMatrix4fv(t.V, false, V); g.bindTexture(g.TEXTURE_2D, this.tx); g.uniform1i(t.D, 0); g.disableVertexAttribArray(2); g.disableVertexAttribArray(3); for (const q of D.parts) if (q.tb && !q.off) { g.uniformMatrix4fv(t.M, false, q.m); g.bindBuffer(g.ARRAY_BUFFER, q.tb); g.vertexAttribPointer(0, 3, g.FLOAT, false, 20, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 20, 12); g.drawArrays(g.TRIANGLES, 0, q.tn); } } g.depthMask(true); return true;
   }

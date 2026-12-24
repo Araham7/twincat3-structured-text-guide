@@ -309,4 +309,4 @@ Test yourself: [30 questions about this chapter](https://araham7.github.io/twinc
 
 ---
 
-[← 38. 30 ready HMI projects](38-hmi-projects.md) | [All chapters](README.md) | [40. Force/torque sensor: SCHUNK FTS 070-1200-28 →](40-force-torque-schunk-fts.md)
+[← 38. 30 ready HMI projects](38-hmi-projects.md) | [All chapters](README.md) | [40. Force/torque sensor: SCHUNK FTS 070 with interface box FTS IFB-EC →](40-force-torque-schunk-fts.md)

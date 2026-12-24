@@ -1,25 +1,26 @@
 /* devices.h - a small simulated EtherCAT line and a recorder for the Scope, included by st.c.
  *
  * Term 2 EL1004 (4 inputs), Term 3 EL2008 (8 outputs), Drive 4: a servo drive with CiA 402 state machine and seven modes,
- * Box 5: an absolute encoder, Box 6: a 6-axis force/torque sensor. The behaviour was written from the public manuals.
+ * Box 5: an absolute encoder, Box 6: the interface box of a 6-axis force/torque sensor. The behaviour was written from the public manuals.
  * It is for learning; a real device differs in details.   Copyright (c) 2026 Araham Abeddin. MIT License. */
 typedef struct __attribute__((packed)) {   /* the process image: what travels over the cable */
   uint8_t di[8], dq[8], pad0[16];
   uint16_t cw; int8_t mode; uint8_t p1; int32_t tpos, tvel; int16_t ttq; int8_t hm; uint8_t p2; uint32_t pvel, pacc, pdec, hv1, hv2, slope; uint8_t pad1[24];   /* 32: PLC to drive */
   uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; uint8_t pad2[40];   /* 96: drive to PLC */
   uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint8_t pad3[16];   /* 160: encoder */
-  float ft[6]; uint32_t fst; uint16_t fcnt, fcw; uint8_t pad4[32];   /* 192: force/torque sensor, fcw goes to the sensor */
+  uint32_t fst; uint16_t fcnt; int32_t ft[6]; uint8_t fres[4]; uint16_t fcw, ftool, ffil; uint8_t pad4[24];   /* 192: interface box of the force/torque sensor: 34 bytes to the PLC, then 6 bytes from the PLC */
 } Img;
 enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
 typedef struct {
   int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
-  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre; double f[6], tare[6], filt[6]; int32_t noise, lastf; uint32_t rnd, ovr; double t;
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; double t;
 } Dev;
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
 #define INC 10000.0
 #define ERPM (1 / 60.0)
 static void devstep(int ms);
-static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; devstep(1); dv->t = 0; }
+static const double FLIM[6] = { 500, 500, 1200, 28, 28, 28 };   /* measuring range of the FTS 070-1200-28 */
+static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
 static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
 static double dleft;   /* time that is left in this cycle */
@@ -56,6 +57,30 @@ static void drive(double dt) {
   if (posm && d->st == D_OE && fabs(d->pref - d->rev) > 3) { d->st = D_FAULT; img->ec = 0x8611; d->moving = 0; }   /* position deviation too large */
   dv->lastcw = c;
 }
+/* Force/torque sensor with interface box, after the commissioning instructions for firmware 2.1.0. The sensor measures 1000 times
+   a second here. Status: 0 ready, 1 fieldbus has control, 2 data invalid, 3 command error, 4 command done (toggles), 5 wrong number,
+   6 number changed (toggles), 7 temperature, 8 hardware, 9 mechanical overrange, 10 own limit, 11 firmware mismatch. */
+enum { F_ERR = 8, F_DONE = 16, F_WRONG = 32, F_NUM = 64, F_FIL = 1 << 16 };
+static void ftrot(const float *t, const double *in, double *o) {   /* forces and torques seen from the tool zero point: first moved, then turned */
+  double f[3] = { in[0], in[1], in[2] }, m[3] = { in[3] - (t[1] * in[2] - t[2] * in[1]), in[4] - (t[2] * in[0] - t[0] * in[2]), in[5] - (t[0] * in[1] - t[1] * in[0]) };
+  for (int k = 0; k < 3; k++) if (t[3 + k]) { double c = cos(t[3 + k]), q = sin(t[3 + k]); int a = (k + 1) % 3, b = (k + 2) % 3; for (int j = 0; j < 2; j++) { double *v = j ? m : f, x = v[a], y = v[b]; v[a] = c * x + q * y; v[b] = c * y - q * x; } }
+  for (int k = 0; k < 3; k++) { o[k] = f[k]; o[3 + k] = m[k]; }
+}
+static void fts(int ms) {
+  static const double res[6] = { .025, .025, .048, .00112, .00112, .00084 }; static const int W[5] = { 1, 2, 4, 8, 16 }; Dev *d = dv; uint16_t c = img->fcw, up = c & ~d->lastf; int over = 0, own = 0; double avg[6], out[6];
+  if (up & 0x8000 && !(c & 0x7FFF)) { d->fboot = 1500; d->tcnt = 0; memset(d->tare, 0, sizeof d->tare); d->fbits = 0; }
+  if (d->fboot) { d->fboot = d->fboot > (uint32_t)ms ? d->fboot - ms : 0; d->lastf = c; memset(img->ft, 0, sizeof img->ft); img->fst = 4; return; }   /* it starts again: not ready, data invalid */
+  if (up) { if (c & (c - 1) || c & 0x7FFC) d->fbits |= F_ERR; else { d->fbits &= ~F_ERR; if (up & 1) { d->tcnt = 10; memset(d->acc, 0, sizeof d->acc); } if (up & 2) { memset(d->tare, 0, sizeof d->tare); d->fbits ^= F_DONE; } } } d->lastf = c;
+  if (img->ftool != d->ltool || img->ffil != d->lfil) { int bad = img->ftool > 3 || img->ffil > 4; d->fbits = bad ? d->fbits | F_WRONG : (d->fbits & ~F_WRONG) ^ F_NUM; d->ltool = img->ftool; d->lfil = img->ffil; }
+  int b = d->ltool > 3 ? 0 : d->ltool, w = W[d->lfil > 4 ? 0 : d->lfil];
+  for (int n = ms < 200 ? ms : 200; n > 0; n--) {
+    double *r = d->ring[d->rpos = (d->rpos + 1) & 15]; for (int i = 0; i < 6; i++) { d->rnd = d->rnd * 1103515245u + 12345u; r[i] = d->f[i] + (i == 2 ? -d->tool / 10. : 0) + ((d->rnd >> 16 & 0x7FFF) / 16384. - 1) * res[i] * 4 * d->noise; if (fabs(r[i]) > FLIM[i]) over = 1; }
+    if (d->tcnt) { for (int i = 0; i < 6; i++) d->acc[i] += r[i] / 10; if (!--d->tcnt) { memcpy(d->tare, d->acc, sizeof d->tare); d->fbits ^= F_DONE; } }   /* tare: the mean of ten values is the new zero */
+  }
+  for (int i = 0; i < 6; i++) { double a = 0; for (int k = 0; k < w; k++) a += d->ring[(d->rpos - k) & 15][i]; a /= w; if (a > FLIM[i] * 1.1) a = FLIM[i] * 1.1; if (a < -FLIM[i] * 1.1) a = -FLIM[i] * 1.1; avg[i] = a - d->tare[i]; }
+  ftrot(d->tcp[b], avg, out); for (int i = 0; i < 6; i++) { if (out[i] > d->flim[b][2 * i] || out[i] < d->flim[b][2 * i + 1]) own = 1; double v = out[i] * d->scale; img->ft[i] = v > 2147483647. ? 2147483647 : v < -2147483647. ? -2147483647 : (int32_t)lround(v); }
+  img->fst = 3 | d->fbits | (over || d->unlock ? 4 : 0) | (over ? 0x200 : 0) | (own ? 0x400 : 0); img->fcnt += 2 * ms;
+}
 static void devstep(int ms) {
   if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
@@ -63,11 +88,7 @@ static void devstep(int ms) {
   /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */
   double e0 = d->erev; if (d->coupled) d->erev += d->rev - r0; else d->erev += d->erpm / 60 * sec; double rpm = (d->erev - e0) / sec * 60; d->espdf += (rpm - d->espdf) * fmin(1, sec / .04); int64_t raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr) + d->eoff, z = d->etmr; raw %= z; if (raw < 0) raw += z;
   img->epos = (uint32_t)raw; img->espd = (int32_t)lround(d->ecode ? -d->espdf : d->espdf); img->etime = (uint32_t)(int64_t)(d->t * 1e6); img->ewrn = fabs(rpm) > 6000 ? 1 : 0; img->ealm = 0;
-  /* force/torque sensor: value + tool weight + noise, then filter and tare */
-  static const double res[6] = { .025, .025, .048, .00112, .00112, .00084 }, lim[6] = { 500, 500, 1200, 28, 28, 28 }; int over = 0; uint16_t fc = img->fcw; int fl = fc >> 2 & 7;
-  for (int i = 0; i < 6; i++) { d->rnd = d->rnd * 1103515245u + 12345u; double n = ((d->rnd >> 16 & 0x7FFF) / 16384. - 1) * res[i] * 4 * d->noise, v = d->f[i] + (i == 2 ? -d->tool / 10. : 0) + n; if (fabs(v) > lim[i]) over = 1; static const int F_[5] = { 1, 2, 4, 8, 16 }; d->filt[i] += (v - d->filt[i]) / F_[fl > 4 ? 4 : fl]; }
-  if ((fc & 1) && !(d->lastf & 1)) memcpy(d->tare, d->filt, sizeof d->tare); if ((fc & 2) && !(d->lastf & 2)) memset(d->tare, 0, sizeof d->tare); d->lastf = fc; for (int i = 0; i < 6; i++) { double v = d->filt[i]; if (v > lim[i] * 1.1) v = lim[i] * 1.1; if (v < -lim[i] * 1.1) v = -lim[i] * 1.1; img->ft[i] = (float)(v - d->tare[i]); }
-  img->fst = 1 | (over ? 0x10 : 0); img->fcnt += ms;
+  fts(ms);
 }
 static void devio(int out) { for (int i = 0; i < nlinks; i++) { Link *l = &links[i]; char *q = (char *)img + l->off; if (l->out != out) continue; if (out) memcpy(q, l->p, l->n); else memcpy(l->p, q, l->n); } }
 /* CoE: the parameters of the devices, read and written with FB_EcCoESdoRead and FB_EcCoESdoWrite. */
@@ -78,6 +99,12 @@ static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the n
   if (addr == 1005) {
     if (ix == 0x6003) { if (wr) { int64_t z = d->etmr, raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr); if (*v < 0 || *v >= z) return 0; d->eoff = *v - raw; d->epre = (uint32_t)*v; } else *v = d->epre; return 4; }
     if (ix == 0x6000) { if (wr) d->ecode = *v & 1; else *v = d->ecode | 4; return 2; } if (ix == 0x6001) { if (wr) { if (*v < 1 || *v > 8192) return 0; d->estr = (uint32_t)*v; d->etmr = d->estr * 65536u; } else *v = d->estr; return 4; } if (ix == 0x6002) { if (wr) { if (*v < 1 || *v > 536870912) return 0; d->etmr = (uint32_t)*v; } else *v = d->etmr; return 4; } if (!wr) { if (ix == 0x6004) { *v = img->epos; return 4; } if (ix == 0x6503) { *v = img->ealm; return 2; } if (ix == 0x6505) { *v = img->ewrn; return 2; } }
+  }
+  if (addr == 1006) {   /* sensor 0x20.., interface box 0x30..; FLOAT values travel as their 4 bytes */
+    float *q = 0; if (ix >= 0x2061 && ix <= 0x2068) { int b = (ix - 0x2061) / 2; if (ix & 1) q = sub < 6 ? &d->tcp[b][sub] : 0; else q = sub < 12 ? &d->flim[b][sub] : 0; }
+    if (q) { uint32_t u; if (wr) { if (!d->unlock) return 0; u = (uint32_t)*v; memcpy(q, &u, 4); } else { memcpy(&u, q, 4); *v = u; } return 4; }
+    if (ix == 0x2060) { if (wr) d->unlock = *v & 1; else *v = d->unlock; return 1; } if (ix == 0x3021) { if (wr) { if (*v < 1 || *v > 1000000) return 0; d->scale = (uint32_t)*v; } else *v = d->scale; return 4; }
+    if (!wr) { if (ix == 0x2035) { float t = (float)(31.5 + 4 * (1 - exp(-d->t / 300))); uint32_t u; memcpy(&u, &t, 4); *v = u; return 4; } if (ix == 0x3032) { *v = 1; return 1; } if ((ix == 0x2003 || ix == 0x3002) && sub == 1) { memcpy(v, "2.1.0\0\0", 8); return 8; } }
   }
   return 0;
 #undef OBJ
@@ -96,7 +123,7 @@ static void devsetup(void) {
 API(st_image) char *st_image(void) { return (char *)img; }
 API(st_unlink) void st_unlink(void) { nlinks = 0; }
 API(st_link) int st_link(char *p, int off, int n, int out) { if (nlinks == 128 || off < 0 || off + n > 256) return 0; links[nlinks++] = (Link){ p, off, n, out }; return 1; }
-API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
+API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
 API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
 
 /* The recorder: one value of every channel after each cycle. */
@@ -111,7 +138,7 @@ API(st_recdel) void st_recdel(int i) { rec[i].t = 0; } API(st_recbuf) double *st
 #define P_(f) offsetof(Img, f), sizeof(((Img *)0)->f)
 #define DRV "Drive 4 (EL7-EC400S)^"
 #define ENC "Box 5 (EAL580-SC)^Inputs^"
-#define FTS "Box 6 (FTS 070-1200-28)^"
+#define FTS "Box 6 (FTS IFB-EC)^"
 static const struct { const char *n; int off, size, out; const char *type; } chan[] = {
 #define E1(i) { "Term 1 (EK1200)^Term 2 (EL1004)^Channel " #i "^Input", i - 1, 1, 0, "BOOL" },
 #define E2(i) { "Term 1 (EK1200)^Term 3 (EL2008)^Channel " #i "^Output", 7 + i, 1, 1, "BOOL" },
@@ -120,8 +147,9 @@ static const struct { const char *n; int off, size, out; const char *type; } cha
   { DRV "Outputs^Control word", P_(cw), 1, "UINT" }, { DRV "Outputs^Modes of operation", P_(mode), 1, "SINT" }, { DRV "Outputs^Target position", P_(tpos), 1, "DINT" }, { DRV "Outputs^Target velocity", P_(tvel), 1, "DINT" }, { DRV "Outputs^Target torque", P_(ttq), 1, "INT" }, { DRV "Outputs^Homing method", P_(hm), 1, "SINT" }, { DRV "Outputs^Homing speed fast", P_(hv1), 1, "UDINT" }, { DRV "Outputs^Homing speed slow", P_(hv2), 1, "UDINT" },
   { DRV "Outputs^Profile velocity", P_(pvel), 1, "UDINT" }, { DRV "Outputs^Profile acceleration", P_(pacc), 1, "UDINT" }, { DRV "Outputs^Profile deceleration", P_(pdec), 1, "UDINT" }, { DRV "Outputs^Torque slope", P_(slope), 1, "UDINT" },
   { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed", P_(espd), 0, "DINT" }, { ENC "System time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "WORD" }, { ENC "Warnings", P_(ewrn), 0, "WORD" },
-#define F6(n, i) { FTS "Inputs^" n, offsetof(Img, ft) + 4 * i, 4, 0, "REAL" },
-  F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Mx", 3) F6("My", 4) F6("Mz", 5) { FTS "Inputs^Status", P_(fst), 0, "DWORD" }, { FTS "Inputs^Counter", P_(fcnt), 0, "UINT" }, { FTS "Outputs^Control", P_(fcw), 1, "WORD" } };
+#define F6(n, i) { FTS "Inputs^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
+  { FTS "Inputs^Status", P_(fst), 0, "DWORD" }, { FTS "Inputs^Measured value counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5)
+  { FTS "Outputs^Control word", P_(fcw), 1, "WORD" }, { FTS "Outputs^Tool setting number", P_(ftool), 1, "UINT" }, { FTS "Outputs^Noise filter number", P_(ffil), 1, "UINT" } };
 #define NCHAN ((int)(sizeof chan / sizeof *chan))
 API(st_chans) int st_chans(void) { return NCHAN; } API(st_chan) const char *st_chan(int i) { return chan[i].n; } API(st_chtype) const char *st_chtype(int i) { return chan[i].type; } API(st_choff) int st_choff(int i) { return chan[i].off | chan[i].size << 16 | chan[i].out << 24; }
 static int linkto(const char *s, char *p, Type *t, const char *name) {

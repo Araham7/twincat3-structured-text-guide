@@ -3,58 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Force/torque sensor in TwinCAT 3: SCHUNK FTS 070</title>
-<meta name="description" content="SCHUNK FTS 070-1200-28 force/torque sensor with a PLC: tare, filter, limits, tool weight and press-fit in Structured Text.">
+<title>SCHUNK FTS 070 force/torque sensor with FTS IFB-EC in TwinCAT 3</title>
+<meta name="description" content="SCHUNK FTS 070 force/torque sensor and interface box FTS IFB-EC in TwinCAT 3: wiring, lamps, process data, tare, filter, tool settings, press-fit.">
 <meta name="author" content="Araham Abeddin">
 <link rel="canonical" href="https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html">
 <link rel="alternate" hreflang="en" href="https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html">
 <link rel="alternate" hreflang="hi-Latn" href="https://araham7.github.io/twincat3-structured-text-guide/hi/40-force-torque-schunk-fts.html">
 <link rel="alternate" hreflang="x-default" href="https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Force/torque sensor in TwinCAT 3: SCHUNK FTS 070">
-<meta property="og:description" content="SCHUNK FTS 070-1200-28 force/torque sensor with a PLC: tare, filter, limits, tool weight and press-fit in Structured Text.">
+<meta property="og:title" content="SCHUNK FTS 070 force/torque sensor with FTS IFB-EC in TwinCAT 3">
+<meta property="og:description" content="SCHUNK FTS 070 force/torque sensor and interface box FTS IFB-EC in TwinCAT 3: wiring, lamps, process data, tare, filter, tool settings, press-fit.">
 <meta property="og:url" content="https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html">
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Force/torque sensor in TwinCAT 3: SCHUNK FTS 070","description":"SCHUNK FTS 070-1200-28 force/torque sensor with a PLC: tare, filter, limits, tool weight and press-fit in Structured Text.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Force/torque sensor in TwinCAT 3: SCHUNK FTS 070"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"SCHUNK FTS 070 force/torque sensor with FTS IFB-EC in TwinCAT 3","description":"SCHUNK FTS 070 force/torque sensor and interface box FTS IFB-EC in TwinCAT 3: wiring, lamps, process data, tare, filter, tool settings, press-fit.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/40-force-torque-schunk-fts.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"SCHUNK FTS 070 force/torque sensor with FTS IFB-EC in TwinCAT 3"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/40-force-torque-schunk-fts.html" hreflang="hi-Latn">Hinglish</a></nav></header>
 <main>
-<h1 id="40-forcetorque-sensor-schunk-fts-070-1200-28">40. Force/torque sensor: SCHUNK FTS 070-1200-28</h1>
+<h1 id="40-forcetorque-sensor-schunk-fts-070-with-interface-box-fts-ifb-ec">40. Force/torque sensor: SCHUNK FTS 070 with interface box FTS IFB-EC</h1>
 <aside><a class="go" href="../#en/40-force-torque-schunk-fts">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
 <p><strong>On this page:</strong></p>
 <ul>
-<li><a href="#the-device">The device</a></li>
+<li><a href="#the-two-devices">The two devices</a></li>
+<li><a href="#connect-everything">Connect everything</a></li>
+<li><a href="#what-the-lamps-say">What the lamps say</a></li>
 <li><a href="#install-the-esi-file">Install the ESI file</a></li>
 <li><a href="#process-data">Process data</a></li>
+<li><a href="#how-a-command-works">How a command works</a></li>
 <li><a href="#try-it-here">Try it here</a></li>
 <li><a href="#1-read-the-forces">1. Read the forces</a></li>
 <li><a href="#2-tare-the-load-now-is-zero">2. Tare: the load now is zero</a></li>
 <li><a href="#3-filter-calm-or-fast">3. Filter: calm or fast</a></li>
 <li><a href="#4-limit-with-hysteresis-and-memory">4. Limit with hysteresis and memory</a></li>
-<li><a href="#5-take-the-weight-of-the-tool-away">5. Take the weight of the tool away</a></li>
-<li><a href="#6-press-fit-with-an-axis">6. Press-fit with an axis</a></li>
+<li><a href="#5-store-a-tool-in-the-box">5. Store a tool in the box</a></li>
+<li><a href="#6-take-the-weight-of-the-tool-away">6. Take the weight of the tool away</a></li>
+<li><a href="#7-say-what-is-wrong">7. Say what is wrong</a></li>
+<li><a href="#8-press-fit-with-an-axis">8. Press-fit with an axis</a></li>
 <li><a href="#working-modes-in-one-table">Working modes in one table</a></li>
+<li><a href="#if-it-does-not-work">If it does not work</a></li>
+<li><a href="#the-schunk-control-center-over-ethercat">The SCHUNK Control Center over EtherCAT</a></li>
+<li><a href="#sources">Sources</a></li>
 <li><a href="#quiz">Quiz</a></li>
 </ul>
 <hr>
-<p>The sensor sits between the robot and the gripper. It feels every push and every twist, in all directions: three forces and three torques.</p>
-<p><img loading="lazy" width="640" height="320" src="../book/devices/fts.webp" alt="Force/torque sensor, own drawing"></p>
-<h2 id="the-device">The device</h2>
+<p>The sensor sits between the robot and the gripper. It feels every push and every twist, in all directions: three forces and three torques. The interface box beside it turns these signals into numbers for EtherCAT.</p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/ifb.webp" alt="Interface box, cable and sensor, own drawing"></p>
+<h2 id="the-two-devices">The two devices</h2>
 <div class="tb"><table>
 <thead>
 <tr>
 <th></th>
+<th>Sensor FTS 070-1200-28</th>
+<th>Interface box FTS IFB-EC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Order number</td>
+<td>1598247</td>
+<td>1603604</td>
+</tr>
+<tr>
+<td>Job</td>
+<td>measures</td>
+<td>calculates, filters, talks EtherCAT</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>70 mm wide, 42 mm high</td>
+<td>32.5 mm wide, 105.5 mm high, 84 mm deep</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>0.36 kg</td>
+<td>0.22 kg</td>
+</tr>
+<tr>
+<td>Place</td>
+<td>on the robot</td>
+<td>35 mm rail in the cabinet</td>
+</tr>
+<tr>
+<td>Supply</td>
+<td>from the box</td>
+<td>12 / 24 / 48 V, 0.4 / 0.2 / 0.1 A</td>
+</tr>
+</tbody></table></div>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>The sensor measures</th>
 <th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Size</td>
-<td>70 mm wide, 42 mm high, 0.36 kg</td>
-</tr>
-<tr>
 <td>Fx, Fy</td>
 <td>&plusmn;500 N</td>
 </tr>
@@ -79,12 +122,130 @@
 <td>IP67</td>
 </tr>
 </tbody></table></div>
-<p>The name tells the size: 070 = 70 mm, 1200 = Fz in N, 28 = torque in Nm. The sensor has no EtherCAT plug of its own. Between sensor and network stands the interface box <strong>FTS IFB-EC</strong>, number 1603604.</p>
-<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/d97ca773.svg" width="802" height="74" loading="lazy" alt="FTS 070 strain gauges; Interface box FTS IFB-EC; EtherCAT; PLC"></p>
+<p>The name tells the size: 070 = 70 mm, 1200 = Fz in N, 28 = torque in Nm. Any FTS sensor works with any interface box, so a spare box needs no calibration.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/d58b4b2c.svg" width="818" height="74" loading="lazy" alt="FTS 070 strain gauges; FTS C-M8-M12-15; Interface box FTS IFB-EC; EtherCAT; PLC"></p>
+<h2 id="connect-everything">Connect everything</h2>
+<p>From top to bottom, the front of the box has:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>On the box</th>
+<th>What goes there</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ANT</td>
+<td>nothing; only for the optional Bluetooth antenna</td>
+</tr>
+<tr>
+<td>SENSOR (M12)</td>
+<td>the sensor cable. Its other end, M8, goes on the sensor</td>
+</tr>
+<tr>
+<td>IN (RJ45)</td>
+<td>network cable from the PC or from the device before</td>
+</tr>
+<tr>
+<td>OUT (RJ45)</td>
+<td>network cable to the next device; empty if this is the last one</td>
+</tr>
+<tr>
+<td>24V / GND</td>
+<td>supply, wires up to 2 mm&sup2;</td>
+</tr>
+</tbody></table></div>
+<p>The sensor cable M8 to M12 comes in fixed lengths:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Length</th>
+<th>Order number</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FTS C-M8-M12-2</td>
+<td>2 m</td>
+<td>1620893</td>
+</tr>
+<tr>
+<td>FTS C-M8-M12-5</td>
+<td>5 m</td>
+<td>1608054</td>
+</tr>
+<tr>
+<td>FTS C-M8-M12-10</td>
+<td>10 m</td>
+<td>1608056</td>
+</tr>
+<tr>
+<td>FTS C-M8-M12-15</td>
+<td>15 m</td>
+<td>1608058</td>
+</tr>
+<tr>
+<td>FTS C-M8-M12-30</td>
+<td>30 m</td>
+<td>1608070</td>
+</tr>
+</tbody></table></div>
+<p>This chapter and the 3D model use the <strong>FTS C-M8-M12-15</strong>. It is 15 m long, 6 mm thick, shielded and suitable for energy chains (<a href="https://schunk.com/us/en/gripping-systems/accessories/sensor-cable-fts/fts-c-m8-m12-15/p/000000000001608058">SCHUNK</a>).</p>
+<ol>
+<li>Switch the supply of the box off.</li>
+<li>Push the <strong>M8</strong> plug (6 pins) on the sensor. It has a key, so it fits in one position only. Then tighten the ring.</li>
+<li>Lay the cable to the cabinet and connect the <strong>M12</strong> plug to the socket <strong>SENSOR</strong> of the box.</li>
+<li>Switch the supply on. When the lamp <strong>COM</strong> is green, sensor and box talk.</li>
+</ol>
+<ul>
+<li>Cables may be plugged together, but not longer than 30 m.</li>
+<li>Tighten the plugs with at most 0.8 Nm.</li>
+<li>Connect the functional earth, otherwise motors nearby disturb the values.</li>
+<li>Lay the cable of a moving robot with a loop and never let it pull on the sensor: the sensor would measure that too.</li>
+</ul>
+<h2 id="what-the-lamps-say">What the lamps say</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Lamp</th>
+<th>Good</th>
+<th>Something is wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYS</td>
+<td>green: the box has started</td>
+<td>off: no supply</td>
+</tr>
+<tr>
+<td>RDY</td>
+<td>off</td>
+<td>yellow flashing: call the service</td>
+</tr>
+<tr>
+<td>COM</td>
+<td>green: box and sensor talk</td>
+<td>off: check the sensor cable</td>
+</tr>
+<tr>
+<td>STATUS, RUN/MS</td>
+<td>green</td>
+<td>red: serious error; green and red in turn: diagnosis or firmware update</td>
+</tr>
+<tr>
+<td>ERR/NS</td>
+<td>green: OPERATIONAL; flashing green: on the way there</td>
+<td>red flashing: wrong configuration; two red flashes: the PLC stopped sending</td>
+</tr>
+<tr>
+<td>LINK / ACT</td>
+<td>green / flashing</td>
+<td>off: check the network cable</td>
+</tr>
+</tbody></table></div>
 <h2 id="install-the-esi-file">Install the ESI file</h2>
 <p>The ESI file is an XML file that tells TwinCAT which process data and settings a device has. It belongs to the maker, so this guide links to it and does not copy it.</p>
 <ul>
-<li>Interface box, section Downloads: <a href="https://schunk.com/gb/en/automation-technology/accessories/interface-box-fts-ifb/c/PGR_7867">SCHUNK FTS IFB</a></li>
+<li>Interface box, tab Downloads: <a href="https://schunk.com/us/en/automation-technology/accessories/interface-box-fts-ifb/fts-ifb-ec/p/000000000001603604">SCHUNK FTS IFB-EC</a></li>
 <li>Sensor: <a href="https://schunk.com/us/en/automation-technology/force/torque-sensors/fts/fts-070-1200-28/p/000000000001598247">SCHUNK FTS 070-1200-28</a></li>
 <li>Software for settings (SCHUNK Control Center): <a href="https://schunk.com/downloads-software">schunk.com/downloads-software</a></li>
 </ul>
@@ -95,8 +256,62 @@
 <li>Open TwinCAT again, or choose <strong>TwinCAT &gt; EtherCAT Devices &gt; Reload Device Descriptions</strong>.</li>
 <li>In Config mode, right-click <strong>I/O &gt; Devices</strong> and choose <strong>Scan</strong>. The device must now appear with its own name and not as an unknown box.</li>
 </ol>
+<p>In the list of devices you find the box under <strong>Schunk GmbH &amp; Co. KG</strong>.</p>
 <h2 id="process-data">Process data</h2>
-<p>I could not find the exact EtherCAT layout of the interface box in public documents. The layout below is a <strong>learning model</strong>: six numbers in N and Nm, a status word and a counter. The meaning of the status bits comes from the <a href="https://github.com/SCHUNK-SE-Co-KG/schunk_force_torque_sensor">open driver of SCHUNK</a>. The control bits are my own. Take the real names and positions from the ESI file; only the global list changes then, the programs stay the same.</p>
+<p>The box sends 34 bytes to the PLC and receives 6 bytes. This is the real layout from the commissioning instructions 1634813-EC (firmware 2.1.0).</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>To the PLC</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Status</td>
+<td>DWORD</td>
+<td>status bits, table below</td>
+</tr>
+<tr>
+<td>Measured value counter</td>
+<td>UINT</td>
+<td>normally grows by 2 with each new value</td>
+</tr>
+<tr>
+<td>Fx, Fy, Fz, Tx, Ty, Tz</td>
+<td>6 x DINT</td>
+<td>value x 1000: 12 345 means 12.345 N</td>
+</tr>
+<tr>
+<td>Reserve</td>
+<td>4 bytes</td>
+<td>not used</td>
+</tr>
+</tbody></table></div>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>From the PLC</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Control word</td>
+<td>WORD</td>
+<td>bit 0 tare, bit 1 reset tare, bit 15 restart; only one bit at a time</td>
+</tr>
+<tr>
+<td>Tool setting number</td>
+<td>UINT</td>
+<td>0 to 3: which stored tool is used</td>
+</tr>
+<tr>
+<td>Noise filter number</td>
+<td>UINT</td>
+<td>0 to 4: mean of 1, 2, 4, 8 or 16 values</td>
+</tr>
+</tbody></table></div>
 <div class="tb"><table>
 <thead>
 <tr>
@@ -106,51 +321,153 @@
 </thead>
 <tbody><tr>
 <td>0</td>
-<td>ready</td>
+<td>ready for operation</td>
 </tr>
 <tr>
 <td>1</td>
-<td>process data not valid</td>
+<td>the fieldbus has control</td>
 </tr>
 <tr>
 <td>2</td>
-<td>temperature out of range</td>
+<td>process data not valid</td>
 </tr>
 <tr>
 <td>3</td>
-<td>hardware error</td>
+<td>command error, for example two bits together</td>
 </tr>
 <tr>
 <td>4</td>
-<td>mechanical overload</td>
+<td><strong>changes</strong> when a command is done</td>
 </tr>
 <tr>
 <td>5</td>
+<td>tool or filter number not allowed</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>changes</strong> when a new number is accepted</td>
+</tr>
+<tr>
+<td>7</td>
+<td>temperature out of range</td>
+</tr>
+<tr>
+<td>8</td>
+<td>hardware error</td>
+</tr>
+<tr>
+<td>9</td>
+<td>mechanical overload</td>
+</tr>
+<tr>
+<td>10</td>
 <td>your own limit was passed</td>
 </tr>
+<tr>
+<td>11</td>
+<td>the firmware of sensor and box does not match</td>
+</tr>
 </tbody></table></div>
+<blockquote>
+<p><strong>Not certain:</strong> The exact names in your I/O tree come from the ESI file, and I could not open that file. The names above follow the manual. If yours differ, change only the links in the list below; the programs stay the same. SCHUNK says Tx, Ty, Tz for the torques; this guide writes Mx, My, Mz in the programs.</p>
+</blockquote>
 <pre><code><span class="c">// GVL_Force</span>
 <span class="c">{attribute 'qualified_only'}</span>
 <span class="k">VAR_GLOBAL</span>
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Fx'}</span>
-    fFx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Fy'}</span>
-    fFy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Fz'}</span>
-    fFz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Mx'}</span>
-    fMx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^My'}</span>
-    fMy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Mz'}</span>
-    fMz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">REAL</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Inputs^Status'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Status'}</span>
     nStatus <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DWORD</span>;
-    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS 070-1200-28)^Outputs^Control'}</span>
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Measured value counter'}</span>
+    nCounter <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">UINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fx'}</span>
+    nFx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fy'}</span>
+    nFy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Fz'}</span>
+    nFz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Tx'}</span>
+    nMx <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Ty'}</span>
+    nMy <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Inputs^Tz'}</span>
+    nMz <span class="k">AT</span> <span class="n">%I*</span> : <span class="t">DINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Control word'}</span>
     nControl <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">WORD</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Tool setting number'}</span>
+    nToolNo <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UINT</span>;
+    <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Box 6 (FTS IFB-EC)^Outputs^Noise filter number'}</span>
+    nFilterNo <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">UINT</span>;
 <span class="k">END_VAR</span></code></pre>
+<h2 id="how-a-command-works">How a command works</h2>
+<p>The box answers a command by <strong>changing</strong> status bit 4, from 0 to 1 or from 1 to 0. So the PLC first remembers the bit, then sets the command, waits until the bit is different, and takes the command back.</p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/e2091db4.svg" width="497" height="451" loading="lazy" alt="tare"></p>
+<p>This block does all that, and it also divides the values by 1000 and watches the counter. All programs of this chapter use it.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_Fts
+<span class="k">VAR_INPUT</span>
+    bTare   : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// edge: the present load is the new zero</span>
+    bClear  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// edge: back to the real values</span>
+    nTool   : <span class="t">UINT</span>;  <span class="g">               </span><span class="c">// tool setting, 0 to 3</span>
+    nFilter : <span class="t">UINT</span>;  <span class="g">               </span><span class="c">// mean of 0 = 1, 1 = 2, 2 = 4, 3 = 8, 4 = 16 values</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    fFx, fFy, fFz : <span class="t">LREAL</span>;  <span class="g">        </span><span class="c">// N</span>
+    fMx, fMy, fMz : <span class="t">LREAL</span>;  <span class="g">        </span><span class="c">// Nm</span>
+    bValid    : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// only then use the values</span>
+    bOverload : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// mechanical limit passed</span>
+    bLimit    : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// own limit passed</span>
+    bBusy     : <span class="t">BOOL</span>;
+    bError    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbTare    : <span class="t">R_TRIG</span>;
+    fbClear   : <span class="t">R_TRIG</span>;
+    tonWait   : <span class="t">TON</span>;
+    tonDead   : <span class="t">TON</span>;
+    bOld      : <span class="t">BOOL</span>;
+    nLast     : <span class="t">UINT</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cScale    : <span class="t">LREAL</span> := <span class="n">1000.0</span>;  <span class="g">  </span><span class="c">// parameter 3021h</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fFx := DINT_TO_LREAL(GVL_Force.nFx) / cScale;
+fFy := DINT_TO_LREAL(GVL_Force.nFy) / cScale;
+fFz := DINT_TO_LREAL(GVL_Force.nFz) / cScale;
+fMx := DINT_TO_LREAL(GVL_Force.nMx) / cScale;
+fMy := DINT_TO_LREAL(GVL_Force.nMy) / cScale;
+fMz := DINT_TO_LREAL(GVL_Force.nMz) / cScale;
+
+<span class="c">// the counter must run, otherwise the values are old</span>
+tonDead(IN := GVL_Force.nCounter = nLast, PT := <span class="n">T#100MS</span>);
+nLast     := GVL_Force.nCounter;
+bValid    := GVL_Force.nStatus.<span class="n">0</span> <span class="k">AND</span> <span class="k">NOT</span> GVL_Force.nStatus.<span class="n">2</span> <span class="k">AND</span> <span class="k">NOT</span> tonDead.Q;
+bOverload := GVL_Force.nStatus.<span class="n">9</span>;
+bLimit    := GVL_Force.nStatus.<span class="n">10</span>;
+
+GVL_Force.nToolNo   := nTool;
+GVL_Force.nFilterNo := nFilter;
+
+<span class="c">// a command: set one bit, wait until status bit 4 changes, take the bit back</span>
+fbTare(CLK := bTare);
+fbClear(CLK := bClear);
+<span class="k">IF</span> <span class="k">NOT</span> bBusy <span class="k">THEN</span>
+    <span class="k">IF</span> fbTare.Q <span class="k">OR</span> fbClear.Q <span class="k">THEN</span>
+        bOld   := GVL_Force.nStatus.<span class="n">4</span>;
+        bBusy  := <span class="n">TRUE</span>;
+        bError := <span class="n">FALSE</span>;
+        GVL_Force.nControl.<span class="n">0</span> := fbTare.Q;
+        GVL_Force.nControl.<span class="n">1</span> := <span class="k">NOT</span> fbTare.Q;  <span class="g">     </span><span class="c">// never two bits together</span>
+    <span class="k">END_IF</span>
+<span class="k">ELSIF</span> GVL_Force.nStatus.<span class="n">4</span> &lt;&gt; bOld <span class="k">OR</span> tonWait.Q <span class="k">THEN</span>
+    bError := GVL_Force.nStatus.<span class="n">4</span> = bOld;  <span class="g">         </span><span class="c">// no answer</span>
+    bBusy  := <span class="n">FALSE</span>;
+    GVL_Force.nControl := <span class="n">0</span>;
+<span class="k">END_IF</span>
+tonWait(IN := bBusy, PT := <span class="n">T#500MS</span>);</code></pre>
+<blockquote>
+<p><strong>Important:</strong> Send zero in the control word while the box starts. A bit that is already set at power-on is not a clean command.</p>
+</blockquote>
 <h2 id="try-it-here">Try it here</h2>
-<p>Press <strong>Run</strong> at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: push and twist the sensor with the sliders. The arrows on the model show the forces.</p>
+<p>Press <strong>Run</strong> at any program on this page. The device opens beside the code with a 3D model, its live process data and controls: push and twist the sensor with the sliders. The button <strong>Interface box</strong> above the model shows the box with its lamps; below stand all status and control bits.</p>
 <blockquote>
 <p><strong>Careful:</strong> The simulated device was written from the public manual, for learning. Before you use a real one, compare the names, units and defaults with the manual and the ESI file of your version.</p>
 </blockquote>
@@ -158,66 +475,68 @@
 <p>The size of the whole force follows from Pythagoras. More important than one number is the question how near you are to the end of the range.</p>
 <pre><code><span class="k">PROGRAM</span> P_ForceRead
 <span class="k">VAR</span>
-    fForce    : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// size of the whole force, N</span>
-    fSide     : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// across the flange, N</span>
-    fPercent  : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// use of the measuring range</span>
-    bReady    : <span class="t">BOOL</span>;
-    bOverload : <span class="t">BOOL</span>;
+    fbFts    : FB_Fts;
+    fForce   : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// size of the whole force, N</span>
+    fSide    : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// across the flange, N</span>
+    fPercent : <span class="t">LREAL</span>;  <span class="g">             </span><span class="c">// use of the measuring range</span>
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
-bReady    := GVL_Force.nStatus.<span class="n">0</span>;
-bOverload := GVL_Force.nStatus.<span class="n">4</span>;
+fbFts();
 
-fSide  := SQRT(EXPT(GVL_Force.fFx, <span class="n">2</span>) + EXPT(GVL_Force.fFy, <span class="n">2</span>));
-fForce := SQRT(EXPT(fSide, <span class="n">2</span>) + EXPT(GVL_Force.fFz, <span class="n">2</span>));
+<span class="k">IF</span> fbFts.bValid <span class="k">THEN</span>
+    fSide  := SQRT(EXPT(fbFts.fFx, <span class="n">2</span>) + EXPT(fbFts.fFy, <span class="n">2</span>));
+    fForce := SQRT(EXPT(fSide, <span class="n">2</span>) + EXPT(fbFts.fFz, <span class="n">2</span>));
 
-fPercent := MAX(ABS(GVL_Force.fFx) / <span class="n">500.0</span>, ABS(GVL_Force.fFy) / <span class="n">500.0</span>, ABS(GVL_Force.fFz) / <span class="n">1200.0</span>,
-                ABS(GVL_Force.fMx) / <span class="n">28.0</span>, ABS(GVL_Force.fMy) / <span class="n">28.0</span>, ABS(GVL_Force.fMz) / <span class="n">28.0</span>) * <span class="n">100.0</span>;</code></pre>
+    fPercent := MAX(ABS(fbFts.fFx) / <span class="n">500.0</span>, ABS(fbFts.fFy) / <span class="n">500.0</span>, ABS(fbFts.fFz) / <span class="n">1200.0</span>,
+                    ABS(fbFts.fMx) / <span class="n">28.0</span>, ABS(fbFts.fMy) / <span class="n">28.0</span>, ABS(fbFts.fMz) / <span class="n">28.0</span>) * <span class="n">100.0</span>;
+<span class="k">END_IF</span></code></pre>
 <blockquote>
 <p><strong>Important:</strong> A force that acts far away from the sensor makes a large torque: 200 N at a distance of 150 mm are 30 Nm, more than this sensor may measure. Overload can damage it for good.</p>
 </blockquote>
 <h2 id="2-tare-the-load-now-is-zero">2. Tare: the load now is zero</h2>
-<p>Like the button on kitchen scales. Tare when the gripper hangs free, and again after a tool change.</p>
+<p>Like the button on kitchen scales. Tare when the gripper hangs free, and again after a tool change. The box takes the mean of 10 values, so nothing may move or touch the gripper at that moment.</p>
 <pre><code><span class="k">PROGRAM</span> P_ForceTare
 <span class="k">VAR</span>
-    bTare   : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// button: the present load is the new zero</span>
-    bClear  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// button: back to the real values</span>
-    tpTare  : <span class="t">TP</span>;
-    tpClear : <span class="t">TP</span>;
+    fbFts  : FB_Fts;
+    bTare  : <span class="t">BOOL</span>;  <span class="g">                </span><span class="c">// button: set TRUE here</span>
+    bClear : <span class="t">BOOL</span>;  <span class="g">                </span><span class="c">// button</span>
+    nDone  : <span class="t">UDINT</span>;  <span class="g">               </span><span class="c">// commands that were carried out</span>
+    fbDone : <span class="t">F_TRIG</span>;
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
-tpTare(IN := bTare, PT := <span class="n">T#100MS</span>);
-tpClear(IN := bClear <span class="k">AND</span> <span class="k">NOT</span> tpTare.Q, PT := <span class="n">T#100MS</span>);
+fbFts(bTare := bTare, bClear := bClear);
 
-GVL_Force.nControl.<span class="n">0</span> := tpTare.Q;
-GVL_Force.nControl.<span class="n">1</span> := tpClear.Q;
-<span class="k">IF</span> tpTare.Q <span class="k">THEN</span>
-    bTare := <span class="n">FALSE</span>;
+fbDone(CLK := fbFts.bBusy);
+<span class="k">IF</span> fbDone.Q <span class="k">AND</span> <span class="k">NOT</span> fbFts.bError <span class="k">THEN</span>
+    nDone := nDone + <span class="n">1</span>;
 <span class="k">END_IF</span>
-<span class="k">IF</span> tpClear.Q <span class="k">THEN</span>
+<span class="k">IF</span> fbFts.bBusy <span class="k">THEN</span>  <span class="g">               </span><span class="c">// the button jumps back</span>
+    bTare  := <span class="n">FALSE</span>;
     bClear := <span class="n">FALSE</span>;
 <span class="k">END_IF</span></code></pre>
 <h2 id="3-filter-calm-or-fast">3. Filter: calm or fast</h2>
 <p>Every filter makes the value calmer and later. For a display take a slow one. For stopping at a contact take a fast one. Switch <strong>Noise</strong> on in the page of the sensor and compare the two values in the Scope.</p>
 <pre><code><span class="k">PROGRAM</span> P_ForceFilter
 <span class="k">VAR</span>
-    nFilter : <span class="t">WORD</span> := <span class="n">0</span>;  <span class="g">          </span><span class="c">// 0 = off, 1 = 2x, 2 = 4x, 3 = 8x, 4 = 16x</span>
-    fFast   : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// time constant 20 ms</span>
-    fSlow   : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// time constant 200 ms</span>
+    fbFts   : FB_Fts;
+    nFilter : <span class="t">UINT</span> := <span class="n">0</span>;  <span class="g">          </span><span class="c">// 0 to 4, try them all</span>
+    bWrong  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// number not allowed, try 7</span>
+    fSlow   : <span class="t">LREAL</span>;  <span class="g">              </span><span class="c">// own filter in the PLC, 200 ms</span>
 <span class="k">END_VAR</span>
 <span class="k">VAR</span> <span class="k">CONSTANT</span>
     cCycle  : <span class="t">LREAL</span> := <span class="n">0.01</span>;  <span class="g">      </span><span class="c">// s</span>
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
-GVL_Force.nControl := SHL(nFilter <span class="k">AND</span> <span class="n">16#0007</span>, <span class="n">2</span>);  <span class="g">                </span><span class="c">// bits 2 to 4</span>
+fbFts(nFilter := nFilter);
+bWrong := GVL_Force.nStatus.<span class="n">5</span>;
 
-fFast := fFast + (GVL_Force.fFz - fFast) * cCycle / (<span class="n">0.02</span> + cCycle);
-fSlow := fSlow + (GVL_Force.fFz - fSlow) * cCycle / (<span class="n">0.2</span> + cCycle);</code></pre>
+fSlow := fSlow + (fbFts.fFz - fSlow) * cCycle / (<span class="n">0.2</span> + cCycle);</code></pre>
 <h2 id="4-limit-with-hysteresis-and-memory">4. Limit with hysteresis and memory</h2>
 <pre><code><span class="k">PROGRAM</span> P_ForceLimit
 <span class="k">VAR</span>
     <span class="c">{attribute 'TcLinkTo' := 'TIID^Device 1 (EtherCAT)^Term 1 (EK1200)^Term 3 (EL2008)^Channel 1^Output'}</span>
     bLamp <span class="k">AT</span> <span class="n">%Q*</span> : <span class="t">BOOL</span>;
+    fbFts    : FB_Fts;
     fLimit   : <span class="t">LREAL</span> := <span class="n">300.0</span>;  <span class="g">    </span><span class="c">// N</span>
     fRelease : <span class="t">LREAL</span> := <span class="n">250.0</span>;  <span class="g">    </span><span class="c">// lower, so the lamp does not flicker</span>
     bHigh    : <span class="t">BOOL</span>;
@@ -227,43 +546,152 @@ fSlow := fSlow + (GVL_Force.fFz - fSlow) * cCycle / (<span class="n">0.2</span> 
     fPeak    : <span class="t">LREAL</span>;
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
-<span class="k">IF</span> ABS(GVL_Force.fFz) &gt; fLimit <span class="k">THEN</span>
+fbFts();
+
+<span class="k">IF</span> ABS(fbFts.fFz) &gt; fLimit <span class="k">THEN</span>
     bHigh := <span class="n">TRUE</span>;
-<span class="k">ELSIF</span> ABS(GVL_Force.fFz) &lt; fRelease <span class="k">THEN</span>
+<span class="k">ELSIF</span> ABS(fbFts.fFz) &lt; fRelease <span class="k">THEN</span>
     bHigh := <span class="n">FALSE</span>;
 <span class="k">END_IF</span>
 tonHigh(IN := bHigh, PT := <span class="n">T#30MS</span>); <span class="c">// a short knock is no reason to stop</span>
 
-<span class="k">IF</span> tonHigh.Q <span class="k">OR</span> <span class="k">NOT</span> GVL_Force.nStatus.<span class="n">0</span> <span class="k">THEN</span>
-    bStop := <span class="n">TRUE</span>;  <span class="g">                </span><span class="c">// also stop when the sensor is not ready</span>
+<span class="k">IF</span> tonHigh.Q <span class="k">OR</span> <span class="k">NOT</span> fbFts.bValid <span class="k">THEN</span>
+    bStop := <span class="n">TRUE</span>;  <span class="g">                </span><span class="c">// also stop when the values are not valid</span>
 <span class="k">ELSIF</span> bReset <span class="k">THEN</span>
     bStop := <span class="n">FALSE</span>;
     fPeak := <span class="n">0.0</span>;
 <span class="k">END_IF</span>
-fPeak := MAX(fPeak, ABS(GVL_Force.fFz));
+fPeak := MAX(fPeak, ABS(fbFts.fFz));
 bLamp := bHigh;</code></pre>
 <blockquote>
 <p><strong>Safety:</strong> This limit protects the tool, not people. Protection of people needs a certified safety system.</p>
 </blockquote>
-<h2 id="5-take-the-weight-of-the-tool-away">5. Take the weight of the tool away</h2>
+<h2 id="5-store-a-tool-in-the-box">5. Store a tool in the box</h2>
+<p>The box keeps four <strong>tool settings</strong>, 0 to 3. Each one holds two things: where the tip of the tool is (the zero point for the torques), and your own limits. After a tool change the PLC only sends another number.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2060h</td>
+<td>unlock: TRUE before writing, FALSE after it</td>
+</tr>
+<tr>
+<td>2061h, 2063h, 2065h, 2067h</td>
+<td>zero point of tool 0, 1, 2, 3: x, y, z in <strong>metres</strong>, then three angles in radians</td>
+</tr>
+<tr>
+<td>2062h, 2064h, 2066h, 2068h</td>
+<td>limits of tool 0, 1, 2, 3: upper and lower for each of the six values</td>
+</tr>
+<tr>
+<td>3021h</td>
+<td>scaling, normally 1000</td>
+</tr>
+<tr>
+<td>2035h</td>
+<td>temperature</td>
+</tr>
+</tbody></table></div>
+<p>While the settings are unlocked, the measured values are not valid (status bit 2). So never write them while the robot works.</p>
+<pre><code><span class="k">PROGRAM</span> P_ToolSetting
+<span class="k">VAR</span>
+    fbFts   : FB_Fts;
+    fbWrite : FB_EcCoESdoWrite;
+    nWrite  : <span class="t">INT</span> := <span class="n">1</span>;  <span class="g">           </span><span class="c">// 1 to 4 = being written, 5 = ready, 99 = error</span>
+    bUnlock : <span class="t">BOOL</span>;
+    fValue  : <span class="t">REAL</span>;
+    nIndex  : <span class="t">WORD</span>;
+    nSub    : <span class="t">BYTE</span>;
+    pSource : <span class="t">PVOID</span>;
+    nLength : <span class="t">UDINT</span>;
+    bUse    : <span class="t">BOOL</span> := <span class="n">TRUE</span>;  <span class="g">       </span><span class="c">// TRUE = tool 1, FALSE = tool 0</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+<span class="k">CASE</span> nWrite <span class="k">OF</span>
+    <span class="n">1</span>:  <span class="c">// unlock: the values are not valid from now on</span>
+        bUnlock := <span class="n">TRUE</span>;
+        nIndex := <span class="n">16#2060</span>; nSub := <span class="n">0</span>; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
+    <span class="n">2</span>:  <span class="c">// tool 1: the zero point is 150 mm further out, in metres</span>
+        fValue := <span class="n">0.15</span>;
+        nIndex := <span class="n">16#2063</span>; nSub := <span class="n">2</span>; pSource := ADR(fValue); nLength := SIZEOF(fValue);
+    <span class="n">3</span>:  <span class="c">// tool 1: lower limit of Fz, sets status bit 10</span>
+        fValue := -<span class="n">300.0</span>;
+        nIndex := <span class="n">16#2064</span>; nSub := <span class="n">5</span>; pSource := ADR(fValue); nLength := SIZEOF(fValue);
+    <span class="n">4</span>:  <span class="c">// lock: the box saves and uses the values</span>
+        bUnlock := <span class="n">FALSE</span>;
+        nIndex := <span class="n">16#2060</span>; nSub := <span class="n">0</span>; pSource := ADR(bUnlock); nLength := SIZEOF(bUnlock);
+<span class="k">END_CASE</span>
+
+<span class="k">IF</span> nWrite &gt;= <span class="n">1</span> <span class="k">AND</span> nWrite &lt;= <span class="n">4</span> <span class="k">THEN</span>
+    fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1006</span>, nIndex := nIndex, nSubIndex := nSub,
+        pSrcBuf := pSource, cbBufLen := nLength, bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+    <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
+        nWrite := SEL(fbWrite.bError, nWrite + <span class="n">1</span>, <span class="n">99</span>);
+        fbWrite(bExecute := <span class="n">FALSE</span>);
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span>
+
+fbFts(nTool := BOOL_TO_UINT(bUse <span class="k">AND</span> nWrite = <span class="n">5</span>));</code></pre>
+<p>Try it: press <strong>Press from above</strong> and <strong>Push from the side</strong>. With tool 1 the torque My changes, and Fz below -300 N sets status bit 10.</p>
+<h2 id="6-take-the-weight-of-the-tool-away">6. Take the weight of the tool away</h2>
 <p>Tare is right only for one position of the robot. When the tool tilts, its weight moves from the Z axis to the X axis. With the angle you can calculate it.</p>
 <pre><code><span class="k">PROGRAM</span> P_ToolWeight
 <span class="k">VAR</span>
+    fbFts     : FB_Fts;
     fTilt     : <span class="t">LREAL</span> := <span class="n">0.0</span>;  <span class="g">     </span><span class="c">// how far the robot tilts the tool, degrees</span>
     fWeight   : <span class="t">LREAL</span> := <span class="n">20.0</span>;  <span class="g">    </span><span class="c">// weight of the tool, N</span>
     fContactX : <span class="t">LREAL</span>;  <span class="g">            </span><span class="c">// force of the contact alone</span>
     fContactZ : <span class="t">LREAL</span>;
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
+fbFts();
 <span class="c">// Gravity pulls down. In the axes of the sensor it turns with the tilt.</span>
-fContactZ := GVL_Force.fFz + fWeight * COS(fTilt * <span class="n">3.14159265</span> / <span class="n">180.0</span>);
-fContactX := GVL_Force.fFx - fWeight * SIN(fTilt * <span class="n">3.14159265</span> / <span class="n">180.0</span>);</code></pre>
-<h2 id="6-press-fit-with-an-axis">6. Press-fit with an axis</h2>
+fContactZ := fbFts.fFz + fWeight * COS(fTilt * <span class="n">3.14159265</span> / <span class="n">180.0</span>);
+fContactX := fbFts.fFx - fWeight * SIN(fTilt * <span class="n">3.14159265</span> / <span class="n">180.0</span>);</code></pre>
+<h2 id="7-say-what-is-wrong">7. Say what is wrong</h2>
+<p>One text for the operator, the most serious reason first. The temperature comes as a parameter, not as process data.</p>
+<pre><code><span class="k">PROGRAM</span> P_FtsCheck
+<span class="k">VAR</span>
+    fbFts   : FB_Fts;
+    fbRead  : FB_EcCoESdoRead;
+    tonNext : <span class="t">TON</span>;
+    fTemp   : <span class="t">REAL</span>;  <span class="g">               </span><span class="c">// inside the sensor, degrees C</span>
+    sText   : <span class="t">STRING</span>(<span class="n">80</span>);
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbFts();
+
+<span class="k">IF</span> GVL_Force.nStatus.<span class="n">8</span> <span class="k">THEN</span>
+    sText := <span class="s">'Hardware error: call the service'</span>;
+<span class="k">ELSIF</span> GVL_Force.nStatus.<span class="n">11</span> <span class="k">THEN</span>
+    sText := <span class="s">'Sensor and box have different firmware'</span>;
+<span class="k">ELSIF</span> fbFts.bOverload <span class="k">THEN</span>
+    sText := <span class="s">'Overload: the sensor may be damaged'</span>;
+<span class="k">ELSIF</span> GVL_Force.nStatus.<span class="n">7</span> <span class="k">THEN</span>
+    sText := <span class="s">'Too hot or too cold'</span>;
+<span class="k">ELSIF</span> fbFts.bLimit <span class="k">THEN</span>
+    sText := <span class="s">'Own limit passed'</span>;
+<span class="k">ELSIF</span> <span class="k">NOT</span> fbFts.bValid <span class="k">THEN</span>
+    sText := <span class="s">'Starting, unlocked, or no new values'</span>;
+<span class="k">ELSE</span>
+    sText := <span class="s">'Everything is fine'</span>;
+<span class="k">END_IF</span>
+
+<span class="c">// the temperature every 2 seconds, parameter 2035h</span>
+fbRead(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1006</span>, nIndex := <span class="n">16#2035</span>, nSubIndex := <span class="n">0</span>,
+    pDstBuf := ADR(fTemp), cbBufLen := SIZEOF(fTemp), bExecute := tonNext.Q, tTimeout := <span class="n">T#1S</span>);
+tonNext(IN := <span class="k">NOT</span> tonNext.Q, PT := <span class="n">T#2S</span>);</code></pre>
+<h2 id="8-press-fit-with-an-axis">8. Press-fit with an axis</h2>
 <p>The axis moves down until it feels the part, presses until 400 N and checks how deep it went. Force <strong>and</strong> path together tell whether the part is good.</p>
 <p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/4d622c03.svg" width="152" height="501" loading="lazy" alt="Diagram"></p>
 <pre><code><span class="k">PROGRAM</span> P_PressFit
 <span class="k">VAR</span>
     Axis1   : AXIS_REF;
+    fbFts   : FB_Fts;
     fbPower : MC_Power;
     fbDown  : MC_MoveVelocity;
     fbHalt  : MC_Halt;
@@ -278,8 +706,9 @@ fContactX := GVL_Force.fFx - fWeight * SIN(fTilt * <span class="n">3.14159265</s
 <span class="k">END_VAR</span>
 <span class="c">// ---------- Implementation ----------</span>
 Axis1();
-<span class="c">// Simulation: a spring from 60 mm on. On a real machine only: fForce := ABS(GVL_Force.fFz);</span>
-fForce := MAX(ABS(GVL_Force.fFz), (Axis1.NcToPlc.ActPos - <span class="n">60.0</span>) * <span class="n">20.0</span>);
+fbFts();
+<span class="c">// Simulation: a spring from 60 mm on. On a real machine only: fForce := ABS(fbFts.fFz);</span>
+fForce := MAX(ABS(fbFts.fFz), (Axis1.NcToPlc.ActPos - <span class="n">60.0</span>) * <span class="n">20.0</span>);
 
 fbPower(Axis := Axis1, Enable := <span class="n">TRUE</span>, Enable_Positive := <span class="n">TRUE</span>, Enable_Negative := <span class="n">TRUE</span>);
 tonHold(IN := nStep = <span class="n">30</span>, PT := <span class="n">T#500MS</span>);
@@ -331,17 +760,17 @@ fbUp(Axis := Axis1, Position := <span class="n">0.0</span>, Velocity := <span cl
 </thead>
 <tbody><tr>
 <td>find a contact</td>
-<td>filter off or 2x, tare just before</td>
+<td>filter 0 or 1, tare just before</td>
 <td>a jump of the force</td>
 </tr>
 <tr>
 <td>press with a set force</td>
-<td>filter 4x, tare before each part</td>
+<td>filter 2, tare before each part</td>
 <td>force and path</td>
 </tr>
 <tr>
 <td>weigh</td>
-<td>filter 16x, tare with the empty gripper</td>
+<td>filter 4, tare with the empty gripper</td>
 <td>Fz, wait until it is calm</td>
 </tr>
 <tr>
@@ -350,6 +779,54 @@ fbUp(Axis := Axis1, Position := <span class="n">0.0</span>, Velocity := <span cl
 <td>largest value</td>
 </tr>
 </tbody></table></div>
+<h2 id="if-it-does-not-work">If it does not work</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>the counter stands still</td>
+<td>COM lamp off? Check the sensor cable and both plugs</td>
+</tr>
+<tr>
+<td>values are 1000 times too large</td>
+<td>divide by the scaling, parameter 3021h</td>
+</tr>
+<tr>
+<td>tare works only every second time</td>
+<td>wait for a <strong>change</strong> of status bit 4, not for TRUE</td>
+</tr>
+<tr>
+<td>status bit 3</td>
+<td>two control bits were set together; send 0, then one bit</td>
+</tr>
+<tr>
+<td>status bit 2 stays TRUE</td>
+<td>the tool settings are still unlocked: write FALSE to 2060h</td>
+</tr>
+<tr>
+<td>unknown box in the I/O tree</td>
+<td>install the ESI file and reload the device descriptions</td>
+</tr>
+</tbody></table></div>
+<h2 id="the-schunk-control-center-over-ethercat">The SCHUNK Control Center over EtherCAT</h2>
+<p>The settings software of SCHUNK runs on the PC and speaks TCP/IP. It can use the EtherCAT cable that is already there (EoE, Ethernet over EtherCAT). In short:</p>
+<ol>
+<li>In the EtherCAT master, under <strong>Advanced Settings &gt; EoE Support</strong>, switch on <strong>Connect to TCP/IP Stack</strong> and <strong>IP Enable Router</strong>.</li>
+<li>In the box, under <strong>Advanced Settings &gt; Mailbox &gt; EoE</strong>, switch on <strong>Virtual Ethernet Port</strong> and give it an IP address.</li>
+<li>Activate the configuration and restart the PC if TwinCAT asks for it.</li>
+<li>Search for that IP address in the Control Center.</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>SCHUNK, Commissioning instructions &quot;FTS with EtherCAT interface&quot;, firmware 2.1.0, document 1634813-EC</li>
+<li>SCHUNK, Assembly and operating manual FTS, document 1635592</li>
+<li>SCHUNK, catalog section FTS 070</li>
+</ul>
+<p>Search for the numbers on <a href="https://schunk.com/">schunk.com</a>.</p>
 <h2 id="quiz">Quiz</h2>
 <p>Test yourself: <a href="https://araham7.github.io/twincat3-structured-text-guide/#en/40-force-torque-schunk-fts/~quiz">30 questions about this chapter</a>. You see at once whether an answer is right, and why.</p>
 <nav class="pn"><a href="39-encoder-baumer-eal580.html"><small>Previous</small>39. Absolute encoder: Baumer EAL580-SC (EtherCAT)</a><a href="41-servo-leadshine-el7.html"><small>Next</small>41. Servo drive: Leadshine EL7-EC400S and a 750 W motor</a></nav>

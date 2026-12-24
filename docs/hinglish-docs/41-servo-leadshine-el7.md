@@ -490,4 +490,4 @@ Khud ko test karo: [is chapter ke 30 sawaal](https://araham7.github.io/twincat3-
 
 ---
 
-[← 40. Force/torque sensor: SCHUNK FTS 070-1200-28](40-force-torque-schunk-fts.md) | [Saare chapters](README.md)
+[← 40. Force/torque sensor: SCHUNK FTS 070, interface box FTS IFB-EC ke saath](40-force-torque-schunk-fts.md) | [Saare chapters](README.md)

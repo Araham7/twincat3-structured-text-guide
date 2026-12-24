@@ -98,7 +98,7 @@ The editor in the book is built with [CodeMirror](https://codemirror.net) (MIT L
 | # | English | Hinglish |
 |---|---|---|
 | 39 | [Absolute encoder: Baumer EAL580-SC (EtherCAT)](docs/english-docs/39-encoder-baumer-eal580.md) | [Absolute encoder: Baumer EAL580-SC (EtherCAT)](docs/hinglish-docs/39-encoder-baumer-eal580.md) |
-| 40 | [Force/torque sensor: SCHUNK FTS 070-1200-28](docs/english-docs/40-force-torque-schunk-fts.md) | [Force/torque sensor: SCHUNK FTS 070-1200-28](docs/hinglish-docs/40-force-torque-schunk-fts.md) |
+| 40 | [Force/torque sensor: SCHUNK FTS 070 with interface box FTS IFB-EC](docs/english-docs/40-force-torque-schunk-fts.md) | [Force/torque sensor: SCHUNK FTS 070, interface box FTS IFB-EC ke saath](docs/hinglish-docs/40-force-torque-schunk-fts.md) |
 | 41 | [Servo drive: Leadshine EL7-EC400S and a 750 W motor](docs/english-docs/41-servo-leadshine-el7.md) | [Servo drive: Leadshine EL7-EC400S aur 750 W motor](docs/hinglish-docs/41-servo-leadshine-el7.md) |
 
 ## License
