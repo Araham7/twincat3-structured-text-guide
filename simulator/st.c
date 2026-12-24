@@ -838,7 +838,7 @@ API(st_fname) const char *st_fname(Func *f) { return f->name; }
 /* The place of a variable: behind VAR_IN_OUT stands only an address. */
 API(st_at) char *st_at(Var *v, char *base) { return v->sec == S_INOUT ? *(char **)(base + v->off) : base + v->off; }
 static void poke(Type *t, char *p) { if (!dpos) return; Poke *k = mem(sizeof *k), **e = &pokes; k->at = dpos; k->p = p; k->n = t->size; k->d = mem(t->size); memcpy(k->d, p, t->size); while (*e) e = &(*e)->next; *e = k; }
-API(st_time) double st_time(void) { return (double)now; }
+API(st_time) double st_time(void) { return (double)now; } API(st_settime) void st_settime(double t) { now = (int64_t)t; }
 API(st_vars) Var *st_vars(Type *t) { return t->vars; } API(st_base) Type *st_base(Type *t) { return t->base; }
 API(st_next) Var *st_next(Var *v) { return v->next; } API(st_vname) const char *st_vname(Var *v) { return v->name; } API(st_vtype) Type *st_vtype(Var *v) { return v->t; } API(st_voff) int st_voff(Var *v) { return v->off; } API(st_vsec) int st_vsec(Var *v) { return v->sec; }
 API(st_vval) int st_vval(Var *v) { return (int)v->k.i; }

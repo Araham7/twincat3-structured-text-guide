@@ -501,3 +501,20 @@ body.side.wide #mini{display:none}
 @media(max-height:500px) and (min-width:520px) and (max-width:950px){.ph [data-h$=wrap]{display:none!important}}
 .ph [data-a=fmt]{white-space:nowrap}
 @media(max-width:350px){.ph [data-h$=wrap]{display:none!important}}
+/* The TwinCAT toolbar in the head of the code editor. The icons are drawn by Araham Abeddin. */
+.tcb{display:flex;align-items:center;gap:3px;flex:none;margin:0 10px;padding:2px 5px;background:#EEF2F2;color:#1C2528;border-radius:5px}
+.tcb button{position:relative;width:34px;height:34px;border-radius:4px;display:grid;place-items:center;color:inherit}.tcb button::before,#pics::after{content:"";width:23px;height:23px;background:url(icons/bar.webp?v=410a65b6) calc(var(--b,0)*-23px) 0/auto 23px no-repeat}
+.tcb button:hover{background:#D3DCDD}.tcb button[aria-disabled=true]{cursor:default}.tcb button[aria-disabled=true]:hover{background:none}.tcb button:focus-visible{outline:3px solid #0A6670;outline-offset:-1px}
+.tcb .nx::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:3px;background:#0A6670;border-radius:2px}
+.tcb>i{width:1px;height:24px;background:#9FB0B2;margin:0 3px}.tst{padding:0 7px 0 8px;font-size:15px;font-weight:600;white-space:nowrap;min-width:158px}.tst::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:#8A979A}.tst[data-s=c]::before{background:#1F62E0}.tst[data-s$="1"]::before{background:#1D9A3C}.tst[data-s=i0]::before{background:#D6262B}
+#run header h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#run.locked .cm-content{caret-color:transparent}
+.ask{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45)}.ask>div{width:min(440px,100%);max-height:100%;overflow:auto;padding:20px;background:var(--paper);color:var(--ink);border:1px solid var(--soft);border-radius:8px;box-shadow:0 14px 44px rgba(0,0,0,.4)}.ask p{margin:0 0 18px;font-size:17px;line-height:1.45}
+.ask>div>div{display:flex;justify-content:flex-end;gap:10px}.ask button{min-height:42px;min-width:92px;padding:6px 16px;border:1px solid var(--soft);border-radius:6px;font-weight:600;font-size:16px}.ask button:first-child{background:var(--accent);border-color:var(--accent);color:var(--paper)}.ask .big{flex-direction:column}.ask .big button{text-align:left}.ask small{display:block;margin-top:2px;font-weight:400;font-size:15px;line-height:1.35}
+@media(max-width:800px) and (min-height:501px){#run header{flex-wrap:wrap}.tcb{order:3;flex:1 0 100%;margin:0 0 4px;padding:1px 4px;gap:0;justify-content:space-between}.tcb button{width:auto;flex:0 1 38px;height:38px}.tst{min-width:0;flex:1;white-space:normal;line-height:1.15;padding:0 4px 0 8px;font-size:14px}.tcb>i{margin:0 2px}#run.typing .tcb{display:none}}
+@media(max-width:360px) and (min-height:501px){.tst{display:none}.tcb button{flex:1}}
+@media(max-height:500px){.tcb{padding:0 3px;gap:0;margin:0 6px}.tcb button{width:32px;height:30px}.tst{display:none}#run header h2{font-size:16px}}
+@media(max-height:500px) and (max-width:800px){#run header .tcb{margin-right:104px}#run header h2{padding-right:0}}
+@media(max-width:1000px) and (min-width:801px){.tst{min-width:0;font-size:14px}}
+@media(max-height:500px) and (max-width:800px){#run.v:not(.typing) .ed:not(.only,.vis){display:none}}
+/* Usual phones: the buttons in one line that can be moved sideways, so that the code keeps its place */
+@media(max-width:480px) and (max-height:800px){.rt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;flex:none}.rt::-webkit-scrollbar{display:none}.rt>*{flex:none}}

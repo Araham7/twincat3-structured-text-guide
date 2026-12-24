@@ -22,6 +22,39 @@
 5. Choose **Activate Configuration** and restart in Run mode. If it asks for a trial license, generate one.
 6. **PLC > Login**, then **Start (F5)**
 
+## Config mode, Run mode, Login and Start
+
+The controller (XAR) has two modes. A PLC program runs only in **Run mode**.
+
+| Button | What it does |
+|---|---|
+| **Activate Configuration** | Writes the project configuration to the controller, then asks for a restart in Run mode |
+| **Restart in Run Mode** | Starts the real-time system. Programs can run now |
+| **Restart in Config Mode** | Stops everything. Now you can scan and change the hardware |
+| **Login** | Connects the editor with the PLC and loads the program if needed |
+| **Start (F5)** | Starts the program |
+| **Stop (Shift+F5)** | Stops the program, the variables keep their values |
+| **Logout** | Closes the connection. The program keeps running |
+
+```mermaid
+flowchart TD
+    A["Config mode"] -->|"Activate Configuration"| B["Run mode, logged out"]
+    B -->|"Login"| C["Logged in, stopped"]
+    C -->|"Start"| D["Logged in, running"]
+    D -->|"Stop"| C
+    D -->|"Logout"| E["Logged out, still running"]
+    E -->|"Login"| D
+```
+
+If you change the code and log in again, TwinCAT asks:
+
+- **Online change**: loads only the change. The program keeps running and the variables keep their values.
+- **Download**: loads everything again. The program stops and the variables start with their initial values.
+
+> **Careful on a real machine:** after a restart in Config mode the program stops, and an online change works on the running machine. First make sure that nobody can be hurt.
+
+The code runner of the digital book has the same buttons at the top. A line below a button shows the next step. The big **Run** button does all steps at once.
+
 ## The project tree on the left (Solution Explorer)
 
 ```text

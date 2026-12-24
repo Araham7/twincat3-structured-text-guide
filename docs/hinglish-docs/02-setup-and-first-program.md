@@ -22,6 +22,39 @@
 5. **Activate Configuration** karo aur Run mode me restart karo. Trial license maange to generate kar lo.
 6. **PLC > Login**, phir **Start (F5)**
 
+## Config mode, Run mode, Login aur Start
+
+Controller (XAR) ke do modes hote hain. PLC program sirf **Run mode** me chalta hai.
+
+| Button | Kya karta hai |
+|---|---|
+| **Activate Configuration** | Project ki configuration controller par likhta hai, phir Run mode me restart ke liye poochta hai |
+| **Restart in Run Mode** | Real-time system chalu karta hai. Ab programs chal sakte hain |
+| **Restart in Config Mode** | Sab kuch rok deta hai. Ab hardware scan aur change kar sakte ho |
+| **Login** | Editor ko PLC se jodta hai, aur zaroorat ho to program load karta hai |
+| **Start (F5)** | Program chalu karta hai |
+| **Stop (Shift+F5)** | Program rokta hai, variables ki values bani rehti hain |
+| **Logout** | Connection band karta hai. Program chalta rehta hai |
+
+```mermaid
+flowchart TD
+    A["Config mode"] -->|"Activate Configuration"| B["Run mode, logged out"]
+    B -->|"Login"| C["Logged in, ruka hua"]
+    C -->|"Start"| D["Logged in, chal raha"]
+    D -->|"Stop"| C
+    D -->|"Logout"| E["Logged out, phir bhi chal raha"]
+    E -->|"Login"| D
+```
+
+Code badal kar dobara Login karoge to TwinCAT poochta hai:
+
+- **Online change**: sirf badlav load hota hai. Program chalta rehta hai aur variables ki values bani rehti hain.
+- **Download**: sab kuch dobara load hota hai. Program ruk jata hai aur variables initial value se shuru hote hain.
+
+> **Asli machine par dhyan se:** Config mode me restart karne par program ruk jata hai, aur online change chalti hui machine par lagta hai. Pehle pakka karo ki kisi ko chot na lage.
+
+Digital book ke code runner me bhi upar yahi buttons hain. Button ke neeche ki line agla step dikhati hai. Bada **Run** button saare steps ek saath kar deta hai.
+
 ## Left side ka project tree (Solution Explorer)
 
 ```text

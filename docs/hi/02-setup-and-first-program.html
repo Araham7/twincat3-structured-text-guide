@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 setup aur pehla program","description":"TwinCAT 3 install karo, PLC project banao aur pehla Structured Text program chalao, step by step, bina PLC ke bhi.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/02-setup-and-first-program.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 setup aur pehla program"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 setup aur pehla program","description":"TwinCAT 3 install karo, PLC project banao aur pehla Structured Text program chalao, step by step, bina PLC ke bhi.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/02-setup-and-first-program.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 setup aur pehla program"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/02-setup-and-first-program.html" hreflang="en">English</a></nav></header>
@@ -66,6 +66,55 @@
 <li><strong>Activate Configuration</strong> karo aur Run mode me restart karo. Trial license maange to generate kar lo.</li>
 <li><strong>PLC &gt; Login</strong>, phir <strong>Start (F5)</strong></li>
 </ol>
+<h2 id="config-mode-run-mode-login-aur-start">Config mode, Run mode, Login aur Start</h2>
+<p>Controller (XAR) ke do modes hote hain. PLC program sirf <strong>Run mode</strong> me chalta hai.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Kya karta hai</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Activate Configuration</strong></td>
+<td>Project ki configuration controller par likhta hai, phir Run mode me restart ke liye poochta hai</td>
+</tr>
+<tr>
+<td><strong>Restart in Run Mode</strong></td>
+<td>Real-time system chalu karta hai. Ab programs chal sakte hain</td>
+</tr>
+<tr>
+<td><strong>Restart in Config Mode</strong></td>
+<td>Sab kuch rok deta hai. Ab hardware scan aur change kar sakte ho</td>
+</tr>
+<tr>
+<td><strong>Login</strong></td>
+<td>Editor ko PLC se jodta hai, aur zaroorat ho to program load karta hai</td>
+</tr>
+<tr>
+<td><strong>Start (F5)</strong></td>
+<td>Program chalu karta hai</td>
+</tr>
+<tr>
+<td><strong>Stop (Shift+F5)</strong></td>
+<td>Program rokta hai, variables ki values bani rehti hain</td>
+</tr>
+<tr>
+<td><strong>Logout</strong></td>
+<td>Connection band karta hai. Program chalta rehta hai</td>
+</tr>
+</tbody></table></div>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/a2fcc4cc.svg" width="184" height="541" loading="lazy" alt="Config mode; Activate Configuration; Run mode, logged out; Login; Logged in, ruka hua; Start; Logged in, chal raha; Stop;  C
+    D --&gt;; Logout; Logged out, phir bhi chal raha; Login"></p>
+<p>Code badal kar dobara Login karoge to TwinCAT poochta hai:</p>
+<ul>
+<li><strong>Online change</strong>: sirf badlav load hota hai. Program chalta rehta hai aur variables ki values bani rehti hain.</li>
+<li><strong>Download</strong>: sab kuch dobara load hota hai. Program ruk jata hai aur variables initial value se shuru hote hain.</li>
+</ul>
+<blockquote>
+<p><strong>Asli machine par dhyan se:</strong> Config mode me restart karne par program ruk jata hai, aur online change chalti hui machine par lagta hai. Pehle pakka karo ki kisi ko chot na lage.</p>
+</blockquote>
+<p>Digital book ke code runner me bhi upar yahi buttons hain. Button ke neeche ki line agla step dikhati hai. Bada <strong>Run</strong> button saare steps ek saath kar deta hai.</p>
 <h2 id="left-side-ka-project-tree-solution-explorer">Left side ka project tree (Solution Explorer)</h2>
 <pre><code>Solution 'Book' (1 project)
 └─ Book

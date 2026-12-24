@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 setup and your first program","description":"Install TwinCAT 3, create a PLC project and run your first Structured Text program step by step, also without a PLC.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/02-setup-and-first-program.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 setup and your first program"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 setup and your first program","description":"Install TwinCAT 3, create a PLC project and run your first Structured Text program step by step, also without a PLC.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/02-setup-and-first-program.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 setup and your first program"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/02-setup-and-first-program.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -66,6 +66,55 @@
 <li>Choose <strong>Activate Configuration</strong> and restart in Run mode. If it asks for a trial license, generate one.</li>
 <li><strong>PLC &gt; Login</strong>, then <strong>Start (F5)</strong></li>
 </ol>
+<h2 id="config-mode-run-mode-login-and-start">Config mode, Run mode, Login and Start</h2>
+<p>The controller (XAR) has two modes. A PLC program runs only in <strong>Run mode</strong>.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Activate Configuration</strong></td>
+<td>Writes the project configuration to the controller, then asks for a restart in Run mode</td>
+</tr>
+<tr>
+<td><strong>Restart in Run Mode</strong></td>
+<td>Starts the real-time system. Programs can run now</td>
+</tr>
+<tr>
+<td><strong>Restart in Config Mode</strong></td>
+<td>Stops everything. Now you can scan and change the hardware</td>
+</tr>
+<tr>
+<td><strong>Login</strong></td>
+<td>Connects the editor with the PLC and loads the program if needed</td>
+</tr>
+<tr>
+<td><strong>Start (F5)</strong></td>
+<td>Starts the program</td>
+</tr>
+<tr>
+<td><strong>Stop (Shift+F5)</strong></td>
+<td>Stops the program, the variables keep their values</td>
+</tr>
+<tr>
+<td><strong>Logout</strong></td>
+<td>Closes the connection. The program keeps running</td>
+</tr>
+</tbody></table></div>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/707ad1de.svg" width="184" height="541" loading="lazy" alt="Config mode; Activate Configuration; Run mode, logged out; Login; Logged in, stopped; Start; Logged in, running; Stop;  C
+    D --&gt;; Logout; Logged out, still running; Login"></p>
+<p>If you change the code and log in again, TwinCAT asks:</p>
+<ul>
+<li><strong>Online change</strong>: loads only the change. The program keeps running and the variables keep their values.</li>
+<li><strong>Download</strong>: loads everything again. The program stops and the variables start with their initial values.</li>
+</ul>
+<blockquote>
+<p><strong>Careful on a real machine:</strong> after a restart in Config mode the program stops, and an online change works on the running machine. First make sure that nobody can be hurt.</p>
+</blockquote>
+<p>The code runner of the digital book has the same buttons at the top. A line below a button shows the next step. The big <strong>Run</strong> button does all steps at once.</p>
 <h2 id="the-project-tree-on-the-left-solution-explorer">The project tree on the left (Solution Explorer)</h2>
 <pre><code>Solution 'Book' (1 project)
 └─ Book
