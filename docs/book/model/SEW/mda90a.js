@@ -41,9 +41,10 @@ const TOPR = [[4, 2.3, -166, 37.7, 4, 0, 0], [4, -7, -166, 37.7, 2, 0, 0], [2, -
 const LOWB = [[1, -12.9, -68.9, -338.6, 33, .17, -.98], [1, 40.4, -68.9, -338.6, 25, .17, -.98], [1, -12.9, -56.8, -389.2, 31.8, .5, -.87], [1, -10.5, -38.5, -416.6, 14.5, 0, 0], [1, 10.5, -38.5, -416.6, 31, 0, 0]], TOPB = [[1, -3.9, -194.6, 9.9, 14, .26, .97], [1, -3.9, -188.2, 27.9, 4, 0, 1], [1, -3.9, -188.2, 43.4, 4, 0, 1]];
 const sewClamps = (b, at) => { b.at(ST).in(m => { plates(m, LOW, ZN); rods(m, LOWR, SC); rods(m, LOWB, ZN); m.in(g => g.turn([[5.5, 0], [9.5, 0], [9.5, 6.4], [5.5, 6.4], [5.5, 0]], SC, 36), move(34.2, -64.7, -374.9), rot(0, Math.atan2(-.94, .34))); }, move(...at)); b.in(m => { plates(m, TOP, ZN); rods(m, TOPR, SC); rods(m, TOPB, ZN); }); };
 /* sheet metal housing with the mounting plate. o.side = its shape from the side, from the front of the top edge down to the bottom, as [y, z] */
+const FACE = -226;   // the face behind the plastic cover
 function sewCase(b, o) {
-  b.at(ST);
-  const back = [[0, -363.5], [-3, -363.5], [-6, -360.5], [-6, -338.5]], top = [[-6, -16], [-6, 16.5], [-3, 19.5], [0, 19.5]], P = ccw([...o.side, ...[...back].reverse(), ...[...top].reverse()]);
+  const cv = o.lid; b.at(ST); cv.at(ST);   // cv = the plastic cover, a part of its own
+  const back = [[0, -363.5], [-3, -363.5], [-6, -360.5], [-6, -338.5]], top = [[-6, -16], [-6, 16.5], [-3, 19.5], [0, 19.5]], P = ccw([...o.side, ...[...back].reverse(), ...[...top].reverse()].map(([y, z]) => [Math.max(y, FACE), z]));
   b.in(m => m.patch(P, 45, SH), AX); b.in(m => m.patch(ccw(P.map(([y, z]) => [y, -z])), 15, SH), AX, rot(0, PI));
   /* back plate: two keyholes above, two slots below, 30 mm apart */
   const key = x => [...Array.from({ length: 21 }, (_, i) => { const a = (122.6 + i / 20 * 294.8) * PI / 180; return [x + 6.5 * Math.cos(a), -7.5 + 6.5 * Math.sin(a)]; }), ...Array.from({ length: 9 }, (_, i) => [x + 3.5 * Math.cos(i / 8 * PI), 3.5 * Math.sin(i / 8 * PI)])];
@@ -55,32 +56,49 @@ function sewCase(b, o) {
   const strip = (x0, x1, y0, z0, y1, z1, k) => q([x0, y0, z0], [x1, y0, z0], [x1, y1, z1], [x0, y1, z1], k);   // y0 in front of y1
   strip(-11.8, 41.8, o.flat, -16, -89.8, -16, IN); strip(-11.8, 41.8, -89.8, -16, -69, -28, IN); strip(-11.8, 41.8, -69, -28, -1.5, -28, IN); strip(-15, -11.8, o.flat, -16, -1.5, -16, SH); strip(41.8, 45, o.flat, -16, -1.5, -16, SH);
   [[-11.8, 1], [41.8, -1]].forEach(([x, s]) => { const Y = [[x, -89.8, -16], [x, -69, -28], [x, -1.5, -28], [x, -1.5, -16]]; s > 0 ? q(...Y, IN) : q(...Y.reverse(), IN); });
-  /* bottom */ q([-15, -1.5, -338.5], [45, -1.5, -338.5], [45, o.low, -338.5], [-15, o.low, -338.5], SH);
+  /* bottom */ q([-15, -1.5, -338.5], [45, -1.5, -338.5], [45, FACE, -338.5], [-15, FACE, -338.5], SH); { const n = [0, 0, -1]; cv.quad([-15, FACE, -338.5], [45, FACE, -338.5], [45, o.low, -338.5], [-15, o.low, -338.5], [n, n, n, n], BK); }
+  sewFace(b, o.supply);
   /* plastic front with the place for the keypad or cover: o.front = points [y, z] from top to bottom, o.win = [x0, x1, z0, z1, depth] */
   const F = o.front, nn = i => { const a = F[Math.max(0, i - 1)], c = F[Math.min(F.length - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]); return [0, (c[1] - a[1]) / l, -(c[0] - a[0]) / l]; };
-  for (let i = 0; i + 1 < F.length; i++) { if (i === o.face) continue; const [a, c] = [F[i], F[i + 1]], l = Math.hypot(c[0] - a[0], c[1] - a[1]), f = [0, (c[1] - a[1]) / l, -(c[0] - a[0]) / l], arc = l < 8, u = arc ? nn(i) : f, v = arc ? nn(i + 1) : f; b.quad([-15, c[0], c[1]], [45, c[0], c[1]], [45, a[0], a[1]], [-15, a[0], a[1]], [v, v, u, u], BK); }
+  for (let i = 0; i + 1 < F.length; i++) { if (i === o.face) continue; const [a, c] = [F[i], F[i + 1]], l = Math.hypot(c[0] - a[0], c[1] - a[1]), f = [0, (c[1] - a[1]) / l, -(c[0] - a[0]) / l], arc = l < 8, u = arc ? nn(i) : f, v = arc ? nn(i + 1) : f; cv.quad([-15, c[0], c[1]], [45, c[0], c[1]], [45, a[0], a[1]], [-15, a[0], a[1]], [v, v, u, u], BK); }
   const [x0, x1, z0, z1, d] = o.win, a = F[o.face], c = F[o.face + 1], W = rr(x1 - x0, z1 - z0, 5, 5).map(([x, z]) => [x + (x0 + x1) / 2, z + (z0 + z1) / 2]);
-  b.in(m => m.slab([[-15, c[1]], [45, c[1]], [45, a[1]], [-15, a[1]]], -a[0] - .5, -a[0], BK, { nobot: 1, holes: [{ p: W, d, w: BK, f: DK }] }), rot(0, H));
+  cv.in(m => m.slab([[-15, c[1]], [45, c[1]], [45, a[1]], [-15, a[1]]], -a[0] - .5, -a[0], BK, { nobot: 1, holes: [{ p: W, d, w: BK, f: DK }] }), rot(0, H));
   /* colors after a product photo on the website of the maker: plastic also on the sides, about 45 mm deep; red covers with a white edge */
-  const side = ccw([...F, [F[0][0] + 45, F[F.length - 1][1]], [F[0][0] + 45, F[0][1]]]); b.in(m => m.patch(side, 45.06, BK), AX); b.in(m => m.patch(ccw(side.map(([y, z]) => [y, -z])), 15.06, BK), AX, rot(0, PI));
+  const side = ccw([...F, [F[0][0] + 45, F[F.length - 1][1]], [F[0][0] + 45, F[0][1]]]); cv.in(m => m.patch(side, 45.06, BK), AX); cv.in(m => m.patch(ccw(side.map(([y, z]) => [y, -z])), 15.06, BK), AX, rot(0, PI));
   const on = z => { let i = 0; while (i < F.length - 2 && F[i + 1][1] > z) i++; const [p, q] = [F[i], F[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]), z, (q[1] - p[1]) / l, -(q[0] - p[0]) / l]; };
-  (o.cover || []).forEach(([za, zb, edge]) => { for (let i = 0; i < 24; i++) { const P = [i, i + 1].map(j => { const [y, z, ny, nz] = on(za + (zb - za) * j / 24); return { t: j / 24, n: [0, ny, nz], at: x => [x, y + ny * .3, z + nz * .3] }; }), [A, C] = P, e = [A, C].map(p => edge(p.t)); b.quad(C.at(-11.5), C.at(e[1]), A.at(e[0]), A.at(-11.5), [C.n, C.n, A.n, A.n], RD); b.quad(C.at(e[1]), C.at(40.5), A.at(40.5), A.at(e[0]), [C.n, C.n, A.n, A.n], WH); } });
-  (o.dark || []).forEach(([u0, u1, v0, v1, y, k]) => b.in(m => m.patch([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], -y, k ? BK : DK), rot(0, H)));
+  (o.cover || []).forEach(([za, zb, edge]) => { for (let i = 0; i < 24; i++) { const P = [i, i + 1].map(j => { const [y, z, ny, nz] = on(za + (zb - za) * j / 24); return { t: j / 24, n: [0, ny, nz], at: x => [x, y + ny * .3, z + nz * .3] }; }), [A, C] = P, e = [A, C].map(p => edge(p.t)); cv.quad(C.at(-11.5), C.at(e[1]), A.at(e[0]), A.at(-11.5), [C.n, C.n, A.n, A.n], RD); cv.quad(C.at(e[1]), C.at(40.5), A.at(40.5), A.at(e[0]), [C.n, C.n, A.n, A.n], WH); } });
+  (o.dark || []).forEach(([u0, u1, v0, v1, y, k]) => cv.in(m => m.patch([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], -y, k ? BK : DK), rot(0, H)));
+}
+/* what is behind the cover, after the drawing in the operating instructions 29134250, page 6: x from the left, z from the mounting point */
+function sewFace(b, supply) {
+  const F1 = mat('#5c626a', 0, .6), F2 = mat('#3d4248', 0, .6), TB = mat('#c9ccca', 0, .55), GN = mat('#3f8f5b', 0, .5), LCD = mat('#0d1013', 0, .1), CU = mat('#b9bec1', 1, .3);
+  const bx = (x0, x1, z0, z1, d, k, e = .3) => b.box((x0 + x1) / 2, FACE - d / 2, (z0 + z1) / 2, x1 - x0, d, z1 - z0, k, e), hole = (x, z, w, h, d) => bx(x - w / 2, x + w / 2, z - h / 2, z + h / 2, d, DK, 0);
+  bx(-14.9, 44.9, -242.8, supply ? -16.7 : -10.6, .6, F1, 0); bx(-14.9, 44.9, -338.4, -242.8, .4, F2, 0);
+  if (supply) { bx(-10, 8, -160, -126, 3, LCD); bx(-8, 8, -112, -60, 6, GN); for (let i = 0; i < 8; i++) [-3.5, 3.5].forEach(x => hole(x, -64 - i * 6.2, 3, 3, 6.1)); }
+  else {
+    bx(-7.7, 6.8, -42, -28, 3, SC); hole(0, -35, 10, 9, 3.1);   // X31
+    [[-94, -48, 9], [-125, -96.6, 5]].forEach(([z0, z1, n]) => { bx(-8.7, 8.4, z0, z1, 9, TB); for (let i = 0; i < n; i++) { const z = z1 - (i + .5) * (z1 - z0) / n; hole(-4.5, z, 3.2, 3.2, 9.1); hole(4.3, z, 3.6, 2.4, 9.1); } });   // X20, X21
+    [-143, -152].forEach(z => bx(-10, -1, z - 4, z + 4, 2, DK)); bx(-12, 5.5, -181, -162, 1.5, LCD);   // address switches, display
+    bx(-8, 2.5, -226, -186, 3, SC); bx(-6, .5, -217, -195, 7, DK, .8);   // X15
+    bx(18.3, 40.8, -226, -63, 1.6, mat('#4a4e54', .1, .5)); [-68, -221].forEach(z => bx(28, 31, z - 1.5, z + 1.5, 2.2, SC));   // card slot
+  }
+  bx(-3, 11, -266, -245, 5, DK); bx(-3, 11, -284, -270, 3, CU); bx(-3, 39, -336, -287, 5, DK);   // X5, PE, X4
 }
 /* arc of the front: centre y, z, radius, from, to in degrees (180 = to the front) */
 const bow = (y, z, r, a0, a1) => Array.from({ length: 7 }, (_, i) => { const a = (a0 + (a1 - a0) * i / 6) * PI / 180; return [y + r * Math.cos(a), z + r * Math.sin(a)]; });
 const plug = (b, x0, x1, y0, y1, z0, z1, k = PL) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, k, .5);
 function sewMDA90A() {
-  const b = new Mesh(), front = [[-235.53, -10.5], ...bow(-224.5, -71.4, 40, 150, 180), ...bow(-224.5, -301.28, 40, 180, 210), [-249.2, -338.5]];
-  sewCase(b, { flat: -112.5, low: -249.2, face: 7, front, side: [[-6, -16], [-112.5, -16], [-115.39, -10.5], ...front], win: [-10.75, 40.75, -191.75, -125.75, 5], cover: [[-20, -119, () => 34], [-240, -326, t => 34 - 9 * (t < .35 ? 0 : t > .75 ? 1 : (1 - Math.cos((t - .35) / .4 * PI)) / 2)]], dark: [[-10.4, 40.4, -157, -126, -260, 1], [23, 36, -142, -130, -260.2], [-9, 39, -234, -216, -264.6]] });
+  const b = new Mesh(), c = new Mesh(), front = [[-235.53, -10.5], ...bow(-224.5, -71.4, 40, 150, 180), ...bow(-224.5, -301.28, 40, 180, 210), [-249.2, -338.5]];
+  sewCase(b, { lid: c, flat: -112.5, low: -249.2, face: 7, front, side: [[-6, -16], [-112.5, -16], [-115.39, -10.5], ...front], win: [-10.75, 40.75, -191.75, -125.75, 5], cover: [[-20, -119, () => 34], [-240, -326, t => 34 - 9 * (t < .35 ? 0 : t > .75 ? 1 : (1 - Math.cos((t - .35) / .4 * PI)) / 2)]], dark: [[-10.4, 40.4, -157, -126, -260, 1], [23, 36, -142, -130, -260.2], [-9, 39, -234, -216, -264.6]] });
   /* top of the front part, with the opening for the clamps */
-  b.slab([[-15, -235.53], [45, -235.53], [45, -115.39], [-15, -115.39]], -11.5, -10.5, BK, { nobot: 1, holes: [{ p: rr(40, 25.1, 0).map(([x, y]) => [x + 17, y - 211.95]), d: 20, w: BK, f: DK }] });
+  c.slab([[-15, -235.53], [45, -235.53], [45, FACE], [-15, FACE]], -11.5, -10.5, BK, {}); b.slab([[-15, FACE], [45, FACE], [45, -115.39], [-15, -115.39]], -11.5, -10.5, BK, { nobot: 1, holes: [{ p: rr(40, 25.1, 0).map(([x, y]) => [x + 17, y - 211.95]), d: 20, w: BK, f: DK }] });
   b.quad([-15, -115.39, -10.5], [45, -115.39, -10.5], [45, -112.5, -16], [-15, -112.5, -16], Array(4).fill([0, .87, .5]), BK);
   plug(b, -6, 10, -140, -120.5, -10.6, 5.5); plug(b, -6.04, 6.26, -163.6, -146.6, -10.6, -6.5); plug(b, -6.04, 6.26, -185.5, -168.5, -10.6, -6.5); plug(b, -4, 10, -160, -137, -359.5, -338.4); plug(b, -3, 15, -102.5, -79.5, -359.5, -338.4);
   sewClamps(b, [0, 0, 0]);
   /* small clamp for the protective conductor on the back plate */
   b.box(15, -6, -357.5, 11.5, 9, 12, ZN); b.in(m => { m.box(0, 0, 0, 13.5, 8, 5, SC, .3); m.rod(4, 2, 6, SC, 24, .4); }, move(15, -14, -359), rot(0, H - .17)); b.in(m => m.box(0, 0, 0, 9.5, 1.5, 6, SC), move(15, -16.5, -352.6), rot(0, .49));
-  return { parts: [{ mesh: b }], r: 255, mid: [15, -190, 130], view: [.6, .25], tags: [[[15, -159, 264], 'panel'], [[2, 5, 130], 'x10'], [[3, -359, 148], 'x10b'], [[6, -359, 91], 'motor'], [[15, -7, 0], 'mount']] };
+  /* X16: round socket for the data line of the motor */ b.in(m => { m.turn([[2.4, -4], [4, -4], [4, 0], [2.4, 0], [2.4, -4]], SC, 24); m.rod(.8, -3.6, 0, SC, 10, .1); }, move(32, -110, -338.5));
+  return { parts: [{ mesh: b }, { mesh: c, id: 'cover' }], r: 255, mid: [15, -190, 130], view: [.6, .25], tags: [[[15, -159, 264], 'panel'], [[2, 5, 130], 'x10'], [[3, -359, 148], 'x10b'], [[6, -359, 91], 'motor'], [[15, -7, 0], 'mount']] };
 }
 Object.assign(window.STModel.kit, { sewCase, sewClamps, sewBow: bow, sewPlug2: plug });   // used by mdp90a-0100.js
 [['0020', 2], ['0040', 4], ['0080', 8]].forEach(([n, amps]) => { window.STModel.MODELS['sew_mda90a_' + n] = () => ({ ...sewMDA90A(), amps }); });
