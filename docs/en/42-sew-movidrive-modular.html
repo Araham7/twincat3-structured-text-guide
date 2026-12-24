@@ -35,6 +35,7 @@
 <li><a href="#install-the-esi-file">Install the ESI file</a></li>
 <li><a href="#into-twincat-step-by-step">Into TwinCAT, step by step</a></li>
 <li><a href="#from-degrees-to-increments">From degrees to increments</a></li>
+<li><a href="#one-two-three-motors">One, two, three motors</a></li>
 <li><a href="#move-all-four-joints">Move all four joints</a></li>
 <li><a href="#when-it-does-not-run">When it does not run</a></li>
 <li><a href="#quiz">Quiz</a></li>
@@ -318,8 +319,134 @@ fLongest := <span class="n">0.0</span>;
 <blockquote>
 <p><strong>Careful:</strong> A <code>DINT</code> ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.</p>
 </blockquote>
+<h2 id="one-two-three-motors">One, two, three motors</h2>
+<p>Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Start with one motor and add one after the other. After <strong>Run</strong> the 3D view opens with exactly as many motors as the program has axes.</p>
+<h3 id="one-motor">One motor</h3>
+<p>The smallest program: switch on, drive to the target, drive back.</p>
+<pre><code><span class="k">PROGRAM</span> P_OneMotor
+<span class="k">VAR</span>
+    Axis1     : AXIS_REF;  <span class="g">         </span><span class="c">// link it to the NC axis</span>
+    fbPower1  : MC_Power;
+    fbMove1   : MC_MoveAbsolute;
+    bEnable   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    fTarget1  : <span class="t">LREAL</span> := <span class="n">90.0</span>;  <span class="g">    </span><span class="c">// degrees</span>
+    fVelocity : <span class="t">LREAL</span> := <span class="n">45.0</span>;  <span class="g">    </span><span class="c">// degrees per second</span>
+    bBack     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// TRUE: back to zero</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1.ReadStatus();  <span class="g">               </span><span class="c">// every cycle, first of all</span>
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+
+fbMove1(Axis := Axis1, Execute := fbPower1.Status <span class="k">AND</span> <span class="k">NOT</span> fbMove1.Done,
+        Position := SEL(bBack, fTarget1, <span class="n">0.0</span>), Velocity := fVelocity);
+
+<span class="k">IF</span> fbMove1.Done <span class="k">THEN</span>
+    bBack := <span class="k">NOT</span> bBack;  <span class="g">           </span><span class="c">// there, now the other way</span>
+<span class="k">END_IF</span></code></pre>
+<p>Change <code>fTarget1</code> and <code>fVelocity</code> while it runs. The joint turns with 45 degrees per second, its motor with 750 rpm, because the ratio is 100:1.</p>
+<h3 id="two-motors">Two motors</h3>
+<p>Every axis needs its <strong>own</strong> <code>MC_Power</code> and its <strong>own</strong> <code>MC_MoveAbsolute</code>. Never use one block for two axes. Here both start together, and the program waits until both have arrived.</p>
+<pre><code><span class="k">PROGRAM</span> P_TwoMotors
+<span class="k">VAR</span>
+    Axis1    : AXIS_REF;
+    Axis2    : AXIS_REF;
+    fbPower1 : MC_Power;
+    fbPower2 : MC_Power;
+    fbMove1  : MC_MoveAbsolute;
+    fbMove2  : MC_MoveAbsolute;
+    bEnable  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    fTarget1 : <span class="t">LREAL</span> := <span class="n">90.0</span>;  <span class="g">     </span><span class="c">// degrees</span>
+    fTarget2 : <span class="t">LREAL</span> := -<span class="n">45.0</span>;
+    bReady   : <span class="t">BOOL</span>;
+    bBoth    : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// both have arrived</span>
+    bBack    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1.ReadStatus();
+Axis2.ReadStatus();
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+fbPower2(Axis := Axis2, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+bReady := fbPower1.Status <span class="k">AND</span> fbPower2.Status;
+
+<span class="c">// both start together, the shorter way is finished first</span>
+fbMove1(Axis := Axis1, Execute := bReady <span class="k">AND</span> <span class="k">NOT</span> bBoth,
+        Position := SEL(bBack, fTarget1, <span class="n">0.0</span>), Velocity := <span class="n">45.0</span>);
+fbMove2(Axis := Axis2, Execute := bReady <span class="k">AND</span> <span class="k">NOT</span> bBoth,
+        Position := SEL(bBack, fTarget2, <span class="n">0.0</span>), Velocity := <span class="n">45.0</span>);
+
+bBoth := fbMove1.Done <span class="k">AND</span> fbMove2.Done;
+<span class="k">IF</span> bBoth <span class="k">THEN</span>  <span class="g">                     </span><span class="c">// only now the next movement</span>
+    bBack := <span class="k">NOT</span> bBack;
+<span class="k">END_IF</span></code></pre>
+<p>Motor 2 has only half the way, so it stands still and waits for motor 1.</p>
+<h3 id="three-motors">Three motors</h3>
+<p>With three axes, copying lines is no fun any more. An <code>ARRAY</code> and a <code>FOR</code> loop do the same with less code. Here the motors move <strong>one after the other</strong>: that is how you test a new robot.</p>
+<pre><code><span class="k">PROGRAM</span> P_ThreeMotors
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cAxes   : <span class="t">INT</span> := <span class="n">3</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    aAxis   : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> AXIS_REF;
+    aPower  : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> MC_Power;
+    aMove   : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> MC_MoveAbsolute;
+    aTarget : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">90.0</span>, -<span class="n">45.0</span>, <span class="n">60.0</span>];  <span class="g">  </span><span class="c">// degrees</span>
+    bEnable : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bAllOn  : <span class="t">BOOL</span>;
+    nActive : <span class="t">INT</span> := <span class="n">1</span>;  <span class="g">           </span><span class="c">// the motor whose turn it is</span>
+    bBack   : <span class="t">BOOL</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bAllOn := <span class="n">TRUE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> cAxes <span class="k">DO</span>
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+    bAllOn := bAllOn <span class="k">AND</span> aPower[i].Status;
+<span class="k">END_FOR</span>
+
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> cAxes <span class="k">DO</span>
+    aMove[i](Axis := aAxis[i], Execute := bAllOn <span class="k">AND</span> nActive = i,
+             Position := SEL(bBack, aTarget[i], <span class="n">0.0</span>), Velocity := <span class="n">45.0</span>);
+<span class="k">END_FOR</span>
+
+<span class="k">IF</span> aMove[nActive].Done <span class="k">THEN</span>
+    nActive := nActive + <span class="n">1</span>;  <span class="g">       </span><span class="c">// the next motor</span>
+    <span class="k">IF</span> nActive &gt; cAxes <span class="k">THEN</span>
+        nActive := <span class="n">1</span>;
+        bBack   := <span class="k">NOT</span> bBack;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<p>For another number of axes you change <code>cAxes</code> and the list <code>aTarget</code>, nothing else.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>One after the other</th>
+<th>Together</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Example</td>
+<td><code>P_ThreeMotors</code></td>
+<td><code>P_TwoMotors</code></td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>the first test, tight places</td>
+<td>short cycle time</td>
+</tr>
+<tr>
+<td>Waits for</td>
+<td><code>Done</code> of the active motor</td>
+<td><code>Done</code> of all motors</td>
+</tr>
+</tbody></table></div>
 <h2 id="move-all-four-joints">Move all four joints</h2>
-<p>Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Press <strong>Run</strong>: the 3D view opens, and the flanges of the four gear motors follow the program. Change <code>aTarget</code> or <code>fTime</code> while it runs.</p>
+<p>Four joints, and now they shall start <strong>and</strong> arrive together, although every joint has another way to go. For that the program calculates a speed for each one. Change <code>aTarget</code> or <code>fTime</code> while it runs.</p>
 <pre><code><span class="k">PROGRAM</span> P_RobotMove
 <span class="k">VAR</span>
     aAxis     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> AXIS_REF;  <span class="g">          </span><span class="c">// link them to the NC axes</span>

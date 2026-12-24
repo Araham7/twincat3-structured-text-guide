@@ -13,6 +13,7 @@
 - [Install the ESI file](#install-the-esi-file)
 - [Into TwinCAT, step by step](#into-twincat-step-by-step)
 - [From degrees to increments](#from-degrees-to-increments)
+- [One, two, three motors](#one-two-three-motors)
 - [Move all four joints](#move-all-four-joints)
 - [When it does not run](#when-it-does-not-run)
 - [Quiz](#quiz)
@@ -211,9 +212,137 @@ Joint 1 needs 1 638 400 increments for 90 degrees. At 1500 rpm it turns with 90 
 
 > **Careful:** A `DINT` ends at 2 147 483 647. With 100:1 that is about 327 turns of the joint. A robot joint never comes there, a turntable that always turns the same way does.
 
+## One, two, three motors
+
+Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Start with one motor and add one after the other. After **Run** the 3D view opens with exactly as many motors as the program has axes.
+
+### One motor
+
+The smallest program: switch on, drive to the target, drive back.
+
+```iecst
+PROGRAM P_OneMotor
+VAR
+    Axis1     : AXIS_REF;           // link it to the NC axis
+    fbPower1  : MC_Power;
+    fbMove1   : MC_MoveAbsolute;
+    bEnable   : BOOL := TRUE;
+    fTarget1  : LREAL := 90.0;      // degrees
+    fVelocity : LREAL := 45.0;      // degrees per second
+    bBack     : BOOL;               // TRUE: back to zero
+END_VAR
+// ---------- Implementation ----------
+Axis1.ReadStatus();                 // every cycle, first of all
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := 100.0);
+
+fbMove1(Axis := Axis1, Execute := fbPower1.Status AND NOT fbMove1.Done,
+        Position := SEL(bBack, fTarget1, 0.0), Velocity := fVelocity);
+
+IF fbMove1.Done THEN
+    bBack := NOT bBack;             // there, now the other way
+END_IF
+```
+
+Change `fTarget1` and `fVelocity` while it runs. The joint turns with 45 degrees per second, its motor with 750 rpm, because the ratio is 100:1.
+
+### Two motors
+
+Every axis needs its **own** `MC_Power` and its **own** `MC_MoveAbsolute`. Never use one block for two axes. Here both start together, and the program waits until both have arrived.
+
+```iecst
+PROGRAM P_TwoMotors
+VAR
+    Axis1    : AXIS_REF;
+    Axis2    : AXIS_REF;
+    fbPower1 : MC_Power;
+    fbPower2 : MC_Power;
+    fbMove1  : MC_MoveAbsolute;
+    fbMove2  : MC_MoveAbsolute;
+    bEnable  : BOOL := TRUE;
+    fTarget1 : LREAL := 90.0;       // degrees
+    fTarget2 : LREAL := -45.0;
+    bReady   : BOOL;
+    bBoth    : BOOL;                // both have arrived
+    bBack    : BOOL;
+END_VAR
+// ---------- Implementation ----------
+Axis1.ReadStatus();
+Axis2.ReadStatus();
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := 100.0);
+fbPower2(Axis := Axis2, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := 100.0);
+bReady := fbPower1.Status AND fbPower2.Status;
+
+// both start together, the shorter way is finished first
+fbMove1(Axis := Axis1, Execute := bReady AND NOT bBoth,
+        Position := SEL(bBack, fTarget1, 0.0), Velocity := 45.0);
+fbMove2(Axis := Axis2, Execute := bReady AND NOT bBoth,
+        Position := SEL(bBack, fTarget2, 0.0), Velocity := 45.0);
+
+bBoth := fbMove1.Done AND fbMove2.Done;
+IF bBoth THEN                       // only now the next movement
+    bBack := NOT bBack;
+END_IF
+```
+
+Motor 2 has only half the way, so it stands still and waits for motor 1.
+
+### Three motors
+
+With three axes, copying lines is no fun any more. An `ARRAY` and a `FOR` loop do the same with less code. Here the motors move **one after the other**: that is how you test a new robot.
+
+```iecst
+PROGRAM P_ThreeMotors
+VAR CONSTANT
+    cAxes   : INT := 3;
+END_VAR
+VAR
+    aAxis   : ARRAY[1..cAxes] OF AXIS_REF;
+    aPower  : ARRAY[1..cAxes] OF MC_Power;
+    aMove   : ARRAY[1..cAxes] OF MC_MoveAbsolute;
+    aTarget : ARRAY[1..cAxes] OF LREAL := [90.0, -45.0, 60.0];    // degrees
+    bEnable : BOOL := TRUE;
+    bAllOn  : BOOL;
+    nActive : INT := 1;             // the motor whose turn it is
+    bBack   : BOOL;
+    i       : INT;
+END_VAR
+// ---------- Implementation ----------
+bAllOn := TRUE;
+FOR i := 1 TO cAxes DO
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := 100.0);
+    bAllOn := bAllOn AND aPower[i].Status;
+END_FOR
+
+FOR i := 1 TO cAxes DO
+    aMove[i](Axis := aAxis[i], Execute := bAllOn AND nActive = i,
+             Position := SEL(bBack, aTarget[i], 0.0), Velocity := 45.0);
+END_FOR
+
+IF aMove[nActive].Done THEN
+    nActive := nActive + 1;         // the next motor
+    IF nActive > cAxes THEN
+        nActive := 1;
+        bBack   := NOT bBack;
+    END_IF
+END_IF
+```
+
+For another number of axes you change `cAxes` and the list `aTarget`, nothing else.
+
+| | One after the other | Together |
+|---|---|---|
+| Example | `P_ThreeMotors` | `P_TwoMotors` |
+| Good for | the first test, tight places | short cycle time |
+| Waits for | `Done` of the active motor | `Done` of all motors |
+
 ## Move all four joints
 
-Now the drives move. Every joint is an NC axis that counts in degrees, as set in the scaling above. Press **Run**: the 3D view opens, and the flanges of the four gear motors follow the program. Change `aTarget` or `fTime` while it runs.
+Four joints, and now they shall start **and** arrive together, although every joint has another way to go. For that the program calculates a speed for each one. Change `aTarget` or `fTime` while it runs.
 
 ```iecst
 PROGRAM P_RobotMove

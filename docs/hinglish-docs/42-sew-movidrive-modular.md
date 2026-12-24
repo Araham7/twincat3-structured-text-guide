@@ -13,6 +13,7 @@
 - [ESI file install karo](#esi-file-install-karo)
 - [TwinCAT me, step by step](#twincat-me-step-by-step)
 - [Degree se increments](#degree-se-increments)
+- [Ek, do, teen motor](#ek-do-teen-motor)
 - [Chaaron joints ko chalao](#chaaron-joints-ko-chalao)
 - [Jab na chale](#jab-na-chale)
 - [Quiz](#quiz)
@@ -211,9 +212,137 @@ Joint 1 ko 90 degree ke liye 1 638 400 increments chahiye. 1500 rpm par wo 90 de
 
 > **Dhyan do:** `DINT` 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.
 
+## Ek, do, teen motor
+
+Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. Ek motor se shuru karo aur ek-ek karke badhao. **Run** dabane par 3D view utne hi motors ke saath khulta hai jitne axis program me hain.
+
+### Ek motor
+
+Sabse chhota program: on karo, target tak jao, wapas aao.
+
+```iecst
+PROGRAM P_OneMotor
+VAR
+    Axis1     : AXIS_REF;           // ise NC axis se link karo
+    fbPower1  : MC_Power;
+    fbMove1   : MC_MoveAbsolute;
+    bEnable   : BOOL := TRUE;
+    fTarget1  : LREAL := 90.0;      // degree
+    fVelocity : LREAL := 45.0;      // degree per second
+    bBack     : BOOL;               // TRUE: wapas zero par
+END_VAR
+// ---------- Implementation ----------
+Axis1.ReadStatus();                 // har cycle me, sabse pehle
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := 100.0);
+
+fbMove1(Axis := Axis1, Execute := fbPower1.Status AND NOT fbMove1.Done,
+        Position := SEL(bBack, fTarget1, 0.0), Velocity := fVelocity);
+
+IF fbMove1.Done THEN
+    bBack := NOT bBack;             // pahunch gaya, ab ulti taraf
+END_IF
+```
+
+Chalte-chalte `fTarget1` aur `fVelocity` badal kar dekho. Joint 45 degree per second ghoomta hai aur uska motor 750 rpm, kyunki ratio 100:1 hai.
+
+### Do motor
+
+Har axis ka **apna** `MC_Power` aur **apna** `MC_MoveAbsolute` hota hai. Ek block do axis ke liye kabhi mat use karo. Yahan dono saath shuru hote hain, aur program dono ke pahunchne tak rukta hai.
+
+```iecst
+PROGRAM P_TwoMotors
+VAR
+    Axis1    : AXIS_REF;
+    Axis2    : AXIS_REF;
+    fbPower1 : MC_Power;
+    fbPower2 : MC_Power;
+    fbMove1  : MC_MoveAbsolute;
+    fbMove2  : MC_MoveAbsolute;
+    bEnable  : BOOL := TRUE;
+    fTarget1 : LREAL := 90.0;       // degree
+    fTarget2 : LREAL := -45.0;
+    bReady   : BOOL;
+    bBoth    : BOOL;                // dono pahunch gaye
+    bBack    : BOOL;
+END_VAR
+// ---------- Implementation ----------
+Axis1.ReadStatus();
+Axis2.ReadStatus();
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := 100.0);
+fbPower2(Axis := Axis2, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := 100.0);
+bReady := fbPower1.Status AND fbPower2.Status;
+
+// dono saath shuru hote hain, chhota raasta pehle khatam hota hai
+fbMove1(Axis := Axis1, Execute := bReady AND NOT bBoth,
+        Position := SEL(bBack, fTarget1, 0.0), Velocity := 45.0);
+fbMove2(Axis := Axis2, Execute := bReady AND NOT bBoth,
+        Position := SEL(bBack, fTarget2, 0.0), Velocity := 45.0);
+
+bBoth := fbMove1.Done AND fbMove2.Done;
+IF bBoth THEN                       // ab jaakar agla movement
+    bBack := NOT bBack;
+END_IF
+```
+
+Motor 2 ka raasta aadha hai, isliye wo pahunch kar motor 1 ka intezaar karta hai.
+
+### Teen motor
+
+Teen axis me lines copy karna theek nahi lagta. `ARRAY` aur `FOR` loop wahi kaam kam code me karte hain. Yahan motors **ek ke baad ek** chalte hain: naye robot ko aise hi test karte hain.
+
+```iecst
+PROGRAM P_ThreeMotors
+VAR CONSTANT
+    cAxes   : INT := 3;
+END_VAR
+VAR
+    aAxis   : ARRAY[1..cAxes] OF AXIS_REF;
+    aPower  : ARRAY[1..cAxes] OF MC_Power;
+    aMove   : ARRAY[1..cAxes] OF MC_MoveAbsolute;
+    aTarget : ARRAY[1..cAxes] OF LREAL := [90.0, -45.0, 60.0];    // degree
+    bEnable : BOOL := TRUE;
+    bAllOn  : BOOL;
+    nActive : INT := 1;             // abhi kis motor ki baari hai
+    bBack   : BOOL;
+    i       : INT;
+END_VAR
+// ---------- Implementation ----------
+bAllOn := TRUE;
+FOR i := 1 TO cAxes DO
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := 100.0);
+    bAllOn := bAllOn AND aPower[i].Status;
+END_FOR
+
+FOR i := 1 TO cAxes DO
+    aMove[i](Axis := aAxis[i], Execute := bAllOn AND nActive = i,
+             Position := SEL(bBack, aTarget[i], 0.0), Velocity := 45.0);
+END_FOR
+
+IF aMove[nActive].Done THEN
+    nActive := nActive + 1;         // agla motor
+    IF nActive > cAxes THEN
+        nActive := 1;
+        bBack   := NOT bBack;
+    END_IF
+END_IF
+```
+
+Axis ki ginti badalni ho to sirf `cAxes` aur `aTarget` ki list badlo, aur kuch nahi.
+
+| | Ek ke baad ek | Saath me |
+|---|---|---|
+| Example | `P_ThreeMotors` | `P_TwoMotors` |
+| Kab achha hai | pehla test, tang jagah | kam cycle time |
+| Kiska intezaar | chal rahe motor ka `Done` | saare motors ka `Done` |
+
 ## Chaaron joints ko chalao
 
-Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. **Run** dabao: 3D view khulega aur chaaron gear motors ke flange program ke hisab se ghoomenge. Chalte-chalte `aTarget` ya `fTime` badal kar dekho.
+Chaar joints, aur ab sab saath shuru hon **aur** saath pahunchein, jabki har joint ka raasta alag hai. Iske liye program har ek ki speed khud nikalta hai. Chalte-chalte `aTarget` ya `fTime` badal kar dekho.
 
 ```iecst
 PROGRAM P_RobotMove

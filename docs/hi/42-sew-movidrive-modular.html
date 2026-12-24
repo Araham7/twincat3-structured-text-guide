@@ -35,6 +35,7 @@
 <li><a href="#esi-file-install-karo">ESI file install karo</a></li>
 <li><a href="#twincat-me-step-by-step">TwinCAT me, step by step</a></li>
 <li><a href="#degree-se-increments">Degree se increments</a></li>
+<li><a href="#ek-do-teen-motor">Ek, do, teen motor</a></li>
 <li><a href="#chaaron-joints-ko-chalao">Chaaron joints ko chalao</a></li>
 <li><a href="#jab-na-chale">Jab na chale</a></li>
 <li><a href="#quiz">Quiz</a></li>
@@ -318,8 +319,134 @@ fLongest := <span class="n">0.0</span>;
 <blockquote>
 <p><strong>Dhyan do:</strong> <code>DINT</code> 2 147 483 647 par khatam hota hai. 100:1 ke saath ye joint ke lagbhag 327 chakkar hain. Robot ka joint wahan kabhi nahi pahunchta, par hamesha ek hi taraf ghoomne wali turntable pahunch jaati hai.</p>
 </blockquote>
+<h2 id="ek-do-teen-motor">Ek, do, teen motor</h2>
+<p>Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. Ek motor se shuru karo aur ek-ek karke badhao. <strong>Run</strong> dabane par 3D view utne hi motors ke saath khulta hai jitne axis program me hain.</p>
+<h3 id="ek-motor">Ek motor</h3>
+<p>Sabse chhota program: on karo, target tak jao, wapas aao.</p>
+<pre><code><span class="k">PROGRAM</span> P_OneMotor
+<span class="k">VAR</span>
+    Axis1     : AXIS_REF;  <span class="g">         </span><span class="c">// ise NC axis se link karo</span>
+    fbPower1  : MC_Power;
+    fbMove1   : MC_MoveAbsolute;
+    bEnable   : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    fTarget1  : <span class="t">LREAL</span> := <span class="n">90.0</span>;  <span class="g">    </span><span class="c">// degree</span>
+    fVelocity : <span class="t">LREAL</span> := <span class="n">45.0</span>;  <span class="g">    </span><span class="c">// degree per second</span>
+    bBack     : <span class="t">BOOL</span>;  <span class="g">             </span><span class="c">// TRUE: wapas zero par</span>
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1.ReadStatus();  <span class="g">               </span><span class="c">// har cycle me, sabse pehle</span>
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+
+fbMove1(Axis := Axis1, Execute := fbPower1.Status <span class="k">AND</span> <span class="k">NOT</span> fbMove1.Done,
+        Position := SEL(bBack, fTarget1, <span class="n">0.0</span>), Velocity := fVelocity);
+
+<span class="k">IF</span> fbMove1.Done <span class="k">THEN</span>
+    bBack := <span class="k">NOT</span> bBack;  <span class="g">           </span><span class="c">// pahunch gaya, ab ulti taraf</span>
+<span class="k">END_IF</span></code></pre>
+<p>Chalte-chalte <code>fTarget1</code> aur <code>fVelocity</code> badal kar dekho. Joint 45 degree per second ghoomta hai aur uska motor 750 rpm, kyunki ratio 100:1 hai.</p>
+<h3 id="do-motor">Do motor</h3>
+<p>Har axis ka <strong>apna</strong> <code>MC_Power</code> aur <strong>apna</strong> <code>MC_MoveAbsolute</code> hota hai. Ek block do axis ke liye kabhi mat use karo. Yahan dono saath shuru hote hain, aur program dono ke pahunchne tak rukta hai.</p>
+<pre><code><span class="k">PROGRAM</span> P_TwoMotors
+<span class="k">VAR</span>
+    Axis1    : AXIS_REF;
+    Axis2    : AXIS_REF;
+    fbPower1 : MC_Power;
+    fbPower2 : MC_Power;
+    fbMove1  : MC_MoveAbsolute;
+    fbMove2  : MC_MoveAbsolute;
+    bEnable  : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    fTarget1 : <span class="t">LREAL</span> := <span class="n">90.0</span>;  <span class="g">     </span><span class="c">// degree</span>
+    fTarget2 : <span class="t">LREAL</span> := -<span class="n">45.0</span>;
+    bReady   : <span class="t">BOOL</span>;
+    bBoth    : <span class="t">BOOL</span>;  <span class="g">              </span><span class="c">// dono pahunch gaye</span>
+    bBack    : <span class="t">BOOL</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+Axis1.ReadStatus();
+Axis2.ReadStatus();
+fbPower1(Axis := Axis1, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+fbPower2(Axis := Axis2, Enable := bEnable, Enable_Positive := bEnable,
+         Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+bReady := fbPower1.Status <span class="k">AND</span> fbPower2.Status;
+
+<span class="c">// dono saath shuru hote hain, chhota raasta pehle khatam hota hai</span>
+fbMove1(Axis := Axis1, Execute := bReady <span class="k">AND</span> <span class="k">NOT</span> bBoth,
+        Position := SEL(bBack, fTarget1, <span class="n">0.0</span>), Velocity := <span class="n">45.0</span>);
+fbMove2(Axis := Axis2, Execute := bReady <span class="k">AND</span> <span class="k">NOT</span> bBoth,
+        Position := SEL(bBack, fTarget2, <span class="n">0.0</span>), Velocity := <span class="n">45.0</span>);
+
+bBoth := fbMove1.Done <span class="k">AND</span> fbMove2.Done;
+<span class="k">IF</span> bBoth <span class="k">THEN</span>  <span class="g">                     </span><span class="c">// ab jaakar agla movement</span>
+    bBack := <span class="k">NOT</span> bBack;
+<span class="k">END_IF</span></code></pre>
+<p>Motor 2 ka raasta aadha hai, isliye wo pahunch kar motor 1 ka intezaar karta hai.</p>
+<h3 id="teen-motor">Teen motor</h3>
+<p>Teen axis me lines copy karna theek nahi lagta. <code>ARRAY</code> aur <code>FOR</code> loop wahi kaam kam code me karte hain. Yahan motors <strong>ek ke baad ek</strong> chalte hain: naye robot ko aise hi test karte hain.</p>
+<pre><code><span class="k">PROGRAM</span> P_ThreeMotors
+<span class="k">VAR</span> <span class="k">CONSTANT</span>
+    cAxes   : <span class="t">INT</span> := <span class="n">3</span>;
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    aAxis   : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> AXIS_REF;
+    aPower  : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> MC_Power;
+    aMove   : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> MC_MoveAbsolute;
+    aTarget : <span class="t">ARRAY</span>[<span class="n">1</span>..cAxes] <span class="k">OF</span> <span class="t">LREAL</span> := [<span class="n">90.0</span>, -<span class="n">45.0</span>, <span class="n">60.0</span>];  <span class="g">  </span><span class="c">// degree</span>
+    bEnable : <span class="t">BOOL</span> := <span class="n">TRUE</span>;
+    bAllOn  : <span class="t">BOOL</span>;
+    nActive : <span class="t">INT</span> := <span class="n">1</span>;  <span class="g">           </span><span class="c">// abhi kis motor ki baari hai</span>
+    bBack   : <span class="t">BOOL</span>;
+    i       : <span class="t">INT</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+bAllOn := <span class="n">TRUE</span>;
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> cAxes <span class="k">DO</span>
+    aAxis[i].ReadStatus();
+    aPower[i](Axis := aAxis[i], Enable := bEnable, Enable_Positive := bEnable,
+              Enable_Negative := bEnable, Override := <span class="n">100.0</span>);
+    bAllOn := bAllOn <span class="k">AND</span> aPower[i].Status;
+<span class="k">END_FOR</span>
+
+<span class="k">FOR</span> i := <span class="n">1</span> <span class="k">TO</span> cAxes <span class="k">DO</span>
+    aMove[i](Axis := aAxis[i], Execute := bAllOn <span class="k">AND</span> nActive = i,
+             Position := SEL(bBack, aTarget[i], <span class="n">0.0</span>), Velocity := <span class="n">45.0</span>);
+<span class="k">END_FOR</span>
+
+<span class="k">IF</span> aMove[nActive].Done <span class="k">THEN</span>
+    nActive := nActive + <span class="n">1</span>;  <span class="g">       </span><span class="c">// agla motor</span>
+    <span class="k">IF</span> nActive &gt; cAxes <span class="k">THEN</span>
+        nActive := <span class="n">1</span>;
+        bBack   := <span class="k">NOT</span> bBack;
+    <span class="k">END_IF</span>
+<span class="k">END_IF</span></code></pre>
+<p>Axis ki ginti badalni ho to sirf <code>cAxes</code> aur <code>aTarget</code> ki list badlo, aur kuch nahi.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th></th>
+<th>Ek ke baad ek</th>
+<th>Saath me</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Example</td>
+<td><code>P_ThreeMotors</code></td>
+<td><code>P_TwoMotors</code></td>
+</tr>
+<tr>
+<td>Kab achha hai</td>
+<td>pehla test, tang jagah</td>
+<td>kam cycle time</td>
+</tr>
+<tr>
+<td>Kiska intezaar</td>
+<td>chal rahe motor ka <code>Done</code></td>
+<td>saare motors ka <code>Done</code></td>
+</tr>
+</tbody></table></div>
 <h2 id="chaaron-joints-ko-chalao">Chaaron joints ko chalao</h2>
-<p>Ab drives chalte hain. Har joint ek NC axis hai jo degree me ginta hai, jaisa upar scaling me set kiya. <strong>Run</strong> dabao: 3D view khulega aur chaaron gear motors ke flange program ke hisab se ghoomenge. Chalte-chalte <code>aTarget</code> ya <code>fTime</code> badal kar dekho.</p>
+<p>Chaar joints, aur ab sab saath shuru hon <strong>aur</strong> saath pahunchein, jabki har joint ka raasta alag hai. Iske liye program har ek ki speed khud nikalta hai. Chalte-chalte <code>aTarget</code> ya <code>fTime</code> badal kar dekho.</p>
 <pre><code><span class="k">PROGRAM</span> P_RobotMove
 <span class="k">VAR</span>
     aAxis     : <span class="t">ARRAY</span>[<span class="n">1</span>..<span class="n">4</span>] <span class="k">OF</span> AXIS_REF;  <span class="g">          </span><span class="c">// inhe NC axes se link karo</span>
