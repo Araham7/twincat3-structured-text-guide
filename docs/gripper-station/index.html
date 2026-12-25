@@ -37,7 +37,7 @@
 <script src="../book/model/SCHUNK/fts-070.js?v=cd55da31"></script>
 <script src="../book/model/SCHUNK/phl50.js?v=4ee5cfc3"></script>
 <script src="../book/model/IAD/tool.js?v=7fadeef9"></script>
-<script src="../book/model/SCHUNK/gripper-station.js?v=4f2f484d"></script>
+<script src="../book/model/SCHUNK/gripper-station.js?v=73fc8a61"></script>
 <script src="../gripper/sound.js?v=5312cbac"></script>
 <script>
 const $ = q => document.querySelector(q), S = window.STModel, K = S.kit, cv = $('#c'), ph = innerWidth < 900, N = 26;
@@ -111,6 +111,7 @@ const F = {
   io: [IO, [[-190, -108, 50], 8.6, .28, .16], [[-236, -52, 64], 'EK1100'], [[-206, -166, 60], 'EL6070'], [[-194, -48, 66], 'EL9550'], [[-181.7, -166, 60], 'EL1859'], [[-169.7, -48, 66], 'EL9184'], [[-142, -166, 60], 'EK1110']],
   el: [['EL1859 और EL9184 पास से', 'EL1859 and EL9184 close up', 'EL1859 aur EL9184 paas se'], [[-177, -112, 60], 17, .45, .12], [[-190, -73, 66], ['EL1859: signal', 'EL1859: signal', 'EL1859: signal']], [[-166, -73, 66], 'EL9184: +24 V']],
   air: [['हवा', 'Air', 'Hawa'], [[-150, AY - 10, 30], ph ? 3.4 : 4, .22, .16], [[-318, AY + 18, 60], ['हाथ वाला valve', 'Hand valve', 'Haath wala valve']], [[-245, AY + 52, 40], ['Filter और regulator', 'Filter and regulator', 'Filter aur regulator']], [[-150, AY + 62, 40], 'Pressure switch'], [[-118, AY - 18, 50], 'Coil'], [[-40, AY + 18, 55], ['5/2 valve', '5/2 valve', '5/2 valve']]],
+  gau: ['Pressure gauge', [[-245, AY, 74], 26, .12, .06], [[-245, AY + 20, 74], ['हवा का दबाव', 'Air pressure', 'Hawa ka dabav']]],
   grp: ['Gripper', [[HX - 20, HY - 165, 110], ph ? 2.5 : 2.7, -.3, .14], [[HX + 96, HY + 58, 110], 'Button'], [[HX - 96, HY + 56, 110], ['Enable switch (यहाँ नहीं जुड़ा)', 'Enable switch (not wired here)', 'Enable switch (yahan nahi juda)']], [[HX, HY - 60, 150], ['Force sensor (यहाँ नहीं जुड़ा)', 'Force sensor (not wired here)', 'Force sensor (yahan nahi juda)']], [[HX, HY - 170, 180], 'PHL 50-060-S']],
   mag: [['Magnetic switch', 'Magnetic switches', 'Magnetic switch'], [[HX - 100, HY - 152, 175], 8, -.25, .1], [[...GS.B1, GS.FZ], ['B1: खुला', 'B1: open', 'B1: khula']], [[GS.B2[0], GS.B2[1] - 9, GS.FZ], ['B2: पूरा बंद', 'B2: fully closed', 'B2: poora band']]],
   ent: [['Panel में cable', 'Cables into the panel', 'Panel mein cable'], [[-150, -320, 30], 6, .2, .15]],
