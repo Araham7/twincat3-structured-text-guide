@@ -1,6 +1,6 @@
 /* The field side of the automation lab: eight limit switches CNTD CLS-191, the rope tension sensor ATO-LC-ZL107 with its transmitter ATO-LCTR-DY510, and the pneumatic gripper SCHUNK PHL 50-060-S with valve, on a bench of their own at the left of the Beckhoff panel, wired to its terminals. Load it after the models and before lab.js. MIT License.
    Two terminals more than in the basic panel: a second EL1859 (inputs of the gripper, output of the valve) and a second EL9184 (24 V for the limit switches).
-   EL1859 (first): 1 to 8 = LS1 to LS8. EL9184 (second): 1 to 8 = 24 V of LS1 to LS8. EL3072: 3 = +24 V over F4, 11 = 0 V, 13 = 4 to 20 mA, 9 = its ground. EL1859 (second): 1 button, 2 pressure switch, 3 jaws open, 4 jaws closed, 9 = valve. EL9184 (first): 3 to 6 = 24 V, 11 to 13 = 0 V; its points 1, 2, 9 and 10 feed the encoder and the IFB-EC box.
+   EL1859 (first): 1 to 8 = LS1 to LS8. EL9184 (second): 1 to 8 = 24 V of LS1 to LS8. EL3072: 3 = +24 V over F4, 11 = 0 V, 13 = 4 to 20 mA, 9 = its ground. EL1859 (second): 1 button, 2 pressure switch, 3 jaws open, 4 jaws closed, 9 = valve. EL9184 (first): 3 to 5 = 24 V (the two magnetic switches share point 5 with a twin ferrule), 11 to 13 = 0 V; its points 1, 9 feed encoder 1, 2, 10 the IFB-EC box, and 6 to 8, 14 to 16 the encoders 2 to 4.
    The places, the lanes and the colors of the wires are chosen here. A picture for learning, not a circuit diagram for building. */
 window.STField = (() => {
 'use strict';
@@ -37,13 +37,13 @@ function make(add) {
   const TOP = (x, y) => [G(x, 0, 0)[0], G(0, y, 0)[1], 46];
   W.push([9, 3, [[TOP(-150)[0], hi(9), Z0], [TOP(-150)[0], -128, Z0], [TOP(-150)[0], -132, 46], TOP(-150, -464)], 10, [['p24', 4, 'br'], ['di2', 2, 'sig']]]);
   W.push([10, 3, [[TOP(-118)[0], hi(10), Z0], [TOP(-118)[0], -128, Z0], [TOP(-118)[0], -132, 46], TOP(-118, -476)], 10, [['di2', 9, 'out'], ['p24', 11, 'v0']]]);
-  const S = K.gripperStation; [[11, S.B2, 6], [12, S.B1, 4]].forEach(([k, b, dz], i) => { const x = -1790 + i * 14; W.push([k, 1.8, [[x, hi(k), Z0], [x, -104 - i * 4, Z0], [x + 4, -118, 124], [x + 14, -176, 196], [x + 36, -300, 196], G(56 + i * 8, b[1], S.FZ + dz), G(90, b[1], S.FZ), G(b[0] - 12, b[1], S.FZ)], 14, [['p24', 6 - i, 'br'], ['di2', 4 - i, 'sig'], ['p24', 13 - i, 'v0']]]); });
+  const S = K.gripperStation; [[11, S.B2, 6], [12, S.B1, 4]].forEach(([k, b, dz], i) => { const x = -1790 + i * 14; W.push([k, 1.8, [[x, hi(k), Z0], [x, -104 - i * 4, Z0], [x + 4, -118, 124], [x + 14, -176, 196], [x + 36, -300, 196], G(56 + i * 8, b[1], S.FZ + dz), G(90, b[1], S.FZ), G(b[0] - 12, b[1], S.FZ)], 14, [['p24', 5, 'br', i ? .95 : -.95], ['di2', 4 - i, 'sig'], ['p24', 13 - i, 'v0']]]); });
   { const x = 386 + GD[0]; W.push([13, 3, [[x, hi(13), Z0], [x, -46, Z0], [x, -52, 62], [x, -168, 62], [x, -168, 106]], 9, [['p24', 3, 'br'], ['di2', 1, 'sig']]]); }
   /* a wire that goes up in front takes a lower lane, so that no wire goes through another */
   const rank = new Map(W.flatMap(w => w[4]).sort((a, b) => (a[1] - 1) % 8 - (b[1] - 1) % 8).map((c, i) => [c, i]));
   for (const [k, r, tail, R, cores] of W) {
     const e = EN(k), ex = e + BK[0], C = bk.bend([[ex, -262, Z0 - 2], [ex, lo(k), Z0], [up(k), lo(k), Z0], [up(k), hi(k), Z0], ...tail], R); skin(C, r, SHEATH); gland.gland().forEach(p => g(p, 'gl', on(move(...BK), move(e, -345, -1))));
-    cores.forEach((q0, j) => { const [t, p, c] = q0, i = (p - 1) % 8, x = COL[t] + (p > 8 ? 5.2 : 0), lane = -314 + rank.get(q0) * 2.55, z = RZ + 64 + (7 - i) * 2.4, y = R2 + PY[i], s = e + (j - (cores.length - 1) / 2) * 2.2, f = q => q.map((v, a) => v + BK[a]); skin(bk.bend([[s, -324, 14], [s, lane, 14], [s, lane, 26], [x, lane, 26], [x, lane, z], [x, y, z], [x, y, RZ + PF[i] - 4]], 4).map(f), .95, COLOR[c], 7); skin([[x, y, RZ + PF[i] - 1], [x, y, RZ + PF[i] + 7]].map(f), 1.3, SLEEVE, 10); });
+    cores.forEach((q0, j) => { const [t, p, c, dx = 0] = q0, i = (p - 1) % 8, x = COL[t] + (p > 8 ? 5.2 : 0) + dx, lane = -314 + rank.get(q0) * 2.55, z = RZ + 64 + (7 - i) * 2.4, y = R2 + PY[i], s = e + (j - (cores.length - 1) / 2) * 2.2, f = q => q.map((v, a) => v + BK[a]); skin(bk.bend([[s, -324, 14], [s, lane, 14], [s, lane, 26], [x, lane, 26], [x, lane, z], [x, y, z], [x, y, RZ + PF[i] - 4]], 4).map(f), .95, COLOR[c], 7); skin([[x, y, RZ + PF[i] - 1], [x, y, RZ + PF[i] + 7]].map(f), 1.3, SLEEVE, 10); });
   }
   m.box(BK[0] - 79.5, -343.75 + BK[1], 14 + BK[2], 412, 2.5, 34, LEDGE, .3);
   for (const y of [-210, -40]) { box(-1240, -1134, y - 5, y + 5, Z0 - 6, Z0 - 4, ST); box(-1240, -1134, y - 5, y + 5, Z0 + 4, Z0 + 5.5, ST, .3); }
