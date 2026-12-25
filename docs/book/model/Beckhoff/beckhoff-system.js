@@ -116,7 +116,7 @@ function things(b, W, C, io) {
   { const [x, y, z] = pc(2)[0]; box(b, x - 3.2, x + 3.2, PC[1] + 165, PC[1] + 186, z - 18, z, BK, .4); box(b, x - 4.2, x + 4.2, PC[1] + 160.6, PC[1] + 190.4, z - 10.6, z - 7, BK, .4); [1, 2, 3, 4].forEach(p => b.in(m => m.patch(circ(1.7, 16), .03, HOLE), move(...pc(p)[0]))); }
 }
 const lug = (m, x, y, z, a) => m.in(g => { g.turn([[2.6, 0], [4.8, 0], [4.8, .9], [2.6, .9], [2.6, 0]], TIN, 24); g.box(6.2, 0, .5, 4, 3.6, 1, TIN); }, move(x, y, z), rot(2, a));
-/* io = terminals after EL6070 and EL9550-0012, end = with EK1110. Without io the panel holds only what TwinCAT 3 needs to run: fuse F3 and the field supply are then left out */
+/* io = terminals after EL6070 and EL9550-0012, end = with EK1110, which also closes the row at the right. Without io the panel holds only what TwinCAT 3 needs to run: fuse F3 and the field supply are then left out */
 function system(io, end) {
   short = []; const field = ['P3', 'P6', 'M5'], width = io.reduce((s, k) => s + (bk.EL[k].w || 12), 0); const parts = [], b = new Mesh(), W = wires().filter(w => io.length || !field.includes(w.id)), K = power(), Z = net(), put = (n, T, D = MODELS[n]()) => D.parts.forEach(q => parts.push({ ...q, id: q.id ? n + '.' + q.id : n, base: on(T, q.base || ID()) }));
   put('ps2001_2420_1001', move(PS + 24, R1 + 58.9 - 59, RZ - 20.5 + 80)); put('cu8130_0240', move(UP + 45, R1 - 31 + 46.5, RZ + 11.4 + 28.6)); put('c6040_0090', move(PC[0] - 29.5, PC[1] + 98, PC[2] + 58)); { const D = bk.station(['el6070', 'el9550_0012', ...io], end); put('beckhoff_station', move(XS - D.x0, R2 + 13.8, RZ + 27), D); }
@@ -132,6 +132,6 @@ function system(io, end) {
   list.push({ id: 'w_K903', net: 'k', from: 'CU8130: 4, 5, 6 (U1out, 0 V, shield)', to: 'C6040: 24 V+, GND, PE screw', a: ups(5)[0], b: pc(2)[0], L: K.L, len: K.len, ends: K.P }, { id: 'w_ZK1090', net: 'z', from: 'C6040: LAN 2 (X103)', to: 'EK1100: X1 IN', a: LAN2, b: EKX, L: Z.L, len: Z.len });
   return { parts, wires: list, short, r: 420, mid: [5, -35, 60], sun: -.35, view: [.22, .14], tags: [[[PS + 24, 190, 120], 'ps'], [[UP + 45, 185, 100], 'ups'], [[245, 232, 145], 'pc'], [[-165, -40, 70], 'station'], [[-219, 158, 70], 'f0'], [[-90, 158, 70], 'f'], [[26, -78, 54], 'xpe'], [[252, -148, 45], 'k903'], [[252, -284, 45], 'zk1090']] };
 }
-MODELS.beckhoff_system = () => system(['el1918', 'el1859', 'el3072', 'el5102', 'el9184'], true); MODELS.beckhoff_basic = () => system([], false); bk.system = system;
+MODELS.beckhoff_system = () => system(['el1918', 'el1859', 'el3072', 'el5102', 'el9184'], true); MODELS.beckhoff_basic = () => system([], true); bk.system = system;
 Object.assign(bk, { CAB, LANE, net, power, wires });
 })();
