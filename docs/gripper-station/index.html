@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pneumatic gripper और Beckhoff: पूरा system</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#e9ecef;color:#22262a;font:16px/1.45 system-ui,sans-serif}button{font:inherit;color:inherit;padding:8px 12px;border:1px solid #b5bbc1;border-radius:6px;background:#fff;cursor:pointer}button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #1b5fae;outline-offset:1px}button[aria-pressed=true]{border-color:#1b5fae;box-shadow:inset 0 0 0 1px #1b5fae}#v{position:relative;height:60dvh;min-height:330px;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;display:block}#l span{position:absolute;left:0;top:0;padding:2px 7px;border-radius:4px;background:#fffffff0;border:1px solid #b5bbc1;font-size:13px;white-space:nowrap;pointer-events:none}#l .on{background:#1b5fae;color:#fff;border-color:#1b5fae}
+#wi{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:9px 8px 9px 12px;border:1px solid #b5bbc1;border-radius:6px;background:#fffffff5;max-width:560px}#wi[hidden]{display:none}#wi i{height:12px;margin-top:6px;border-radius:6px;border:1px solid #7b8288}#wi b{display:block;font-weight:600}#wi button{padding:4px 11px}
+.r{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap}#head{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 0;justify-content:space-between}#lang{display:flex;gap:6px}#views{flex-wrap:nowrap;overflow-x:auto}#views button{flex:none}.t{padding:0 12px 12px}.t label{display:flex;gap:10px;align-items:center}.t input{flex:1;min-width:0}#cnt{display:flex;align-items:center;gap:10px;margin-bottom:12px}#cnt span{flex:1}#cnt b{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}#cnt button{width:46px;height:44px;padding:0;font-size:22px;background:#1b5fae;border-color:#1b5fae;color:#fff}#cnt button:disabled{opacity:.4;cursor:default}#sws{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#sws button{padding:8px 0;background:#1d7a3a;border-color:#1d7a3a;color:#fff;font-weight:600}#sws button[aria-pressed=true]{background:#b3261e;border-color:#b3261e;box-shadow:none}#ch{margin:8px 0 0;font-variant-numeric:tabular-nums}#msg{margin:6px 0 0;min-height:1.45em}#g{padding:0 12px 20px;display:grid;gap:8px}h2{font-size:17px;margin:6px 12px 2px}#hint{margin:0 12px 10px}details{background:#fff;border:1px solid #b5bbc1;border-radius:6px}summary{padding:10px 12px;cursor:pointer;font-weight:600}details p{margin:0 12px 10px}.w{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:center;width:calc(100% - 24px);margin:0 12px 6px;text-align:left;padding:7px 10px}.w i{height:12px;border-radius:6px;border:1px solid #7b8288}details .w:last-child{margin-bottom:12px}
+@media(max-width:420px){#head button{padding:7px 9px;font-size:15px}}
+@media(min-width:900px){body{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;height:100dvh}#top{grid-column:1/3}#v{height:auto;min-height:0}aside{overflow-y:auto}}[hidden]{display:none!important}#act{display:grid;grid-template-columns:1fr 1fr;gap:8px}#go{grid-column:1/3;background:#1d7a3a;border-color:#1d7a3a;color:#fff;font-weight:600;min-height:46px;touch-action:manipulation}#act button:disabled{opacity:.4;cursor:not-allowed}#io{width:100%;border-collapse:collapse;margin-top:10px;background:#fff;font-variant-numeric:tabular-nums}#io td{padding:5px 8px;border:1px solid #cfd4d9;font-size:15px}#io td:last-child{width:4.6em;font-weight:600;color:#5a6167}#io .y td:last-child{background:#1d7a3a;color:#fff}pre{margin:0;padding:10px 12px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border-top:1px solid #d5dadf}#prg{margin:0 12px 8px}</style></head><body>
+<div id="top"><div id="head"><div id="lang" role="group" aria-label="भाषा / Language"><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button><button data-l="hl" lang="hi-Latn">Hinglish</button></div><button id="nm" aria-pressed="false"></button></div><div class="r" id="views"></div></div>
+<div id="v"><canvas id="c" tabindex="0"></canvas><div id="l" aria-hidden="true"></div><div id="wi" role="status" hidden><i></i><div><b></b><span></span></div><button>×</button></div></div>
+<aside><div class="r"><button id="pw"></button><button id="pl"></button><button id="snd"></button></div>
+<div class="t"><div id="act"><button id="go"></button><button id="air"></button><button id="bx"></button></div><p id="msg" role="status"></p><table id="io"><tbody></tbody></table></div>
+<details id="prg"><summary></summary><p></p><pre lang="en"></pre></details>
+<h2 id="wh"></h2><p id="hint"></p><div id="g"></div></aside>
+<script src="../book/model/viewer.js?v=bb4341c9"></script>
+<script src="../book/model/Beckhoff/housing.js?v=0aa06b3d"></script>
+<script src="../book/model/Beckhoff/el1918.js?v=643b0f58"></script>
+<script src="../book/model/Beckhoff/el1859.js?v=e080dd45"></script>
+<script src="../book/model/Beckhoff/el3072.js?v=131ec32a"></script>
+<script src="../book/model/Beckhoff/el9184.js?v=6e6f45cc"></script>
+<script src="../book/model/Beckhoff/el5102.js?v=387e11c7"></script>
+<script src="../book/model/Beckhoff/el9550-0012.js?v=7079717d"></script>
+<script src="../book/model/Beckhoff/el6070.js?v=5d0bb0c5"></script>
+<script src="../book/model/Beckhoff/ek1100.js?v=e360b882"></script>
+<script src="../book/model/Beckhoff/ek1110.js?v=539a7f4c"></script>
+<script src="../book/model/Beckhoff/ps2001-2420-1001.js?v=c5894fb3"></script>
+<script src="../book/model/Beckhoff/cu8130-0240.js?v=91efe3c1"></script>
+<script src="../book/model/Beckhoff/c6040-0090.js?v=11491732"></script>
+<script src="../book/model/Beckhoff/beckhoff-station.js?v=17a49261"></script>
+<script src="../book/model/Beckhoff/zk1090-9191-1020.js?v=5c4088f7"></script>
+<script src="../book/model/Beckhoff/c9900-k903.js?v=e137b85b"></script>
+<script src="../book/model/Beckhoff/beckhoff-system.js?v=f03edb42"></script>
+<script src="../book/model/ATO/lc-zl107.js?v=21369caf"></script>
+<script src="../book/model/ATO/lctr-dy510.js?v=073b1b0b"></script>
+<script src="../book/model/ATO/tension-set.js?v=e46e8c77"></script>
+<script src="../book/model/ATO/tension-station.js?v=ba4b1fd9"></script>
+<script src="../book/model/CNTD/cable-gland-m20.js?v=feb679e8"></script>
+<script src="../book/model/SCHUNK/fts-070.js?v=cd55da31"></script>
+<script src="../book/model/SCHUNK/phl50.js?v=4ee5cfc3"></script>
+<script src="../book/model/IAD/tool.js?v=7fadeef9"></script>
+<script src="../book/model/SCHUNK/gripper-station.js?v=4f2f484d"></script>
+<script src="../gripper/sound.js?v=5312cbac"></script>
+<script>
+const $ = q => document.querySelector(q), S = window.STModel, K = S.kit, cv = $('#c'), ph = innerWidth < 900, N = 26;
+/* small arrows that run along a wire */
+S.MODELS.page = () => { const D = S.MODELS.schunk_gripper_station(); for (const [k, c] of [['b', '#ffe21a'], ['d', '#19d3ff']]) { const m = new K.Mesh(); m.turn([[0, -.8], [1, -.8], [1, -.6], [0, 1.6]], K.mat(c, 0, .3), 14); for (let i = 0; i < N; i++) D.parts.push({ mesh: m, id: k + i, thin: 1, off: true, glow: 1 }); } return D; };
+const v = new S.View(cv, 'page'), D = v.D, part = id => D.parts.find(p => p.id === id), W = Object.fromEntries(D.wires.map(w => [w.id.slice(2), w])), BEAD = ['b', 'd'].map(k => Array.from({ length: N }, (_, i) => part(k + i)));
+/* closer than usual, because the terminals are small and the panel is large */
+v.scale = function (k, at) { const u = this.mm(); this.zoom = Math.max(.6, Math.min(18, this.zoom * k)); this.dirty = true; if (!at) return; const q = this.cv.getBoundingClientRect(), g = 1 - this.mm() / u, w = this.mm(), x = at[0] - q.left - q.width / 2, y = at[1] - q.top - q.height / 2; this.shift(-(x * u * g) / w, -(y * u * g) / w); };
+const HEX = { v24: '#c3261d', v0: '#2b5fb0', n: '#6fb0dc', l: '#6d4426', pe: 'linear-gradient(#3f9a35 50%,#ead12c 50%)', k: '#202124', z: '#399444', br: '#7a4a26', sig: '#15161a', out: '#e07b1c', ha: '#202326', hb: '#2f6fb8' };
+/* every text: [Hindi, English, Hinglish]; one string = the same in all three */
+const LN = ['hi', 'en', 'hl']; let L = 0; const t = x => Array.isArray(x) ? x[L] : x;
+const TX = {
+  title: ['Pneumatic gripper और Beckhoff: पूरा system', 'Pneumatic gripper and Beckhoff: the complete system', 'Pneumatic gripper aur Beckhoff: poora system'],
+  cv: ['पूरे system का 3D model, घुमाने के लिए खींचो', '3D model of the complete system, drag to turn it', 'Poore system ka 3D model, ghumane ke liye kheencho'],
+  names: [['नाम दिखाओ', 'Show names', 'Naam dikhao'], ['नाम छिपाओ', 'Hide names', 'Naam chhupao']],
+  snd: [['आवाज़ चालू करो', 'Sound on', 'Awaaz chalu karo'], ['आवाज़ बंद करो', 'Sound off', 'Awaaz band karo']],
+  sw: [['Switch चालू करो', 'Switch on', 'Switch chalu karo'], ['Switch बंद करो', 'Switch off', 'Switch band karo']],
+  pl: [['Plug लगाओ', 'Put the plug in', 'Plug lagao'], ['Plug निकालो', 'Pull the plug', 'Plug nikalo']],
+  go: [['Handle का button दबाओ: खोलो', 'Press the button on the handle: open', 'Handle ka button dabao: kholo'], ['Handle का button दबाओ: पकड़ो', 'Press the button on the handle: grip', 'Handle ka button dabao: pakdo']],
+  air: [['हवा चालू करो', 'Switch the air on', 'Hawa chalu karo'], ['हवा बंद करो', 'Cut the air', 'Hawa band karo']], bx: [['10 kg का box रखो', 'Put in a 10 kg box', '10 kg ka box rakho'], ['Box हटाओ', 'Take the box away', 'Box hatao']],
+  wh: ['Wiring, step by step', 'Wiring, step by step', 'Wiring, step by step'],
+  hint: ['किसी तार या हवा के पाइप को दबाओ, ऊपर model में या नीचे list में। उसमें current या हवा दौड़ती दिखेगी।', 'Press a wire or an air hose, in the model or in the list below. You will see the current or the air run through it.', 'Kisi taar ya hawa ke pipe ko dabao, upar model mein ya neeche list mein. Usmein current ya hawa daudti dikhegi.'],
+  close: ['बंद करो', 'Close', 'Band karo'],
+  op: ['Output 1 = 24 V, valve हवा को Port A में भेजता है: gripper खुला है।', 'Output 1 = 24 V, the valve sends the air to port A: the gripper is open.', 'Output 1 = 24 V, valve hawa ko Port A mein bhejta hai: gripper khula hai.'],
+  cl: ['Output 1 = 0 V, valve हवा को Port B में भेजता है: gripper बंद है, बीच में कुछ नहीं है। Box रखने के लिए पहले खोलो।', 'Output 1 = 0 V, the valve sends the air to port B: the gripper is closed, nothing is between the fingers. Open it first to put in a box.', 'Output 1 = 0 V, valve hawa ko Port B mein bhejta hai: gripper band hai, beech mein kuch nahi hai. Box rakhne ke liye pehle kholo.'],
+  hl: ['Output 1 = 0 V, हवा Port B में: box पकड़ा हुआ है। दोनों magnetic switch FALSE हैं, इसी से program को पता चलता है।', 'Output 1 = 0 V, air in port B: the box is held. Both magnetic switches are FALSE; that is how the program knows it.', 'Output 1 = 0 V, hawa Port B mein: box pakda hua hai. Dono magnetic switch FALSE hain, isi se program ko pata chalta hai.'],
+  na: ['हवा नहीं है: pressure switch FALSE, program ने "खोलो" हटा दिया। Spring jaws को बंद रखती है। हवा आने पर भी button दबाए बिना नहीं खुलेगा।', 'No air: the pressure switch is FALSE and the program has cancelled "open". The springs keep the jaws closed. Even when the air is back, it does not open until the button is pressed.', 'Hawa nahi hai: pressure switch FALSE, program ne "kholo" hata diya. Spring jaws ko band rakhti hai. Hawa aane par bhi button dabaye bina nahi khulega.'],
+  so: ['Switch बंद। ', 'Switch off. ', 'Switch band. '], po: ['Plug बाहर। ', 'Plug out. ', 'Plug bahar. '], pv: ['Valve को 24 V नहीं मिलता, इसलिए gripper बंद रहता है और box नहीं गिरता। ', 'The valve gets no 24 V, so the gripper stays closed and the box does not fall. ', 'Valve ko 24 V nahi milta, isliye gripper band rehta hai aur box nahi girta. '],
+  pu: ['PC अभी UPS से चल रहा है और data बचा रहा है।', 'The PC now runs from the UPS and saves its data.', 'PC abhi UPS se chal raha hai aur data bacha raha hai.'], pd: ['PC data बचाकर बंद हो गया।', 'The PC has saved its data and is off.', 'PC data bachakar band ho gaya.'],
+  io: [['EL1859 input 1: button', 'EL1859 input 1: button', 'EL1859 input 1: button'], ['EL1859 input 2: हवा है', 'EL1859 input 2: air is there', 'EL1859 input 2: hawa hai'], ['EL1859 input 3: jaws खुले', 'EL1859 input 3: jaws open', 'EL1859 input 3: jaws khule'], ['EL1859 input 4: jaws पूरे बंद', 'EL1859 input 4: jaws fully closed', 'EL1859 input 4: jaws poore band'], ['EL1859 output 1: valve', 'EL1859 output 1: valve', 'EL1859 output 1: valve'], ['Program: box पकड़ा है', 'Program: box is held', 'Program: box pakda hai']],
+  ps: ['PLC program (ST)', 'PLC program (ST)', 'PLC program (ST)'], pt: ['यह page इसी program की तरह चलता है। असली मशीन में एक शर्त और चाहिए: box नीचे टिका हो तभी खुले।', 'This page works like this program. A real machine needs one more condition: open only when the box stands on something.', 'Yeh page isi program ki tarah chalta hai. Asli machine mein ek shart aur chahiye: box neeche tika ho tabhi khule.']
+};
+/* what runs in a wire: d = 1 from the first to the second end, -1 back, 0 to and fro */
+const FLOW = {
+  ac: ['230 V AC। Current एक second में 50 बार आगे और 50 बार पीछे जाता है, यहाँ बहुत धीमा दिखाया है।', '230 V AC. The current goes forward 50 times and back 50 times every second; it is shown much slower here.', '230 V AC. Current ek second mein 50 baar aage aur 50 baar peeche jaata hai, yahan bahut dheema dikhaya hai.'],
+  p: ['+24 V। Current power supply से load की तरफ़ जा रहा है।', '+24 V. The current runs from the power supply to the load.', '+24 V. Current power supply se load ki taraf ja raha hai.'],
+  m: ['0 V। Current load से वापस power supply की तरफ़ लौट रहा है।', '0 V. The current runs back from the load to the power supply.', '0 V. Current load se wapas power supply ki taraf laut raha hai.'],
+  pe: ['Earth। सब ठीक हो तो इसमें current नहीं बहता, इसलिए तीर नहीं हैं। सिर्फ़ गड़बड़ी में बहता है।', 'Earth. When all is well no current runs here, so there are no arrows. It runs only when there is a fault.', 'Earth. Sab theek ho to ismein current nahi behta, isliye teer nahi hain. Sirf gadbadi mein behta hai.'],
+  sh: ['Shield। यह बाहर के बिजली वाले शोर को earth में भेजता है। Signal इसमें नहीं चलता, इसलिए तीर नहीं हैं।', 'Shield. It leads electrical noise from outside to earth. It carries no signal, so there are no arrows.', 'Shield. Yeh bahar ke bijli wale shor ko earth mein bhejta hai. Signal ismein nahi chalta, isliye teer nahi hain.'],
+  k: ['24 V UPS से PC को जा रहा है। इसी cable में 0 V वापस भी आता है और UPS और PC की बातचीत भी चलती है।', '24 V runs from the UPS to the PC. The same cable also brings 0 V back and lets the UPS and the PC talk.', '24 V UPS se PC ko ja raha hai. Isi cable mein 0 V wapas bhi aata hai aur UPS aur PC ki baatcheet bhi chalti hai.'],
+  z: ['EtherCAT data, दोनों तरफ़: पीले तीर PC से, नीले तीर PC की तरफ़।', 'EtherCAT data, both ways: yellow arrows from the PC, blue arrows to the PC.', 'EtherCAT data, dono taraf: peele teer PC se, neele teer PC ki taraf.'],
+  br: ['+24 V, EL9184 से device की तरफ़।', '+24 V, from the EL9184 to the device.', '+24 V, EL9184 se device ki taraf.'], sg: ['24 V का signal, EL1859 के input की तरफ़, करीब 3 mA। Input TRUE है।', 'The 24 V signal, to the input of the EL1859, about 3 mA. The input is TRUE.', '24 V ka signal, EL1859 ke input ki taraf, kareeb 3 mA. Input TRUE hai.'],
+  vo: ['Output TRUE है: 24 V, EL1859 से valve की coil की तरफ़।', 'The output is TRUE: 24 V, from the EL1859 to the coil of the valve.', 'Output TRUE hai: 24 V, EL1859 se valve ki coil ki taraf.'], ze: ['0 V। Current device से वापस EL9184 की तरफ़ लौट रहा है।', '0 V. The current runs back from the device to the EL9184.', '0 V. Current device se wapas EL9184 ki taraf laut raha hai.'],
+  ai: ['इसमें हवा का दबाव है, करीब 6 bar। हवा सिर्फ़ jaws चलते समय दौड़ती है, रुकने के बाद दबाव बना रहता है। तीर दिशा दिखाते हैं।', 'This hose is under pressure, about 6 bar. The air runs only while the jaws move; after that the pressure stays. The arrows show the direction.', 'Ismein hawa ka dabav hai, kareeb 6 bar. Hawa sirf jaws chalte samay daudti hai, rukne ke baad dabav bana rehta hai. Teer disha dikhate hain.'],
+  op: { s1: ['Button नहीं दबा है, इसलिए current नहीं है। Input FALSE है।', 'The button is not pressed, so there is no current. The input is FALSE.', 'Button nahi daba hai, isliye current nahi hai. Input FALSE hai.'], ps: ['हवा का दबाव नहीं है, इसलिए pressure switch खुला है। Input FALSE है।', 'There is no air pressure, so the pressure switch is open. The input is FALSE.', 'Hawa ka dabav nahi hai, isliye pressure switch khula hai. Input FALSE hai.'], b1: ['Jaws पूरे खुले नहीं हैं, इसलिए signal नहीं है। Input FALSE है।', 'The jaws are not fully open, so there is no signal. The input is FALSE.', 'Jaws poore khule nahi hain, isliye signal nahi hai. Input FALSE hai.'], b2: ['Jaws पूरे बंद नहीं हैं, इसलिए signal नहीं है। Input FALSE है।', 'The jaws are not fully closed, so there is no signal. The input is FALSE.', 'Jaws poore band nahi hain, isliye signal nahi hai. Input FALSE hai.'], y1: ['Output FALSE है: coil में current नहीं। Spring valve को "बंद" वाली जगह पर रखती है।', 'The output is FALSE: no current in the coil. A spring keeps the valve in the position "close".', 'Output FALSE hai: coil mein current nahi. Spring valve ko "band" wali jagah par rakhti hai.'], HA: ['अभी इसमें दबाव नहीं है। Valve इसकी हवा बाहर निकाल देता है।', 'There is no pressure here now. The valve lets the air of this hose out.', 'Abhi ismein dabav nahi hai. Valve iski hawa bahar nikaal deta hai.'] }, HP: ['अभी हवा बंद है।', 'The air is switched off now.', 'Abhi hawa band hai.'],
+  off: ['अभी इसमें current बंद है।', 'No current runs here now.', 'Abhi ismein current band hai.'] };
+const AIR = ['HP', 'HR', 'HA', 'HB'], KIND = { ac: ['AC', 'LX', 'NX', 'L1', 'N1', 'L2', 'N2'], p: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'], m: ['M1', 'M2', 'M3', 'M4', 'M5'], k: ['K903'], z: ['ZK1090'], br: ['s1p', 'psp', 'b1p', 'b2p'], sg: ['s1s', 'pss', 'b1s', 'b2s'], vo: ['y1s'], ze: ['y1m', 'b1m', 'b2m'], ai: AIR }, kind = id => Object.keys(KIND).find(k => KIND[k].includes(id)) || 'pe', DIR = { ac: 0, p: 1, m: -1, k: 1, z: 1, br: 1, sg: 1, vo: 1, ze: 1, ai: 1 };
+/* the names of the ends, English in the model */
+const WORD = [['Pressure switch', ['Pressure switch', 'Pressure switch', 'Pressure switch']], ['opens', ['खोलता है', 'opens', 'kholta hai']], ['closes', ['बंद करता है', 'closes', 'band karta hai']], ['Button', ['Handle का button', 'Button on the handle', 'Handle ka button']], ['Compressor', ['Compressor की हवा', 'Air from the compressor', 'Compressor ki hawa']], ['mains', ['बाहर की 230 V cable', '230 V cable from outside', 'bahar ki 230 V cable']], ['plate', ['लोहे की plate', 'steel plate', 'lohe ki plate'], 1], ['panel: cable entry', ['Panel: cable अंदर आने की जगह', 'Panel: cable entry', 'Panel: cable andar aane ki jagah']]];
+const end = s => { for (const [a, b, whole] of WORD) if (b[L] && (whole ? s === a : s.includes(a))) return s.replace(a, b[L]); return s; };
+const G = [
+  [['1. 230 V: board से power supply', '1. 230 V: from the board to the power supply', '1. 230 V: board se power supply'], ['Plug से cable panel में आती है। X1 से L और N पहले breaker F0 में, फिर PS2001 के नीचे जाते हैं।', 'The cable comes from the plug into the panel. From X1, L and N go first to breaker F0 and then to the bottom of the PS2001.', 'Plug se cable panel mein aati hai. X1 se L aur N pehle breaker F0 mein, phir PS2001 ke neeche jaate hain.'], ['AC', 'LX', 'NX', 'PX', 'L1', 'N1', 'L2', 'N2', 'PE2']],
+  [['2. Power supply से 24 V बँटता है', '2. The power supply shares out 24 V', '2. Power supply se 24 V bant-ta hai'], ['F1 = UPS और PC, F2 = coupler, F3 = terminals, sensors और valve।', 'F1 = UPS and PC, F2 = coupler, F3 = terminals, sensors and valve.', 'F1 = UPS aur PC, F2 = coupler, F3 = terminals, sensors aur valve.'], ['P1', 'P2', 'P3', 'M3']],
+  [['3. UPS और Industrial PC', '3. UPS and Industrial PC', '3. UPS aur Industrial PC'], ['PC को 24 V UPS से मिलता है। इसलिए बिजली जाने पर PC झटके से बंद नहीं होता।', 'The PC gets its 24 V from the UPS. So it does not stop suddenly when the mains fails.', 'PC ko 24 V UPS se milta hai. Isliye bijli jaane par PC jhatke se band nahi hota.'], ['P4', 'M1', 'PE4', 'K903']],
+  [['4. EK1100 और terminals को 24 V', '4. 24 V for the EK1100 and the terminals', '4. EK1100 aur terminals ko 24 V'], ['EL9550 झटके (surge) रोकता है। उसके बाद 24 V अंदर के power contacts से EL1859 और EL9184 तक पहुँचता है: मोटी लाल और नीली line।', 'The EL9550 stops surges. After it the 24 V reaches the EL1859 and the EL9184 through the power contacts inside: the thick red and blue lines.', 'EL9550 jhatke (surge) rokta hai. Uske baad 24 V andar ke power contacts se EL1859 aur EL9184 tak pahunchta hai: moti laal aur neeli line.'], ['P5', 'M2', 'P7', 'M4', 'P6', 'M5'], 1],
+  [['5. EtherCAT: PC से EK1100', '5. EtherCAT: from the PC to the EK1100', '5. EtherCAT: PC se EK1100'], ['एक ही हरी cable। EL1859 तक data अंदर से (E-bus) जाता है।', 'Just one green cable. The data reaches the EL1859 inside, over the E-bus.', 'Ek hi hari cable. EL1859 tak data andar se (E-bus) jaata hai.'], ['ZK1090']],
+  [['6. Handle का button', '6. Button on the handle', '6. Handle ka button'], ['24 V EL9184 के point 1 से button के 13 पर, 14 से EL1859 के input 1 पर। दबाने पर ही current जाता है।', '24 V from point 1 of the EL9184 to 13 of the button, from 14 to input 1 of the EL1859. Current runs only while it is pressed.', '24 V EL9184 ke point 1 se button ke 13 par, 14 se EL1859 ke input 1 par. Dabane par hi current jaata hai.'], ['s1p', 's1s']],
+  [['7. Pressure switch: हवा है या नहीं', '7. Pressure switch: is there air?', '7. Pressure switch: hawa hai ya nahi'], ['हवा का दबाव आते ही अंदर का contact बंद होता है और input 2 TRUE हो जाता है।', 'As soon as there is air pressure, the contact inside closes and input 2 becomes TRUE.', 'Hawa ka dabav aate hi andar ka contact band hota hai aur input 2 TRUE ho jaata hai.'], ['psp', 'pss']],
+  [['8. दो magnetic switch: jaws कहाँ हैं', '8. Two magnetic switches: where are the jaws?', '8. Do magnetic switch: jaws kahan hain'], ['B1 = पूरे खुले, B2 = पूरे बंद। दोनों FALSE और valve बंद = box पकड़ा है। हर switch के 3 तार: +24 V, 0 V और signal (PNP)।', 'B1 = fully open, B2 = fully closed. Both FALSE with the valve off = a box is held. Each switch has 3 wires: +24 V, 0 V and signal (PNP).', 'B1 = poore khule, B2 = poore band. Dono FALSE aur valve band = box pakda hai. Har switch ke 3 taar: +24 V, 0 V aur signal (PNP).'], ['b1p', 'b1s', 'b1m', 'b2p', 'b2s', 'b2m']],
+  [['9. Output से valve की coil', '9. From the output to the coil of the valve', '9. Output se valve ki coil'], ['EL1859 का output 1 है point 9। 24 V coil के 1 पर, coil का 2 वापस EL9184 के point 9 (0 V) पर।', 'Output 1 of the EL1859 is point 9. 24 V goes to 1 of the coil, 2 of the coil goes back to point 9 (0 V) of the EL9184.', 'EL1859 ka output 1 hai point 9. 24 V coil ke 1 par, coil ka 2 wapas EL9184 ke point 9 (0 V) par.'], ['y1s', 'y1m']],
+  [['10. हवा का रास्ता', '10. The way of the air', '10. Hawa ka raasta'], ['Compressor, हाथ वाला valve, filter और regulator (6 bar), pressure switch, 5/2 valve, gripper। Coil बंद: 1 से 2, gripper बंद। Coil चालू: 1 से 4, gripper खुला।', 'Compressor, hand valve, filter and regulator (6 bar), pressure switch, 5/2 valve, gripper. Coil off: 1 to 2, gripper closes. Coil on: 1 to 4, gripper opens.', 'Compressor, haath wala valve, filter aur regulator (6 bar), pressure switch, 5/2 valve, gripper. Coil band: 1 se 2, gripper band. Coil chalu: 1 se 4, gripper khula.'], AIR],
+  ['11. Earth', ['PC, UPS, दोनों rail और plate सब XPE पर जुड़ते हैं।', 'The PC, the UPS, both rails and the plate all meet at XPE.', 'PC, UPS, dono rail aur plate sab XPE par judte hain.'], ['PE3', 'PE1', 'PE4', 'PE5', 'PE6', 'PE7', 'PE8']]];
+const IO = 'Terminals', GS = K.gripperStation, AY = GS.AY, HX = GS.TX, HY = GS.TY;
+/* name: [middle, zoom, turn, tilt], names of the things */
+const F = {
+  all: [['पूरा', 'Whole', 'Poora'], [[25, -300, 40], ph ? 1.02 : 1.12, .16, .12], [[-420, -138, 36], 'Switch board'], [[-161, 178, 118], 'Power supply'], [[59, 178, 92], 'UPS'], [[252, 215, 146], 'Industrial PC'], [[-195, -56, 60], IO], [[-160, -470, 50], ['हवा का हिस्सा', 'Air parts', 'Hawa ka hissa']], [[HX, -640, 180], 'Gripper PHL 50-060-S']],
+  brd: ['Switch board', [[-400, -200, 10], 5.2, -.35, .15], [[-447, -141, 36], 'Switch'], [[-403, -166, 60], ['16 A plug और socket', '16 A plug and socket', '16 A plug aur socket']]],
+  psu: ['Power supply', [[-161, 110, 60], 4.4, .35, .22], [[-161, 184, 118], ['PS2001: 230 V से 24 V', 'PS2001: 230 V to 24 V', 'PS2001: 230 V se 24 V']], [[-219, 160, 60], 'F0'], [[-90, 160, 60], 'F1 F2 F3']],
+  ups: ['UPS', [[59, 120, 60], 5.4, -.3, .2], [[59, 176, 92], 'CU8130 UPS']],
+  pc: ['Industrial PC', [[252, 108, 80], 3.6, -.4, .18], [[252, 215, 146], 'C6040 Industrial PC'], [[252, -120, 45], ['UPS की cable', 'Cable of the UPS', 'UPS ki cable']], [[252, -256, 45], 'EtherCAT cable']],
+  io: [IO, [[-190, -108, 50], 8.6, .28, .16], [[-236, -52, 64], 'EK1100'], [[-206, -166, 60], 'EL6070'], [[-194, -48, 66], 'EL9550'], [[-181.7, -166, 60], 'EL1859'], [[-169.7, -48, 66], 'EL9184'], [[-142, -166, 60], 'EK1110']],
+  el: [['EL1859 और EL9184 पास से', 'EL1859 and EL9184 close up', 'EL1859 aur EL9184 paas se'], [[-177, -112, 60], 17, .45, .12], [[-190, -73, 66], ['EL1859: signal', 'EL1859: signal', 'EL1859: signal']], [[-166, -73, 66], 'EL9184: +24 V']],
+  air: [['हवा', 'Air', 'Hawa'], [[-150, AY - 10, 30], ph ? 3.4 : 4, .22, .16], [[-318, AY + 18, 60], ['हाथ वाला valve', 'Hand valve', 'Haath wala valve']], [[-245, AY + 52, 40], ['Filter और regulator', 'Filter and regulator', 'Filter aur regulator']], [[-150, AY + 62, 40], 'Pressure switch'], [[-118, AY - 18, 50], 'Coil'], [[-40, AY + 18, 55], ['5/2 valve', '5/2 valve', '5/2 valve']]],
+  grp: ['Gripper', [[HX - 20, HY - 165, 110], ph ? 2.5 : 2.7, -.3, .14], [[HX + 96, HY + 58, 110], 'Button'], [[HX - 96, HY + 56, 110], ['Enable switch (यहाँ नहीं जुड़ा)', 'Enable switch (not wired here)', 'Enable switch (yahan nahi juda)']], [[HX, HY - 60, 150], ['Force sensor (यहाँ नहीं जुड़ा)', 'Force sensor (not wired here)', 'Force sensor (yahan nahi juda)']], [[HX, HY - 170, 180], 'PHL 50-060-S']],
+  mag: [['Magnetic switch', 'Magnetic switches', 'Magnetic switch'], [[HX - 100, HY - 152, 175], 8, -.25, .1], [[...GS.B1, GS.FZ], ['B1: खुला', 'B1: open', 'B1: khula']], [[GS.B2[0], GS.B2[1] - 9, GS.FZ], ['B2: पूरा बंद', 'B2: fully closed', 'B2: poora band']]],
+  ent: [['Panel में cable', 'Cables into the panel', 'Panel mein cable'], [[-150, -320, 30], 6, .2, .15]],
+  plg: [0, [[-415, -200, 45], ph ? 6 : 8, -.8, .25], [[-403, -162, 40], 'Socket'], [[-403, -166, 106], 'Plug']] };
+let hand = true, btn = false, cmd = false, box = false, s = 60, mv = null, need = 225, ha = 0, view = 'all', goal = null, tags = [], pick = null, group = null, names = false, plugIn = true, on = true, pc = true, off0 = 0, pull = 0, sw = 0;
+function labels() { const w = pick && W[pick], A = !names ? [] : w ? [[w.a, end(w.from), 1], [w.b, end(w.to), 1]] : view ? F[view].slice(2) : []; $('#l').textContent = ''; tags = A.map(([p, s, x]) => { const e = document.createElement('span'); e.textContent = t(s); if (x) e.className = 'on'; $('#l').append(e); return [p, e]; }); v.dirty = true; }
+const go = ([m, z, y, p]) => { goal = [...m, z, y, p]; };
+/* which wires are seen, and which one shines */
+function shown() { const g = group === null ? null : G[group]; D.parts.forEach(q => { if ((q.id || '').startsWith('w_')) { const i = q.id.slice(2); q.off = !!g && !g[2].includes(i) && i !== pick; q.glow = i === pick ? 1 : 0; } if (q.id === 'bus') q.off = !(g && g[3]); }); v.dirty = true; }
+function mark() { document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === view)); document.querySelectorAll('.w').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === pick)); document.querySelectorAll('#g details').forEach((d, i) => d.open = i === group); info(); labels(); shown(); }
+function focus(f) { view = f; pick = group = null; go(F[f][1]); mark(); }
+function frame(ids) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; ids.forEach(i => W[i].L.forEach(p => p.forEach((x, k) => { lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }))); const r = Math.max(34, Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2 + 18); go([lo.map((x, k) => (x + hi[k]) / 2), Math.min(14, D.r / r * (ph ? .84 : .95)), .2, .16]); }
+function choose(id, fly) { pick = id; path = id && way(W[id].L); if (fly) { view = ''; frame([id]); if (ph) $('#v').scrollIntoView({ block: 'start' }); } mark(); }
+/* ---------- current ---------- */
+let path = null; const power = () => on && plugIn, coil = () => cmd && power(), shut = () => !(coil() && hand), aimed = () => !shut() ? 0 : box ? 30.5 : 60, busy = () => s !== aimed();
+/* what the EL1859 reads */
+const IN = { s1: () => btn, ps: () => hand, b1: () => s < 1, b2: () => s > 59, y1: () => cmd };
+function way(P) { const s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(...P[i].map((x, k) => x - P[i - 1][k]))); return { P, s, len: s[s.length - 1] }; }
+/* the wires are drawn as smooth curves through few points: take the same curve */
+{ const cat = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); for (const id of ['AC']) { const P = W[id].L, g = j => P[Math.max(0, Math.min(P.length - 1, j))], o = []; for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < 10; j++) o.push([0, 1, 2].map(q => cat(g(i - 1)[q], g(i)[q], g(i + 1)[q], g(i + 2)[q], j / 10))); o.push(P[P.length - 1]); W[id].L = o; } }
+const live = id => { const k = kind(id), ac = on && plugIn; const d = IN[id.slice(0, 2)]; return k === 'pe' || k === 'sh' ? false : k === 'k' ? pc : k === 'ai' ? hand && (id === 'HA' ? coil() : id !== 'HB' || !coil()) : ac && !(d && !(/^b\d[pm]$/.test(id) || d())); };
+function info() { const b = $('#wi'); b.hidden = !pick; if (!pick) return; const w = W[pick], k = kind(pick); b.querySelector('i').style.background = HEX[w.net]; b.querySelector('b').textContent = end(w.from) + ' → ' + end(w.to); b.querySelector('span').textContent = k === 'pe' || k === 'sh' || live(pick) ? t(FLOW[k]) : t(k === 'ai' ? hand ? FLOW.op.HA : FLOW.HP : power() && FLOW.op[pick.slice(0, 2)] || FLOW.off); }
+let phase = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function beads(dt) {
+  const run = pick && live(pick), k = pick && kind(pick), two = k === 'z'; if (!run) { let h = false; BEAD.flat().forEach(q => { if (!q.off) { q.off = true; h = true; } }); if (h) v.dirty = true; return; }
+  const r = W[pick].r || (two || k === 'k' ? 3.3 : 1.4), px = v.mm(), z = Math.max(r * 1.5 + 1, px * 5.5), gap = Math.max(path.len / N, z * 4.6), n = Math.min(N, Math.floor(path.len / gap)), rate = 1.1; if (!calm) phase += dt * rate;
+  const swing = Math.sin(phase * 2.2), d = DIR[k] || (Math.cos(phase * 2.2) >= 0 ? 1 : -1);
+  BEAD.forEach((B, c) => B.forEach((q, i) => {
+    if (i >= n || (c && !two)) { q.off = true; return; } q.off = false; const e = c ? -1 : d, step = path.len / n; let s = DIR[k] === 0 ? (i + .5 + swing * .42) * step : ((i + (c ? .5 : 0) + phase * e) * step % path.len + path.len) % path.len; s = Math.max(0, Math.min(path.len - .01, s));
+    let a = 0, b = path.s.length - 1; while (b - a > 1) { const m = a + b >> 1; path.s[m] <= s ? a = m : b = m; } const A = path.P[a], C = path.P[b], f = (s - path.s[a]) / (path.s[b] - path.s[a] || 1), u = C.map((x, j) => (x - A[j]) * e), l = Math.hypot(...u) || 1, [x, y, w] = u.map(x => x / l);
+    v.set(q.id, K.on(K.move(...A.map((x, j) => x + (C[j] - x) * f)), K.rot(1, Math.atan2(x, w)), K.rot(0, -Math.asin(Math.max(-1, Math.min(1, y)))), K.size(z, z, z * 1.25)));
+  })); v.dirty = true;
+}
+/* a tap on the picture: the nearest wire under the finger */
+{ let d0 = null; cv.addEventListener('pointerdown', e => d0 = d0 || !e.isPrimary ? null : [e.clientX, e.clientY, performance.now()]); cv.addEventListener('pointercancel', () => d0 = null);
+  cv.addEventListener('pointerup', e => { const d = d0; d0 = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 7 || performance.now() - d[2] > 600) return; const q = cv.getBoundingClientRect(), X = e.clientX - q.left, Y = e.clientY - q.top, m = v.V, R = e.pointerType === 'mouse' ? 9 : 16; let best = null, bs = 1e9;
+    for (const id in W) { if (part('w_' + id).off) continue; const wr = (W[id].r || 1.4) / v.mm(); let o = null; for (const p of W[id].L) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; if (w <= 0) { o = null; continue; } const c = [((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * .5 + .5) * q.width, (.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * .5) * q.height, w]; if (o) { const ux = c[0] - o[0], uy = c[1] - o[1], f = Math.max(0, Math.min(1, ((X - o[0]) * ux + (Y - o[1]) * uy) / (ux * ux + uy * uy || 1))), dist = Math.max(0, Math.hypot(X - o[0] - ux * f, Y - o[1] - uy * f) - wr); if (dist < R) { const s = dist + (o[2] + (c[2] - o[2]) * f) / v.mm() * .02; if (s < bs) { bs = s; best = id; } } } o = c; } }
+    if (best) { if (group !== null && !G[group][2].includes(best)) group = null; choose(best); } else if (pick) choose(null); }); }
+/* ---------- buttons and texts ---------- */
+for (const f in F) if (F[f][0]) { const b = document.createElement('button'); b.dataset.f = f; b.onclick = () => focus(f); $('#views').append(b); }
+G.forEach(([, , ids], n) => { const d = document.createElement('details'), s = document.createElement('summary'); d.append(s, document.createElement('p')); ids.forEach(id => { const b = document.createElement('button'), i = document.createElement('i'); b.className = 'w'; b.dataset.w = id; i.style.background = HEX[W[id].net]; b.append(i, document.createElement('span')); b.onclick = () => { group = n; choose(id, 1); }; d.append(b); });
+  s.onclick = e => { e.preventDefault(); if (group === n) return focus('all'); group = n; view = ''; pick = null; frame(ids); mark(); }; $('#g').append(d); });
+function texts() {
+  document.documentElement.lang = ['hi', 'en', 'hi-Latn'][L]; document.title = t(TX.title); cv.setAttribute('aria-label', t(TX.cv)); $('#prg summary').textContent = t(TX.ps); $('#prg p').textContent = t(TX.pt); $('#snd').textContent = ['\u{1F507}', '\u{1F50A}'][+SND.on]; $('#snd').setAttribute('aria-label', t(TX.snd[+SND.on])); $('#snd').title = t(TX.snd[+SND.on]); $('#wh').textContent = t(TX.wh); $('#hint').textContent = t(TX.hint); $('#wi button').setAttribute('aria-label', t(TX.close));
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LN[L])); document.querySelectorAll('[data-f]').forEach(b => b.textContent = t(F[b.dataset.f][0])); document.querySelectorAll('#g details').forEach((d, i) => { d.children[0].textContent = t(G[i][0]); d.children[1].textContent = t(G[i][1]); }); document.querySelectorAll('.w').forEach(b => b.lastChild.textContent = end(W[b.dataset.w].from) + ' → ' + end(W[b.dataset.w].to));
+  $('#nm').textContent = t(TX.names[+names]); $('#nm').setAttribute('aria-pressed', names); mark(); show();
+}
+/* the shadow picture again, only with the parts that are seen now */
+function shade() {
+  const g = v.g, P = v.pz, M = 2048, fb = g.createFramebuffer(), rb = g.createRenderbuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, v.dt, 0); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT16, M, M); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rb);
+  g.bindTexture(g.TEXTURE_2D, null); g.disable(g.BLEND); g.depthMask(true); g.enable(g.DEPTH_TEST); g.viewport(0, 0, M, M); g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.p); g.uniformMatrix4fv(P.V, false, v.S); g.uniformMatrix4fv(P.S, false, v.S); for (const q of D.parts) if ((!q.thin || q.id === 'box') && !(q.off && !(q.id || '').startsWith('w_'))) v.part(q, P); g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(fb); g.deleteRenderbuffer(rb); v.dirty = true;
+}
+const RUN = ['ps2001_2420_1001.dcok', 'cu8130_0240.uin', ...['ek1100_us', 'ek1100_ebus', 'ek1100_run', 'ek1100_x1', 'el6070_run', 'el9550_0012_sys', 'el9550_0012_field', 'ek1110_run'].map(x => 'beckhoff_station.' + x)], PC = ['cu8130_0240.uout', 'cu8130_0240.diag', 'c6040_0090.ups', 'c6040_0090.pwr'], LAMPS = D.parts.filter(q => q.glow && !/^([bd]\d+|bus|w_.*)$/.test(q.id || ''));
+const VAR = ['bOpenButton', 'bAirOk', 'bJawsOpen', 'bJawsClosed', 'bValveOpen', 'bBoxHeld'], ROW = VAR.map(n => { const r = document.createElement('tr'); for (let i = 0; i < 2; i++) r.append(document.createElement('td')); const c = document.createElement('code'); c.textContent = n; r.children[0].append(c, document.createElement('br'), document.createElement('small')); $('#io tbody').append(r); return r; });
+$('#prg pre').textContent = `VAR
+    bOpenButton AT %I* : BOOL;  // EL1859 input 1
+    bAirOk      AT %I* : BOOL;  // EL1859 input 2
+    bJawsOpen   AT %I* : BOOL;  // EL1859 input 3
+    bJawsClosed AT %I* : BOOL;  // EL1859 input 4
+    bValveOpen  AT %Q* : BOOL;  // EL1859 output 1
+    bBoxHeld    : BOOL;
+    fbPress     : R_TRIG;
+    fbStill     : TON;
+END_VAR
+
+fbPress(CLK := bOpenButton);
+
+IF NOT bAirOk THEN
+    bValveOpen := FALSE;             // no air: cancel "open"
+ELSIF fbPress.Q THEN
+    bValveOpen := NOT bValveOpen;    // each press: open or grip
+END_IF
+
+// between the two ends for 0.8 s and not opening
+fbStill(IN := NOT bValveOpen AND NOT bJawsOpen
+              AND NOT bJawsClosed, PT := T#800MS);
+bBoxHeld := fbStill.Q;`;
+let still = 0;
+function show() {
+  const ac = power(), held = ac && !cmd && box && s === 30.5 && performance.now() - still > 800, X = [ac && btn, ac && hand, ac && s < 1, ac && s > 59, coil(), held];
+  LAMPS.forEach(q => { const m = /el1859_(in|out)(\d)$/.exec(q.id); q.off = !(m ? m[1] === 'in' ? X[m[2] - 1] : m[2] === '1' && coil() : q.id === 'lamp_y1' ? coil() : q.id === 'lamp_ps' ? X[1] : q.id === 'lamp_b1' ? X[2] : q.id === 'lamp_b2' ? X[3] : RUN.includes(q.id) ? ac : PC.includes(q.id) ? pc : q.id === 'board_lamp' && on); });
+  ROW.forEach((r, i) => { r.className = X[i] ? 'y' : ''; r.children[0].lastChild.textContent = t(TX.io[i]); r.children[1].textContent = pc ? X[i] ? 'TRUE' : 'FALSE' : '–'; });
+  $('#msg').textContent = !ac ? t(plugIn ? TX.so : TX.po) + t(TX.pv) + t(pc ? TX.pu : TX.pd) : t(!hand ? TX.na : cmd ? TX.op : box ? TX.hl : TX.cl);
+  $('#go').textContent = t(TX.go[+cmd]); $('#go').disabled = !ac || !hand; $('#air').textContent = t(TX.air[+hand]); $('#bx').textContent = t(TX.bx[+box]); $('#bx').disabled = shut(); part('box').off = !box;
+  $('#pw').textContent = t(TX.sw[+on]); $('#pl').textContent = t(TX.pl[+plugIn]); info(); v.dirty = true;
+}
+/* air drives the jaws: a short wait, then faster and faster, then a hard stop; quicker than the catalogue (0.62 s closing, 1.01 s opening). Nothing opens by itself */
+const T0 = to => (to > s ? .24 : .32) * Math.sqrt(Math.max(.05, Math.abs(to - s) / 60)), go2 = (k, ...L) => { const to = aimed(); SND.play(...L, ...(to !== s ? [['move', .01, T0(to), k]] : [])); };
+let up = 0; $('#go').onclick = () => { if (busy() || btn || !power() || !hand) return; btn = true; cmd = !cmd; go2(1, ['valve']); clearTimeout(up); up = setTimeout(() => { btn = false; show(); }, 450); show(); };
+$('#air').onclick = () => { if (busy()) return; hand = !hand; if (!hand) { cmd = false; go2(.25, ['valve'], ['dump', .01]); } else SND.play(['valve'], ['fill', .02]); show(); };
+$('#bx').onclick = () => { if (busy() || shut()) return; box = !box; SND.play(['put']); show(); shade(); };
+$('#snd').onclick = () => { SND.toggle(); texts(); if (SND.on) SND.play(['valve']); };
+function mains() { if (!power() && cmd) { cmd = false; go2(1, ['valve']); } if (on && plugIn) { pc = true; off0 = 0; } else if (!off0) off0 = performance.now(); show(); }
+$('#pw').onclick = () => { on = !on; mains(); }; $('#pl').onclick = () => { plugIn = !plugIn; focus(plugIn ? 'brd' : 'plg'); mains(); }; $('#wi button').onclick = () => choose(null); $('#nm').onclick = () => { names = !names; texts(); };
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = LN.indexOf(b.dataset.l); try { localStorage.setItem('stn-lang', LN[L]); } catch (e) {} texts(); });
+try { L = Math.max(0, LN.indexOf(localStorage.getItem('stn-lang'))); } catch (e) {}
+['pointerdown', 'wheel', 'keydown'].forEach(e => cv.addEventListener(e, () => goal = null, { passive: true }));
+{ const [m, z, y, p] = F.all[1]; D.mid = m.slice(); v.zoom = z; v.yaw = y; v.pitch = p; } K.iadTool.close(v, 60); texts(); shade();
+const near = (a, b, e) => Math.abs(a - b) < e ? b : a + (b - a) * .16; let last = 0;
+(function loop(now = 0) {
+  if (goal) { const c = [...D.mid, v.zoom, v.yaw, v.pitch, ...v.pan], g = [...goal, 0, 0], n = c.map((x, i) => i === 3 ? Math.exp(near(Math.log(x), Math.log(g[3]), .004)) : near(x, g[i], i < 3 || i > 5 ? .15 : .003)); D.mid = n.slice(0, 3); [v.zoom, v.yaw, v.pitch] = n.slice(3, 6); v.pan = n.slice(6); v.dirty = true; if (n.every((x, i) => Math.abs(x - g[i]) < 1e-6)) goal = null; }
+  if (off0 && pc && performance.now() - off0 > 6000) { pc = false; show(); }
+  const a = plugIn ? 0 : 44, b = on ? 0 : 1;
+  if (pull !== a) { pull = near(pull, a, .05); v.set('plug_ac', K.move(0, 0, pull)); v.set('w_AC', K.tensionStation.slant(pull)); }
+  if (sw !== b) { sw = near(sw, b, .05); v.set('board_switch', K.rot(0, -.26 * sw)); }
+  { const aim = aimed(), clock = performance.now() / 1000; if (!mv || mv.to !== aim) mv = { from: s, to: aim, t: clock, T: T0(aim), end: s === aim };
+    if (!mv.end || mv.shake) { const k = Math.max(0, clock - mv.t - .05) / mv.T; let x = 0; if (!mv.end) { s = k >= 1 ? aim : mv.from + (aim - mv.from) * k ** 1.8; if (k >= 1) { mv.end = true; mv.shake = clock; still = performance.now(); SND.play([box && s > 0 ? 'box' : 'stop']); shade(); setTimeout(show, 820); } show(); } if (mv.shake) { const q = clock - mv.shake; if (q > .14) mv.shake = 0; else x = (mv.from < aim ? -1 : 1) * 1.6 * (box && s > 0 ? .35 : 1) * Math.exp(-q / .035) * Math.abs(Math.sin(q * 75)); } K.iadTool.close(v, s + x); v.dirty = true; } }
+  { const a = hand ? 225 - 6 * 27 : 225, h = hand ? 0 : 1; if (need !== a) { need = near(need, a, .3); v.set('needle', K.rot(2, (need - 225) * K.PI / 180)); } if (ha !== h) { ha = near(ha, h, .01); v.set('hand', K.rot(2, -K.H * ha)); } const p = btn ? -3 : 0; if (part('btn').down !== p) { part('btn').down = p; v.set('btn', K.move(0, p, 0)); } }
+  if (now - last > 28) { beads(Math.min(.1, (now - last) / 1000)); last = now; }
+  if (v.draw()) { const w = cv.clientWidth, h = cv.clientHeight, put = []; for (const [p, e] of tags) { const m = v.V, c = i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i], q = c(3); let x = (c(0) / q * .5 + .5) * w, y = (.5 - c(1) / q * .5) * h; const off = q <= 0 || x < 0 || x > w || y < 0 || y > h; e.style.visibility = off ? 'hidden' : ''; if (off) continue; const a = e.offsetWidth, b = e.offsetHeight; x = Math.max(4, Math.min(w - a - 4, x - a / 2)); y = Math.max(4, Math.min(h - b - 4, y - b - 4)); for (const o of put) if (x < o[0] + o[2] && o[0] < x + a && y < o[1] + b && o[1] < y + b) y = o[1] + b + 3; put.push([x, y, a]); e.style.transform = `translate(${x}px,${y}px)`; } }
+  requestAnimationFrame(loop);
+})();
+</script></body></html>
