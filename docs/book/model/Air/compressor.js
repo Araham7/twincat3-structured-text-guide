@@ -1,0 +1,31 @@
+/* Small air compressor, 24 litre class: tank, piston pump with cooling fins, motor, pressure switch, gauge, safety valve, outlet. Own usual shape, not after a product. Load it after viewer.js. MIT License.
+   mm, X = along the tank, Y = up, Y = 0 is the floor, Z = to the front. The air leaves at kit.compressorOut, to the left when it is turned by half a turn; the mains cable begins at kit.compressorMains. Model: 'air_compressor' */
+(() => {
+'use strict';
+const { kit: K, MODELS } = window.STModel, { DSCR, H, HOLE, Mesh, NICK, PI, circ, mat, move, pan, rot, rr } = K;
+const RED = mat('#b32318', .15, .32), DK = mat('#1f2224', 0, .5), RB = mat('#17181a', 0, .75), CAST = mat('#8b9196', .7, .45), ALU = mat('#c4c9cc', .85, .35), CU = mat('#b8743f', .95, .28), GR = mat('#4a5157', .3, .45), FACE = mat('#f7f7f4', 0, .5), KNOB = mat('#d8a013', 0, .4), LAB = mat('#f1f2f0', 0, .5);
+function parts() {
+  const m = new Mesh(), y0 = 190, R = 110, rodX = (r, a, b, y, z, k, e = .6) => m.in(g => g.rod(r, a, b, k, 40, e), move(0, y, z), rot(1, H)), rodY = (r, a, b, x, z, k, e = .6) => m.in(g => g.rod(r, a, b, k, 36, e), move(x, 0, z), rot(0, -H));
+  /* tank with round ends, weld rings, drain, sign */
+  { const o = [[0, -262]]; for (let i = 1; i <= 8; i++) { const a = i / 8 * H; o.push([R * Math.sin(a), -210 - 52 * Math.cos(a)]); } for (let i = 0; i <= 8; i++) { const a = H - i / 8 * H; o.push([R * Math.sin(a), 210 + 52 * Math.cos(a)]); } m.in(g => g.turn(o, RED, 72), move(0, y0, 0), rot(1, H)); for (const x of [-210, 210]) m.in(g => g.turn([[R, -3], [R + 1.6, -1.5], [R + 1.6, 1.5], [R, 3]], RED, 72), move(x, y0, 0), rot(1, H)); }
+  m.box(0, y0, R + .5, 230, 34, 3, LAB, .8, 3); m.text('AIR COMPRESSOR', 0, y0 + 5, R + 2.1, 15, '#b32318'); m.text('24 L   max. 8 bar', 0, y0 - 9, R + 2.1, 7.5, '#22262a'); rodY(7, 62, 84, 0, 0, NICK); m.box(0, 60, 9, 5, 5, 26, NICK, .5);
+  /* wheels and rubber feet */
+  for (const s of [-1, 1]) { m.in(g => { g.turn([[0, -15], [40, -15], [44, -18], [58, -16], [62, -9], [62, 9], [58, 16], [44, 18], [40, 15], [0, 15]], RB, 56); g.turn([[0, 15.2], [36, 15.2], [36, 16.4], [0, 16.4]], ALU, 40); g.turn([[0, -16.4], [36, -16.4], [36, -15.2], [0, -15.2]], ALU, 40); g.rod(9, -21, 21, NICK, 24, 1); }, move(-165, 62, s * 118)); m.box(170, 60, s * 74, 34, 76, 6, RED, 1); m.box(170, 24, s * 78, 40, 6, 40, RED, 1); rodY(17, 0, 21, 170, s * 80, RB, 2); }
+  m.in(g => g.rod(8, -104, 104, NICK, 24, .5), move(-165, 62, 0)); for (const s of [-1, 1]) m.box(-165, 88, s * 70, 30, 60, 6, RED, 1);
+  /* plate on the tank, handle */
+  for (const x of [-130, 100]) m.box(x, 300, 0, 16, 26, 120, RED, 1); m.box(-15, 315, 0, 330, 6, 170, RED, 1); m.tube([[-240, 236, -62], [-262, 300, -62], [-300, 372, -62], [-318, 398, -50], [-318, 398, 0], [-318, 398, 50], [-300, 372, 62], [-262, 300, 62], [-240, 236, 62]], 9, DK, 16); m.in(g => g.rod(13, -48, 48, RB, 30, 2), move(-318, 398, 0));
+  /* pump: housing, cylinder with fins, head, air filter */
+  m.box(70, 353, 0, 96, 70, 104, CAST, 3, 10); m.in(g => { g.slab(circ(38, 48), 0, 5, ALU, { b: 1 }); for (let i = 0; i < 6; i++) pan(g, 32 * Math.cos(i / 6 * 2 * PI), 32 * Math.sin(i / 6 * 2 * PI), 5, 3); }, move(70, 353, 52)); rodY(36, 388, 462, 70, 0, CAST); for (let i = 0; i < 9; i++) m.box(70, 394 + i * 7.6, 0, 96, 3, 96, ALU, .6, 8); m.box(70, 472, 0, 104, 16, 104, ALU, 2, 8); for (let i = 0; i < 8; i++) m.box(27 + i * 12.3, 485, 0, 3, 12, 92, ALU, .4); for (const [x, z] of [[-42, -42], [42, -42], [-42, 42], [42, 42]]) m.in(g => K.screw(g, 0, 0, 5, DSCR, -1), move(70 + x, 480.5, z), rot(0, -H));
+  m.in(g => { g.rod(9, 0, 14, NICK, 24, .6); g.turn([[0, 14], [26, 14], [28, 17], ...Array.from({ length: 9 }, (_, i) => [i % 2 ? 28 : 25.6, 19 + i * 3.2]), [28, 47], [24, 51], [0, 51]], DK, 40); }, move(70, 470, 52));
+  /* motor with ribs and fan cover, box for the capacitor */
+  rodX(47, -150, 20, 368, 0, GR, 2); for (let i = 0; i < 22; i++) { const a = i / 22 * 2 * PI; if (Math.sin(a) < -.75) continue; m.in(g => g.box(50, 0, 0, 9, 2.4, 128, GR, .4), move(-65, 368, 0), rot(1, H), rot(2, a)); } m.in(g => { g.turn([[55, -34], [57, -32], [57, 0], [55, 2]], DK, 48); g.turn([[0, -36], [54, -36], [55, -34]], DK, 48); for (let r = 14; r < 52; r += 9) for (let i = 0; i < 10; i++) g.in(q => q.box(r, 0, -36.4, 5.5, 5, .8, HOLE), rot(2, i / 10 * 2 * PI + r)); }, move(-150, 368, 0), rot(1, H)); m.box(-70, 330, 0, 120, 26, 74, GR, 1.5); m.box(-70, 412, 26, 74, 30, 40, DK, 2, 4);
+  /* copper pipe from the head to the tank with check valve */
+  m.tube([[118, 468, -20], [150, 468, -20], [168, 456, -20], [172, 420, -20], [172, 350, -20], [172, 312, -20]], 6.5, CU, 18); rodY(12, 294, 318, 172, -20, NICK); m.in(g => g.rod(10, 0, 12, NICK, 6, .5), move(121, 468, -20), rot(1, H));
+  /* pressure switch with knob, gauge, safety valve, outlet */
+  rodY(9, 288, 330, 172, 34, NICK); m.box(172, 336, 34, 118, 22, 26, NICK, 1); m.box(150, 376, 34, 62, 58, 56, DK, 2, 5); rodY(14, 405, 422, 150, 34, RED, 1.5); m.text('ON', 138, 392, 62.3, 6, '#ffffff'); m.text('OFF', 163, 392, 62.3, 6, '#ffffff');
+  m.in(g => { g.rod(6, 0, 8, NICK, 20, .4); g.turn([[24, 7], [25, 8], [25, 17], [23.6, 18], [23.2, 17.2], [0, 17.2]], NICK, 48); g.patch(circ(23, 44), 17.3, FACE); const t = b => (225 - b * 27) * PI / 180; for (let i = 0; i <= 20; i++) g.in(q => q.box(20.5 - (i % 2 ? 1 : 1.6), 0, 17.4, i % 2 ? 2 : 3.4, .5, .1, i > 16 ? RED : DK), rot(2, t(i / 2))); for (let b = 0; b <= 10; b += 2) g.text('' + b, 14 * Math.cos(t(b)), 14 * Math.sin(t(b)), 17.45, 4.6, '#17191b'); g.text('bar', 0, -12, 17.45, 3.8, '#17191b'); g.in(q => { q.box(7, 0, 17.8, 23, .8, .3, DK); q.rod(2.4, 17.4, 18.8, NICK, 20, .3); }, rot(2, t(8))); }, move(196, 338, 46));
+  rodY(8, 346, 372, 216, 34, KNOB); m.in(g => g.turn([[9, 0], [10, 2], [9, 4], [0, 4]], NICK, 28), move(216, 376, 34), rot(0, -H)); m.in(g => { g.slab(circ(10, 6), 0, 10, NICK, { b: .6 }); g.turn([[9, 10], [12, 12], [12, 26], [9, 28], [9, 36], [0, 36]], KNOB, 30); g.rod(6.2, 36, 50, NICK, 24, .5); }, move(231, 336, 34), rot(1, H));
+  return [{ mesh: m, id: 'compressor' }];
+}
+Object.assign(K, { compressorOut: [281, 336, 34], compressorMains: [-108, 412, 26] }); MODELS.air_compressor = () => ({ parts: parts(), r: 330, mid: [-20, 245, 0], sun: -.4, view: [.3, .15], tags: [] });
+})();

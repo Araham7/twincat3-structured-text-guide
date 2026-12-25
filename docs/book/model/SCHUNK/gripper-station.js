@@ -1,5 +1,5 @@
-/* Complete system: the pneumatic gripper SCHUNK PHL 50-060-S with force sensor and handle on the Beckhoff base panel (PC C6040-0090, UPS CU8130-0240, power supply PS2001-2420-1001, EK1100, EL6070, EL9550-0012, EL1859, EL9184, EK1110) and a switch board with plug. Load it after Beckhoff/beckhoff-system.js, the files of ATO (switch board), CNTD/cable-gland-m20.js, SCHUNK/fts-070.js, SCHUNK/phl50.js and IAD/tool.js. MIT License.
-   Air: hand valve, filter with pressure regulator, pressure switch, 5/2 valve with one coil and spring. At rest the valve gives air to port B (closes), with 24 V on the coil to port A (opens). Hand valve, regulator, pressure switch, valve, button and magnetic switches are own usual shapes, not after a product.
+/* Complete system: the pneumatic gripper SCHUNK PHL 50-060-S with force sensor and handle on the Beckhoff base panel (PC C6040-0090, UPS CU8130-0240, power supply PS2001-2420-1001, EK1100, EL6070, EL9550-0012, EL1859, EL9184, EK1110) and a switch board with plug. Load it after Beckhoff/beckhoff-system.js, the files of ATO (switch board), CNTD/cable-gland-m20.js, SCHUNK/fts-070.js, SCHUNK/phl50.js, IAD/tool.js and Air/compressor.js. MIT License.
+   Air: compressor, hand valve, filter with pressure regulator, pressure switch, 5/2 valve with one coil and spring. At rest the valve gives air to port B (closes), with 24 V on the coil to port A (opens). Hand valve, regulator, pressure switch, valve, button and magnetic switches are own usual shapes, not after a product.
    EL1859: 1 button, 2 pressure switch, 3 jaws open, 4 jaws fully closed, 9 = output 1 for the coil. EL9184: 1 to 4 = +24 V, 9 to 11 = 0 V. The force sensor needs its own EtherCAT box, which is not shown here. The places, the lanes and the colors of these wires are chosen here. A picture for learning, not a circuit diagram for building.
    X = to the right, Y = up, Z = to the front, the plate is at Z = 0. Moving parts: hand, btn, needle, jaw_a, jaw_b, finger_a, finger_b. Model: 'schunk_gripper_station' */
 (() => {
@@ -50,8 +50,10 @@ function air() {
   return P;
 }
 /* air hoses: id, color, way */
+/* the compressor stands on the floor below the air parts */
+const CX = -170, CY = -1130, CZ = 130, OUT = K.compressorOut.map((v, i) => v + [CX, CY, CZ][i]), MAINS = K.compressorMains.map((v, i) => v + [CX, CY, CZ][i]);
 const HOSE = [
-  ['HP', BLUEH, 'Compressor', 'Filter and regulator', [[-470, AY, AZ], [-353, AY, AZ]], [[-283, AY, AZ], [-268, AY, AZ]]],
+  ['HP', BLUEH, 'Compressor', 'Filter and regulator', [OUT, [OUT[0] + 30, OUT[1], OUT[2]], [OUT[0] + 34, OUT[1] + 60, OUT[2] - 60], [70, CY + 446, 34], [-418, CY + 446, 34], [-418, AY, AZ], [-353, AY, AZ]], [[-283, AY, AZ], [-268, AY, AZ]]],
   ['HR', BLUEH, 'Filter and regulator', 'Valve: 1', [[-207, AY, AZ], [-176, AY, AZ]], [[-150, AY - 27, AZ], [-150, AY - 72, AZ], [-48, AY - 72, AZ], [-48, AY - 30, AZ]]],
   ['HA', BLACKH, 'Valve: 4', 'Gripper: port A (opens)', [[-60, AY + 30, AZ], [-60, -446, AZ + 4], [-8, -434, 120], [26, -462, 142.5], [50, -596, 142.5], [58, -628, 142.5], [58, -642, 142.5]]],
   ['HB', BLUEH, 'Valve: 2', 'Gripper: port B (closes)', [[-36, AY + 30, AZ], [-36, -458, AZ + 2], [2, -450, 70], [30, -476, 77.5], [50, -596, 77.5], [58, -628, 77.5], [58, -642, 77.5]]]];
@@ -62,22 +64,30 @@ function station() {
   M.iad_tool().parts.filter(p => !/^hose_/.test(p.id)).forEach(p => add({ ...p, base: on(TB, ...(p.base ? [p.base] : [])) })); air().forEach(add);
   /* on the tool: elbows of the two ports, button at the right of the handle, the two magnetic switches in the grooves; a table for the box */
   { const m = new Mesh(); [57.5, 122.5].forEach((x, i) => { m.in(g => { g.slab(circ(9.6, 6), 0, 7, NICK, { b: .6 }); g.rod(7.4, 7, 18, BLACKH, 28, .6); }, move(...at(x, -155.4, 211.2)), rot(1, -H)); m.in(g => { g.rod(7.4, -7.4, 9, BLACKH, 28, .6); g.rod(6, 9, 13, i ? BLACKH : BLUEH, 28, .5); }, move(...at(x, -155.4, 232)), rot(0, -H)); });
+    /* the ports at the other end are joined to these inside: closed with screw plugs */
+    [57.5, 122.5].forEach(x => m.in(g => { g.slab(circ(9.4, 6), 0, 6, BRASS, { b: .7, nobot: 1, holes: [{ p: circ(4, 6), d: 4, w: BRASS, f: HOLE }] }); }, move(...at(x, -155.4, -211.2)), rot(1, H)));
     m.box(TX + 96, TY + 33, TZ + 90, 34, 24, 34, LG, 2, 3); m.in(g => g.turn([[11, 0], [11, 3], [9.6, 3.6], [9.6, 1.4], [0, 1.4]], NICK, 32), move(TX + 96, TY + 45, TZ + 90), rot(0, -H)); cyl(m, TX + 96, TY + 32, TZ + 73, 5.4, -9, 0, BLK);
     [B1, B2].forEach(([x, y], i) => { m.box(x, y, FZ, 24, 4, 3, BLK, .5, .8); m.text('B' + (i + 1), x - 3, y, FZ + 1.55, 2.8, '#ffffff'); });
     m.box(TX, TY - 380, TZ + 90, 210, 9, 170, WOOD, 1); add({ mesh: m, id: 'more' }); }
+  /* compressor with a switch board of its own, and the legs of the table */
+  M.air_compressor().parts.forEach(p => add({ ...p, base: move(CX, CY, CZ) })); { const S = [-566, BY], pz = -2.5 + 40.6 + 12, m = new Mesh(); T.board().forEach(q => add({ ...q, id: 'c_' + q.id, base: on(move(S[0] - T.BX, S[1] - T.BY, -2.5 - T.WALL), q.base) }));
+    T.pipe(m, [[S[0] + 17, S[1] - 34, pz], [S[0] + 17, S[1] - 80, pz], [S[0] + 14, -420, 60], [-540, -600, 92], [-470, -678, 140], [MAINS[0] - 90, MAINS[1] + 32, MAINS[2]], [MAINS[0] - 24, MAINS[1] + 3, MAINS[2]], MAINS], 4.2, BLK, 18); add({ mesh: m, id: 'c_cable' });
+    const l = new Mesh(); for (const x of [-92, 92]) for (const z of [-72, 72]) l.box(TX + x, (CY + TY - 384) / 2, TZ + 90 + z, 14, TY - 384 - CY, 14, WALL, .8); add({ mesh: l, id: 'legs' }); }
   { const m = new Mesh(); m.in(g => g.turn([[8.6, -2], [8.6, 5], [7.4, 6.4], [0, 6.6]], GREEN, 32), rot(0, -H)); add({ mesh: m, id: 'btn', base: move(TX + 96, TY + 47, TZ + 90) }); }
   for (const [id, k, from, to, ...way] of HOSE) { const m = new Mesh(), P = way.map(w => bk.bend(w, 26)), L = P.flat(); P.forEach(p => bk.skin(m, p, 4, k, 18)); add({ mesh: m, id: 'w_' + id }); list.push({ id: 'w_' + id, net: id === 'HA' ? 'ha' : 'hb', from, to, a: L[0], b: L[L.length - 1], L, r: 4 }); }
   { const m = new Mesh(); m.box(-149, -343.75, 14, 256, 2.5, 34, PL, .3); add({ mesh: m, id: 'ledge' }); }
-  let k = 0; for (const [id, e, r, way, R, cores] of CABLE) {
+  /* a wire that goes up in front takes a lower lane, so that no wire goes through another */
+  const rank = new Map(CABLE.flatMap(c => c[5]).sort((a, b) => (a[3] - 1) % 8 - (b[3] - 1) % 8).map((c, i) => [c[0], i]));
+  for (const [id, e, r, way, R, cores] of CABLE) {
     const A = move(e, -345, -1); gland.gland().forEach(p => add({ ...p, id: `en_${id}.${p.id}`, base: on(A, p.base) }));
     const C = bk.bend([[e, -322, 14], ...way], R), m = new Mesh(); bk.skin(m, C, r, SHEATH, 16); add({ mesh: m, id: 'cable_' + id });
     cores.forEach(([w, kind, term, p, name], j) => {
-      const L = inside(e + (j - (cores.length - 1) / 2) * 2.2, term, p, k++), g = new Mesh(), t = L[L.length - 1]; bk.skin(g, L, .95, CORE[kind], 9); bk.skin(g, [[t[0], t[1], t[2] + 3], [t[0], t[1], t[2] + 11]], 1.3, SLEEVE, 12); add({ mesh: g, id: 'w_' + w });
+      const L = inside(e + (j - (cores.length - 1) / 2) * 2.2, term, p, rank.get(w)), g = new Mesh(), t = L[L.length - 1]; bk.skin(g, L, .95, CORE[kind], 9); bk.skin(g, [[t[0], t[1], t[2] + 3], [t[0], t[1], t[2] + 11]], 1.3, SLEEVE, 12); add({ mesh: g, id: 'w_' + w });
       const P = [...L.slice().reverse(), ...C.slice(1)], end = P[P.length - 1], out = kind === 'br' || kind === 'out', T1 = `${term}: ${p} (${term === 'EL9184' ? kind === 'br' ? '+24 V' : '0 V' : p > 8 ? 'output ' + (p - 8) : 'input ' + p})`; if (!out) P.reverse();
       list.push({ id: 'w_' + w, net: kind, from: out ? T1 : name, to: out ? name : T1, a: out ? t : end, b: out ? end : t, L: P, r: 2 });
     });
   }
-  return { ...D, parts, wires: list, r: 620, mid: [20, -300, 40], sun: -.35, view: [.2, .12], tags: [] };
+  return { ...D, parts, wires: list, r: 760, mid: [-20, -430, 60], sun: -.35, view: [.2, .12], tags: [] };
 }
 K.gripperStation = { TX, TY, TZ, AY, AZ, B1, B2, FZ, at }; M.schunk_gripper_station = station;
 })();
