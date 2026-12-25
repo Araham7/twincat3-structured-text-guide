@@ -19,7 +19,7 @@ function body(m) {
   for (const s of [1, -1]) for (let i = 0; i < 7; i++) for (const e of [0, 1]) { const z = -1.5 + i * 10.6, P = e ? [[x1, z - 2.4], [x1, z + 2.4], [37, z + 1.7], [37, z - 1.7]] : [[x0, z + 2.4], [x0, z - 2.4], [2, z - 1.7], [2, z + 1.7]]; if (z + 2.4 < 70) m.in(g => g.patch(s > 0 ? P.map(([x, w]) => [x, -w]).reverse() : P, .03, HOLE), move(0, s > 0 ? Y1 - .3 : Y0 + .3, 0), rot(0, -s * H)); }
   /* lamps, USB-B socket */
   [80.4, 75.4, 70.3].forEach(y => box(m, 4.45, 5.95, y - .75, y + .75, z1 - .1, z1 + .15, bk.LED1, .05));
-  m.slab(rect(4.75, 16.1, 52.9, 66), z1 - .1, z1 + .05, HOLEK, { nobot: 1 }); m.slab(rect(5.05, 15.8, 53.2, 65.7), z1 - .3, z1 + .12, METAL, { nobot: 1, holes: [{ p: [[6.4, 55], [12.2, 55], [14.2, 57], [14.2, 61.9], [12.2, 63.9], [6.4, 63.9]], d: 9, w: BLACK, f: BLACK }] }); box(m, 8.7, 11.9, 56.7, 62.3, z1 - 9, z1 - 1, TONGUE, .3); [58.3, 60.8].forEach(y => box(m, 8.4, 8.72, y - .45, y + .45, z1 - 8, z1 - 1.3, GOLD));
+  m.slab(rect(4.75, 16.1, 52.9, 66), z1 - .1, z1 + .05, HOLEK, { nobot: 1, holes: [{ p: rect(5.1, 15.75, 53.25, 65.65), d: .15, w: HOLEK, f: null }] }); m.slab(rect(5.05, 15.8, 53.2, 65.7), z1 - .3, z1 + .12, METAL, { nobot: 1, holes: [{ p: [[6.4, 55], [12.2, 55], [14.2, 57], [14.2, 61.9], [12.2, 63.9], [6.4, 63.9]], d: 9, w: BLACK, f: BLACK }] }); box(m, 8.7, 11.9, 56.7, 62.3, z1 - 9, z1 - 1, TONGUE, .3); [58.3, 60.8].forEach(y => box(m, 8.4, 8.72, y - .45, y + .45, z1 - 8, z1 - 1.3, GOLD));
   [[8, 11.7, 63.9, 65.5], [8, 11.7, 53.4, 55], [14.2, 15.6, 57.7, 61.2]].forEach(q => box(m, ...q, z1, z1 + .22, METAL, .1));
   /* 18-pin connector */
   const pins = [], X = [7.6, 22.8]; for (let i = 0; i < 9; i++) for (const x of X) pins.push([x, 41.1 - i * 3.81]);
