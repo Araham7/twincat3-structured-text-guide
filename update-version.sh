@@ -7,8 +7,8 @@ for f in book.js edit.js check.js machine.js visu.js pages.js why.js quiz.js exp
   v=$(sha1sum "book/$f" | cut -c1-8)
   sed -i "s#book/$f\(?v=[0-9a-f]*\)\{0,1\}\"#book/$f?v=$v\"#" index.html
 done
-# the learning kit (docs/kit), the wiring page (docs/wiring), the automation lab (docs/automation-lab) the tension sensor station (docs/tension-station) the limit switch station (docs/limit-switch-station) and the limit switch (docs/limit-switch) use the same model files
-for p in kit wiring automation-lab tension-station limit-switch-station limit-switch; do for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' $p/index.html); do
+# the learning kit (docs/kit), the wiring page (docs/wiring), the automation lab (docs/automation-lab) the tension sensor station (docs/tension-station) the limit switch station (docs/limit-switch-station) the limit switch (docs/limit-switch) and the gripper (docs/gripper) use the same model files
+for p in kit wiring automation-lab tension-station limit-switch-station limit-switch gripper; do for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' $p/index.html); do
   sed -i "s#$f\(?v=[0-9a-f]*\)\{0,1\}\"#$f?v=$(sha1sum "$f" | cut -c1-8)\"#" $p/index.html
 done; done
 for f in quick.js lab.js; do sed -i "s#src=\"$f\(?v=[0-9a-f]*\)\{0,1\}\"#src=\"$f?v=$(sha1sum "automation-lab/$f" | cut -c1-8)\"#" automation-lab/index.html; done
