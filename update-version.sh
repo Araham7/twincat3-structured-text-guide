@@ -7,10 +7,10 @@ for f in book.js edit.js check.js machine.js visu.js pages.js why.js quiz.js exp
   v=$(sha1sum "book/$f" | cut -c1-8)
   sed -i "s#book/$f\(?v=[0-9a-f]*\)\{0,1\}\"#book/$f?v=$v\"#" index.html
 done
-# the learning kit (docs/kit) uses the same model files
-for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' kit/index.html); do
-  sed -i "s#$f\(?v=[0-9a-f]*\)\{0,1\}\"#$f?v=$(sha1sum "$f" | cut -c1-8)\"#" kit/index.html
-done
+# the learning kit (docs/kit) and the wiring page (docs/wiring) use the same model files
+for p in kit wiring; do for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' $p/index.html); do
+  sed -i "s#$f\(?v=[0-9a-f]*\)\{0,1\}\"#$f?v=$(sha1sum "$f" | cut -c1-8)\"#" $p/index.html
+done; done
 # the version of every chapter, so that a phone only loads the chapters that have changed
 j=$(for f in english-docs/*.md hinglish-docs/*.md book/diagrams/index.json book/st.wasm book/tcvisu.js book/tcdata.json book/quiz/*.json; do printf '"%s":"%s",' "$f" "$(sha1sum "$f" | cut -c1-8)"; done)
 sed -i "s#\(id=\"files\">\).*\(</script>\)#\1{${j%,}}\2#" index.html
