@@ -3,6 +3,6 @@
 (() => {
 'use strict';
 const { kit: { bk, mat }, MODELS } = window.STModel;
-const s = bk.EL.el1859 = { hd: 1, name: 'EL1859', bz: [mat('#a8a51c', 0, .5), '07', '08'], back: mat('#d8c63c', 0, .4), led: mat('#4c7a34', 0, .3), lit: Array.from({ length: 16 }, (_, i) => [i < 8 ? 'in' + (i + 1) : 'out' + (i - 7), 'g', i]) };
+const s = bk.EL.el1859 = { hd: 1, name: 'EL1859', bz: [mat('#bcb920', 0, .5), '07', '08'], back: mat('#dccf4c', 0, .4), lit: Array.from({ length: 16 }, (_, i) => [i < 8 ? 'in' + (i + 1) : 'out' + (i - 7), 'g', i]) };
 MODELS.el1859 = bk.solo(s);
 })();

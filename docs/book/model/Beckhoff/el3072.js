@@ -3,6 +3,6 @@
 (() => {
 'use strict';
 const { kit: { bk, mat }, MODELS } = window.STModel;
-const s = bk.EL.el3072 = { hd: 1, name: 'EL3072', bz: [mat('#2c8a3c', 0, .5)], back: mat('#5aa85c', 0, .4), led: mat('#8b9094', 0, .3), lit: [['run', 'g', 0], ['err1', 'r', 8], ['err2', 'r', 9]] };
+const s = bk.EL.el3072 = { hd: 1, name: 'EL3072', bz: [mat('#3aa93e', 0, .5)], back: mat('#3bbb46', 0, .4), frame: mat('#c3c9c7', 0, .5), off: mat('#94a097', 0, .25), latch: mat('#ea8a20', 0, .45), lit: [['run', 'l', 0], ['err1', 'r', 8], ['err2', 'r', 9]] };
 MODELS.el3072 = bk.solo(s);
 })();

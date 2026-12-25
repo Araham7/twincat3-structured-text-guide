@@ -8,7 +8,7 @@ MODELS.beckhoff_station = () => {
   /* rail with slots */
   const r = mesh('', B); [1, -1].forEach(s => { box(r, -75, 175, s > 0 ? 12.5 : -17.5, s > 0 ? 17.5 : -12.5, -1, 0, STEEL); box(r, -75, 175, s > 0 ? 12.5 : -13.5, s > 0 ? 13.5 : -12.5, -7.5, -.9, STEEL); }); box(r, -75, 175, -13.4, 13.4, -7.5, -6.5, STEEL); for (let x = -65; x < 170; x += 25) r.in(g => g.patch(rr(15, 6.2, 3.1, 5), 0, HOLE), move(x, 0, -6.48));
   const A = on(B, move(-46.3, 7.8, 20.5)); parts.push(...glow(ek1100(mesh('ek1100', A), mesh('ek1100_lock', A)).map(([i, ...q]) => ['ek1100_' + i, ...q]), A)); tag(-22, 63, 60, 'ek1100');
-  let x = 0; for (const k of ROW) { const o = EL[k], C = on(B, move(x, 0, 0)), m = mesh(k, C), p = o.draw ? o.draw(m) : terminal(m, o); if (o.more) o.more(mesh(k + '_cover', C)); parts.push(...glow(o.lit.map(([i, c, j]) => [k + '_' + i, c, p[j]]), C)); tag(x + (o.w || 12) / 2, 63, 60, k); x += o.w || 12; }
+  let x = 0; for (const k of ROW) { const o = EL[k], C = on(B, move(x, 0, 0)), m = mesh(k, C), p = o.draw ? o.draw(m) : terminal(m, o); if (o.more) { o.more(mesh(k + '_cover', C)); Object.assign(parts[parts.length - 1], { off: true, thin: 1 }); } parts.push(...glow(o.lit.map(([i, c, j]) => [k + '_' + i, c, p[j]]), C)); tag(x + (o.w || 12) / 2, 63, 60, k); x += o.w || 12; }
   const Z = on(B, move(x, 0, 0)); parts.push(...glow(ek1110(mesh('ek1110', Z), mesh('ek1110_lock', Z)).map(([i, ...q]) => ['ek1110_' + i, ...q]), Z)); tag(x + 24, 63, 60, 'ek1110');
   return { parts, r: 122, mid: [0, 0, 0], sun: -.6, view: [.28, .22], tags };
 };

@@ -1,10 +1,10 @@
 /* Beckhoff C6040-0090: ultra-compact Industrial PC, 132 x 202 x 76 mm (measured with the mounting plate and the screw: 78 x 227 x 149 mm). Own model, written in code. The sizes were measured on the CAD file that Beckhoff offers for download; that file and the logo are not included.
-   The two fans behind the ribs follow the public product photo, their depth is estimated; the printed words are simplified. The holder with the mounting plate and the lamps are parts of their own. Load it after housing.js. MIT License. */
+   The two round dishes in the ribs, all colors and printed words follow the public product photo (the depth of the dishes is estimated); the name of the maker is left out. The holder with the mounting plate and the lamps are parts of their own. Load it after housing.js. MIT License. */
 (() => {
 'use strict';
-const { kit: K, MODELS } = window.STModel, { GOLD, H, HOLE, Mesh, PI, at2, bk, circ, mat, move, rot, rr, sheet, size } = K, { box, hull, rect, rj45, say } = bk;
+const { kit: K, MODELS } = window.STModel, { GOLD, H, HOLE, Mesh, PI, at2, bk, circ, earth, mat, move, rot, rr, sheet, size } = K, { box, hull, rect, rj45, say } = bk;
 /* x = from the left, y = up, z = to the front. Box: x -61..2.2, y 0..196, z 1..130 */
-const ALU = mat('#d3d5d6', .55, .4), BLACK = mat('#242629', 0, .45), RED = mat('#d2140f', 0, .45), METAL = mat('#b9bfc6', .6, .38), CON = mat('#17181b', 0, .45), BLUE = mat('#1f57d6', 0, .4), FAN = mat('#303337', 0, .55), TX = mat('#b9b9b7', .7, .35), L = -61, R = 2.2, F = 130, S = -17.4;
+const ALU = mat('#dcdee0', .5, .4), BLACK = mat('#242629', 0, .45), RED = mat('#d2140f', 0, .45), METAL = mat('#b9bfc6', .6, .38), CON = mat('#17181b', 0, .45), BLUE = mat('#2f59b8', 0, .4), GAP = mat('#5f6267', .3, .6), FRAME = mat('#dfe2e3', .2, .42), GRN = mat('#3c8f45', 0, .3), YLW = mat('#a09a2c', 0, .3), DP = mat('#a0a2a4', .5, .42), TX = mat('#b9b9b7', .7, .35), L = -61, R = 2.2, F = 130, S = -17.4;
 const star = r => Array.from({ length: 24 }, (_, i) => { const q = r * (.86 + .14 * Math.cos(i * PI / 2)); return [q * Math.cos(i * PI / 12), q * Math.sin(i * PI / 12)]; });
 const screw = (m, r, h) => m.slab(circ(r, 30), 0, h, TX, { b: .3, nobot: 1, holes: [{ p: star(r * .55), d: h * .7, w: TX, f: HOLE }] });
 /* depth of the ribs, [from, to] */
@@ -20,20 +20,24 @@ function body(m) {
   /* right side black; above and below: black and red */
   m.in(g => g.patch(rect(-F, -1, 0, 196), R + .03, BLACK), rot(1, H));
   for (const s of [1, -1]) m.in(g => { const q = (a, b, c, d, w, k) => g.patch(s > 0 ? rect(a, b, -d, -c) : rect(a, b, c, d), w, k); q(-12.4, R, 1, 13, .03, BLACK); q(-1, R, 13, F, .03, BLACK); q(-12.4, -1, 13, 115, .03, RED); q(S, -1, 115, F, .03, RED); m.in(t => say(t, 'C6040', 0, 0, .08, 5), move(-5, s * -101, 0), rot(2, s > 0 ? H : -H)); }, move(0, s > 0 ? 196 : 0, 0), rot(0, -s * H));
-  /* ribs: at the left side, above and below; two fans behind them */
-  m.in(g => { g.patch(rect(12.9, 115, 12, 184), .04, CON); [55, 141].forEach(y => { g.slab(circ(39, 56, 57.5, y), .04, .5, FAN, { nobot: 1, b: .3 }); g.slab(circ(34, 48, 57.5, y), .4, .56, HOLE, { nobot: 1 }); for (let i = 0; i < 9; i++) g.in(t => t.slab([[13, -5], [32, -11], [33, 3], [13, 4]], .5, 1.4, FAN, { nobot: 1 }), move(57.5, y, 0), rot(2, i * PI * 2 / 9)); g.slab(circ(14, 32, 57.5, y), .5, 1.6, FAN, { nobot: 1, b: .4 }); }); }, move(L, 0, 0), rot(1, -H));
-  RIB.forEach(([a, b], i) => { const big = i === 13, x = i === 0 ? 1.8 : 0, e = big ? 1.8 : 0, P = [[L + .1, a - .25], [L + .1, b + .25], [-68.5, b - e], [-68.5, a + x]]; m.in(g => g.slab(P.map(([p, z]) => [p, -z]).reverse(), 13.8, 182.2, ALU, { b: .3, b0: .3 }), rot(0, -H)); for (const [y, s] of [[196, 1], [0, -1]]) m.in(g => { const u = q => -s * q, r = [u(a), u(b)].sort((p, q) => p - q); g.patch(rect(-47.5, -12.4, r[0] - .3, r[1] + .3), .05, CON); g.slab(rect(-46.8, -13.1, ...r), -.1, 3, ALU, { nobot: 1, b: .3 }); }, move(0, y, 0), rot(0, -s * H)); });
+  /* ribs: at the left side, above and below. Two round dishes, 2.2 mm deep, go through the ribs of the left side */
+  m.in(g => g.patch(rect(12.9, 115, 12, 184), .04, GAP), move(L, 0, 0), rot(1, -H));
+  const side = z => { const d = z - 57.5, P = []; for (const c of [136, 58]) { const h = R => Math.sqrt(Math.max(0, R * R - d * d)), p = h(34.5), q = h(29.5); if (p > 0) P.push([-68.5, c + p], ...(q > 0 ? [[-66.3, c + q], [-66.3, c - q]] : [[-68.5 + 2.2 * p / h(1e-9 + Math.hypot(d, 18.6)) * .9, c]]), [-68.5, c - p]); } return P; };
+  RIB.forEach(([a, b], i) => { const big = i === 13, x = i === 0 ? 1.8 : 0, e = big ? 1.8 : 0, P = [[L + .1, a - .25], [L + .1, b + .25], [-68.5, b - e], [-68.5, a + x]]; if (big || !i) m.in(g => g.slab(P.map(([p, z]) => [p, -z]).reverse(), 13.8, 182.2, ALU, { b: .3, b0: .3 }), rot(0, -H)); else m.slab([[L + .1, 12.4], [L + .1, 183.6], [-68.5, 182], ...side((a + b) / 2), [-68.5, 14]], a, b, ALU); for (const [y, s] of [[196, 1], [0, -1]]) m.in(g => { const u = q => -s * q, r = [u(a), u(b)].sort((p, q) => p - q); g.patch(rect(-47.5, -12.4, r[0] - .3, r[1] + .3), .05, GAP); g.slab(rect(-46.8, -13.1, ...r), -.1, 3, ALU, { nobot: 1, b: .3 }); }, move(0, y, 0), rot(0, -s * H)); });
   m.in(g => screw(g, 3.5, 4), move(-56.5, 191, F));
   /* network sockets: 3 x 2, the latches look outwards */
-  J.forEach(y => [[-31.6, 1], [-18.8, -1]].forEach(([x, s]) => m.in(g => rj45(g, 0, 0, 0, s), move(x, y, F + .15), size(.945, 1.07, 1))));
+  J.forEach(y => [[-31.6, 1], [-18.8, -1]].forEach(([x, s]) => m.in(g => rj45(g, 0, 0, 0, s, FRAME, GRN, YLW), move(x, y, F + .15), size(.945, 1.07, 1))));
   /* USB: 3 x 2 */
-  U.forEach(y => { m.slab(rect(-27.75, -13.05, y - 6.95, y + 6.95), F - 1, F + .15, METAL, { nobot: 1, b: .1, holes: [-24.7, -16.2].map(x => ({ p: rect(x - 2.6, x + 2.6, y - 5.6, y + 5.6), d: 11, w: METAL, f: HOLE })) }); [-24.7, -16.2].forEach(x => { box(m, x - 1.95, x - .15, y - 5.4, y + 5.4, F - 10, F - .8, BLUE, .2); for (let i = 0; i < 4; i++) box(m, x - .16, x - .05, y - 3.9 + i * 2.6 - .5, y - 3.9 + i * 2.6 + .5, F - 8, F - 1.4, GOLD); }); });
+  U.forEach(y => { m.slab(rect(-27.75, -13.05, y - 6.95, y + 6.95), F - 1, F + .15, CON, { nobot: 1, b: .1, holes: [-24.7, -16.2].map(x => ({ p: rect(x - 2.6, x + 2.6, y - 5.6, y + 5.6), d: 11, w: CON, f: HOLE })) }); box(m, -21.75, -19.15, y - 6.3, y + 6.3, F - 1, F + .4, FRAME, .2); box(m, -27.4, -13.4, y - 6.7, y - 6.1, F - 1, F + .3, FRAME, .1); [-24.7, -16.2].forEach(x => { box(m, x - 1.95, x - .15, y - 5.4, y + 5.4, F - 10, F - .8, BLUE, .2); for (let i = 0; i < 4; i++) box(m, x - .16, x - .05, y - 3.9 + i * 2.6 - .5, y - 3.9 + i * 2.6 + .5, F - 8, F - 1.4, GOLD); }); });
   /* DisplayPort: 2 */
-  m.slab(rect(-35.15, -12.25, 5.05, 23.95), F - 1, F + .15, METAL, { nobot: 1, b: .1, holes: [-33.1, -18.1].map(x => ({ p: [[x, 6.3], [x + 3.1, 6.3], [x + 4.7, 7.9], [x + 4.7, 22.4], [x, 22.4]], d: 9, w: CON, f: HOLE })) }); [-33.1, -18.1].forEach(x => { box(m, x + 1.9, x + 2.7, 8.9, 20.9, F - 8, F - .7, CON, .1); });
+  box(m, -26, -20.5, 6.5, 22.5, F, F + .35, DP, .3); m.slab(rect(-35.15, -12.25, 5.05, 23.95), F - 1, F + .15, DP, { nobot: 1, b: .1, holes: [-33.1, -18.1].map(x => ({ p: [[x, 6.3], [x + 3.1, 6.3], [x + 4.7, 7.9], [x + 4.7, 22.4], [x, 22.4]], d: 9, w: CON, f: HOLE })) }); [-33.1, -18.1].forEach(x => { box(m, x + 1.9, x + 2.7, 8.9, 20.9, F - 8, F - .7, CON, .1); });
   /* bed of the power plug, lamps */
-  m.slab(rect(-20.95, -12.05, 160.25, 190.65), F - 1, F + .15, CON, { nobot: 1, holes: [{ p: rect(-19.4, -12.9, 164.8, 186.2), d: 11, w: CON, f: HOLE }, ...[188.4, 162.8].map(y => ({ p: circ(1.2, 18, -16, y), d: 4, w: GOLD, f: HOLE }))] }); [183, 178, 173, 168].forEach(y => box(m, -16.5, -15.5, y - .5, y + .5, F - 11, F - 1.5, GOLD, .1));
+  m.slab(rect(-20.95, -12.05, 160.25, 190.65), F - 1, F + .15, CON, { nobot: 1, holes: [{ p: rect(-19.4, -12.9, 164.8, 186.2), d: 11, w: CON, f: HOLE }, ...[188.4, 162.8].map(y => ({ p: circ(1.2, 18, -16, y), d: 4, w: GOLD, f: HOLE }))] }); [188.4, 162.8].forEach(y => m.slab(circ(1.85, 28, -16, y), F, F + .35, mat('#e2c636', .2, .4), { nobot: 1, holes: [{ p: circ(1.25, 28, -16, y), d: .35, w: GOLD, f: null }] })); [183, 178, 173, 168].forEach(y => box(m, -16.5, -15.5, y - .5, y + .5, F - 11, F - 1.5, METAL, .1));
   LAMP.forEach(y => box(m, S - 1.25, S + 1.25, y - 1.25, y + 1.25, F, F + .2, bk.LED1, .06));
-  const w = (s, x, y, h) => say(m, s, x, y, F + .1, h, 0, '#e8eaea'); ['PWR', 'TC', 'HDD', 'U1'].forEach((s, i) => w(s, -12.4, LAMP[i], 1.9)); J.forEach(y => w('LAN', -7.6, y, 2.4)); U.forEach(y => w('USB', -7.6, y, 2.4)); w('DP', -7.6, 14.5, 2.4); w('24 V DC', -5.2, 175.5, 2);
+  /* printed words in two columns */
+  const k = mat('#e8eaea', 0, .5), w = (s, x, y, h = 1.65) => say(m, s, x, y, F + .1, h, 0, '#e8eaea'); m.slab(circ(2.3, 32, -7.4, 188.3), F + .04, F + .08, k, { nobot: 1, holes: [{ p: circ(2, 32, -7.4, 188.3), d: .04, f: null }] }); earth(m, -7.4, 188.5, F + .08, 2.9, k);
+  [['P-S', -8.9, 183], ['PC-ON', -7.7, 178.4], ['24 V+', -7.9, 173.6], ['GND', -8.5, 168.6], ['X101', -8.3, 162], ['UPS-OCT', -6.7, LAMP[0]], ['PWR', -8.5, LAMP[1]], ['HDD', -8.5, LAMP[2]], ['TC', -9.2, LAMP[3]]].forEach(q => w(...q));
+  [138.1, 120.4, 102.8, 81.4, 62.6, 43.8, 23.4].forEach((y, i) => [0, 1].forEach(j => { const x = -8 + j * 7; w(i < 3 ? 'LAN ' + (i * 2 + j + 1) : i < 6 ? 'USB' : 'DP', x - (i < 3 ? 0 : i < 6 ? .45 : 1.1), y); w('X ' + (102 + i * 2 + j), x, y - 2.4); }));
 }
 const LAMP = [156.2, 152.2, 148.2, 144.2];
 function holder(m) {
@@ -49,6 +53,6 @@ function holder(m) {
 }
 MODELS.c6040_0090 = () => {
   const B = move(29.5, -98, -58), made = f => { const m = new Mesh(); m.at(B); f(m); return m; };
-  return { parts: [{ mesh: made(body) }, { mesh: made(holder), id: 'holder' }, ...bk.glow(['pwr', 'tc', 'hdd', 'u1'].map((id, i) => [id, 'g', [S, LAMP[i], F + .2, 2.5, 2.5]]), B)], r: 142, mid: [0, 2, 0], sun: -.5, view: [.55, .2], tags: [[[13, 78, 73], 'power'], [[12, 52, 73], 'leds'], [[4, 14, 73], 'network'], [[9, -43, 73], 'usb'], [[6, -83, 73], 'display'], [[-39, 0, 0], 'cooling'], [[0, 110, -72], 'holder']] };
+  return { parts: [{ mesh: made(body) }, { mesh: made(holder), id: 'holder' }, ...bk.glow(['ups', 'pwr', 'hdd', 'tc'].map((id, i) => [id, 'g', [S, LAMP[i], F + .2, 2.5, 2.5]]), B)], r: 142, mid: [0, 2, 0], sun: -1.45, view: [.55, .2], tags: [[[13, 78, 73], 'power'], [[12, 52, 73], 'leds'], [[4, 14, 73], 'network'], [[9, -43, 73], 'usb'], [[6, -83, 73], 'display'], [[-39, 0, 0], 'cooling'], [[0, 110, -72], 'holder']] };
 };
 })();
