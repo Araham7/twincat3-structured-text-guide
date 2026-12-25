@@ -65,7 +65,7 @@
 | Part | Order code | Qty | Place in the IAD | Note | File | Model | Data | Status |
 |---|---|---|---|---|---|---|---|---|
 | Compressor | JUN-AIR OF302-15B | 1 | floor | - | [junair-of302-15b.js](junair-of302-15b.js) | `junair_of302` | [link](https://wolflabs.co.uk/documents/Jun-Air_Air-Compressor_OF302-15B.pdf) | Not bought |
-| Filter regulator | Festo MS4-LFR-1/4-D7-CRV-AS-Z (529155) | 1 | after the compressor | Height drawn by eye | [festo-ms4-lfr.js](festo-ms4-lfr.js) | `festo_ms4_lfr` | [link](https://www.festo.com/gb/en/a/download-document/datasheet/529155) | Not bought |
+| Filter regulator | Festo MS4-LFR-1/4-D7-CRV-AS (529154) | 1 | after the compressor | Scale of the gauge, 0 to 16 bar, not named in the catalogue | [festo-ms4-lfr.js](festo-ms4-lfr.js) | `festo_ms4_lfr` | [link](https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2018/EN/MS-LFR_EN.PDF) | Not bought |
 | 5/2 valve | Festo VUVS-LK20-M52-AD-G18-1C1-S (8043214) | 1 | air for the gripper | Length and height drawn by eye | [festo-vuvs-lk20.js](festo-vuvs-lk20.js) | `festo_vuvs` | [link](https://ftp.festo.com/Public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/DE_DE/8043214.pdf) | Not bought |
 | Pressure switch | SMC ISE20-P-01 | 1 | after the regulator | Depth drawn by eye | [smc-ise20.js](smc-ise20.js) | `smc_ise20` | [link](https://docs.rs-online.com/8a21/A700000008814858.pdf) | Not bought |
 | Magnetic switch | SCHUNK MMS 22-S-M8-PNP (0301032) | 2 | groove of the gripper PHL 50 | Ask SCHUNK if it fits PHL 50-060-S; needs an M8 extension cable | [schunk-mms22.js](schunk-mms22.js) | `schunk_mms22` | [link](https://schunk.com/us/en/p/000000000000301032) | Not bought |

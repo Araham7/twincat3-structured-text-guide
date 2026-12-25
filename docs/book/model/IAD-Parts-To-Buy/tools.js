@@ -13,6 +13,13 @@ const ringP = (n, r, a0 = 0) => circ(r, n, 0, 0, a0);
 const hole = (m, x, y, z, r, k = C.dark) => { m.in(g => g.turn([[r * 1.25, 0], [r * 1.25, .15], [r, .15]], k, 24), move(x, y, z)); m.patch(circ(r, 20, x, y), z + .1, HOLE); };
 /* screw terminal: funnel for the wire below, screw above */
 const term = (m, x, y, z, w, k) => { m.box(x, y, z, w, w * 1.05, 1, k, .2); m.in(g => g.turn([[w * .36, 0], [w * .36, .5], [0, .5]], C.zinc, 20), move(x, y, z + .5)); m.box(x, y, z + 1.05, w * .56, w * .1, .1, HOLE); };
+/* dial of a pressure gauge, looking to +Z: radius, end of the scale, step of the numbers, pressure shown (bar) */
+const dial = (m, r, max, step, v, note = '') => {
+  const a = x => (135 - x / max * 270) * PI / 180, at = (x, q) => [-Math.sin(a(x)) * q, Math.cos(a(x)) * q];
+  m.patch(circ(r, 56), 0, C.ivory); for (let x = 0; x <= max; x++) { const big = x % step === 0, l = r * (big ? .15 : .09), [px, py] = at(x, r * .95 - l / 2); m.in(g => g.box(0, 0, .1, r * (big ? .035 : .02), l, .1, C.blk), move(px, py, 0), rot(2, a(x))); if (big) { const [tx, ty] = at(x, r * .655); m.text(String(x), tx, ty, .18, r * .15, '#16191c'); } }
+  m.text('bar', 0, -r * .4, .18, r * .17, '#16191c'); if (note) m.text(note, 0, -r * .74, .18, r * .1, '#16191c');
+  m.in(g => { g.slab([[-r * .035, -r * .2], [r * .035, -r * .2], [r * .012, r * .82], [-r * .012, r * .82]], .3, .6, C.red); }, rot(2, a(v))); m.rod(r * .09, .2, 1, C.blk, 24);
+};
 /* DIN rail foot at the back */
 const foot = (m, w, y = 0) => { m.box(0, y + 19, 2, w * .9, 5, 4, C.blk); m.box(0, y - 20, 2, w * .9, 5, 4, C.blk); };
 /* ---------- belts and pulleys ---------- */
@@ -49,5 +56,5 @@ const drive = (n1, n2, L, w, b1, b2, p) => { const r1 = n1 * p / 2 / PI, r2 = n2
 /* ---------- bearings: bore, outside, width; number of balls drawn by eye ---------- */
 const radial = (d, D, B, s) => mesh(m => { const r = d / 2, R = D / 2, t = (R - r) * .27, h = B / 2; m.turn([[R - t, -h], [R - 1, -h], [R, -h + 1], [R, h - 1], [R - 1, h], [R - t, h], [R - t, -h]], C.steel, 72); m.turn([[r, -h + 1], [r + 1, -h], [r + t, -h], [r + t, h], [r + 1, h], [r, h - 1], [r, -h + 1]], C.steel, 72); [1, -1].forEach(q => m.in(g => g.turn([[R - t, h - .9], [(R + r) / 2, h - .6], [r + t, h - .9]], C.seal, 72), rot(0, q > 0 ? 0 : PI))); m.text(s, 0, (R + r) / 2, h - .3, (R - r) * .2, '#c9cdd0'); });
 const thrust = (d, D, T, n) => mesh(m => { const r = d / 2, R = D / 2, w = T * .3, b = (R - r) * .3, c = (R + r) / 2; m.turn([[r, 0], [R, 0], [R, w], [r, w], [r, 0]], C.steel, 72); m.turn([[r + .5, T - w], [R - .4, T - w], [R - .4, T], [r + .5, T], [r + .5, T - w]], C.steel, 72); m.turn([[c - b * 1.25, T / 2 - .8], [c + b * 1.25, T / 2 - .8], [c + b * 1.25, T / 2 + .8], [c - b * 1.25, T / 2 + .8], [c - b * 1.25, T / 2 - .8]], C.dark, 60); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; ball(m, Math.min(b, T / 2 - w * .8), C.steel, c * Math.cos(a), c * Math.sin(a), T / 2); } });
-window.STModel.shop = { C, mesh, model, ball, ringP, hole, term, foot, box3, drive, radial, thrust };
+window.STModel.shop = { C, mesh, model, ball, ringP, hole, term, foot, dial, box3, drive, radial, thrust };
 })();
