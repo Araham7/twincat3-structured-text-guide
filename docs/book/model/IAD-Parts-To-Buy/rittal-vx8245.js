@@ -18,8 +18,8 @@ const plate = mesh(m => { m.box(0, YM, -170, 1099, 1296, 3, PL, .6); for (const 
 const door = s => mesh(m => {
   const X = x => -s * x; m.box(X(w / 2), 0, 0, w, h, 2, C.paint, .8); for (const y of [-h / 2 + 1, h / 2 - 1]) m.box(X(w / 2), y, -9, w, 2, 18, C.paint); for (const x of [1, w - 1]) m.box(X(x), 0, -9, 2, h, 18, C.paint);
   for (const x of [40, w - 36]) m.box(X(x), 0, -14, 22, h - 90, 16, INN, 1); for (const y of [-h / 2 + 40, h / 2 - 40]) m.box(X(w / 2), y, -14, w - 60, 22, 16, INN, 1); for (const y of [-h / 2 + 16, h / 2 - 16]) m.box(X(w / 2), y, -3, w - 30, 8, 5, GASK);
-  if (s > 0) { m.box(X(w - 42), 60, 6, 32, 190, 12, C.blk, 3, 8); m.in(g => { g.rod(9, 0, 2, C.zinc, 28); g.box(0, 0, 2.1, 10, 3, .2, HOLE); }, move(X(w - 42), -10, 12)); kit.warn(m, X(w / 2), 430, 1.1, 90, C.yel); }
-  if (s > 0) { m.box(X(w / 2), -433, 1.4, 190, 80, 1.2, C.alu, .2); m.text('VX 8245.000', X(w / 2), -412, 2.1, 18, '#16191c'); m.text('1200 x 1400 x 500', X(w / 2), -434, 2.1, 12, '#16191c'); m.text('IP55   400 V 3~', X(w / 2), -454, 2.1, 12, '#16191c'); m.text('400 V', X(w / 2), 352, 1.2, 26, '#16191c'); }
+  if (s > 0) { m.box(X(w - 42), 60, 6, 32, 190, 12, C.blk, 3, 8); m.in(g => { g.rod(9, 0, 2, C.zinc, 28); g.box(0, 0, 2.1, 10, 3, .2, HOLE); }, move(X(w - 42), -10, 12)); kit.warn(m, X(w / 2), 250, 1.1, 90, C.yel); }
+  if (s > 0) { m.box(X(w / 2), -433, 1.4, 190, 80, 1.2, C.alu, .2); m.text('VX 8245.000', X(w / 2), -412, 2.1, 18, '#16191c'); m.text('1200 x 1400 x 500', X(w / 2), -434, 2.1, 12, '#16191c'); m.text('IP55   400 V 3~', X(w / 2), -454, 2.1, 12, '#16191c'); m.text('400 V', X(w / 2), 172, 1.2, 26, '#16191c'); }
   else m.text('IAD CONTROL CABINET', X(w / 2), 430, 1.2, 34, '#16191c');
   if (s < 0) m.box(X(w / 2), -200, -40, 330, 250, 36, C.lgrey, 3, 6);
 });

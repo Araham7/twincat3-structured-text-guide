@@ -4,7 +4,7 @@
 
 - Load `../viewer.js`, then `tools.js`, then the file of the part.
 - `window.STModel.MODELS.<model>()` gives the parts of the model with `mesh`, `id` and `base`. Units mm, Y up, front to +Z.
-- **All together:** `index.html` shows every part alone and all 32 on one picture, with order code and data sheet. It uses `list.js` (the data) and `all-parts.js` (model `iad_to_buy`, the places follow from the real sizes).
+- **All together:** `index.html` shows every part alone and all 35 on one picture, with order code and data sheet. It uses `list.js` (the data) and `all-parts.js` (model `iad_to_buy`, the places follow from the real sizes).
 - The main sizes follow public data sheets. Small details are drawn by eye. No CAD file and no logo of a maker is included.
 - The strength of bearings, shafts and arms is not checked yet. Do not order the mechanical parts before that.
 - When a part is bought, change only its status in this list. Leave the file here, because other pages may load it.
@@ -51,6 +51,9 @@
 | Part | Order code | Qty | Place in the IAD | Note | File | Model | Data | Status |
 |---|---|---|---|---|---|---|---|---|
 | Control cabinet | Rittal VX 8245.000 and plinth | 1 | floor | Plinth 100 mm is an extra part; the plate of the SEW drives, 780 x 912, fits | [rittal-vx8245.js](rittal-vx8245.js) | `rittal_vx8245` | [link](https://www.rittal.com/pdf-creator/variant/ro-ro/8245000) | Not bought |
+| Cooling fan | Rittal SK 3240.124 | 1 | left door of the cabinet, low | 130 m3/h with one outlet filter; opening 224 x 224 in the door | [rittal-sk3240-124.js](rittal-sk3240-124.js) | `rittal_sk3240_124` | [link](https://www.rittal.com/pdf-creator/variant/gr-en/3240124) | Not bought |
+| Outlet filter | Rittal SK 3240.200 | 1 | right door of the cabinet, high | 159 m3/h with two of them; opening 224 x 224 in the door | [rittal-sk3240-200.js](rittal-sk3240-200.js) | `rittal_sk3240_200` | [link](https://www.rittal.com/pdf-creator/variant/uk-en/3240200) | Not bought |
+| Thermostat | Rittal SK 3110.000 | 1 | inside the cabinet, high | Fan to terminals 5 and 4, set to 35 degrees Celsius | [rittal-sk3110.js](rittal-sk3110.js) | `rittal_sk3110` | [link](https://docs.rs-online.com/fd0b/A700000015074430.pdf) | Not bought |
 | Main switch | Siemens 3LD2103-0TK53 | 1 | door of the cabinet | Check 25 A against the input current of MDP90A | [siemens-3ld2103.js](siemens-3ld2103.js) | `siemens_3ld2103` | [link](https://www.buerklin.com/en/p/siemens/circuit-breakers/3ld2103-0tk53/70P5760) | Not bought |
 | Circuit breaker | Siemens 5SY4325-7 | 1 | before the SEW supply | Order code and size not checked yet | [siemens-5sy4325.js](siemens-5sy4325.js) | `siemens_5sy4325` | [link](https://sieportal.siemens.com) | Not bought |
 | Contactor K1 | Siemens 3RT2026-1BB40 | 1 | before the SEW supply | - | [siemens-3rt2026.js](siemens-3rt2026.js) | `siemens_3rt2026` | [link](https://uk.rs-online.com/web/p/contactors/7061352) | Not bought |

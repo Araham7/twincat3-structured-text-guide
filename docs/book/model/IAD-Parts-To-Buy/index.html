@@ -23,6 +23,10 @@
 <script src="idec-he1b-m1n.js"></script>
 <script src="junair-of302-15b.js"></script>
 <script src="pilz-pnoz-s4.js"></script>
+<script src="rittal-sk3110.js"></script>
+<script src="rittal-sk3240-124.js"></script>
+<script src="rittal-sk3240-200.js"></script>
+<script src="rittal-vx8245-cooling.js"></script>
 <script src="rittal-vx8245.js"></script>
 <script src="schaeffler-vlu200414.js"></script>
 <script src="schneider-xalk178g.js"></script>
@@ -44,8 +48,8 @@
 <script>
 let v; const $ = q => document.querySelector(q), L = window.IAD_TO_BUY, S = $('#m'), el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; };
 S.add(new Option('Sab ek saath (' + L.length + ' items)', 'iad_to_buy'));
-for (const g of [...new Set(L.map(r => r[1]))]) { const o = document.createElement('optgroup'); o.label = g; L.filter(r => r[1] === g).forEach(r => { o.append(new Option(r[2], r[0])); if (r[0] === 'rittal_vx8245') o.append(new Option(r[2] + ' (darwaze band)', 'rittal_vx8245_closed')); }); S.append(o); }
-function open(n) { if (v) v.free(); const o = $('#c'), c = o.cloneNode(); o.replaceWith(c); v = new window.STModel.View(c, n); const I = $('#i'), r = L.find(r => r[0] === n.replace('_closed', '')); I.textContent = '';
+for (const g of [...new Set(L.map(r => r[1]))]) { const o = document.createElement('optgroup'); o.label = g; L.filter(r => r[1] === g).forEach(r => { o.append(new Option(r[2], r[0])); if (r[0] === 'rittal_vx8245') o.append(new Option(r[2] + ' (darwaze band)', 'rittal_vx8245_closed'), new Option(r[2] + ' + fan (band)', 'rittal_vx8245_cooling'), new Option(r[2] + ' + fan (khula)', 'rittal_vx8245_cooling_open')); }); S.append(o); }
+function open(n) { if (v) v.free(); const o = $('#c'), c = o.cloneNode(); o.replaceWith(c); v = new window.STModel.View(c, n); const I = $('#i'), r = L.find(r => r[0] === n.replace(/_(closed|cooling.*)$/, '')); I.textContent = '';
   if (n === 'hiwin_rail') { v.zoom = 15; v.dirty = true; }
   if (v.dead) I.append(el('p', 'Is browser mein 3D nahi chalta (WebGL band hai).', 'n'));
   if (!r) { I.append(el('h1', 'IAD ke liye kharidna hai'), el('p', 'Ye cheezein hamare paas nahi hain, par IAD mein lagengi.', 'n'), el('p', 'Upar se part chuno: 3D model, order code aur data sheet dikhega.'), el('p', 'Naap data sheet se hain. Chhoti details andaaz se bani hain.', 'g')); return; }

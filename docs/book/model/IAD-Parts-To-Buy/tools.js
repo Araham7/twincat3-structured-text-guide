@@ -22,6 +22,13 @@ const dial = (m, r, max, step, v, note = '') => {
 };
 /* words around a cylinder of radius r that stands along z, at the height z, read from the side of -y */
 const around = (m, s, r, z, h, k = '#16191c') => m.in(g => g.text(s, 0, 0, r * 1.014 + .1, h, k, { round: r }), move(0, 0, z), rot(0, H));
+/* cover with slanted slats for a square opening, front to +Z, Z = 0 is the wall: outside size a, depth d, name on the lower edge, word on the upper edge */
+const louvre = (m, a, d, name, word) => {
+  const i = a - 44, sq = q => [[-q / 2, -q / 2], [q / 2, -q / 2], [q / 2, q / 2], [-q / 2, q / 2]];
+  sheet(m, kit.rr(a, a, 10, 5), 0, d - 3, C.lgrey, [sq(i)]); m.slab(kit.rr(a - 5, a - 5, 9, 5), d - 3, d, C.lgrey, { b: 2, nobot: 1, holes: [{ p: sq(i), d: 3, w: C.lgrey, f: null }] });
+  m.box(0, 0, 3, i, i, 4, C.ivory); const n = 13, p = i / n; for (let k = 0; k < n; k++) m.in(g => g.box(0, 0, 0, i, 2.4, d - 6, C.lgrey, .6), move(0, -i / 2 + p * (k + .5), d - 11), rot(0, .55)); for (const x of [-i / 6, i / 6]) m.box(x, 0, d - 13, 3, i, 12, C.lgrey, .5);
+  m.text(name, 0, -a / 2 + 12, d + .1, 7, '#16191c'); m.text(word, 0, a / 2 - 12, d + .1, 7, '#16191c');
+};
 /* DIN rail foot at the back */
 const foot = (m, w, y = 0) => { m.box(0, y + 19, -.2, w * .9, 5, 1, C.blk); m.box(0, y - 20, -.2, w * .9, 5, 1, C.blk); };
 /* ---------- belts and pulleys ---------- */
@@ -61,5 +68,5 @@ const drive = (n1, n2, L, w, b1, b2, p, name) => { const r1 = n1 * p / 2 / PI, r
 /* ---------- bearings: bore, outside, width; number of balls drawn by eye ---------- */
 const radial = (d, D, B, s) => mesh(m => { const r = d / 2, R = D / 2, t = (R - r) * .27, h = B / 2; m.turn([[R - t, -h], [R - 1, -h], [R, -h + 1], [R, h - 1], [R - 1, h], [R - t, h], [R - t, -h]], C.steel, 72); m.turn([[r, -h + 1], [r + 1, -h], [r + t, -h], [r + t, h], [r + 1, h], [r, h - 1], [r, -h + 1]], C.steel, 72); [1, -1].forEach(q => m.in(g => g.turn([[R - t, h - .9], [(R + r) / 2, h - .6], [r + t, h - .9]], C.seal, 72), rot(0, q > 0 ? 0 : PI))); m.text(s, 0, (R + r) / 2, h - .3, (R - r) * .2, '#c9cdd0'); });
 const thrust = (d, D, T, n, s) => mesh(m => { around(m, s, D / 2, T * .15, 3); const r = d / 2, R = D / 2, w = T * .3, b = (R - r) * .3, c = (R + r) / 2; m.turn([[r, 0], [R, 0], [R, w], [r, w], [r, 0]], C.steel, 72); m.turn([[r + .5, T - w], [R - .4, T - w], [R - .4, T], [r + .5, T], [r + .5, T - w]], C.steel, 72); m.turn([[c - b * 1.25, T / 2 - .8], [c + b * 1.25, T / 2 - .8], [c + b * 1.25, T / 2 + .8], [c - b * 1.25, T / 2 + .8], [c - b * 1.25, T / 2 - .8]], C.dark, 60); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; ball(m, Math.min(b, T / 2 - w * .8), C.steel, c * Math.cos(a), c * Math.sin(a), T / 2); } });
-window.STModel.shop = { C, mesh, model, ball, ringP, hole, term, foot, dial, around, box3, drive, radial, thrust };
+window.STModel.shop = { C, mesh, model, ball, ringP, hole, term, foot, dial, around, louvre, box3, drive, radial, thrust };
 })();
