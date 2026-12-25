@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tension sensor और Beckhoff: पूरा system</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#e9ecef;color:#22262a;font:16px/1.45 system-ui,sans-serif}button{font:inherit;color:inherit;padding:8px 12px;border:1px solid #b5bbc1;border-radius:6px;background:#fff;cursor:pointer}button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #1b5fae;outline-offset:1px}button[aria-pressed=true]{border-color:#1b5fae;box-shadow:inset 0 0 0 1px #1b5fae}#v{position:relative;height:60dvh;min-height:330px;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;display:block}#l span{position:absolute;left:0;top:0;padding:2px 7px;border-radius:4px;background:#fffffff0;border:1px solid #b5bbc1;font-size:13px;white-space:nowrap;pointer-events:none}#l .on{background:#1b5fae;color:#fff;border-color:#1b5fae}
+#wi{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:9px 8px 9px 12px;border:1px solid #b5bbc1;border-radius:6px;background:#fffffff5;max-width:560px}#wi[hidden]{display:none}#wi i{height:12px;margin-top:6px;border-radius:6px;border:1px solid #7b8288}#wi b{display:block;font-weight:600}#wi button{padding:4px 11px}
+.r{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap}#head{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 0;justify-content:space-between}#lang{display:flex;gap:6px}#views{flex-wrap:nowrap;overflow-x:auto}#views button{flex:none}.t{padding:0 12px 12px}.t label{display:flex;gap:10px;align-items:center}.t input{flex:1;min-width:0}#ch{margin:8px 0 0;font-variant-numeric:tabular-nums}#msg{margin:6px 0 0;min-height:1.45em}#g{padding:0 12px 20px;display:grid;gap:8px}h2{font-size:17px;margin:6px 12px 2px}#hint{margin:0 12px 10px}details{background:#fff;border:1px solid #b5bbc1;border-radius:6px}summary{padding:10px 12px;cursor:pointer;font-weight:600}details p{margin:0 12px 10px}.w{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:center;width:calc(100% - 24px);margin:0 12px 6px;text-align:left;padding:7px 10px}.w i{height:12px;border-radius:6px;border:1px solid #7b8288}details .w:last-child{margin-bottom:12px}
+@media(max-width:420px){#head button{padding:7px 9px;font-size:15px}}
+@media(min-width:900px){body{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;height:100dvh}#top{grid-column:1/3}#v{height:auto;min-height:0}aside{overflow-y:auto}}</style></head><body>
+<div id="top"><div id="head"><div id="lang" role="group" aria-label="भाषा / Language"><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button><button data-l="hl" lang="hi-Latn">Hinglish</button></div><button id="nm" aria-pressed="false"></button></div><div class="r" id="views"></div></div>
+<div id="v"><canvas id="c" tabindex="0"></canvas><div id="l" aria-hidden="true"></div><div id="wi" role="status" hidden><i></i><div><b></b><span></span></div><button>×</button></div></div>
+<aside><div class="r"><button id="pw"></button><button id="pl"></button><button id="fu"></button></div>
+<div class="t"><label for="k" id="kt"></label><label><input id="k" type="range" min="0" max="100" value="40"><output id="ko"></output></label><div id="ch"></div><p id="msg" role="status"></p></div>
+<h2 id="wh"></h2><p id="hint"></p><div id="g"></div></aside>
+<script src="../book/model/viewer.js?v=bb4341c9"></script>
+<script src="../book/model/Beckhoff/housing.js?v=0aa06b3d"></script>
+<script src="../book/model/Beckhoff/el1918.js?v=643b0f58"></script>
+<script src="../book/model/Beckhoff/el1859.js?v=e080dd45"></script>
+<script src="../book/model/Beckhoff/el3072.js?v=131ec32a"></script>
+<script src="../book/model/Beckhoff/el9184.js?v=6e6f45cc"></script>
+<script src="../book/model/Beckhoff/el5102.js?v=387e11c7"></script>
+<script src="../book/model/Beckhoff/el9550-0012.js?v=7079717d"></script>
+<script src="../book/model/Beckhoff/el6070.js?v=5d0bb0c5"></script>
+<script src="../book/model/Beckhoff/ek1100.js?v=e360b882"></script>
+<script src="../book/model/Beckhoff/ek1110.js?v=539a7f4c"></script>
+<script src="../book/model/Beckhoff/ps2001-2420-1001.js?v=c5894fb3"></script>
+<script src="../book/model/Beckhoff/cu8130-0240.js?v=91efe3c1"></script>
+<script src="../book/model/Beckhoff/c6040-0090.js?v=11491732"></script>
+<script src="../book/model/Beckhoff/beckhoff-station.js?v=17a49261"></script>
+<script src="../book/model/Beckhoff/zk1090-9191-1020.js?v=5c4088f7"></script>
+<script src="../book/model/Beckhoff/c9900-k903.js?v=e137b85b"></script>
+<script src="../book/model/Beckhoff/beckhoff-system.js?v=24fa27fa"></script>
+<script src="../book/model/ATO/lc-zl107.js?v=21369caf"></script>
+<script src="../book/model/ATO/lctr-dy510.js?v=073b1b0b"></script>
+<script src="../book/model/ATO/tension-set.js?v=e46e8c77"></script>
+<script src="../book/model/ATO/tension-station.js?v=ba4b1fd9"></script>
+<script>
+const $ = q => document.querySelector(q), S = window.STModel, K = S.kit, cv = $('#c'), ph = innerWidth < 900, N = 26;
+/* small arrows that run along a wire */
+S.MODELS.page = () => { const D = S.MODELS.ato_tension_station(); for (const [k, c] of [['b', '#ffe21a'], ['d', '#19d3ff']]) { const m = new K.Mesh(); m.turn([[0, -.8], [1, -.8], [1, -.6], [0, 1.6]], K.mat(c, 0, .3), 14); for (let i = 0; i < N; i++) D.parts.push({ mesh: m, id: k + i, thin: 1, off: true, glow: 1 }); } return D; };
+const v = new S.View(cv, 'page'), D = v.D, part = id => D.parts.find(p => p.id === id), W = Object.fromEntries(D.wires.map(w => [w.id.slice(2), w])), BEAD = ['b', 'd'].map(k => Array.from({ length: N }, (_, i) => part(k + i)));
+/* closer than usual, because the terminals are small and the panel is large */
+v.scale = function (k, at) { const u = this.mm(); this.zoom = Math.max(.6, Math.min(18, this.zoom * k)); this.dirty = true; if (!at) return; const q = this.cv.getBoundingClientRect(), g = 1 - this.mm() / u, w = this.mm(), x = at[0] - q.left - q.width / 2, y = at[1] - q.top - q.height / 2; this.shift(-(x * u * g) / w, -(y * u * g) / w); };
+const HEX = { v24: '#c3261d', v0: '#24408c', n: '#6fb0dc', l: '#6d4426', pe: 'linear-gradient(#3f9a35 50%,#ead12c 50%)', k: '#202124', z: '#399444', shield: '#c2c7cb', s_minus: '#f2f2ee', s_plus: '#1f9d4d', e_plus: '#d42a22', e_minus: '#17181a', out_i: '#e8821e', out_gnd: '#8a9096', pow_plus: '#c8201c', pow_minus: '#2a63c4' };
+/* every text: [Hindi, English, Hinglish]; one string = the same in all three */
+const LN = ['hi', 'en', 'hl']; let L = 0; const t = x => Array.isArray(x) ? x[L] : x;
+const TX = {
+  title: ['Tension sensor और Beckhoff: पूरा system', 'Tension sensor and Beckhoff: the complete system', 'Tension sensor aur Beckhoff: poora system'],
+  cv: ['पूरे system का 3D model, घुमाने के लिए खींचो', '3D model of the complete system, drag to turn it', 'Poore system ka 3D model, ghumane ke liye kheencho'],
+  names: [['नाम दिखाओ', 'Show names', 'Naam dikhao'], ['नाम छिपाओ', 'Hide names', 'Naam chhupao']],
+  sw: [['Switch चालू करो', 'Switch on', 'Switch chalu karo'], ['Switch बंद करो', 'Switch off', 'Switch band karo']],
+  pl: [['Plug लगाओ', 'Put the plug in', 'Plug lagao'], ['Plug निकालो', 'Pull the plug', 'Plug nikalo']],
+  fu: [['Fuse खोलो', 'Open the fuse', 'Fuse kholo'], ['Fuse बंद करो', 'Close the fuse', 'Fuse band karo']],
+  pull: ['Rope का खिंचाव', 'Pull of the rope', 'Rope ka khinchaav'],
+  wh: ['Wiring, step by step', 'Wiring, step by step', 'Wiring, step by step'],
+  hint: ['किसी तार को दबाओ, ऊपर model में या नीचे list में। उसमें current दौड़ता दिखेगा।', 'Press a wire, in the model or in the list below. You will see the current run through it.', 'Kisi taar ko dabao, upar model mein ya neeche list mein. Usmein current daudta dikhega.'],
+  close: ['बंद करो', 'Close', 'Band karo'],
+  run: ['सब चल रहा है।', 'Everything is running.', 'Sab chal raha hai.'],
+  fo: ['Fuse F4 खुला: सिर्फ़ transmitter बंद है, PC और EtherCAT चल रहे हैं।', 'Fuse F4 is open: only the transmitter is off, the PC and EtherCAT keep running.', 'Fuse F4 khula: sirf transmitter band hai, PC aur EtherCAT chal rahe hain.'],
+  so: ['Switch बंद। ', 'Switch off. ', 'Switch band. '], po: ['Plug बाहर। ', 'Plug out. ', 'Plug bahar. '],
+  pu: ['PC अभी UPS से चल रहा है और data बचा रहा है।', 'The PC now runs from the UPS and saves its data.', 'PC abhi UPS se chal raha hai aur data bacha raha hai.'], pd: ['PC data बचाकर बंद हो गया।', 'The PC has saved its data and is off.', 'PC data bachakar band ho gaya.'],
+  c0: ['EL3072 बंद: कोई value नहीं', 'EL3072 is off: no value', 'EL3072 band: koi value nahi'], c1: ['Transmitter 0 mA  →  EL3072 में तार टूटने जैसी हालत', 'Transmitter 0 mA  →  for the EL3072 it is like a broken wire', 'Transmitter 0 mA  →  EL3072 mein taar tootne jaisi haalat']
+};
+/* what runs in a wire: d = 1 from the first to the second end, -1 back, 0 to and fro */
+const FLOW = {
+  ac: ['230 V AC। Current एक second में 50 बार आगे और 50 बार पीछे जाता है, यहाँ बहुत धीमा दिखाया है।', '230 V AC. The current goes forward 50 times and back 50 times every second; it is shown much slower here.', '230 V AC. Current ek second mein 50 baar aage aur 50 baar peeche jaata hai, yahan bahut dheema dikhaya hai.'],
+  p: ['+24 V। Current power supply से load की तरफ़ जा रहा है।', '+24 V. The current runs from the power supply to the load.', '+24 V. Current power supply se load ki taraf ja raha hai.'],
+  m: ['0 V। Current load से वापस power supply की तरफ़ लौट रहा है।', '0 V. The current runs back from the load to the power supply.', '0 V. Current load se wapas power supply ki taraf laut raha hai.'],
+  pe: ['Earth। सब ठीक हो तो इसमें current नहीं बहता, इसलिए तीर नहीं हैं। सिर्फ़ गड़बड़ी में बहता है।', 'Earth. When all is well no current runs here, so there are no arrows. It runs only when there is a fault.', 'Earth. Sab theek ho to ismein current nahi behta, isliye teer nahi hain. Sirf gadbadi mein behta hai.'],
+  sh: ['Shield। यह बाहर के बिजली वाले शोर को earth में भेजता है। Signal इसमें नहीं चलता, इसलिए तीर नहीं हैं।', 'Shield. It leads electrical noise from outside to earth. It carries no signal, so there are no arrows.', 'Shield. Yeh bahar ke bijli wale shor ko earth mein bhejta hai. Signal ismein nahi chalta, isliye teer nahi hain.'],
+  k: ['24 V UPS से PC को जा रहा है। इसी cable में 0 V वापस भी आता है और UPS और PC की बातचीत भी चलती है।', '24 V runs from the UPS to the PC. The same cable also brings 0 V back and lets the UPS and the PC talk.', '24 V UPS se PC ko ja raha hai. Isi cable mein 0 V wapas bhi aata hai aur UPS aur PC ki baatcheet bhi chalti hai.'],
+  z: ['EtherCAT data, दोनों तरफ़: पीले तीर PC से, नीले तीर PC की तरफ़।', 'EtherCAT data, both ways: yellow arrows from the PC, blue arrows to the PC.', 'EtherCAT data, dono taraf: peele teer PC se, neele teer PC ki taraf.'],
+  e1: ['+5 V। Transmitter से sensor को जा रहा है।', '+5 V. It runs from the transmitter to the sensor.', '+5 V. Transmitter se sensor ko ja raha hai.'], e0: ['5 V का दूसरा तार। Current sensor से वापस transmitter में आ रहा है।', 'The other wire of the 5 V. The current runs back from the sensor to the transmitter.', '5 V ka doosra taar. Current sensor se wapas transmitter mein aa raha hai.'],
+  s: ['Sensor का signal, सिर्फ़ कुछ mV। Current लगभग शून्य है, तीर बस signal की दिशा दिखाते हैं।', 'The signal of the sensor, only a few mV. There is almost no current; the arrows only show which way the signal goes.', 'Sensor ka signal, sirf kuch mV. Current lagbhag zero hai, teer bas signal ki disha dikhate hain.'],
+  i: ['Signal $ mA, EL3072 की तरफ़। Rope जितनी खिंचेगी, तीर उतने तेज़।', 'Signal $ mA, to the EL3072. The harder the rope pulls, the faster the arrows.', 'Signal $ mA, EL3072 ki taraf. Rope jitni khinchegi, teer utne tez.'], g: ['वही $ mA, EL3072 से वापस transmitter में।', 'The same $ mA, back from the EL3072 to the transmitter.', 'Wahi $ mA, EL3072 se wapas transmitter mein.'],
+  off: ['अभी इसमें current बंद है।', 'No current runs here now.', 'Abhi ismein current band hai.'] };
+const KIND = { ac: ['AC', 'LX', 'NX', 'L1', 'N1', 'L2', 'N2'], p: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'el_f4', 'pow_plus'], m: ['M1', 'M2', 'M3', 'M4', 'M5', 'pow_minus'], k: ['K903'], z: ['ZK1090'], e1: ['e_plus'], e0: ['e_minus'], s: ['s_minus', 's_plus'], sh: ['shield'], i: ['out_i'], g: ['out_gnd'] }, kind = id => Object.keys(KIND).find(k => KIND[k].includes(id)) || 'pe', DIR = { ac: 0, p: 1, m: -1, k: 1, z: 1, e1: -1, e0: 1, s: 1, i: 1, g: -1 };
+/* the names of the ends, English in the model */
+const WORD = [['mains', ['बाहर की 230 V cable', '230 V cable from outside', 'bahar ki 230 V cable']], ['earth screw on the plate', ['plate का earth screw', 0, 'plate ka earth screw']], ['plate', ['लोहे की plate', 'steel plate', 'lohe ki plate'], 1], ['panel: cable entry', ['Panel: cable अंदर आने की जगह', 'Panel: cable entry', 'Panel: cable andar aane ki jagah']], ['white wire', ['सफ़ेद तार', 0, 'safed taar']], ['green wire', ['हरा तार', 0, 'hara taar']], ['red wire', ['लाल तार', 0, 'laal taar']], ['black wire', ['काला तार', 0, 'kaala taar']], ['(upper)', ['(ऊपर वाला)', 0, '(upar wala)']], ['(lower)', ['(नीचे वाला)', 0, '(neeche wala)']], ['F4', ['Fuse F4', 'Fuse F4', 'Fuse F4'], 1]];
+const end = s => { for (const [a, b, whole] of WORD) if (b[L] && (whole ? s === a : s.includes(a))) return s.replace(a, b[L]); return s; };
+const G = [
+  [['1. 230 V: board से power supply', '1. 230 V: from the board to the power supply', '1. 230 V: board se power supply'], ['Plug से cable panel में आती है। X1 से L और N पहले breaker F0 में, फिर PS2001 के नीचे जाते हैं।', 'The cable comes from the plug into the panel. From X1, L and N go first to breaker F0 and then to the bottom of the PS2001.', 'Plug se cable panel mein aati hai. X1 se L aur N pehle breaker F0 mein, phir PS2001 ke neeche jaate hain.'], ['AC', 'LX', 'NX', 'PX', 'L1', 'N1', 'L2', 'N2', 'PE2']],
+  [['2. Power supply से 24 V बँटता है', '2. The power supply shares out 24 V', '2. Power supply se 24 V bant-ta hai'], ['F1 = UPS और PC, F2 = coupler, F3 = terminals और sensor।', 'F1 = UPS and PC, F2 = coupler, F3 = terminals and sensor.', 'F1 = UPS aur PC, F2 = coupler, F3 = terminals aur sensor.'], ['P1', 'P2', 'P3', 'M3']],
+  [['3. UPS और Industrial PC', '3. UPS and Industrial PC', '3. UPS aur Industrial PC'], ['PC को 24 V UPS से मिलता है। इसलिए बिजली जाने पर PC झटके से बंद नहीं होता।', 'The PC gets its 24 V from the UPS. So it does not stop suddenly when the mains fails.', 'PC ko 24 V UPS se milta hai. Isliye bijli jaane par PC jhatke se band nahi hota.'], ['P4', 'M1', 'PE4', 'K903']],
+  [['4. EK1100 और terminals को 24 V', '4. 24 V for the EK1100 and the terminals', '4. EK1100 aur terminals ko 24 V'], ['EL9550 झटके (surge) रोकता है। उसके बाद 24 V अंदर के power contacts से EL3072 तक पहुँचता है: मोटी लाल और नीली line।', 'The EL9550 stops surges. After it the 24 V reaches the EL3072 through the power contacts inside: the thick red and blue lines.', 'EL9550 jhatke (surge) rokta hai. Uske baad 24 V andar ke power contacts se EL3072 tak pahunchta hai: moti laal aur neeli line.'], ['P5', 'M2', 'P7', 'M4', 'P6', 'M5'], 1],
+  [['5. EtherCAT: PC से EK1100', '5. EtherCAT: from the PC to the EK1100', '5. EtherCAT: PC se EK1100'], ['एक ही हरी cable। EL3072 तक data अंदर से (E-bus) जाता है।', 'Just one green cable. The data reaches the EL3072 inside, over the E-bus.', 'Ek hi hari cable. EL3072 tak data andar se (E-bus) jaata hai.'], ['ZK1090']],
+  [['6. EL3072 से transmitter को 24 V', '6. 24 V from the EL3072 to the transmitter', '6. EL3072 se transmitter ko 24 V'], ['EL3072 के point 3 पर +24 V और point 11 पर 0 V मिलता है। अलग power supply की ज़रूरत नहीं।', 'The EL3072 gives +24 V at point 3 and 0 V at point 11. No other power supply is needed.', 'EL3072 ke point 3 par +24 V aur point 11 par 0 V milta hai. Alag power supply ki zaroorat nahi.'], ['el_f4', 'pow_plus', 'pow_minus']],
+  [['7. Sensor से transmitter', '7. From the sensor to the transmitter', '7. Sensor se transmitter'], ['Sensor के 4 तार और shield।', 'The 4 wires of the sensor and the shield.', 'Sensor ke 4 taar aur shield.'], ['s_minus', 's_plus', 'e_plus', 'e_minus', 'shield']],
+  [['8. Transmitter से EL3072', '8. From the transmitter to the EL3072', '8. Transmitter se EL3072'], ['4 से 20 mA का signal, channel 1 पर।', 'The signal of 4 to 20 mA, on channel 1.', '4 se 20 mA ka signal, channel 1 par.'], ['out_i', 'out_gnd']],
+  ['9. Earth', ['PC, UPS, दोनों rail और plate सब XPE पर जुड़ते हैं।', 'The PC, the UPS, both rails and the plate all meet at XPE.', 'PC, UPS, dono rail aur plate sab XPE par judte hain.'], ['PE3', 'PE1', 'PE4', 'PE5', 'PE6', 'PE7', 'PE8']]];
+const TS = 'Tension sensor', IO = ['EK1100 और EL3072', 'EK1100 and EL3072', 'EK1100 aur EL3072'];
+/* name: [middle, zoom, turn, tilt], names of the things */
+const F = {
+  all: [['पूरा', 'Whole', 'Poora'], [[-65, -140, 30], ph ? 1.02 : 1.12, .16, .12], [[-420, -138, 36], 'Switch board'], [[-161, 178, 118], 'Power supply'], [[59, 178, 92], 'UPS'], [[252, 215, 146], 'Industrial PC'], [[-195, -56, 60], IO], [[-188, -262, 26], 'Transmitter'], [[-120, -470, 60], TS]],
+  brd: ['Switch board', [[-400, -200, 10], 5.2, -.35, .15], [[-447, -141, 36], 'Switch'], [[-403, -166, 60], ['16 A plug और socket', '16 A plug and socket', '16 A plug aur socket']]],
+  psu: ['Power supply', [[-161, 110, 60], 4.4, .35, .22], [[-161, 184, 118], ['PS2001: 230 V से 24 V', 'PS2001: 230 V to 24 V', 'PS2001: 230 V se 24 V']], [[-219, 160, 60], 'F0'], [[-90, 160, 60], 'F1 F2 F3']],
+  ups: ['UPS', [[59, 120, 60], 5.4, -.3, .2], [[59, 176, 92], 'CU8130 UPS']],
+  pc: ['Industrial PC', [[252, 108, 80], 3.6, -.4, .18], [[252, 215, 146], 'C6040 Industrial PC'], [[252, -120, 45], ['UPS की cable', 'Cable of the UPS', 'UPS ki cable']], [[252, -256, 45], 'EtherCAT cable']],
+  io: [IO, [[-195, -108, 50], 7.5, .28, .16], [[-236, -52, 64], 'EK1100'], [[-206, -166, 60], 'EL6070'], [[-194, -48, 66], 'EL9550'], [[-181.7, -166, 60], 'EL3072'], [[-152, -52, 64], 'EK1110']],
+  el: [['EL3072 पास से', 'EL3072 close up', 'EL3072 paas se'], [[-172, -112, 60], 14, .5, .15], [[-165, -73, 66], 'Point 9'], [[-163, -90, 62], ['Points 3 और 11', 'Points 3 and 11', 'Points 3 aur 11']], [[-163, -110, 60], 'Point 13']],
+  trs: ['Transmitter', [[-162, -286, 15], 6, -.15, .2], [[-188, -262, 26], 'Transmitter'], [[-88, -252, 74], 'Fuse F4'], [[-241, -334, 3], ['Shield का earth', 'Earth of the shield', 'Shield ka earth']]],
+  cell: [['Sensor वाला connector', 'Sensor connector', 'Sensor wala connector'], [[-234, -290, 10], 11.5, .6, .25]],
+  out: [['Output वाला connector', 'Output connector', 'Output wala connector'], [[-152, -286, 12], 12, -.42, .2], [[-140, -289, 6], ['V खाली', 'V not used', 'V khaali']]],
+  sen: [TS, [[-120, -485, 30], ph ? 2.05 : 2.4, -.12, .14], [[-225, -478, 54], 'Steel wire rope, 6 mm'], [[-120, -575, 60], ['लाल तीर: rope का खिंचाव', 'Red arrows: pull of the rope', 'Laal teer: rope ka khinchaav']]],
+  rope: [['Rope पास से', 'Rope close up', 'Rope paas se'], [[-120, -507, 50], ph ? 6.3 : 8.5, -.12, .12], [[-120, -548, 60], ['Rope बीच वाली pulley को ऊपर धकेलती है', 'The rope pushes the middle pulley up', 'Rope beech wali pulley ko upar dhakelti hai']]],
+  fuse: [0, [[-88, -286, 45], ph ? 10 : 13, .75, .3], [[-88, -250, 60], 'Fuse F4, 0.5 A']],
+  plg: [0, [[-415, -200, 45], ph ? 6 : 8, -.8, .25], [[-403, -162, 40], 'Socket'], [[-403, -166, 106], 'Plug']] };
+let view = 'all', goal = null, tags = [], pick = null, group = null, names = false, plugIn = true, on = true, fuse = false, pc = true, off0 = 0, pull = 0, sw = 0, open = 0;
+function labels() { const w = pick && W[pick], A = !names ? [] : w ? [[w.a, end(w.from), 1], [w.b, end(w.to), 1]] : view ? F[view].slice(2) : []; $('#l').textContent = ''; tags = A.map(([p, s, x]) => { const e = document.createElement('span'); e.textContent = t(s); if (x) e.className = 'on'; $('#l').append(e); return [p, e]; }); v.dirty = true; }
+const go = ([m, z, y, p]) => { goal = [...m, z, y, p]; };
+/* which wires are seen, and which one shines */
+function shown() { const g = group === null ? null : G[group]; D.parts.forEach(q => { if ((q.id || '').startsWith('w_')) { const i = q.id.slice(2); q.off = !!g && !g[2].includes(i) && i !== pick; q.glow = i === pick ? 1 : 0; } if (q.id === 'bus') q.off = !(g && g[3]); }); v.dirty = true; }
+function mark() { document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === view)); document.querySelectorAll('.w').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === pick)); document.querySelectorAll('details').forEach((d, i) => d.open = i === group); info(); labels(); shown(); }
+function focus(f) { view = f; pick = group = null; go(F[f][1]); mark(); }
+function frame(ids) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; ids.forEach(i => W[i].L.forEach(p => p.forEach((x, k) => { lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }))); const r = Math.max(34, Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2 + 18); go([lo.map((x, k) => (x + hi[k]) / 2), Math.min(13, 480 / r * (ph ? .84 : .95)), .2, .16]); }
+function choose(id, fly) { pick = id; path = id && way(W[id].L); if (fly) { view = ''; frame([id]); if (ph) $('#v').scrollIntoView({ block: 'start' }); } mark(); }
+/* ---------- current ---------- */
+let path = null; const ma = () => 4 + $('#k').value * .16;
+function way(P) { const s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(...P[i].map((x, k) => x - P[i - 1][k]))); return { P, s, len: s[s.length - 1] }; }
+/* the wires are drawn as smooth curves through few points: take the same curve */
+{ const cat = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); for (const id of ['AC', 'shield', ...G[5][2], ...G[7][2], 's_minus', 's_plus', 'e_plus', 'e_minus']) { const P = W[id].L, g = j => P[Math.max(0, Math.min(P.length - 1, j))], o = []; for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < 10; j++) o.push([0, 1, 2].map(q => cat(g(i - 1)[q], g(i)[q], g(i + 1)[q], g(i + 2)[q], j / 10))); o.push(P[P.length - 1]); W[id].L = o; } }
+const live = id => { const k = kind(id), ac = on && plugIn; return k === 'pe' || k === 'sh' ? false : k === 'k' ? pc : ac && !(fuse && (G[5][2].includes(id) || G[6][2].includes(id) || G[7][2].includes(id))); };
+function info() { const b = $('#wi'); b.hidden = !pick; if (!pick) return; const w = W[pick], k = kind(pick); b.querySelector('i').style.background = HEX[w.net]; b.querySelector('b').textContent = end(w.from) + ' → ' + end(w.to); b.querySelector('span').textContent = k === 'pe' || k === 'sh' || live(pick) ? t(FLOW[k]).replace('$', ma().toFixed(1)) : t(FLOW.off); }
+let phase = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function beads(dt) {
+  const run = pick && live(pick), k = pick && kind(pick), two = k === 'z'; if (!run) { let h = false; BEAD.flat().forEach(q => { if (!q.off) { q.off = true; h = true; } }); if (h) v.dirty = true; return; }
+  const r = W[pick].r || (two || k === 'k' ? 3.3 : 1.4), px = v.mm(), z = Math.max(r * 1.5 + 1, px * 5.5), gap = Math.max(path.len / N, z * 4.6), n = Math.min(N, Math.floor(path.len / gap)), rate = k === 'i' || k === 'g' ? .25 + ma() / 14 : k === 's' ? .6 : 1.1; if (!calm) phase += dt * rate;
+  const swing = Math.sin(phase * 2.2), d = DIR[k] || (Math.cos(phase * 2.2) >= 0 ? 1 : -1);
+  BEAD.forEach((B, c) => B.forEach((q, i) => {
+    if (i >= n || (c && !two)) { q.off = true; return; } q.off = false; const e = c ? -1 : d, step = path.len / n; let s = DIR[k] === 0 ? (i + .5 + swing * .42) * step : ((i + (c ? .5 : 0) + phase * e) * step % path.len + path.len) % path.len; s = Math.max(0, Math.min(path.len - .01, s));
+    let a = 0, b = path.s.length - 1; while (b - a > 1) { const m = a + b >> 1; path.s[m] <= s ? a = m : b = m; } const A = path.P[a], C = path.P[b], f = (s - path.s[a]) / (path.s[b] - path.s[a] || 1), u = C.map((x, j) => (x - A[j]) * e), l = Math.hypot(...u) || 1, [x, y, w] = u.map(x => x / l);
+    v.set(q.id, K.on(K.move(...A.map((x, j) => x + (C[j] - x) * f)), K.rot(1, Math.atan2(x, w)), K.rot(0, -Math.asin(Math.max(-1, Math.min(1, y)))), K.size(z, z, z * 1.25)));
+  })); v.dirty = true;
+}
+/* a tap on the picture: the nearest wire under the finger */
+{ let d0 = null; cv.addEventListener('pointerdown', e => d0 = d0 || !e.isPrimary ? null : [e.clientX, e.clientY, performance.now()]); cv.addEventListener('pointercancel', () => d0 = null);
+  cv.addEventListener('pointerup', e => { const d = d0; d0 = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 7 || performance.now() - d[2] > 600) return; const q = cv.getBoundingClientRect(), X = e.clientX - q.left, Y = e.clientY - q.top, m = v.V, R = e.pointerType === 'mouse' ? 9 : 16; let best = null, bs = 1e9;
+    for (const id in W) { if (part('w_' + id).off) continue; const wr = (W[id].r || 1.4) / v.mm(); let o = null; for (const p of W[id].L) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; if (w <= 0) { o = null; continue; } const c = [((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * .5 + .5) * q.width, (.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * .5) * q.height, w]; if (o) { const ux = c[0] - o[0], uy = c[1] - o[1], f = Math.max(0, Math.min(1, ((X - o[0]) * ux + (Y - o[1]) * uy) / (ux * ux + uy * uy || 1))), dist = Math.max(0, Math.hypot(X - o[0] - ux * f, Y - o[1] - uy * f) - wr); if (dist < R) { const s = dist + (o[2] + (c[2] - o[2]) * f) / v.mm() * .02; if (s < bs) { bs = s; best = id; } } } o = c; } }
+    if (best) { if (group !== null && !G[group][2].includes(best)) group = null; choose(best); } else if (pick) choose(null); }); }
+/* ---------- buttons and texts ---------- */
+for (const f in F) if (F[f][0]) { const b = document.createElement('button'); b.dataset.f = f; b.onclick = () => focus(f); $('#views').append(b); }
+G.forEach(([, , ids], n) => { const d = document.createElement('details'), s = document.createElement('summary'); d.append(s, document.createElement('p')); ids.forEach(id => { const b = document.createElement('button'), i = document.createElement('i'); b.className = 'w'; b.dataset.w = id; i.style.background = HEX[W[id].net]; b.append(i, document.createElement('span')); b.onclick = () => { group = n; choose(id, 1); }; d.append(b); });
+  s.onclick = e => { e.preventDefault(); if (group === n) return focus('all'); group = n; view = ''; pick = null; frame(ids); mark(); }; $('#g').append(d); });
+function texts() {
+  document.documentElement.lang = ['hi', 'en', 'hi-Latn'][L]; document.title = t(TX.title); cv.setAttribute('aria-label', t(TX.cv)); $('#kt').textContent = t(TX.pull); $('#wh').textContent = t(TX.wh); $('#hint').textContent = t(TX.hint); $('#wi button').setAttribute('aria-label', t(TX.close));
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LN[L])); document.querySelectorAll('[data-f]').forEach(b => b.textContent = t(F[b.dataset.f][0])); document.querySelectorAll('details').forEach((d, i) => { d.children[0].textContent = t(G[i][0]); d.children[1].textContent = t(G[i][1]); }); document.querySelectorAll('.w').forEach(b => b.lastChild.textContent = end(W[b.dataset.w].from) + ' → ' + end(W[b.dataset.w].to));
+  $('#nm').textContent = t(TX.names[+names]); $('#nm').setAttribute('aria-pressed', names); mark(); show();
+}
+const RUN = ['ps2001_2420_1001.dcok', 'cu8130_0240.uin', ...['ek1100_us', 'ek1100_ebus', 'ek1100_run', 'ek1100_x1', 'el6070_run', 'el9550_0012_sys', 'el9550_0012_field', 'el3072_run', 'ek1110_run'].map(x => 'beckhoff_station.' + x)], PC = ['cu8130_0240.uout', 'cu8130_0240.diag', 'c6040_0090.ups', 'c6040_0090.pwr'], LAMPS = D.parts.filter(q => q.glow && !/^([bd]\d+|bus|w_.*)$/.test(q.id || ''));
+function show() {
+  const ac = on && plugIn, k = +$('#k').value; $('#ko').textContent = k + ' kg'; for (const i of ['pull_l', 'pull_r']) { part(i).off = !k; v.set(i, K.size(.35 + k * .0085, .7 + k * .004, .7 + k * .004)); } LAMPS.forEach(q => q.off = !(RUN.includes(q.id) ? ac : PC.includes(q.id) ? pc : q.id === 'board_lamp' && on));
+  $('#ch').textContent = ac && !fuse ? `Sensor ${(k * .1).toFixed(1)} mV  →  Transmitter ${ma().toFixed(1)} mA  →  EL3072 ${Math.round(k * 327.67)}  →  TwinCAT ${k} kg` : t(ac ? TX.c1 : TX.c0);
+  $('#msg').textContent = ac ? t(fuse ? TX.fo : TX.run) : t(plugIn ? TX.so : TX.po) + t(pc ? TX.pu : TX.pd);
+  $('#pw').textContent = t(TX.sw[+on]); $('#pl').textContent = t(TX.pl[+plugIn]); $('#fu').textContent = t(TX.fu[+fuse]); info(); v.dirty = true;
+}
+function mains() { if (on && plugIn) { pc = true; off0 = 0; } else if (!off0) off0 = performance.now(); show(); }
+$('#pw').onclick = () => { on = !on; mains(); }; $('#pl').onclick = () => { plugIn = !plugIn; focus(plugIn ? 'brd' : 'plg'); mains(); }; $('#fu').onclick = () => { fuse = !fuse; if (fuse && !pick) focus('fuse'); show(); }; $('#k').oninput = show; $('#wi button').onclick = () => choose(null); $('#nm').onclick = () => { names = !names; texts(); };
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = LN.indexOf(b.dataset.l); try { localStorage.setItem('stn-lang', LN[L]); } catch (e) {} texts(); });
+try { L = Math.max(0, LN.indexOf(localStorage.getItem('stn-lang'))); } catch (e) {}
+['pointerdown', 'wheel', 'keydown'].forEach(e => cv.addEventListener(e, () => goal = null, { passive: true }));
+{ const [m, z, y, p] = F.all[1]; D.mid = m.slice(); v.zoom = z; v.yaw = y; v.pitch = p; } texts();
+const near = (a, b, e) => Math.abs(a - b) < e ? b : a + (b - a) * .16; let last = 0;
+(function loop(now = 0) {
+  if (goal) { const c = [...D.mid, v.zoom, v.yaw, v.pitch, ...v.pan], g = [...goal, 0, 0], n = c.map((x, i) => i === 3 ? Math.exp(near(Math.log(x), Math.log(g[3]), .004)) : near(x, g[i], i < 3 || i > 5 ? .15 : .003)); D.mid = n.slice(0, 3); [v.zoom, v.yaw, v.pitch] = n.slice(3, 6); v.pan = n.slice(6); v.dirty = true; if (n.every((x, i) => Math.abs(x - g[i]) < 1e-6)) goal = null; }
+  if (off0 && pc && performance.now() - off0 > 6000) { pc = false; show(); }
+  const a = plugIn ? 0 : 44, b = on ? 0 : 1, c = fuse ? 1 : 0;
+  if (pull !== a) { pull = near(pull, a, .05); v.set('plug_ac', K.move(0, 0, pull)); v.set('w_AC', K.tensionStation.slant(pull)); }
+  if (sw !== b) { sw = near(sw, b, .05); v.set('board_switch', K.rot(0, -.26 * sw)); }
+  if (open !== c) { open = near(open, c, .002); v.set('fuse_lever', K.rot(0, open * 1.35)); }
+  if (now - last > 28) { beads(Math.min(.1, (now - last) / 1000)); last = now; }
+  if (v.draw()) { const w = cv.clientWidth, h = cv.clientHeight, put = []; for (const [p, e] of tags) { const m = v.V, c = i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i], q = c(3); let x = (c(0) / q * .5 + .5) * w, y = (.5 - c(1) / q * .5) * h; const off = q <= 0 || x < 0 || x > w || y < 0 || y > h; e.style.visibility = off ? 'hidden' : ''; if (off) continue; const a = e.offsetWidth, b = e.offsetHeight; x = Math.max(4, Math.min(w - a - 4, x - a / 2)); y = Math.max(4, Math.min(h - b - 4, y - b - 4)); for (const o of put) if (x < o[0] + o[2] && o[0] < x + a && y < o[1] + b && o[1] < y + b) y = o[1] + b + 3; put.push([x, y, a]); e.style.transform = `translate(${x}px,${y}px)`; } }
+  requestAnimationFrame(loop);
+})();
+</script></body></html>
