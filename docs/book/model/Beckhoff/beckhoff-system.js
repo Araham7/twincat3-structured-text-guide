@@ -132,5 +132,5 @@ function system(io, end) {
   return { parts, wires: list, short, r: 420, mid: [5, -35, 60], sun: -.35, view: [.22, .14], tags: [[[PS + 24, 190, 120], 'ps'], [[UP + 45, 185, 100], 'ups'], [[245, 232, 145], 'pc'], [[-165, -40, 70], 'station'], [[-219, 158, 70], 'f0'], [[-90, 158, 70], 'f'], [[26, -78, 54], 'xpe'], [[252, -148, 45], 'k903'], [[252, -284, 45], 'zk1090']] };
 }
 MODELS.beckhoff_system = () => system(['el1918', 'el1859', 'el3072', 'el5102', 'el9184'], true); MODELS.beckhoff_basic = () => system([], true); bk.system = system;
-Object.assign(bk, { CAB, LANE, net, power, wires });
+Object.assign(bk, { CAB, LANE, bend, net, power, skin, wires });
 })();
