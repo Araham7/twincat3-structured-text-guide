@@ -49,7 +49,7 @@
 
 | Part | Order code | Qty | Place in the IAD | Note | File | Model | Data | Status |
 |---|---|---|---|---|---|---|---|---|
-| Control cabinet | Rittal VX 8885.000 and plinth | 1 | floor | Plinth 100 mm is an extra part | [rittal-vx8885.js](rittal-vx8885.js) | `rittal_vx8885` | [link](https://www.rittal.com/imf/none/3_8738/7993165_Data_sheets_EN) | Not bought |
+| Control cabinet | Rittal VX 8245.000 and plinth | 1 | floor | Plinth 100 mm is an extra part; the plate of the SEW drives, 780 x 912, fits | [rittal-vx8245.js](rittal-vx8245.js) | `rittal_vx8245` | [link](https://www.rittal.com/pdf-creator/variant/ro-ro/8245000) | Not bought |
 | Main switch | Siemens 3LD2103-0TK53 | 1 | door of the cabinet | Check 25 A against the input current of MDP90A | [siemens-3ld2103.js](siemens-3ld2103.js) | `siemens_3ld2103` | [link](https://www.buerklin.com/en/p/siemens/circuit-breakers/3ld2103-0tk53/70P5760) | Not bought |
 | Circuit breaker | Siemens 5SY4325-7 | 1 | before the SEW supply | Order code and size not checked yet | [siemens-5sy4325.js](siemens-5sy4325.js) | `siemens_5sy4325` | [link](https://sieportal.siemens.com) | Not bought |
 | Contactor K1 | Siemens 3RT2026-1BB40 | 1 | before the SEW supply | - | [siemens-3rt2026.js](siemens-3rt2026.js) | `siemens_3rt2026` | [link](https://uk.rs-online.com/web/p/contactors/7061352) | Not bought |
