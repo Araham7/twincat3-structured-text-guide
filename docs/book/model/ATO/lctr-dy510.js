@@ -1,6 +1,7 @@
 /* ATO-LCTR-DY510 (ATO-LCTR-OA): transmitter for load cells, 0-20 mV to 4-20 mA or 0-10 V, supply 18-30 V DC. Own model, written in code after the dimension drawing in the manual. No CAD data and no logo of the maker. Load it after viewer.js. MIT License.
    Overall 83 x 40, housing 57 long, slots 72 apart. Height 25 from the data of the shops, it is not in the manual; ears, slots and plugs (pitch 3.81) measured on the pictures of the manual.
    X = long side, Y = across, Z = up; Z = 0 is the plate below. Two plugs with screws, they can be pulled out: left (-X) 4 poles for the load cell S-, S+, E+, E-; right (+X) 5 poles I, P-, V, P-, P+.
+   The two small brass screws beside the left plug: SPAN and ZERO. Turn to the left = more, to the right = less.
    Models: 'ato_dy510', 'ato_dy510_open' = plugs pulled out. To move them: view.set('plug_cell', move(-15, 0, 0)), view.set('plug_out', move(15, 0, 0)) */
 (() => {
 'use strict';
@@ -26,23 +27,28 @@ function plug(n) {
 function transmitter(out = 0) {
   const b = new Mesh(), slot = x => at2(rr(3.8, 14, 1.9, 5), x, 0);
   sheet(b, rr(83, 28, 3, 5), 0, 1.5, BLUE2, [slot(-36), slot(36)]);
-  /* housing: drawn aluminium with round upper edges, a socket with pins in each end */
-  const o = [[-20, 1.5], [20, 1.5]]; for (let i = 0; i <= 6; i++) { const a = i / 6 * H; o.push([17 + 3 * Math.cos(a), 22 + 3 * Math.sin(a)]); } for (let i = 0; i <= 6; i++) { const a = H + i / 6 * H; o.push([-17 + 3 * Math.cos(a), 22 + 3 * Math.sin(a)]); }
+  /* housing: drawn aluminium with round edges, a socket with pins in each end */
+  const o = at2(rr(40, 23.7, 3, 6), 0, 13.15), print = mat('#1c3c49', 0, .6);
   for (const s of [-1, 1]) b.in(m => {
     const n = s < 0 ? 4 : 5;
     m.in(g => g.slab(o, 0, 28.5, BLUE, { b: .25, nobot: 1, holes: [{ p: at2(rr(n * N + .6, 9.4, .4, 2), 0, ZB + 6), d: 8.6, w: GREEN2, f: GREEN2 }] }), rot(2, H), rot(0, H));
     for (let i = 0; i < n; i++) m.box(22.9, at(n, i), ZB + 5.4, 6, .9, .9, NICK);
-    for (const y of [-15.8, 15.8]) m.in(g => pan(g, 0, 0, 0, 2.4), move(28.5, y, 12.7), rot(1, H));
-    if (s < 0) for (const y of [-10, 10]) m.in(g => { g.turn([[1.7, .05], [1.7, .2], [1.2, .2]], GOLD, 20); g.patch(circ(1.3, 18), .12, GOLD); g.box(0, 0, .15, 1.9, .4, .1, HOLE); }, move(28.5, y, 17), rot(1, H));
+    for (const y of [-15.6, 15.6]) m.in(g => pan(g, 0, 0, 0, 2.7), move(28.5, y, 12.7), rot(1, H));
+    /* only on the side of the load cell: SPAN at the left and ZERO at the right, as seen from the front of this side (manual, page 1) */
+    if (s < 0) for (const [y, word] of [[-9.8, 'SPAN'], [11.9, 'ZERO']]) { m.in(g => { g.patch(circ(1.45, 22), .02, HOLE); g.patch(circ(1.1, 20), .05, GOLD); g.box(0, 0, .06, 2.1, .4, .06, HOLE); }, move(28.5, y, 16.3), rot(1, H)); m.in(g => g.text(word, 0, 0, 0, 2.3, INK), move(28.56, y, 21.2), rot(1, H), rot(2, H)); }
   }, rot(2, s < 0 ? PI : 0));
-  const t = (x, y, s, h) => b.text(s, x, y, 25.06, h, INK), line = (x, y, w, h) => b.patch(at2(rr(w, h, 0), x, y), 25.04, mat(INK, 0, .6));
-  t(0, 14.6, 'WEIGHT TRANSMITTER', 3.4); line(0, 12, 47, .3);
-  ['S-', 'S+', 'E+', 'E-'].forEach((s, i) => { const y = 5.7 - i * N; t(-20.4, y, s, 2); line(-25.2, y, 5, .25); line(-22.9, y, .9, .9); });
-  ['I', 'P-', 'V', 'P-', 'P+'].forEach((s, i) => { const y = 7.6 - i * N; t(20.4, y, s, 2); line(25.2, y, 5, .25); line(22.9, y, .9, .9); });
-  t(-12, 1.1, 'Load', 1.9); t(-12, -1.5, 'Cell', 1.9); t(11, 3.8, 'Output', 1.9); t(11, -5.7, 'Power', 1.9);
+  /* printed on the top, after the picture in the manual */
+  const t = (x, y, s, h) => b.text(s, x, y, 25.06, h, INK), line = (x, y, w, h) => b.patch(at2(rr(w, h, 0), x, y), 25.04, print), hor = (x0, x1, y) => line((x0 + x1) / 2, y, x1 - x0, .28), ver = (x, y0, y1) => line(x, (y0 + y1) / 2, .28, y1 - y0);
+  const frame = (x0, x1, y0, y1) => { hor(x0, x1, y0); hor(x0, x1, y1); ver(x0, y0, y1); ver(x1, y0, y1); }, L = i => 5.715 - i * N, Q = i => 7.62 - i * N;
+  t(0, 14.8, 'WEIGHT TRANSMITTER', 3); hor(-23, 23, 12.4);
+  ['S-', 'S+', 'E+', 'E-'].forEach((s, i) => { t(-21.4, L(i), s, 1.9); hor(-27.6, -24.4, L(i)); line(-24.4, L(i), .9, .9); });
+  ['I', 'P-', 'V', 'P-', 'P+'].forEach((s, i) => { t(21.4, Q(i), s, 1.9); hor(24.4, 27.6, Q(i)); line(24.4, Q(i), .9, .9); });
+  frame(-18, -11.2, -2.8, 2.8); t(-14.6, 1.2, 'Load', 1.7); t(-14.6, -1.3, 'Cell', 1.7); hor(-19.4, -14.6, L(0)); ver(-14.6, 2.8, L(0)); hor(-19.4, -14.6, L(3)); ver(-14.6, L(3), -2.8);
+  frame(9, 18, Q(1) - 1.45, Q(1) + 1.45); t(13.5, Q(1), 'Output', 1.8); hor(13.5, 19.8, Q(0)); ver(13.5, Q(1) + 1.45, Q(0)); hor(13.5, 19.8, Q(2)); ver(13.5, Q(2), Q(1) - 1.45);
+  const pw = (Q(3) + Q(4)) / 2; frame(9, 17, pw - 1.2, pw + 1.2); t(13, pw, 'Power', 1.7); hor(13, 19.4, Q(3)); ver(13, pw + 1.2, Q(3)); hor(13, 19.4, Q(4)); ver(13, Q(4), pw - 1.2);
   /* the place of a plug is in its mesh, so that view.set moves it along X of the model */
   const put = (n, s) => { const p = plug(n), q = new Mesh(), M = on(rot(2, s < 0 ? PI : 0), move(28.5, 0, ZB)), v = p.v; for (let i = 0; i < v.length; i += 11) for (const j of [0, 3]) { const [x, y, z] = [v[i + j], v[i + j + 1], v[i + j + 2]], w = j ? 0 : 1; for (let r = 0; r < 3; r++) v[i + j + r] = M[r] * x + M[4 + r] * y + M[8 + r] * z + w * M[12 + r]; } q.v = v; return q; };
-  return { up: 1, parts: [{ mesh: b, id: 'transmitter' }, { mesh: put(4, -1), id: 'plug_cell', base: move(-out, 0, 0) }, { mesh: put(5, 1), id: 'plug_out', base: move(out, 0, 0) }], r: 48 + out * .8, mid: [0, 0, 11], view: [-.45, .75], tags: [[[-35, 0, 14], 'cell'], [[35, 0, 14], 'out'], [[-29, -10, 19], 'span'], [[-29, 10, 19], 'zero']] };
+  return { up: 1, parts: [{ mesh: b, id: 'transmitter' }, { mesh: put(4, -1), id: 'plug_cell', base: move(-out, 0, 0) }, { mesh: put(5, 1), id: 'plug_out', base: move(out, 0, 0) }], r: 48 + out * .8, mid: [0, 0, 11], sun: -1.4, view: [.75, .55], tags: [[[-35, 0, 14], 'cell'], [[35, 0, 14], 'out'], [[-29, 9.8, 16.3], 'span'], [[-29, -11.9, 16.3], 'zero']] };
 }
 Object.assign(window.STModel.MODELS, { ato_dy510: () => transmitter(), ato_dy510_open: () => transmitter(15) });
 })();
