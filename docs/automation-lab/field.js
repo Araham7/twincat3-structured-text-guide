@@ -14,22 +14,28 @@ const LSX = i => -1934 + i * 92, LSY = 160, GD = [-1774, 300, 10], SX = -1945, S
 const DARK = mat('#26292c', 0, .5), BOARD = mat('#dfe3e4', .1, .6), ST = mat('#8d9599', .6, .4), WOOD = mat('#b9a586', 0, .6), RB = mat('#33383b', 0, .7), LEDGE = mat('#c9cecf', .5, .5), SHEATH = mat('#3b3e43', 0, .6), SLEEVE = mat('#e8e9e6', 0, .45), RAIL = mat('#aeb4b8', .8, .35);
 const ARROW = mat('#e0341f', 0, .42), HOSEB = mat('#2f6fb8', 0, .4);
 const COLOR = { br: mat('#7a4a26', 0, .42), sig: mat('#15161a', 0, .4), v0: mat('#2b5fb0', 0, .42), out: mat('#e07b1c', 0, .42), v24: mat('#c8201c', 0, .42), ma: mat('#e8821e', 0, .42), gnd: mat('#8a9096', 0, .45), white: mat('#f2f2ee', 0, .45), green: mat('#1f9d4d', 0, .42), red: mat('#d42a22', 0, .42), black: mat('#17181a', 0, .4) };
-function make(add) {
-  const g = (p, k, base) => add({ ...p, k, base: p.base ? on(base, p.base) : base }), m = new Mesh(), box = (x0, x1, y0, y1, z0, z1, k, b = 0) => m.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, k, b), skin = (L, r, k, seg = 14) => { const q = new Mesh(); bk.skin(q, L, r, k, seg); add({ mesh: q, id: 'w_x', k: 'field' }); };
+/* a generator: it stops between the groups, so that the page can show what is ready */
+function* make(add) {
+  let m = new Mesh();
+  const g = (p, k, base) => add({ ...p, k, base: p.base ? on(base, p.base) : base }), box = (x0, x1, y0, y1, z0, z1, k, b = 0) => m.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, k, b), skin = (L, r, k, seg = 14) => { const q = new Mesh(); bk.skin(q, L, r, k, seg); add({ mesh: q, id: 'w_x', k: 'field' }); };
   /* bench and board */
   box(-2325, -1234, BE - 22, BE, -30, 420, WOOD, 2); for (const x of [-2280, -1262]) box(x - 15, x + 15, BE, 352, -32, -1, ST, 1); box(-2280, -1262, BE, BE + 10, -30, 60, ST, 1); box(-2318, -1236, -345, 352, -1, 3, BOARD, .5);
   const plate = (t, x, y, w, h = 13) => { m.box(x, y, 4, w, h + 9, 2, mat('#f3f4f2', 0, .5), .3); m.text(t, x, y, 5.1, h, '#202428'); };
   plate('LIMIT SWITCHES', -1612, 334, 190); plate('TENSION SENSOR', -2082, 6, 150, 11); plate('PNEUMATIC GRIPPER', -1510, -58, 190, 11);
+  add({ mesh: m, k: 'field' }); m = new Mesh();
   /* limit switches with their glands */
   const LD = move(LSX(0) + 330, LSY + 720, 10); field('cntd_limit_station').filter(p => /^(ls\d\.|strip\d)/.test(p.id || '')).forEach(p => g({ ...p, off: p.off || /link_/.test(p.id) }, 'ls', LD));
+  yield;
   /* gripper with its air parts; the handle and the force sensor stay away, because the force sensor of the lab stands on the other bench */
   field('schunk_gripper_station').filter(p => /^(frame|jaw_|finger_|phl$|box$|air$|hand$|needle$|lamp_|btn$|more$|w_H[RAB]$)/.test(p.id || '')).forEach(p => g({ ...p, id: p.id, off: p.id === 'box' ? false : /^lamp_/.test(p.id) ? !/_(ps|y1|b1)$/.test(p.id) : p.off, thin: p.id === 'box' ? 0 : p.thin }, 'grip', on(move(...GD), p.id === 'needle' ? on(p.base, rot(2, -162 * K.PI / 180), K.ID()) : K.ID())));
   { const x = 290 + 96 + GD[0], y = -500 + GD[1]; m.box(x, y - 34.5, 110 + GD[2], 16, 111, 16, ST, 1); m.box(x, y - 88, 110 + GD[2], 46, 4, 40, ST, .5); }
+  yield;
   /* rope tension sensor, hanging in its rope between two stands */
   M.ato_zl107().parts.forEach(p => g(p, 'zl', move(SX, SY, SZ))); add({ mesh: K.zl107Cable(), k: 'zl', base: move(SX, SY, SZ) });
   /* transmitter, fuse F4 on a short rail */
   M.ato_dy510().parts.forEach(p => g(p, 'dy', move(DX, DY, 3))); T.fuse().forEach(q => g(q, 'f4', move(FX - T.FX, DY - T.R1, 3 - T.PZ)));
   box(FX - 15, FX + 15, DY - 13.5, DY + 13.5, 3, 4.4, RAIL); for (const s of [-1, 1]) { box(FX - 15, FX + 15, DY + s * 13 - .5, DY + s * 13 + .5, 3, 10.4, RAIL); box(FX - 15, FX + 15, DY + s * 15.2 - 2.3, DY + s * 15.2 + 2.3, 9.5, 10.5, RAIL); } [-36, 36].forEach(x => pan(m, DX + x, DY, 4.5, 3.4)); m.text('F4', FX, DY - 40, 3.3, 8, '#22262a');
+  yield;
   /* ---------- 14 cables: entry in the panel, lane, device ---------- */
   const EN = k => -268 + k * 29, up = k => -1141 - k * 7, lo = k => -348 - k * 7, hi = k => 86 - k * 7.4, G = (x, y, z) => [x + GD[0], y + GD[1], z + GD[2]], W = [];
   for (let k = 0; k < 8; k++) { const n = 8 - k, x = LSX(n - 1); W.push([k, 3.3, [[x, hi(k), Z0], [x, LSY - 40, Z0 + 5], [x, LSY + 8, 25]], 10, [['p24b', n, 'br'], ['di', n, 'sig']]]); }
@@ -47,6 +53,7 @@ function make(add) {
   }
   m.box(BK[0] - 79.5, -343.75 + BK[1], 14 + BK[2], 412, 2.5, 34, LEDGE, .3);
   for (const y of [-210, -40]) { box(-1240, -1134, y - 5, y + 5, Z0 - 6, Z0 - 4, ST); box(-1240, -1134, y - 5, y + 5, Z0 + 4, Z0 + 5.5, ST, .3); }
+  yield;
   /* rope tension: two arrows that pull the rope to both sides; view: pull_r, pull_l, they grow with the force */
   for (const s of [1, -1]) { const q = new Mesh(); q.turn([[0, 0], [4.6, 0], [4.6, 70], [13, 70], [0, 100]], ARROW, 32); add({ mesh: q, id: s > 0 ? 'pull_r' : 'pull_l', k: 'field', base: on(move(SX + s * 60, SY + 47, SZ + 13.5), rot(1, s * H)) }); }
   { const q = new Mesh(); q.turn([[0, -9], [9, -9], [9, 9], [0, 9]], ARROW, 32); q.text('F', 0, 0, 9.1, 12, '#ffffff'); add({ mesh: q, k: 'field', base: move(SX + 34, SY + 47, SZ + 13.5) }); add({ mesh: q, k: 'field', base: move(SX - 34, SY + 47, SZ + 13.5) }); }
