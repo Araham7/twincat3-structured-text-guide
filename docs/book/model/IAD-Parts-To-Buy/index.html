@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IAD ke liye kharidna hai</title>
+<style>*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#e9ecef;color:#22262a;font:16px/1.45 system-ui,sans-serif}nav{display:flex;gap:8px;padding:10px 12px}select,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #aeb5bb;border-radius:8px;background:#fff;color:inherit}select{flex:1;min-width:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #2566ad}#w{flex:1;min-height:0}#c{width:100%;height:100%;display:block}#i{background:#fff;padding:14px 16px 18px;max-height:42dvh;overflow:auto;border-top:1px solid #cdd3d8}h1{font-size:19px;margin:0 0 2px}p{margin:6px 0}.n{color:#a3250f;font-weight:600}.g{color:#545c63}a{color:#1d5aa0}ul{margin:6px 0;padding-left:20px}
+@media(min-width:900px){body{display:grid;grid-template:auto 1fr/1fr 380px}nav{grid-column:1/3}#i{max-height:none;border-top:0;border-left:1px solid #cdd3d8}}</style></head><body>
+<nav><button id="p" aria-label="Pichhla">‹</button><select id="m" aria-label="Part chuno"></select><button id="q" aria-label="Agla">›</button></nav><div id="w"><canvas id="c"></canvas></div><section id="i"></section>
+<script src="../viewer.js"></script>
+<script src="tools.js"></script>
+<script src="../Beckhoff/housing.js"></script>
+<script src="../Beckhoff/el1859.js"></script>
+<script src="../Beckhoff/el9184.js"></script>
+<script src="../Beckhoff/ps2001-2420-1001.js"></script>
+<script src="festo-ms4-lfr.js"></script>
+<script src="festo-vuvs-lk20.js"></script>
+<script src="ganter-gn352-50-30-m10.js"></script>
+<script src="gates-1040-8mgt-30.js"></script>
+<script src="gates-1280-8mgt-50.js"></script>
+<script src="gates-425-5mgt-09.js"></script>
+<script src="gates-525-5mgt-09.js"></script>
+<script src="gates-640-8mgt-20.js"></script>
+<script src="hilti-hst3-m20.js"></script>
+<script src="hiwin-hgh20ca.js"></script>
+<script src="hiwin-hgr20r.js"></script>
+<script src="idec-he1b-m1n.js"></script>
+<script src="junair-of302-15b.js"></script>
+<script src="pilz-pnoz-s4.js"></script>
+<script src="rittal-vx8245.js"></script>
+<script src="schaeffler-vlu200414.js"></script>
+<script src="schneider-xalk178g.js"></script>
+<script src="schunk-mms22.js"></script>
+<script src="siemens-3ld2103.js"></script>
+<script src="siemens-3rt2026.js"></script>
+<script src="siemens-5sy4325.js"></script>
+<script src="skf-51112.js"></script>
+<script src="skf-51114.js"></script>
+<script src="skf-6012.js"></script>
+<script src="skf-6014.js"></script>
+<script src="skf-6016.js"></script>
+<script src="skf-sy35tf.js"></script>
+<script src="smc-ise20.js"></script>
+<script src="tractel-csb012.js"></script>
+<script src="list.js"></script>
+<script src="all-parts.js"></script>
+
+<script>
+let v; const $ = q => document.querySelector(q), L = window.IAD_TO_BUY, S = $('#m'), el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; };
+S.add(new Option('Sab ek saath (' + L.length + ' items)', 'iad_to_buy'));
+for (const g of [...new Set(L.map(r => r[1]))]) { const o = document.createElement('optgroup'); o.label = g; L.filter(r => r[1] === g).forEach(r => { o.append(new Option(r[2], r[0])); if (r[0] === 'rittal_vx8245') o.append(new Option(r[2] + ' (darwaze band)', 'rittal_vx8245_closed')); }); S.append(o); }
+function open(n) { if (v) v.free(); const o = $('#c'), c = o.cloneNode(); o.replaceWith(c); v = new window.STModel.View(c, n); const I = $('#i'), r = L.find(r => r[0] === n.replace('_closed', '')); I.textContent = '';
+  if (n === 'hiwin_rail') { v.zoom = 15; v.dirty = true; }
+  if (v.dead) I.append(el('p', 'Is browser mein 3D nahi chalta (WebGL band hai).', 'n'));
+  if (!r) { I.append(el('h1', 'IAD ke liye kharidna hai'), el('p', 'Ye cheezein hamare paas nahi hain, par IAD mein lagengi.', 'n'), el('p', 'Upar se part chuno: 3D model, order code aur data sheet dikhega.'), el('p', 'Naap data sheet se hain. Chhoti details andaaz se bani hain.', 'g')); return; }
+  I.append(el('h1', r[2]), el('p', r[3]), el('p', 'Hamare paas nahi hai. Chahiye: ' + r[4], 'n'), el('p', 'Kahan lagega: ' + r[5]), el('p', r[6])); if (r[7]) I.append(el('p', 'Dhyan do: ' + r[7])); const a = el('a', /skf\.com$|hiwin\.com$|sieportal/.test(r[8]) ? 'Company ki site' : 'Data sheet ya product page'); a.href = r[8]; a.target = '_blank'; a.rel = 'noopener'; I.append(a); }
+const step = d => { S.selectedIndex = (S.selectedIndex + d + S.length) % S.length; open(S.value); };
+S.onchange = () => open(S.value); $('#p').onclick = () => step(-1); $('#q').onclick = () => step(1); open('iad_to_buy');
+(function loop() { if (v && !v.dead) v.draw(); requestAnimationFrame(loop); })();
+</script></body></html>

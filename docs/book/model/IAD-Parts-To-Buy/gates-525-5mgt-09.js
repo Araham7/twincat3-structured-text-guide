@@ -2,5 +2,5 @@
 (() => {
 'use strict';
 const { shop: { drive, model } } = window.STModel;
-model('gates_enc_j1', () => drive(60, 60, 525, 9, 40, 5, 5), [-.5, .6]);
+model('gates_enc_j1', () => drive(60, 60, 525, 9, 40, 5, 5, '525-5MGT-09'), [-.5, .6]);
 })();

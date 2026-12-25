@@ -2,6 +2,6 @@
 (() => {
 'use strict';
 const { kit: { rot, H }, shop: { model, thrust } } = window.STModel;
-const M = thrust(70, 95, 18, 24);
+const M = thrust(70, 95, 18, 24, 'SKF 51114');
 model('skf_51114', () => [{ id: 'bearing', mesh: M, base: rot(0, -H) }], [-.6, .5]);
 })();

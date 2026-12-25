@@ -4,6 +4,7 @@
 
 - Load `../viewer.js`, then `tools.js`, then the file of the part.
 - `window.STModel.MODELS.<model>()` gives the parts of the model with `mesh`, `id` and `base`. Units mm, Y up, front to +Z.
+- **All together:** `index.html` shows every part alone and all 32 on one picture, with order code and data sheet. It uses `list.js` (the data) and `all-parts.js` (model `iad_to_buy`, the places follow from the real sizes).
 - The main sizes follow public data sheets. Small details are drawn by eye. No CAD file and no logo of a maker is included.
 - The strength of bearings, shafts and arms is not checked yet. Do not order the mechanical parts before that.
 - When a part is bought, change only its status in this list. Leave the file here, because other pages may load it.
