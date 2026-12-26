@@ -7,10 +7,11 @@ The complete Intelligent Assist Device (IAD) on one page: column, two arms, mast
 
 ## What the page can do
 
+- **Three languages:** Hindi, English and Hinglish, chosen with the buttons at the top. The search in the wiring list finds a name in any of them.
 - Turn, move and zoom without a limit. Views for every joint, the cabinet, the tool and the air.
 - **Click a wire:** it shines, all others turn pale, start and end are marked. Every connection has a code (001 to 604) that is also written on the wire: [WIRE-CODES.md](WIRE-CODES.md).
 - **Floor:** four floors to choose from, and a yellow safety line.
-- **Rang ka matlab:** what the color of each cable means. A1 (blue) and A2 (yellow) are air hoses, orange is motor power.
+- **What the colors mean:** what the color of each cable means. A1 (blue) and A2 (yellow) are air hoses, orange is motor power.
 - **PLC I/O:** which terminal and which variable.
 
 ## How it is connected
@@ -61,6 +62,7 @@ flowchart LR
 | `IAD/wiring.js` | list of all connections |
 | `IAD/cabinet.js` | control cabinet, its wires and the air plate |
 | `IAD/cables.js`, `lanes.js`, `cable-lines.js` | cables of the machine and their final lines |
+| `IAD/words.js` | all words of the page in the three languages |
 | `IAD/wire-view.js`, `floor-types.js` | viewer with clickable wires, floors |
 | other files in `IAD/` | one part of the machine each |
 
