@@ -9,7 +9,7 @@
 <script src="../book/model/viewer.js?v=bb4341c9"></script>
 <script src="../book/model/SCHUNK/fts-070.js?v=cd55da31"></script>
 <script src="../book/model/SCHUNK/phl50.js?v=b9124396"></script>
-<script src="../book/model/IAD/tool.js?v=d9a93c55"></script>
+<script src="../book/model/IAD/tool.js?v=9d460e02"></script>
 
 <script src="sound.js?v=5312cbac"></script>
 <script>
@@ -28,7 +28,7 @@ const X = K.iadTool.TX, F = {
   all: [['पूरा tool', 'Whole tool', 'Poora tool'], [[70, -145, 0], innerWidth < 900 ? 1.12 : 1.2, -.9, .15], [[90, 30, -170], 'Handle'], [[105, 60, 96], 'Enable switch'], [[125, -65, 0], ['Force sensor FTS-070', 'Force sensor FTS-070', 'Force sensor FTS-070']], [[150, -150, 0], 'Gripper PHL 50-060-S'], [[90, -320, 105], ['उँगली', 'Finger', 'Ungli']]],
   grp: ['Gripper', [[X, -185, 0], 1.75, -.9, .12], [[150, -165, -178], ['Spring इसके अंदर', 'Springs inside', 'Spring iske andar']], [[150, -165, 178], ['Spring इसके अंदर', 'Springs inside', 'Spring iske andar']], [[150, -225, 20], 'Jaw']],
   fin: [['उँगलियाँ', 'Fingers', 'Ungliyan'], [[X, -300, 0], 2.5, -1.1, .05], [[X, -320, -85], ['Rubber pad: फिसलने से रोकता है', 'Rubber pad: stops slipping', 'Rubber pad: fisalne se rokta hai']]],
-  air: [['हवा के ports', 'Air ports', 'Hawa ke ports'], [[X, -140, 205], 4.2, -.35, .2], [[122, -150, 226], ['A: खोलता है', 'A: opens', 'A: kholta hai']], [[57, -150, 226], ['B: बंद करता है', 'B: closes', 'B: band karta hai']]],
+  air: [['हवा के ports', 'Air ports', 'Hawa ke ports'], [[X, -140, 205], 4.2, -.35, .2], [[57, -150, 226], ['A: खोलता है', 'A: opens', 'A: kholta hai']], [[122, -150, 226], ['B: बंद करता है', 'B: closes', 'B: band karta hai']]],
   fts: ['Force sensor', [[X, -45, 0], 3, -.8, .3], [[X, -66, 36], 'SCHUNK FTS-070'], [[X, 8, -60], ['Handle: sensor सिर्फ़ हाथ का धक्का नापता है', 'Handle: the sensor only feels the hand', 'Handle: sensor sirf haath ka dhakka naapta hai']], [[150, -100, 0], ['Gripper का वज़न यहाँ आता है', 'The load hangs here', 'Gripper ka wazan yahan aata hai']]] };
 function labels() { $('#l').textContent = ''; tags = !names ? [] : F[view].slice(2).map(([p, n]) => { const e = document.createElement('span'); e.textContent = t(n); $('#l').append(e); return [p, e]; }); v.dirty = true; }
 function focus(f) { view = f; goal = [...F[f][1][0], ...F[f][1].slice(1)]; document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); labels(); }

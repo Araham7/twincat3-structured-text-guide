@@ -32,7 +32,7 @@ function hose(a) {
 }
 const box = () => { const m = new Mesh(); m.box(0, 0, 0, 120, 100, 119, BOX, 1); m.box(0, 50.1, 0, 121, .5, 26, TAPE); m.in(g => g.text('10 kg', 0, 0, .1, 26, '#4a3416'), move(60.1, -8, 0), rot(1, H)); return m; };
 function tool() {
-  const f = finger(), ft = M.fts().parts.filter(p => !p.thin); return { parts: [{ mesh: frame(), id: 'frame' }, ...ft.map((p, i) => ({ ...p, id: 'fts' + i, base: on(move(TX, -90, 0), rot(0, -H)) })), { mesh: handle(), id: 'handle' }, ...K.phl50().map(p => ({ ...p, base: on(G, ...(p.base ? [p.base] : [])) })), { mesh: f, id: 'finger_a', base: G }, { mesh: f, id: 'finger_b', base: on(G, rot(2, PI)) }, { mesh: hose(-1), id: 'hose_b' }, { mesh: hose(1), id: 'hose_a' }, { mesh: box(), id: 'box', base: move(TX, -325, 0), off: true, thin: 1 }], r: 300, mid: [70, -130, 0], sun: .5, view: [-.9, .15], tags: [] };
+  const f = finger(), ft = M.fts().parts.filter(p => !p.thin); return { parts: [{ mesh: frame(), id: 'frame' }, ...ft.map((p, i) => ({ ...p, id: 'fts' + i, base: on(move(TX, -90, 0), rot(0, -H)) })), { mesh: handle(), id: 'handle' }, ...K.phl50().map(p => ({ ...p, base: on(G, ...(p.base ? [p.base] : [])) })), { mesh: f, id: 'finger_a', base: G }, { mesh: f, id: 'finger_b', base: on(G, rot(2, PI)) }, { mesh: hose(-1), id: 'hose_a' }, { mesh: hose(1), id: 'hose_b' }, { mesh: box(), id: 'box', base: move(TX, -325, 0), off: true, thin: 1 }], r: 300, mid: [70, -130, 0], sun: .5, view: [-.9, .15], tags: [] };
 }
 const close = (v, s) => { for (const n of ['jaw_a', 'jaw_b', 'finger_a', 'finger_b']) v.set(n, move(s, 0, 0)); };
 K.iadTool = { TX, close }; M.iad_tool = tool;

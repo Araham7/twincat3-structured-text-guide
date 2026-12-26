@@ -42,7 +42,7 @@ flowchart LR
 
 - 164 connections: every end in its terminal, right voltage at 75 points, no short, every switch operated one after the other.
 - Cables: bend radius, distance to metal, no loose end. Nothing hangs in the air.
-- Gripper ports, force sensor and encoder connectors compared with the documents of SCHUNK and Baumer.
+- Gripper ports, force sensor and encoder connectors compared with the documents of SCHUNK and Baumer. Seen from the end, port A is left and B is right; the pages `gripper` and `gripper-station` show it the same way.
 
 ## Not done yet
 
