@@ -26,7 +26,7 @@ function finger() {
     g.box(-46 + o, 33.5, z + 20, 20, 54, 12, FIN, .3); g.box(-46 + o, 0, z + 72, 20, 100, 104, FIN, .8, 0); g.box(-33 + o, 0, z + 84, 6, 80, 72, PAD, .8); for (let i = -5; i <= 5; i++) g.box(-29.9 + o, i * 7, z + 84, .4, 2, 68, PAD);
     g.in(q => q.slab([[0, 0], [26, 0], [0, 26]], -5, 5, FIN, { b: .3, b0: .3 }), move(-36 + o, 52, z + 16), rot(0, H)); }); return m;
 }
-/* one air hose, 8 mm, from the port at the +Z end: a = -1 port B (closes), 1 = port A (opens); both pass behind the grip */
+/* one air hose, 8 mm, from the port at the +Z end: a = -1 port A (opens, left), 1 = port B (closes, right); both pass behind the grip */
 function hose(a) {
   const m = new Mesh(), x = TX + a * 32.5, y = -155.4; m.in(g => { g.slab(circ(9.6, 6), 0, 7, NICK, { b: .6 }); g.rod(7.4, 7, 18, BLACKH, 28, .6); }, move(x, y, 211.2)); m.in(g => { g.rod(7.4, -7.4, 12, BLACKH, 28, .6); g.rod(6, 12, 16, BLUEH, 28, .5); }, move(x, y, 232), rot(0, -H)); m.tube([[x, y + 14, 232], [x, y + 34, 232.5], ...(a < 0 ? [[50, -60, 230], [32, 20, 194], [12, 78, 146], [8, 104, 116], [8, 128, 104]] : [[104, -88, 234], [66, -46, 234], [48, 10, 204], [30, 74, 158], [27, 104, 122], [27, 128, 110]])], 4, a < 0 ? BLUEH : BLACKH, 16); return m;
 }

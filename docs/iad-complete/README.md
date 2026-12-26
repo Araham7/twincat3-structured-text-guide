@@ -1,0 +1,67 @@
+# IAD: the complete prototype in 3D
+
+The complete Intelligent Assist Device (IAD) on one page: column, two arms, mast, winch, gripper, control cabinet, compressor and every wire. All of it is drawn by code, there is no CAD file and no logo of a maker.
+
+- **Open it:** `index.html` (needs the files in `../book/model`), or `IAD-Complete-System.html`: one file, works without internet.
+- **Status:** 26 December 2026. A model for learning, not a drawing to build from.
+
+## What the page can do
+
+- Turn, move and zoom without a limit. Views for every joint, the cabinet, the tool and the air.
+- **Click a wire:** it shines, all others turn pale, start and end are marked. Every connection has a code (001 to 604) that is also written on the wire: [WIRE-CODES.md](WIRE-CODES.md).
+- **Floor:** four floors to choose from, and a yellow safety line.
+- **Rang ka matlab:** what the color of each cable means. A1 (blue) and A2 (yellow) are air hoses, orange is motor power.
+- **PLC I/O:** which terminal and which variable.
+
+## How it is connected
+
+```mermaid
+flowchart LR
+  PC[PC C6040] -->|EtherCAT 501| T[EtherCAT terminals]
+  T -->|502| E1[Encoder J1] -->|503| E4[Encoder J4, winch] -->|504| E2[Encoder J2] -->|505| E3[Encoder J3]
+  E3 -->|506| X40[SCHUNK IFB-EC in box X40] -->|507| MDP[SEW supply MDP90A] --> AX[SEW axes J1 to J4]
+  FTS[Force sensor FTS 070] -->|508| X40
+```
+
+```mermaid
+flowchart LR
+  S1[Emergency stop S1] --> KS[Safety relay PNOZ s4]
+  S45[Two enabling switches] --> EL1918[EL1918] --> EL2904[EL2904] -->|204, 205| KS
+  KS -->|STO| AX[SEW axes]
+  KS -->|243| BW[Temperature switch of the braking resistor] -->|246| K1[Contactor K1]
+```
+
+```mermaid
+flowchart LR
+  C[Compressor] -->|A0| R[Filter regulator, 6 bar] --> V[5/2 valve Y1]
+  V -->|port 4, A1 blue| A[Gripper port A: opens]
+  V -->|port 2, A2 yellow| B[Gripper port B: closes]
+```
+
+## Checked
+
+- 164 connections: every end in its terminal, right voltage at 75 points, no short, every switch operated one after the other.
+- Cables: bend radius, distance to metal, no loose end. Nothing hangs in the air.
+- Gripper ports, force sensor and encoder connectors compared with the documents of SCHUNK and Baumer.
+
+## Not done yet
+
+- Strength of arms, welds, bearings, anchors and concrete.
+- Rating of the breakers and size of the wires: to be confirmed by an electrician.
+- Risk assessment, TwinSAFE program, test pulses of the EL2904 against the limits of SEW.
+- With the arms stretched out, only about 54 mm remain between tool and compressor: move the compressor before building.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | the page |
+| `IAD-Complete-System.html` | the same in one file, made by `build.js` |
+| `IAD/config.js` | all main sizes |
+| `IAD/wiring.js` | list of all connections |
+| `IAD/cabinet.js` | control cabinet, its wires and the air plate |
+| `IAD/cables.js`, `lanes.js`, `cable-lines.js` | cables of the machine and their final lines |
+| `IAD/wire-view.js`, `floor-types.js` | viewer with clickable wires, floors |
+| other files in `IAD/` | one part of the machine each |
+
+After a change run `update-version.sh` in the main folder, then `node build.js` here. The parts that are not bought yet: [IAD-Parts-To-Buy](../book/model/IAD-Parts-To-Buy/README.md).

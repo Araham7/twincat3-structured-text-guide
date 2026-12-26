@@ -8,11 +8,12 @@ for f in book.js edit.js check.js machine.js visu.js pages.js why.js quiz.js exp
   sed -i "s#book/$f\(?v=[0-9a-f]*\)\{0,1\}\"#book/$f?v=$v\"#" index.html
 done
 # the learning kit (docs/kit), the wiring page (docs/wiring), the automation lab (docs/automation-lab) the tension sensor station (docs/tension-station) the limit switch station (docs/limit-switch-station) the limit switch (docs/limit-switch) the gripper (docs/gripper) and the gripper station (docs/gripper-station) use the same model files
-for p in kit wiring automation-lab tension-station limit-switch-station limit-switch gripper gripper-station; do for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' $p/index.html); do
+for p in kit wiring automation-lab tension-station limit-switch-station limit-switch gripper gripper-station iad-complete; do for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' $p/index.html); do
   sed -i "s#$f\(?v=[0-9a-f]*\)\{0,1\}\"#$f?v=$(sha1sum "$f" | cut -c1-8)\"#" $p/index.html
 done; done
 for p in gripper gripper-station; do sed -i "s#sound.js\(?v=[0-9a-f]*\)\{0,1\}\"#sound.js?v=$(sha1sum gripper/sound.js | cut -c1-8)\"#" $p/index.html; done
 for f in quick.js field.js lab.js; do sed -i "s#src=\"$f\(?v=[0-9a-f]*\)\{0,1\}\"#src=\"$f?v=$(sha1sum "automation-lab/$f" | cut -c1-8)\"#" automation-lab/index.html; done
+for f in iad-complete/IAD/*.js; do n=IAD/$(basename "$f"); sed -i "s#src=\"$n\(?v=[0-9a-f]*\)\{0,1\}\"#src=\"$n?v=$(sha1sum "$f" | cut -c1-8)\"#" iad-complete/index.html; done
 # the version of every chapter, so that a phone only loads the chapters that have changed
 j=$(for f in english-docs/*.md hinglish-docs/*.md book/diagrams/index.json book/st.wasm book/tcvisu.js book/tcdata.json book/quiz/*.json; do printf '"%s":"%s",' "$f" "$(sha1sum "$f" | cut -c1-8)"; done)
 sed -i "s#\(id=\"files\">\).*\(</script>\)#\1{${j%,}}\2#" index.html

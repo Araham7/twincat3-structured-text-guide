@@ -1,0 +1,189 @@
+<!doctype html><html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IAD: poora system</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;height:100dvh;background:#e7ebee;color:#1c2126;font:16px/1.4 system-ui,sans-serif}
+#stage{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#o{pointer-events:none}
+#hand{position:absolute;right:8px;bottom:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#hand button{min-width:46px;min-height:44px;padding:6px 10px;background:#fffffff0}#hand button[aria-pressed=true]{background:#1f5f8b}#hand .big{font-size:22px;line-height:1}#cover{position:absolute;left:8px;bottom:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:calc(100% - 110px)}#cover select,#cover button{min-height:44px;padding:6px 10px;background:#fffffff0;font:inherit;color:inherit;border:1px solid #b3bcc3;border-radius:6px}#cover select{max-width:200px}#cover label{display:flex;flex-direction:column;font-size:13px;gap:2px}#cover label span{background:#ffffffd9;border-radius:4px;padding:0 6px;align-self:flex-start}#cover button[aria-pressed=true]{background:#1f5f8b;color:#fff}#pad{display:none;position:absolute;right:112px;bottom:0;grid-template-columns:46px 46px 46px;gap:4px}#pad.on{display:grid}
+#say .code{display:inline-block;background:#ffd61a;color:#14171a;border-radius:4px;padding:0 7px;margin-right:6px;font-weight:700}#say .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#say button{pointer-events:auto;padding:7px 11px;font-size:14px}
+#say{position:absolute;left:10px;right:10px;top:10px;pointer-events:none;font-size:14px}#say b{display:block;font-size:16px}#say span{background:#ffffffd9;padding:6px 10px;border-radius:6px;display:inline-block;max-width:560px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-top:1px solid #cdd4d9}button,input{font:inherit;color:inherit;border:1px solid #b3bcc3;background:#fff;border-radius:6px;padding:8px 12px;white-space:nowrap}button{cursor:pointer}button[aria-pressed=true]{background:#1f5f8b;border-color:#1f5f8b;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #f0a020;outline-offset:1px}
+#panel{display:none;background:#fff;border-top:1px solid #cdd4d9;height:42dvh;flex-direction:column}#panel.on{display:flex}#bar{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;flex:none}#list{overflow:auto;flex:1;padding:0 10px 10px}#list button{display:grid;grid-template-columns:44px 14px 1fr;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #e3e8eb;border-radius:0;padding:9px 2px;white-space:normal}#list button[aria-pressed=true]{background:#e3f0f8;color:inherit}#list i{width:12px;height:12px;border-radius:50%;border:1px solid #0003}#list small{color:#56616a;display:block}#list table{border-collapse:collapse;width:100%;font-size:14px}#list td,#list th{border-bottom:1px solid #e3e8eb;padding:7px 6px;text-align:left;vertical-align:top}code{font-size:13px}
+@media(min-width:900px){body{display:grid;grid-template:1fr auto/1fr auto}#stage{grid-area:1/1}#panel{grid-area:1/2/3/3;height:auto;width:400px;border-top:0;border-left:1px solid #cdd4d9;min-height:0}nav{grid-area:2/1}}
+</style></head><body>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="IAD ka 3D model"></canvas><canvas id="o"></canvas><div id="say"><span>3D ban raha hai, thoda ruko</span></div><div id="cover"><button id="yline" aria-pressed="true">Peeli line</button><label><span>Floor</span><select id="cov"></select></label></div><div id="hand"><div id="pad"></div><button id="mode"></button><button id="in" class="big" aria-label="Aage, bada karo">+</button><button id="out" class="big" aria-label="Peeche, chhota karo">&minus;</button><button id="back">Reset</button></div></div>
+<nav id="nav"></nav>
+<section id="panel"><div id="bar"></div><div id="list"></div></section>
+<script src="../book/model/viewer.js?v=bb4341c9"></script>
+<script src="../book/model/Beckhoff/housing.js?v=0aa06b3d"></script>
+<script src="../book/model/Beckhoff/c6040-0090.js?v=11491732"></script>
+<script src="../book/model/Beckhoff/c9900-k903.js?v=e137b85b"></script>
+<script src="../book/model/Beckhoff/cu8130-0240.js?v=91efe3c1"></script>
+<script src="../book/model/Beckhoff/ek1100.js?v=e360b882"></script>
+<script src="../book/model/Beckhoff/ek1110.js?v=539a7f4c"></script>
+<script src="../book/model/Beckhoff/el1859.js?v=e080dd45"></script>
+<script src="../book/model/Beckhoff/el1918.js?v=643b0f58"></script>
+<script src="../book/model/Beckhoff/el3072.js?v=131ec32a"></script>
+<script src="../book/model/Beckhoff/el5102.js?v=387e11c7"></script>
+<script src="../book/model/Beckhoff/el6070.js?v=5d0bb0c5"></script>
+<script src="../book/model/Beckhoff/el9184.js?v=6e6f45cc"></script>
+<script src="../book/model/Beckhoff/el9550-0012.js?v=7079717d"></script>
+<script src="../book/model/Beckhoff/ps2001-2420-1001.js?v=c5894fb3"></script>
+<script src="../book/model/Beckhoff/zk1090-9191-1020.js?v=5c4088f7"></script>
+<script src="../book/model/Beckhoff/beckhoff-station.js?v=17a49261"></script>
+<script src="../book/model/Beckhoff/beckhoff-system.js?v=563291c0"></script>
+<script src="../book/model/SEW/mda90a.js?v=264d9228"></script>
+<script src="../book/model/SEW/mdp90a-0100.js?v=1b9902e9"></script>
+<script src="../book/model/SEW/nd0300-503.js?v=08ac29ac"></script>
+<script src="../book/model/SEW/nf0420-513.js?v=5bc28f7f"></script>
+<script src="../book/model/SEW/bw047-010-t.js?v=25ad79d8"></script>
+<script src="../book/model/SEW/p5cg42-cm3c71s.js?v=d8499eb7"></script>
+<script src="../book/model/SEW/p5cg32-cm3c63s.js?v=9aa5b627"></script>
+<script src="../book/model/SEW/p5cg22-cm3c63s.js?v=e16edb44"></script>
+<script src="../book/model/Baumer/eal580.js?v=f7657957"></script>
+<script src="../book/model/SCHUNK/fts-070.js?v=cd55da31"></script>
+<script src="../book/model/SCHUNK/cable-fts-c-m8-m12.js?v=33ed9a78"></script>
+<script src="../book/model/SCHUNK/ifb-ec.js?v=5e6a5335"></script>
+<script src="../book/model/SCHUNK/phl50.js?v=b9124396"></script>
+<script src="../book/model/CNTD/cls-191.js?v=802d7939"></script>
+<script src="../book/model/CNTD/cable-gland-m20.js?v=feb679e8"></script>
+<script src="../book/model/ATO/lc-zl107.js?v=21369caf"></script>
+<script src="../book/model/ATO/lctr-dy510.js?v=073b1b0b"></script>
+<script src="../book/model/ATO/tension-set.js?v=e46e8c77"></script>
+<script src="../book/model/IAD/tool.js?v=d9a93c55"></script>
+<script src="../book/model/IAD-Parts-To-Buy/tools.js?v=a5c85993"></script>
+<script src="../book/model/IAD-Parts-To-Buy/festo-ms4-lfr.js?v=1cbc7d64"></script>
+<script src="../book/model/IAD-Parts-To-Buy/festo-vuvs-lk20.js?v=7a96d73a"></script>
+<script src="../book/model/IAD-Parts-To-Buy/ganter-gn352-50-30-m10.js?v=848b3d39"></script>
+<script src="../book/model/IAD-Parts-To-Buy/hilti-hst3-m20.js?v=f501a93e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/hiwin-hgh20ca.js?v=0d3f3dbb"></script>
+<script src="../book/model/IAD-Parts-To-Buy/hiwin-hgr20r.js?v=5f3544dc"></script>
+<script src="../book/model/IAD-Parts-To-Buy/idec-he1b-m1n.js?v=889ad950"></script>
+<script src="../book/model/IAD-Parts-To-Buy/junair-of302-15b.js?v=c880af44"></script>
+<script src="../book/model/IAD-Parts-To-Buy/pilz-pnoz-s4.js?v=a298f414"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3110.js?v=4aa774dc"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3240-124.js?v=d5cf24cb"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3240-200.js?v=b7a69bbf"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-vx8245.js?v=b21514a5"></script>
+<script src="../book/model/IAD-Parts-To-Buy/schaeffler-vlu200414.js?v=5004f985"></script>
+<script src="../book/model/IAD-Parts-To-Buy/schneider-xalk178g.js?v=8ca9e68e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/schunk-mms22.js?v=d9db812d"></script>
+<script src="../book/model/IAD-Parts-To-Buy/siemens-3ld2103.js?v=5bc102dd"></script>
+<script src="../book/model/IAD-Parts-To-Buy/siemens-3rt2026.js?v=a1dbcc5a"></script>
+<script src="../book/model/IAD-Parts-To-Buy/siemens-5sy4325.js?v=2b122963"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-51112.js?v=f3b88d36"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-51114.js?v=94fd5f9e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-6012.js?v=6fc2b739"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-6014.js?v=76150dfe"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-6016.js?v=935aeb1c"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-sy35tf.js?v=d90ea921"></script>
+<script src="../book/model/IAD-Parts-To-Buy/smc-ise20.js?v=2dd00946"></script>
+<script src="../book/model/IAD-Parts-To-Buy/tractel-csb012.js?v=1ffcd04e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-vx8245-cooling.js?v=0afd66c7"></script>
+<script src="IAD/config.js?v=eea2cf18"></script>
+<script src="IAD/shapes.js?v=1276dc57"></script>
+<script src="IAD/column.js?v=2cc621a1"></script>
+<script src="IAD/arm-1.js?v=594722da"></script>
+<script src="IAD/arm-2.js?v=5945fbd7"></script>
+<script src="IAD/mast.js?v=0985cbfc"></script>
+<script src="IAD/winch-rope.js?v=2665133c"></script>
+<script src="IAD/gripper.js?v=3f803021"></script>
+<script src="IAD/floor.js?v=b8923e7b"></script>
+<script src="IAD/motors.js?v=17fe479f"></script>
+<script src="IAD/limit-switches.js?v=380c7f84"></script>
+<script src="IAD/encoders.js?v=e5f88f14"></script>
+<script src="IAD/lanes.js?v=a37ef9e8"></script>
+<script src="IAD/wiring.js?v=39483eeb"></script>
+<script src="IAD/el2904.js?v=bc5aa3ec"></script>
+<script src="IAD/cabinet.js?v=8fb2d2cc"></script>
+<script src="IAD/cable-lines.js?v=d6e4243e"></script>
+<script src="IAD/cables.js?v=cca08385"></script>
+<script src="IAD/iad-system.js?v=a13e02e2"></script>
+<script src="IAD/floor-types.js?v=34dd034d"></script>
+<script src="IAD/wire-view.js?v=ef39b974"></script>
+<script>
+(() => {
+'use strict';
+const S = window.STModel, I = S.IAD, $ = q => document.querySelector(q), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const [CX, CZ] = I.CONFIG.cabinet.at, cab = (x, y, z = 0) => [CX + x, y, CZ + z];
+/* views: name, what is said, middle, size, yaw, pitch, open cabinet, lids off */
+const VIEWS = [
+  ['Poora system', 'IAD, control cabinet, compressor aur saari wiring', [-450, 1350, -500], 3700, -.35, .2],
+  ['IAD', 'Column, Arm-1, Arm-2, mast aur gripper', [1250, 1900, 0], 2500, -.5, .18],
+  ['Joint 1', 'SEW motor, belt, slewing ring, encoder, limit switch', [0, 2330, 60], 620, .7, .1],
+  ['Joint 2', 'Motor neeche, bearings fork mein, cables khokhli shaft ke andar', [1680, 2560, 0], 620, .5, .05],
+  ['Joint 3', 'Mast ko ghumata hai', [3220, 2850, 0], 420, .6, .2],
+  ['Winch', 'Rope upar neeche, joint 4', [-890, 2960, 0], 460, 2.4, .3],
+  ['Rope tension', 'ATO-LC-ZL107, Arm-2 ki rope par', [2080, 3300, 0], 420, .5, .15],
+  ['Tool', 'Handle, force sensor, gripper', [3420, 1030, 0], 340, -.75, .15],
+  ['X40 box', 'Force sensor ka interface box, column par', [40, 680, 200], 330, .5, .1, 1],
+  ['Cabinet bahar', 'Rittal VX 8245, main switch Q0, reset S2, fan', cab(0, 780), 950, .2, .1],
+  ['Cabinet andar', 'Darwaze hata kar dikhaya hai', cab(0, 800, -100), 850, .12, .05, 1],
+  ['Supply', 'X1, breakers, 24 V supplies, UPS, PC', cab(-120, 1300, -120), 430, 0, .03, 1],
+  ['Terminals', 'EtherCAT terminals', cab(210, 1060, -110), 210, 0, .03, 1, 1],
+  ['Safety', 'Relay KS, contactor K1, breaker Q1', cab(-230, 900, -100), 400, .1, .05, 1],
+  ['SEW drives', 'Choke, filter, supply aur 4 axis', cab(200, 620, -40), 430, .25, .12, 1],
+  ['Hawa', 'Compressor, regulator, pressure switch, valve', cab(800, 520, -120), 560, -1.05, .12]
+];
+const COL = { L1: '#6d4426', L2: '#202124', L3: '#8b9196', N: '#6fb0dc', pe: '#6aa52a', v24: '#c3261d', v0: '#24408c', sto: '#7a4fa3', sig: '#17181a', br: '#7a4a26', out: '#e07b1c', red: '#d42a22', grn: '#1f9d4d', wht: '#f2f2ee', gry: '#8a9096', ec: '#2f9e4f', ft: '#8b9298', cable: '#26282b', motor: '#e8701a' };
+const NAME = { SUPPLY: 'Bijli ki line', X1: 'Terminal X1', X3: 'Terminal X3', X2: '0 V block X2', XPE: 'Earth block XPE', BAR: 'Earth bar', Q0: 'Main switch Q0', Q1: 'Breaker Q1', K1: 'Contactor K1', ND: 'Line choke', NF: 'Line filter', MDP: 'SEW supply MDP90A', BW: 'Braking resistor', AX1: 'SEW axis J1', AX2: 'SEW axis J2', AX3: 'SEW axis J3', AX4: 'SEW axis J4', F0: 'Breaker F0', F5: 'Breaker F5', F1: 'Breaker F1', F2: 'Breaker F2', F3: 'Breaker F3', F4: 'Breaker F4', F7: 'Breaker F7', F9: 'Fuse F9', PS1: '24 V supply 1', PS2: '24 V supply 2', UPS: 'UPS CU8130', PC: 'PC C6040', EL9550: 'EL9550', EK1100: 'EK1100', EK1110: 'EK1110', B1: 'Thermostat B1', FAN: 'Fan', KS: 'Safety relay PNOZ s4', S1: 'Emergency stop S1', S2: 'Reset S2', DI1: 'EL1859 no. 1', DI2: 'EL1859 no. 2', SI: 'EL1918', SO: 'EL2904 safe output', F8: 'Breaker F8', SITE: 'Building ki earth', DOORL: 'Baayan darwaza', DOORR: 'Daayan darwaza', BODY: 'Cabinet body', PLATE: 'Mounting plate', IAD: 'IAD ka column', AI: 'EL3072', P24A: 'EL9184 no. 1', P24B: 'EL9184 no. 2', S3: 'Handle ka button S3', S4: 'Enabling switch, baayan haath', S5: 'Enabling switch, daayan haath', B2: 'Pressure switch B2', B3: 'Magnetic switch, jaws khule', B4: 'Magnetic switch, jaws band', Y1: 'Valve Y1', TR: 'Transmitter DY510', WZ: 'Rope tension sensor', IFB: 'SCHUNK IFB-EC', FTS: 'Force sensor FTS-070', E1: 'Encoder J1', E2: 'Encoder J2', E3: 'Encoder J3', E4: 'Encoder J4', M1: 'Motor J1', M2: 'Motor J2', M3: 'Motor J3', M4: 'Motor J4', LS1: 'Limit J1 +', LS2: 'Limit J1 -', LS3: 'Limit J2 +', LS4: 'Limit J2 -', LS5: 'Limit J3', LS6: 'Limit Z upar', LS7: 'Limit Z neeche' };
+const GROUP = [['Sab', () => 1], ['400 / 230 V', n => n < '100'], ['24 V', n => n >= '100' && n < '200' || /^3[67]/.test(n)], ['Safety', n => n[0] === '2' || /^33/.test(n)], ['Sensors', n => n[0] === '3' && !/^3[67]/.test(n)], ['Earth', n => n[0] === '4'], ['EtherCAT', n => n[0] === '5'], ['Motors', n => n[0] === '6']];
+const IO = [['EL1859 no. 1, input 1', 'J1 + limit', 'bLimJ1Plus_NC', '%I* BOOL'], ['EL1859 no. 1, input 2', 'J1 - limit', 'bLimJ1Minus_NC', '%I* BOOL'], ['EL1859 no. 1, input 3', 'J2 + limit', 'bLimJ2Plus_NC', '%I* BOOL'], ['EL1859 no. 1, input 4', 'J2 - limit', 'bLimJ2Minus_NC', '%I* BOOL'], ['EL1859 no. 1, input 5', 'J3 limit', 'bLimJ3_NC', '%I* BOOL'], ['EL1859 no. 1, input 6', 'Z upar limit', 'bLimZTop_NC', '%I* BOOL'], ['EL1859 no. 1, input 7', 'Z neeche limit', 'bLimZBottom_NC', '%I* BOOL'], ['EL1859 no. 1, input 8', 'khaali', '-', '-'], ['EL1859 no. 2, input 1', 'handle ka button', 'bBtnGripper', '%I* BOOL'], ['EL1859 no. 2, input 2', 'hawa ka pressure theek', 'bAirOk', '%I* BOOL'], ['EL1859 no. 2, input 3', 'jaws khule', 'bJawsOpen', '%I* BOOL'], ['EL1859 no. 2, input 4', 'jaws band', 'bJawsClosed', '%I* BOOL'], ['EL1859 no. 2, input 5', 'safety relay on', 'bSafetyOk', '%I* BOOL'], ['EL1859 no. 2, output 1', 'valve, TRUE = kholo', 'bValveOpen', '%Q* BOOL'], ['EL1918, input 1', 'enabling switch, baayan', 'bEnableLeft', 'TwinSAFE'], ['EL1918, input 2', 'enabling switch, daayan', 'bEnableRight', 'TwinSAFE'], ['EL2904, output 1 aur 2', 'STO ke liye, enabling switch pakadne par on', 'bStoEnable', 'TwinSAFE'], ['EL3072, channel 1', 'rope tension, 4 se 20 mA', 'nRopeRaw', '%I* INT'], ['Baumer EAL580', 'encoder J1 se J4', 'stEnc[1..4]', 'EtherCAT'], ['SCHUNK IFB-EC', 'Fx Fy Fz Mx My Mz', 'stFts', 'EtherCAT'], ['SEW MDA90A', 'axis J1 se J4', 'stAxis[1..4]', 'EtherCAT']];
+I.split = 1;   // every cable is a part of its own, so that it can be chosen
+const RANG = [['#2a7fd4', 'Hawa: A1, A0', 'A1 = jaws khule, A0 = compressor se supply'], ['#f0c61e', 'Hawa: A2', 'jaws band'], ['#e8761a', 'Motor power: 601 se 604', 'SEW hybrid cable: motor, brake, encoder'], ['#2f8f4a', 'EtherCAT: 501 se 507', 'network cable'], ['#8b9298', 'Force sensor: 508', 'SCHUNK, signal'], ['#e2e2dc', 'Rope tension: 351 se 354', 'signal'], ['#7a4fb5', 'Limit switch: 301 se 317', 'signal, 24 V'], ['#1d1f22', 'Kaali cables', 'encoder aur X40 box ki 24 V, handle, valve, pressure switch, 400 V supply'], ['#d62d20', 'Emergency stop: 211 se 214', 'safety'], ['linear-gradient(90deg,#3f9a35 50%,#ead12c 50%)', 'Earth: 4xx', 'earth wire'], ['#24408c', 'Cabinet ke andar patli neeli wire', '0 V ya neutral, hawa nahi']];
+let v, view = 0, open = 0, lids = 1, pick = null, grp = 0, tab = '', word = '';
+const say = (b, t) => { const s = el('span'); if (b) s.append(el('b', { textContent: b })); s.append(t || ''); $('#say').replaceChildren(s); };
+/* with the doors goes all that sits on them, and its wires */
+const onDoor = new Set(), shell = { test: n => /^cab_(door|labels|filter|hinges|q0|s2|fan)|^x40_lid/.test(n) || onDoor.has(n) }, all = q => q.id || '';
+function dress() { v.D.parts.forEach(q => { q.off = !!q.off0 || (open && shell.test(all(q))) || (all(q) === 'cab_lids' && !lids); }); v.dirty = true; }
+function aim(m, r, y, p) { v.D.mid = [...m]; v.D.r = r; v.yaw = y; v.pitch = p; v.zoom = 1; v.pan = [0, 0]; v.dirty = true; }
+function go(i) { view = i; const [n, t, m, r, y, p, o, l] = VIEWS[i]; open = o ? 1 : 0; lids = l ? 0 : 1; aim(m, r, y, p); v.focus(null); pick = null; dress(); say(n, t); nav(); list(); }
+const btn = (t, on, f) => { const b = el('button', { textContent: t, onclick: f }); b.setAttribute('aria-pressed', !!on); return b; };
+function nav() { const x = $('#nav').scrollLeft; $('#nav').replaceChildren(btn('Wiring list', tab === 'w', () => { tab = tab === 'w' ? '' : 'w'; nav(); panel(); }), btn('PLC I/O', tab === 'io', () => { tab = tab === 'io' ? '' : 'io'; nav(); panel(); }), btn('Rang ka matlab', tab === 'rang', () => { tab = tab === 'rang' ? '' : 'rang'; nav(); panel(); }), btn('Darwaze', !open, () => { open = open ? 0 : 1; dress(); nav(); }), btn('Duct ke dhakkan', lids, () => { lids = lids ? 0 : 1; dress(); nav(); }), ...VIEWS.map((w, i) => btn(w[0], i === view && !pick, () => go(i)))); $('#nav').scrollLeft = x; }
+const label = t => { const [d, p] = t.split(':'); return (NAME[d] || d) + ', ' + p; };
+const PL = S.kit.on(S.kit.move(CX, 0, CZ), S.kit.move(0, 152, -168.5)), far = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+/* a cable of the field as a line that runs away from the cabinet, along the EtherCAT line from one encoder to the next */
+const field = c => { const L = I.wires.W[c]; if (!L) return null; const P = L.filter(Boolean), n = P.length - 1, inside = p => Math.max(Math.abs(p[0] - CX) - 640, Math.abs(p[2] - CZ) - 300); let turn = inside(P[0]) > inside(P[n]); const m = /^ec([1-5])$/.exec(c); if (m) { const q = field('ec' + (m[1] - 1)), e = q[q.length - 1]; turn = far(P[0], e) > far(P[n], e); } if (c === 'ft') { const q = field('ec4'), e = q[q.length - 1]; turn = far(P[0], e) < far(P[n], e); } return turn ? P.reverse() : P.slice(); };
+/* the way of a connection from its first to its last terminal */
+const path = w => { const o = [], c = I.WAYS.find(x => x.id === w[0]), C = w[5] && field(w[5]); if (c) o.push(c.L.map(p => S.kit.pt(PL, p).slice(0, 3))); if (C) { if (!o.length) o.push(C); else if (far(o[0][o[0].length - 1], C[0]) < far(o[0][0], C[0])) o.push(C); else o.unshift(C.reverse()); } return o; };
+const partsOf = w => v.D.parts.map(q => q.id || '').filter(i => i.startsWith('cab_w' + w[0]) || i.startsWith('cab_x' + w[0]) || (w[0] === '502' && i === 'cab_xec0') || (w[5] && (i === 'cable_' + w[5] || i === 'air_cable_' + w[5] || (w[5] === 'tc' && i === 'toolWires'))) || (w[0] === '246' && i === 'cab_x243'));
+/* air hoses: not in the list of the wires, but they can be chosen too */
+const AIR = { cable_a1: ['A1', 'air', 'Valve Y1, port 4', 'Gripper, jaws khule', 'Air hose 8 mm', 'a1'], cable_a2: ['A2', 'air', 'Valve Y1, port 2', 'Gripper, jaws band', 'Air hose 8 mm', 'a2'], air_supply: ['A0', 'air', 'Regulator', 'Air block', 'Supply hose 8 mm'] };
+const mark = (w, ids, P, set) => { pick = { w, P, set }; v.focus(ids); dress(); const s = el('span'), one = !set || set.length < 2; s.append(el('b', {}, el('i', { className: 'code', textContent: one ? w[0] : I.codeOf(w[5]) }), one ? (w[1] === 'air' ? w[2] : label(w[2])) + '  \u2192  ' + (w[1] === 'air' ? w[3] : label(w[3])) : 'Ek cable, ' + set.length + ' wires')); s.append(one ? w[4] || '' : 'Kaunsi wire dekhni hai?'); const row = el('div', { className: 'row' });
+  if (!one) set.forEach(x => row.append(el('button', { textContent: x[0], onclick: () => choose(x, 1) }))); else if (P.length) { const A = P[0], B = P[P.length - 1]; row.append(el('button', { textContent: 'Start', onclick: () => near(A[0]) }), el('button', { textContent: 'End', onclick: () => near(B[B.length - 1]) }), el('button', { textContent: 'Poora', onclick: () => whole() })); } row.append(el('button', { textContent: 'Band karo', onclick: drop })); s.append(row); $('#say').replaceChildren(s); nav(); list(); };
+const near = p => { v.D.mid = [...p]; v.D.r = 90; v.zoom = 1; v.pan = [0, 0]; v.dirty = true; };
+const whole = () => { const A = pick.P.flat(); if (!A.length) return; const lo = [0, 1, 2].map(i => Math.min(...A.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...A.map(p => p[i]))); aim(lo.map((l, i) => (l + hi[i]) / 2), Math.max(120, Math.hypot(...hi.map((h, i) => h - lo[i])) * .6), v.yaw, v.pitch); };
+function drop() { pick = null; v.focus(null); dress(); say(VIEWS[view][0], 'Kisi bhi wire par click karo.'); nav(); list(); }
+/* stay = the picture is not moved */
+function choose(w, stay) { if (!open) { open = 1; } mark(w, partsOf(w), path(w)); if (!stay) { v.yaw = .1; v.pitch = .1; whole(); } }
+function tapped(k) {
+  const id = k && k.wire && k.wire.id; if (!id) { if (pick) drop(); return; }
+  if (AIR[id]) { const w = AIR[id], C = w[5] && field(w[5]); mark(w, [id], C ? [C] : []); return; }
+  if (id === 'toolHoses') { mark(AIR.cable_a1, ['cable_a1', 'cable_a2', 'toolHoses'], []); return; }
+  const m = /^cab_[wx](\d{3})/.exec(id); if (m) { choose(I.WIRES.find(w => w[0] === m[1]), 1); return; }
+  const c = id === 'toolWires' ? 'tc' : id === 'cab_xec0' ? 'ec0' : id.replace(/^(air_)?cable_/, ''), L = I.WIRES.filter(w => w[5] === c); if (!L.length) return; if (L.length === 1) choose(L[0], 1); else { const C = field(c); mark(L[0], L.flatMap(partsOf), C ? [C] : [], L); }
+}
+function panel() { $('#panel').classList.toggle('on', !!tab); if (tab === 'w') $('#bar').replaceChildren(el('input', { type: 'search', placeholder: 'Code ya naam: 114, LS3, fan', value: word, oninput: e => { word = e.target.value; list(); } }), ...GROUP.map((g, i) => btn(g[0], i === grp, () => { grp = i; panel(); }))); else $('#bar').replaceChildren(); list(); size(); }
+function list() {
+  const L = $('#list'); if (!tab) return; if (tab === 'rang') { L.replaceChildren(el('table', {}, ...RANG.map(([c, a, b]) => { const i = el('i'); i.style.cssText = 'display:block;width:44px;height:14px;border-radius:7px;border:1px solid #8a9299;background:' + c; return el('tr', {}, el('td', {}, i), el('td', {}, el('b', { textContent: a })), el('td', { textContent: b })); }))); return; } if (tab === 'io') { L.replaceChildren(el('table', {}, el('tr', {}, ...['Kahan', 'Kya', 'Variable'].map(t => el('th', { textContent: t }))), ...IO.map(([a, b, c, d]) => el('tr', {}, el('td', { textContent: a }), el('td', { textContent: b }), el('td', {}, el('code', { textContent: c }), el('br'), d))))); return; }
+  const k = word.trim().toLowerCase(), y = L.scrollTop, no = /^\d{1,3}$/.test(k); const R = I.WIRES.filter(w => GROUP[grp][1](w[0]) && (!k || (no ? w[0].startsWith(k) : (w.join(' ') + label(w[2]) + label(w[3])).toLowerCase().includes(k))));
+  L.replaceChildren(...R.map(w => { const b = el('button', { onclick: () => choose(w) }, el('span', { textContent: w[0] }), el('i'), el('span', {}, label(w[2]) + '  \u2192  ' + label(w[3]), ...(w[4] ? [el('small', { textContent: w[4] })] : []))); b.children[1].style.background = COL[w[1]]; b.setAttribute('aria-pressed', !!(pick && pick.w === w)); return b; })); if (!R.length) L.append('Kuch nahi mila. Doosra naam likho.'); L.scrollTop = y;
+}
+/* the chosen wire is drawn over the picture, with dots that run along it */
+const O = $('#o'), G = O.getContext('2d'); function size() { const d = Math.min(2, devicePixelRatio || 1); O.width = O.clientWidth * d; O.height = O.clientHeight * d; G.setTransform(d, 0, 0, d, 0, 0); if (v) v.dirty = true; } new ResizeObserver(() => size()).observe($('#stage'));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let was = false;
+function over(t) {
+  if (!pick) { if (was) { G.clearRect(0, 0, 1e4, 1e4); was = false; } return; } was = true; G.clearRect(0, 0, 1e4, 1e4); if (!v.V) return; G.lineJoin = G.lineCap = 'round';
+  const N = pick.P.length; for (const P of pick.P) { G.beginPath(); let on = false; for (const p of P) { const q = v.spot(p); if (!q) { on = false; continue; } on ? G.lineTo(...q) : G.moveTo(...q); on = true; } G.setLineDash([.1, 22]); G.lineDashOffset = calm ? 0 : -t / 28; G.strokeStyle = '#d4145a'; G.lineWidth = 5; G.stroke(); G.setLineDash([]); }
+  if (!N || (pick.set && pick.set.length > 1)) return; const A = pick.P[0], B = pick.P[N - 1], w = pick.w, H = O.clientHeight, X = O.clientWidth; G.font = '600 13px system-ui,sans-serif'; G.textBaseline = 'middle';
+  for (const [p, a, d] of [[A[0], 'START  ' + (w[1] === 'air' ? w[2] : w[2]), -30], [B[B.length - 1], 'END  ' + w[3], 30]]) { const q = v.spot(p); if (!q || q[0] < -20 || q[0] > X + 20 || q[1] < -20 || q[1] > H + 20) continue; const l = G.measureText(a).width + 14, x = Math.max(4, Math.min(X - l - 4, q[0] - l / 2)), y = q[1] + d; G.strokeStyle = '#d4145a'; G.lineWidth = 2; G.beginPath(); G.arc(q[0], q[1], 8, 0, 7); G.moveTo(q[0], q[1] + Math.sign(d) * 8); G.lineTo(q[0], y); G.stroke(); G.fillStyle = '#d4145a'; G.beginPath(); G.rect(x, y - 11, l, 22); G.fill(); G.fillStyle = '#fff'; G.fillText(a, x + 7, y); }
+}
+/* buttons at the right side: turn or move with one finger, nearer, farther, back; they go on as long as they are pressed */
+function buttons() {
+  const press = (b, f) => { let id; const stop = () => { cancelAnimationFrame(id); id = 0; }; b.onpointerdown = e => { e.preventDefault(); f(3); const go = () => { f(1); id = requestAnimationFrame(go); }; const t = setTimeout(() => { if (id !== 0) go(); }, 260); id = -1; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { clearTimeout(t); stop(); }; }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(3); } }; };
+  const mode = () => { $('#mode').textContent = v.one === 'move' ? 'Khiskao' : 'Ghumao'; $('#mode').setAttribute('aria-pressed', v.one === 'move'); $('#pad').classList.toggle('on', v.one === 'move'); }; $('#mode').onclick = () => { v.one = v.one === 'move' ? 'turn' : 'move'; mode(); }; mode(); let at = 0;
+  const go = s => n => { const t = performance.now(), m = v.middle(); if (t - at > 200) v.hold(...m); at = t; v.scale(Math.exp(s * .035 * n), m); }; press($('#in'), go(1)); press($('#out'), go(-1)); $('#back').onclick = () => { pick ? whole() : aim(...VIEWS[view].slice(2, 6)); };
+  [['', 0, 0], ['\u2191', 0, 1, 'Upar'], ['', 0, 0], ['\u2190', 1, 0, 'Baayen'], ['\u2193', 0, -1, 'Neeche'], ['\u2192', -1, 0, 'Daayen']].forEach(([t, x, y, n]) => { if (!t) { $('#pad').append(el('span')); return; } const b = el('button', { textContent: t }); b.setAttribute('aria-label', n); press(b, k => v.shift(x * 7 * k, y * 7 * k)); $('#pad').append(b); });
+}
+setTimeout(() => { try { v = new I.View($('#c'), 'iad_complete'); v.ontap = tapped; } catch (e) { say('3D nahi bana', e.message); throw e; } if (v.dead) { say('Ye browser 3D nahi dikha sakta', 'Chrome mein kholo.'); return; } window.v = v; I.WIRES.forEach(w => { if (/^(Q0|S2|FAN|DOOR[LR]):/.test(w[2]) || /^(Q0|S2|FAN|DOOR[LR]):/.test(w[3])) onDoor.add('cab_w' + w[0]); }); v.D.parts.forEach(q => { q.off0 = q.off; }); I.FLOORS.forEach((f, i) => $('#cov').append(el('option', { value: i, textContent: f.n }))); let yl = 1; const lay = () => { if (!v.floorOf(+$('#cov').value, yl)) say('Ye floor is phone par nahi bana', 'Doosra floor chuno.'); }; $('#cov').onchange = lay; $('#yline').onclick = () => { yl = 1 - yl; $('#yline').setAttribute('aria-pressed', !!yl); lay(); }; lay(); size(); buttons(); go(0); $('#c').setAttribute('aria-label', 'IAD ka 3D model. Ungli se ghumao, do ungli se bada karo'); say('Poora system', 'Ek ungli se ghumao, do ungli se khiskao aur bada karo. Wire par click karo, uska poora raasta chamkega.'); (function loop(t) { v.draw(); over(t || 0); requestAnimationFrame(loop); })(); }, 60);
+window.IADPage = { go, choose, drop, tapped, set: (o, l) => { open = o; lids = l; dress(); } };
+})();
+</script></body></html>

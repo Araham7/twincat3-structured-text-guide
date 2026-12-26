@@ -72,7 +72,7 @@
 | Filter regulator | Festo MS4-LFR-1/4-D7-CRV-AS (529154) | 1 | after the compressor | Scale of the gauge, 0 to 16 bar, not named in the catalogue | [festo-ms4-lfr.js](festo-ms4-lfr.js) | `festo_ms4_lfr` | [link](https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2018/EN/MS-LFR_EN.PDF) | Not bought |
 | 5/2 valve | Festo VUVS-LK20-M52-AD-G18-1C1-S (8043214) | 1 | air for the gripper | Length and height drawn by eye | [festo-vuvs-lk20.js](festo-vuvs-lk20.js) | `festo_vuvs` | [link](https://ftp.festo.com/Public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/DE_DE/8043214.pdf) | Not bought |
 | Pressure switch | SMC ISE20-P-01 | 1 | after the regulator | Depth drawn by eye | [smc-ise20.js](smc-ise20.js) | `smc_ise20` | [link](https://docs.rs-online.com/8a21/A700000008814858.pdf) | Not bought |
-| Magnetic switch | SCHUNK MMS 22-S-M8-PNP (0301032) | 2 | groove of the gripper PHL 50 | Ask SCHUNK if it fits PHL 50-060-S; needs an M8 extension cable | [schunk-mms22.js](schunk-mms22.js) | `schunk_mms22` | [link](https://schunk.com/us/en/p/000000000000301032) | Not bought |
+| Magnetic switch | SCHUNK MMS 22-S-M8-PNP (0301032) | 2 | groove of the gripper PHL 50 | SCHUNK shows MMS 22 for the C-slot of the PHL 50-060-S; confirm the exact order code; needs an M8 extension cable | [schunk-mms22.js](schunk-mms22.js) | `schunk_mms22` | [link](https://schunk.com/us/en/p/000000000000301032) | Not bought |
 
 ## No product chosen yet
 

@@ -1,5 +1,5 @@
 /* SCHUNK PHL 50-060-S (ID 1462599): pneumatic long-stroke parallel gripper, 60 mm stroke per jaw, springs close it when the air is gone. Own model, written in code after the public dimension drawing and product photo: 416.4 x 132 x 114.5 mm. No CAD data and no logo of the maker. The color of the spring housings is chosen here. Load it after viewer.js. MIT License.
-   Z = 0 is the side that is screwed to the machine, the jaws end at Z = 114.5. X = the way of the jaws. Air: A opens, B closes, G1/4 at both ends. Drawn open.
+   Z = 0 is the side that is screwed to the machine, the jaws end at Z = 114.5. X = the way of the jaws. Air: A opens, B closes, both G1/4, at both ends. Seen from either end with the jaws down, A is left and B is right (drawing of the maker, main view); the pair that is not used is closed with screw plugs. Drawn open.
    view.set('jaw_a', move(s, 0, 0)) and view.set('jaw_b', move(-s, 0, 0)) close the jaws, s = 0 to 60 mm. Model: 'schunk_phl50' */
 (() => {
 'use strict';
@@ -16,7 +16,7 @@ function body() {
   [-1, 1].forEach(s => m.in(g => {
     bar(g, oct(-66, 66, 0, 68, 4), 125.7, 143.7, CAP, { b: .8, b0: .4 }); g.in(q => { [[-58, 7], [58, 7], [0, 7], [-58, 61], [58, 61], [0, 61]].forEach(([y, z]) => q.in(h => { h.slab(circ(4.6, 28), 0, 4.6, DSCR, { b: .5, nobot: 1, holes: [{ p: circ(2.3, 6), d: 2.6, w: DSCR, f: HOLE }] }); }, move(y, z, 0))); }, move(143.7, 0, 0), rot(1, H), rot(2, H));
     [-30.2, 30.2].forEach(y => bar(g, oct(y - 29.8, y + 29.8, .4, 60.7, 17), 143.7, 208.2, CAP2, { b: 1.2 }));
-    g.in(q => [[-32.5, s < 0 ? 'B' : 'A'], [32.5, s < 0 ? 'A' : 'B']].forEach(([y, t]) => { q.in(h => { h.slab(circ(9.5, 40), 0, 3, NICK, { b: .5, nobot: 1, holes: [bore(0, 0, 5.9, 2.6, NICK, 28)] }); }, move(y, 30.4, 0)); q.text(t, y, 13, .03, 7, '#d9dcde'); }), move(208.2, 0, 0), rot(1, H), rot(2, H));
+    g.in(q => [[-32.5, 'B'], [32.5, 'A']].forEach(([y, t]) => { q.in(h => { h.slab(circ(9.5, 40), 0, 3, NICK, { b: .5, nobot: 1, holes: [bore(0, 0, 5.9, 2.6, NICK, 28)] }); }, move(y, 30.4, 0)); q.text(t, y, 13, .03, 7, '#d9dcde', { a: PI }); }), move(208.2, 0, 0), rot(1, H), rot(2, H));
   }, rot(2, s < 0 ? PI : 0)));
   /* side to the machine: strip with the holes, ring for centring, small holes for hose-free air */
   m.in(g => { g.slab(rect(-125, 125, -14, 14), 0, .35, TAN, { nobot: 1 }); [-107, 107].forEach(x => g.in(q => { q.turn([[6, .37], [4.2, .4]], ALU, 30); q.patch(circ(4.2, 24), .39, HOLE); }, move(x, 0, 0))); [-69, 69, -88, 88, -50, 50].forEach((x, i) => g.in(q => q.patch(circ(i < 2 ? 4 : 3.2, 24), .39, HOLE), move(x, 0, 0))); [-40, 40].forEach(x => [-9.5, 9.5].forEach(y => g.in(q => q.patch(circ(2.1, 16), .39, HOLE), move(x, y, 0)))); g.turn([[21, .36], [21, .9], [19.5, 1.1], [0, 1.1]], ALU, 48); g.in(q => q.patch(circ(1.6, 14), 1.13, HOLE), move(0, 0, 0)); }, rot(0, PI));

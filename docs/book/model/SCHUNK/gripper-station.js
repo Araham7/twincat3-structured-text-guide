@@ -55,15 +55,15 @@ const CX = -170, CY = -1130, CZ = 130, OUT = K.compressorOut.map((v, i) => v + [
 const HOSE = [
   ['HP', BLUEH, 'Compressor', 'Filter and regulator', [OUT, [OUT[0] + 30, OUT[1], OUT[2]], [OUT[0] + 34, OUT[1] + 60, OUT[2] - 60], [70, CY + 446, 34], [-418, CY + 446, 34], [-418, AY, AZ], [-353, AY, AZ]], [[-283, AY, AZ], [-268, AY, AZ]]],
   ['HR', BLUEH, 'Filter and regulator', 'Valve: 1', [[-207, AY, AZ], [-176, AY, AZ]], [[-150, AY - 27, AZ], [-150, AY - 72, AZ], [-48, AY - 72, AZ], [-48, AY - 30, AZ]]],
-  ['HA', BLACKH, 'Valve: 4', 'Gripper: port A (opens)', [[-60, AY + 30, AZ], [-60, -446, AZ + 4], [-8, -434, 120], [26, -462, 142.5], [50, -596, 142.5], [58, -628, 142.5], [58, -642, 142.5]]],
-  ['HB', BLUEH, 'Valve: 2', 'Gripper: port B (closes)', [[-36, AY + 30, AZ], [-36, -458, AZ + 2], [2, -450, 70], [30, -476, 77.5], [50, -596, 77.5], [58, -628, 77.5], [58, -642, 77.5]]]];
+  ['HA', BLACKH, 'Valve: 4', 'Gripper: port A (opens)', [[-60, AY + 30, AZ], [-60, -474, AZ], [0, -486, 72], [32, -510, 77.5], [50, -596, 77.5], [58, -628, 77.5], [58, -642, 77.5]]],
+  ['HB', BLUEH, 'Valve: 2', 'Gripper: port B (closes)', [[-36, AY + 30, AZ], [-36, -446, AZ + 4], [-4, -434, 120], [26, -462, 142.5], [50, -596, 142.5], [58, -628, 142.5], [58, -642, 142.5]]]];
 function station() {
   const D = bk.system(['el1859', 'el9184'], true), parts = D.parts, list = D.wires, add = p => parts.push(p);
   T.board().forEach(q => add({ ...q, base: on(DB, q.base) }));
   { const cz = -2.5 + 40.6 + 12, L = [[MX, -398, 24], [MX, -420, 24], [MX - 8, -444, 26], [MX - 40, -462, 33], [PX + 14, -436, cz - 4], [PX + 1, -390, cz], [PX, -340, cz], [PX, -280, cz], [PX, BY - 34, cz]], m = new Mesh(); T.pipe(m, L, 4.6, mat('#202124', 0, .5), 24); add({ mesh: m, id: 'w_AC' }); list.push({ id: 'w_AC', net: 'k', from: 'Switch board: socket', to: 'panel: cable entry', a: L[8], b: L[0], L: L.slice().reverse(), r: 4.6 }); }
   M.iad_tool().parts.filter(p => !/^hose_/.test(p.id)).forEach(p => add({ ...p, base: on(TB, ...(p.base ? [p.base] : [])) })); air().forEach(add);
   /* on the tool: elbows of the two ports, button at the right of the handle, the two magnetic switches in the grooves; a table for the box */
-  { const m = new Mesh(); [57.5, 122.5].forEach((x, i) => { m.in(g => { g.slab(circ(9.6, 6), 0, 7, NICK, { b: .6 }); g.rod(7.4, 7, 18, BLACKH, 28, .6); }, move(...at(x, -155.4, 211.2)), rot(1, -H)); m.in(g => { g.rod(7.4, -7.4, 9, BLACKH, 28, .6); g.rod(6, 9, 13, i ? BLACKH : BLUEH, 28, .5); }, move(...at(x, -155.4, 232)), rot(0, -H)); });
+  { const m = new Mesh(); [57.5, 122.5].forEach((x, i) => { m.in(g => { g.slab(circ(9.6, 6), 0, 7, NICK, { b: .6 }); g.rod(7.4, 7, 18, BLACKH, 28, .6); }, move(...at(x, -155.4, 211.2)), rot(1, -H)); m.in(g => { g.rod(7.4, -7.4, 9, BLACKH, 28, .6); g.rod(6, 9, 13, i ? BLUEH : BLACKH, 28, .5); }, move(...at(x, -155.4, 232)), rot(0, -H)); });
     /* the ports at the other end are joined to these inside: closed with screw plugs */
     [57.5, 122.5].forEach(x => m.in(g => { g.slab(circ(9.4, 6), 0, 6, BRASS, { b: .7, nobot: 1, holes: [{ p: circ(4, 6), d: 4, w: BRASS, f: HOLE }] }); }, move(...at(x, -155.4, -211.2)), rot(1, H)));
     m.box(TX + 96, TY + 33, TZ + 90, 34, 24, 34, LG, 2, 3); m.in(g => g.turn([[11, 0], [11, 3], [9.6, 3.6], [9.6, 1.4], [0, 1.4]], NICK, 32), move(TX + 96, TY + 45, TZ + 90), rot(0, -H)); cyl(m, TX + 96, TY + 32, TZ + 73, 5.4, -9, 0, BLK);

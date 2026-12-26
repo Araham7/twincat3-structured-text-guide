@@ -102,6 +102,10 @@ The editor in the book is built with [CodeMirror](https://codemirror.net) (MIT L
 | 41 | [Servo drive: Leadshine EL7-EC400S and a 750 W motor](docs/english-docs/41-servo-leadshine-el7.md) | [Servo drive: Leadshine EL7-EC400S aur 750 W motor](docs/hinglish-docs/41-servo-leadshine-el7.md) |
 | 42 | [SEW MOVIDRIVE modular: drives for a robot with 1 to 4 axes](docs/english-docs/42-sew-movidrive-modular.md) | [SEW MOVIDRIVE modular: 1 se 4 axis wale robot ke drives](docs/hinglish-docs/42-sew-movidrive-modular.md) |
 
+## 🤖 IAD prototype in 3D
+
+[docs/iad-complete](docs/iad-complete/README.md): a complete Intelligent Assist Device (IAD) with SEW drives, Beckhoff terminals, SCHUNK gripper and force sensor. Every wire has a code and can be clicked, the floor can be changed. For learning, not a drawing to build from.
+
 ## License
 
 Copyright (c) 2026 Araham Abeddin
