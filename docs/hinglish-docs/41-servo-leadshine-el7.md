@@ -38,6 +38,8 @@ Motor data (ELM2H-0750LA80F): flange 80 mm, 2.39 Nm rated, 7.17 Nm peak, 3000 rp
 
 > **Khatra:** 230 V jaan le sakta hai. Band karne ke baad bhi capacitors me charge rehta hai. Wiring electrician ka kaam hai, aur pehla run motor shaft ko machine se alag karke hota hai.
 
+> **STO plug (CN6):** Drive ke upar jumper wires wala ek chhota plug laga hai. Ye 24 V ko STO1 aur STO2 se jodta hai. Safety wiring na ho to ise laga rehne do: nikaloge to drive motor ka current kaat deta hai aur **Er 1c0** dikhata hai (603Fh = 16#8313). Ghoomti motor tab dheere-dheere rukti hai, aur latka hua load gir sakta hai. Asli machine me jumper ki jagah emergency stop ya safety relay lagta hai. (EL7-ECS manual V1.1, chapter 2 aur 9)
+
 ## ESI file install karo
 
 ESI file ek XML file hai. Isse TwinCAT ko pata chalta hai ki device ke process data aur settings kya hain. Ye company ki file hai, isliye guide uska link deti hai, copy nahi.
