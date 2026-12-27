@@ -40,7 +40,8 @@
 </ul>
 <hr>
 <p>A servo drive with EtherCAT follows the standard <strong>CiA 402</strong>. Whoever understands it can run drives of almost every maker. This chapter switches the drive on by hand, step by step, and tries all seven modes.</p>
-<p><img loading="lazy" width="640" height="320" src="../book/devices/drive.webp" alt="Servo drive with motor, own drawing"></p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/drive.webp" alt="Servo drive with its wiring and motor, own drawing"></p>
+<p>The drive with its STO plug, encoder battery and 230 V side: breaker, line filter, contactor, earth. The circuit follows the EL7-ECS manual; the parts beside the drive are typical ones. It is a picture to learn from, not a plan to build from.</p>
 <h2 id="check-first-do-drive-and-motor-fit">Check first: do drive and motor fit?</h2>
 <div class="tb"><table>
 <thead>
@@ -635,6 +636,57 @@ Scaling Factor Denominator = 10000</code></pre>
 <p>Now do it yourself, without hardware: Config mode, <strong>Scan</strong> (or Add New Item by hand), NC axis, scaling, link to <code>AXIS_REF</code>, Activate Configuration, Login, Start. Choose no gearbox, 5:1 or 10:1 and type the scaling in yourself.</p>
 <p><a href="https://araham7.github.io/twincat3-structured-text-guide/#en/41-servo-leadshine-el7" title="Scan drv">Open the practice</a></p>
 <p>A wrong number is allowed: the table shows the angle the shaft really reaches. The scan and the drive are simulated.</p>
+<h2 id="practice-pull-the-sto-plug">Practice: pull the STO plug</h2>
+<p>The green plug can be pulled in the simulator. Open the drive beside a running program and press <strong>Pull the STO plug</strong>, or tap the plug in the picture.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>What is without 24 V</th>
+<th>Display</th>
+<th>603Fh</th>
+<th>How it goes away</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>STO1 and STO2 (plug pulled)</td>
+<td>Er 1C0</td>
+<td>16#8313</td>
+<td>by itself, about 0.2 s after the plug is back</td>
+</tr>
+<tr>
+<td>only STO1</td>
+<td>Er 1C1</td>
+<td>16#8314</td>
+<td>wire back, then a fault reset</td>
+</tr>
+<tr>
+<td>only STO2</td>
+<td>Er 1C2</td>
+<td>16#8315</td>
+<td>wire back, then a fault reset</td>
+</tr>
+</tbody></table></div>
+<p>In the simulator the load only slows the motor down, it does not fall.</p>
+<p><strong>Look closely at Er 1C0.</strong> The fault goes away without a reset. If <code>bEnable</code> of <code>FB_Cia402</code> is still TRUE, the motor starts again as soon as the plug is back. This block stops that: after a fault, <code>bEnable</code> must go to FALSE and to TRUE again.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_EnableOnce
+<span class="k">VAR_INPUT</span>
+    bEnable : <span class="t">BOOL</span>;
+    bFault  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// bFault of FB_Cia402</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bArmed  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// goes to bEnable of FB_Cia402</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbStart : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStart(CLK := bEnable);
+bArmed := (bArmed <span class="k">OR</span> fbStart.Q) <span class="k">AND</span> bEnable <span class="k">AND</span> <span class="k">NOT</span> bFault;</code></pre>
+<pre><code>fbEnable(bEnable := bEnable, bFault := fbCia.bFault);
+fbCia(bEnable := fbEnable.bArmed, bReset := bReset, nStatus := GVL_Drive.nStatus);</code></pre>
+<blockquote>
+<p><strong>Careful:</strong> Do not pull the plug of a real drive by hand while the motor turns. The manual tests STO with switches in the wires. Begin without a load. An emergency stop needs a safety relay or TwinSAFE, not PLC code alone.</p>
+</blockquote>
 <h2 id="when-it-does-not-run">When it does not run</h2>
 <div class="tb"><table>
 <thead>
@@ -658,6 +710,10 @@ Scaling Factor Denominator = 10000</code></pre>
 <tr>
 <td>jump when switching on in CSP</td>
 <td>target was not equal to the actual position</td>
+</tr>
+<tr>
+<td>error 8313h to 8315h</td>
+<td>STO: no 24 V at CN6, see the practice above</td>
 </tr>
 <tr>
 <td>error 8611h</td>

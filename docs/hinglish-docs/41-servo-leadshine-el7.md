@@ -20,7 +20,9 @@
 
 EtherCAT wala servo drive **CiA 402** standard follow karta hai. Ise samajh liya to lagbhag har company ka drive chala sakte ho. Is chapter me drive ko haath se, step by step on karenge aur saaton modes try karenge.
 
-![Servo drive aur motor, apna drawing](../book/devices/drive.webp)
+![Servo drive, uski wiring aur motor, apna drawing](../book/devices/drive.webp)
+
+Drive ke saath uska STO plug, encoder battery aur 230 V wala hissa: breaker, line filter, contactor, earth. Circuit EL7-ECS manual ke hisaab se hai, drive ke bagal ke parts aam size ke hain. Ye seekhne ke liye hai, isse dekhkar asli wiring mat banao.
 
 ## Pehle check karo: drive aur motor ki jodi sahi hai?
 
@@ -520,6 +522,44 @@ Ab khud karo, bina hardware ke: Config mode, **Scan** (ya haath se Add New Item)
 
 Galat number daal kar bhi dekho: table batata hai ki shaft asal me kitna ghooma. Scan aur drive yahan simulate hote hain.
 
+## Practice: STO plug nikalo
+
+Simulator me hara plug nikaal kar dekh sakte ho. Chalte program ke saath drive kholo aur **STO plug nikalo** dabao, ya photo me plug ko chhuo.
+
+| Kahan 24 V nahi | Display | 603Fh | Kaise hatega |
+|---|---|---|---|
+| STO1 aur STO2 (plug nikala) | Er 1C0 | 16#8313 | khud, plug wapas lagne ke lagbhag 0.2 s baad |
+| sirf STO1 | Er 1C1 | 16#8314 | taar wapas, phir fault reset |
+| sirf STO2 | Er 1C2 | 16#8315 | taar wapas, phir fault reset |
+
+Simulator me load sirf motor ko dheema karta hai, girta nahi.
+
+**Er 1C0 ko dhyan se dekho.** Ye fault bina reset ke hat jata hai. `FB_Cia402` ka `bEnable` tab bhi TRUE ho to plug lagte hi motor phir chal padta hai. Ye block use rokta hai: fault ke baad `bEnable` ko pehle FALSE aur phir TRUE karna padega.
+
+```iecst
+FUNCTION_BLOCK FB_EnableOnce
+VAR_INPUT
+    bEnable : BOOL;
+    bFault  : BOOL;                 // FB_Cia402 ka bFault
+END_VAR
+VAR_OUTPUT
+    bArmed  : BOOL;                 // FB_Cia402 ke bEnable me jata hai
+END_VAR
+VAR
+    fbStart : R_TRIG;
+END_VAR
+// ---------- Implementation ----------
+fbStart(CLK := bEnable);
+bArmed := (bArmed OR fbStart.Q) AND bEnable AND NOT bFault;
+```
+
+```iecst
+fbEnable(bEnable := bEnable, bFault := fbCia.bFault);
+fbCia(bEnable := fbEnable.bArmed, bReset := bReset, nStatus := GVL_Drive.nStatus);
+```
+
+> **Dhyan do:** Asli drive ka plug motor chalte samay haath se mat kheencho. Manual me STO ka test taaron me switch lagakar hota hai. Pehle bina load ke karo. Emergency stop ke liye safety relay ya TwinSAFE chahiye, akela PLC code nahi.
+
 ## Jab na chale
 
 | Kya dikhta hai | Yahan dekho |
@@ -528,6 +568,7 @@ Galat number daal kar bhi dekho: table batata hai ki shaft asal me kitna ghooma.
 | reset ke baad phir Fault | wajah abhi bhi hai: 603Fh aur display padho |
 | on hai par PP me move nahi | do targets ke beech bit 4 FALSE nahi hua, ya 6081h 0 hai |
 | CSP me on karte hi jhatka | target asli position ke barabar nahi tha |
+| error 8313h se 8315h | STO: CN6 par 24 V nahi, upar ki practice dekho |
 | error 8611h | motor peeche reh gaya: jaam, ramp tez, ya drive chhota |
 
 ## Quiz
