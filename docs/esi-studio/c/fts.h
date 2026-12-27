@@ -32,7 +32,7 @@ static const char FTS_LOC[] =
 "    tonWait : TON;\n    tonOld : TON;\n    tWait : TIME;\n"
 "    nState : INT;         // 0 = ready, 1 = command sent, 2 = pause, 10 = restart sent, 11 = box is starting\n"
 "    nStateOld : INT;\n    nBit : WORD;          // the one control bit of the command\n"
-"    nCommands : INT;\n    nCounterOld : UINT;\n    bToggleOld : BOOL;\n    bRefusedOld : BOOL;\n";
+"    nCommands : INT;\n    nCounterOld : UINT;\n    bToggleOld : BOOL;\n    bWasReady : BOOL;     // the box was ready when the restart was ordered\n    bRefusedOld : BOOL;\n";
 static const char FTS_BODY[] =
 "// 1. Status\n"
 "bReady       := _nStatusDoubleWord.0;\n"
@@ -81,6 +81,7 @@ static const char FTS_BODY[] =
 "                nErrorId := 3;\n"
 "            ELSIF fbRestart.Q THEN\n"
 "                nBit   := 16#8000;\n"
+"                bWasReady := bReady;\n"
 "                nState := 10;\n"
 "            ELSE\n"
 "                nBit := 16#0002;\n"
@@ -108,8 +109,8 @@ static const char FTS_BODY[] =
 "        IF tonWait.Q THEN\n"
 "            nState := 0;\n"
 "        END_IF\n"
-"    10: // until the box is no longer ready\n"
-"        IF NOT bReady THEN\n"
+"    10: // until the box is no longer ready; if it was not ready before, long enough to be seen\n"
+"        IF NOT bReady AND (bWasReady OR tonWait.ET >= T#100MS) THEN\n"
 "            nState := 11;\n"
 "        ELSIF tonWait.Q THEN\n"
 "            nErrorId := 2;\n"
