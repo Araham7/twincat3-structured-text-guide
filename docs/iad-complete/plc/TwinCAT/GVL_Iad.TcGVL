@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Iad" Id="{70f4c495-b640-573d-8817-f5bc6e39ab27}">
+    <Declaration><![CDATA[// Programs ke beech ki baatein.
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    eState     : E_IadState;
+    eMode      : E_IadMode;             // jo mode abhi sach mein chal raha hai
+    bSafetyOk  : BOOL;                  // relay on, TwinSAFE mein error nahi
+    bEnabled   : BOOL;                  // dono enabling switch pakde hain aur STO khula hai
+    bPowerReq  : BOOL;                  // P_Axes: motors on karo
+    bAxesReady : BOOL;                  // saari motors on, NC hamari position le raha hai
+    bAxesStill : BOOL;                  // sab ruke hain
+    bReference : BOOL;                  // encoder se position li ja chuki
+    bZeroNew   : BOOL;                  // naya zero sikhaya: position dobara lo
+    aVeloCmd   : ARRAY[1..4] OF LREAL;  // P_Machine -> P_Axes: chahi hui raftaar
+    bFastStop  : BOOL;                  // tez rukna
+    aPos       : ARRAY[1..4] OF LREAL;  // set position
+    aVel       : ARRAY[1..4] OF LREAL;
+    aEnc       : ARRAY[1..4] OF LREAL;  // encoder se: joint ki asli jagah
+    aHitPlus   : ARRAY[1..4] OF BOOL;   // is taraf mat jao
+    aHitMinus  : ARRAY[1..4] OF BOOL;
+    bGripReqOpen  : BOOL;               // Auto -> gripper: kholo (edge)
+    bGripReqClose : BOOL;               // Auto -> gripper: band karo (edge)
+    bGripOpen  : BOOL;                  // jaws poore khule
+    bPartHeld  : BOOL;                  // kuch pakda hua hai
+    bGripBusy  : BOOL;
+    bLoadDown  : BOOL;                  // pakda hua saaman neeche tik gaya: rope par uska wazan nahi
+    sNote      : STRING(80);            // chhoti baat HMI ke liye, jaise "pehle neeche rakho"
+    aAlarm     : ARRAY[1..15] OF BOOL;  // yaad rakhe hue alarm
+    nFirst     : INT;                   // sabse pehle aaya alarm
+    bTared     : BOOL;                  // force sensor zero ho chuka, ab switch pakad sakte ho
+    aForce     : ARRAY[1..3] OF LREAL;  // N, X = bahar, Y = baayein, Z = upar
+    fTorque    : LREAL;                 // Nm, plus = counter-clockwise
+    bForceOk   : BOOL;
+    nAutoStep  : INT;
+    bAutoRuns  : BOOL;                  // Auto ya Home abhi chal raha hai
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_HmiCmd" Id="{a402efc4-67a6-5123-8cc9-0023d0cc8cd6}">
+    <Declaration><![CDATA[// HMI se PLC ko. Button dabne par TRUE, chhodne par FALSE.
+TYPE ST_HmiCmd :
+STRUCT
+    eMode       : E_IadMode;            // kaunsa mode chahiye
+    bReset      : BOOL;                 // alarm mitao
+    bStart      : BOOL;                 // Auto ya Home shuru, ya wahin se aage
+    bPause      : BOOL;                 // Auto ya Home roko
+    aJogPlus    : ARRAY[1..4] OF BOOL;  // Manual
+    aJogMinus   : ARRAY[1..4] OF BOOL;
+    bGripOpen   : BOOL;                 // Manual: jaws kholo
+    bGripClose  : BOOL;                 // Manual: jaws band
+    bForceOpen  : BOOL;                 // Manual: 3 s dabaye rakho, load hawa mein ho tab bhi khule
+    bTare       : BOOL;                 // force sensor zero
+    bTeachPick  : BOOL;                 // abhi ki jagah = uthane ki jagah
+    bTeachPlace : BOOL;                 // abhi ki jagah = rakhne ki jagah
+    aSetZero    : ARRAY[1..4] OF BOOL;  // commissioning: joint abhi fZeroAt par khada hai
+    aZeroAt     : ARRAY[1..4] OF LREAL; // asli angle ya naapi hui unchai
+    bRopeZero   : BOOL;                 // khaali tool = 0 kg
+    bRopeLoad   : BOOL;                 // 10 kg ka pata wazan laga hai
+    fSpeed      : LREAL := 100.0;       // 5 se 100 %
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

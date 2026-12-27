@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_IadPose" Id="{044e229d-a078-5d4b-9b54-d48b7876c9db}">
+    <Declaration><![CDATA[// Ek jagah: teen joint aur unchai.
+TYPE ST_IadPose :
+STRUCT
+    aJoint : ARRAY[1..4] OF LREAL;      // 1, 2, 3 degree mein, 4 = unchai mm mein
+    bValid : BOOL;                      // TRUE = sikhaya ja chuka hai
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

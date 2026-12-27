@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="P_Hmi" Id="{a6f7f2a5-768c-5728-b1ea-e12020f65dec}" SpecialFunc="None">
+    <Declaration><![CDATA[// HMI ko dikhane wali baatein.
+PROGRAM P_Hmi
+VAR
+    fA, fB, fC : LREAL;
+    tonNote    : TON;
+    sOld       : STRING(80);
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fA := GVL_Iad.aPos[1] * GVL_Const.cRad;
+fB := fA + GVL_Iad.aPos[2] * GVL_Const.cRad;
+fC := fB + GVL_Iad.aPos[3] * GVL_Const.cRad;
+GVL_Hmi.stStatus.eState := GVL_Iad.eState;
+GVL_Hmi.stStatus.eMode := GVL_Iad.eMode;
+GVL_Hmi.stStatus.aJoint := GVL_Iad.aPos;
+GVL_Hmi.stStatus.fToolX := GVL_Const.cArm1 * COS(fA) + GVL_Const.cArm2 * COS(fB) + GVL_Const.cTool * COS(fC);
+GVL_Hmi.stStatus.fToolY := GVL_Const.cArm1 * SIN(fA) + GVL_Const.cArm2 * SIN(fB) + GVL_Const.cTool * SIN(fC);
+GVL_Hmi.stStatus.fToolZ := GVL_Iad.aPos[4];
+GVL_Hmi.stStatus.fToolYaw := GVL_Iad.aPos[1] + GVL_Iad.aPos[2] + GVL_Iad.aPos[3];
+GVL_Hmi.stStatus.fToolSpeed := F_ToolSpeed(GVL_Iad.aPos, GVL_Iad.aVel);
+GVL_Hmi.stStatus.aForce := GVL_Iad.aForce;
+GVL_Hmi.stStatus.fTorque := GVL_Iad.fTorque;
+GVL_Hmi.stStatus.fLoadKg := GVL_Machine.fRopeLoadKg;
+GVL_Hmi.stStatus.bLoadValid := GVL_Machine.bRopeLoadValid;
+GVL_Hmi.stStatus.bPartHeld := GVL_Iad.bPartHeld;
+GVL_Hmi.stStatus.nAutoStep := GVL_Iad.nAutoStep;
+GVL_Hmi.stStatus.nCycles := GVL_Memory.nCycles;
+GVL_Hmi.stStatus.nAlarm := GVL_Iad.nFirst;
+GVL_Hmi.stStatus.sAlarm := F_AlarmText(GVL_Iad.nFirst);
+
+tonNote(IN := GVL_Iad.sNote <> '' AND GVL_Iad.sNote = sOld, PT := T#5S);     // note 5 s dikhao
+sOld := GVL_Iad.sNote;
+IF tonNote.Q THEN
+    GVL_Iad.sNote := '';
+END_IF
+IF GVL_Iad.sNote <> '' THEN
+    GVL_Hmi.stStatus.sText := GVL_Iad.sNote;
+ELSE
+    CASE GVL_Iad.eState OF
+        E_IadState.Start:    GVL_Hmi.stStatus.sText := 'Devices jag rahe hain';
+        E_IadState.NoSafety: GVL_Hmi.stStatus.sText := 'Emergency stop chhodo, phir neela button S2 dabao';
+        E_IadState.Ready:
+            IF GVL_Iad.bTared THEN
+                GVL_Hmi.stStatus.sText := 'Dono enabling switch pakdo';
+            ELSE
+                GVL_Hmi.stStatus.sText := 'Handle poora chhodo, 1 second ruko: force sensor zero ho raha hai';
+            END_IF
+        E_IadState.PowerOn:  GVL_Hmi.stStatus.sText := 'Motors on ho rahi hain';
+        E_IadState.Stopping: GVL_Hmi.stStatus.sText := 'Ruk raha hai';
+        E_IadState.Fault:    GVL_Hmi.stStatus.sText := 'Wajah hatao, phir Reset dabao';
+        E_IadState.Running:
+            CASE GVL_Iad.eMode OF
+                E_IadMode.Assist: GVL_Hmi.stStatus.sText := 'Handle jidhar dhakelo, IAD udhar jaega';
+                E_IadMode.Manual: GVL_Hmi.stStatus.sText := 'Joint ke button dabao';
+                E_IadMode.Auto:   GVL_Hmi.stStatus.sText := 'Auto: Start dabao, dono switch pakde raho';
+                E_IadMode.Home:   GVL_Hmi.stStatus.sText := 'Home: Start dabao, dono switch pakde raho';
+            END_CASE
+            IF GVL_Iad.bAutoRuns THEN
+                GVL_Hmi.stStatus.sText := 'Chal raha hai: dono switch pakde raho';
+            END_IF
+    END_CASE
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

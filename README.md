@@ -108,7 +108,7 @@ The editor in the book is built with [CodeMirror](https://codemirror.net) (MIT L
 
 ## 🤖 IAD prototype in 3D
 
-[docs/iad-complete](docs/iad-complete/README.md): a complete Intelligent Assist Device (IAD) with SEW drives, Beckhoff terminals, SCHUNK gripper and force sensor. Every wire has a code and can be clicked, the floor can be changed. For learning, not a drawing to build from.
+[docs/iad-complete](docs/iad-complete/README.md): a complete Intelligent Assist Device (IAD) with SEW drives, Beckhoff terminals, SCHUNK gripper and force sensor. Every wire has a code and can be clicked, the floor can be changed. The [complete PLC program](docs/iad-complete/PROGRAM.md) runs it in 3D: [run the IAD](https://araham7.github.io/twincat3-structured-text-guide/iad-complete/run.html). For learning, not a drawing to build from.
 
 ## License
 

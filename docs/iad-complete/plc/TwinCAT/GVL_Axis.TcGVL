@@ -5,6 +5,7 @@
 VAR_GLOBAL
     // SEW MDA90A, mode CSP. AT %I* ya %Q* yahan nahi lagta: har element ko NC axis se link karo.
     // Control word 6040h, status word 6041h, target 607Ah, position 6064h NC khud sambhalta hai.
+    {attribute 'TcNcAxis' := '[1]:=Axis J1;[2]:=Axis J2;[3]:=Axis J3;[4]:=Axis J4'}
     aAxis : ARRAY[1..4] OF AXIS_REF;    // 1 = J1 column, 2 = J2 Arm-2, 3 = J3 tool, 4 = winch (Z)
 END_VAR]]></Declaration>
   </GVL>

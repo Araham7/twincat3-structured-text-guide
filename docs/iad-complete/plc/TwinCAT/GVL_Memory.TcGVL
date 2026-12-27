@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Memory" Id="{8d640b31-ba0d-51b2-a153-ef95248de0c0}">
+    <Declaration><![CDATA[// Bijli jaane par bhi yaad rahe.
+{attribute 'qualified_only'}
+VAR_GLOBAL PERSISTENT
+    aEncZero  : ARRAY[1..4] OF LREAL;   // encoder ka zero, joint ki unit mein
+    aEncDone  : ARRAY[1..4] OF BOOL;    // TRUE = zero sikhaya ja chuka
+    stPick    : ST_IadPose;
+    stPlace   : ST_IadPose;
+    nCycles   : UDINT;                  // kitne Auto cycle poore hue
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

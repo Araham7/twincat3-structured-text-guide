@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_IadAxis" Id="{89062a9e-bfec-5333-94f4-e935fbe8cd68}" SpecialFunc="None">
+    <Declaration><![CDATA[// Ek motor: power, reset, position lena, aur hamari position NC ko dena.
+FUNCTION_BLOCK FB_IadAxis
+VAR_INPUT
+    nJoint    : INT;
+    bPower    : BOOL;       // motor on
+    bReset    : BOOL;       // edge: NC aur drive ka error mitao
+    bSetPos   : BOOL;       // edge: NC ki position = fSetPos. Sirf motor off hone par
+    fSetPos   : LREAL;
+    fVelo     : LREAL;      // chahi hui raftaar
+    bFastStop : BOOL;
+END_VAR
+VAR_IN_OUT
+    Axis      : AXIS_REF;
+END_VAR
+VAR_OUTPUT
+    bReady    : BOOL;       // on hai aur hamari position maan raha hai
+    bError    : BOOL;
+    bPosDone  : BOOL;       // bSetPos poora hua
+    fPos      : LREAL;      // set position
+    fVel      : LREAL;
+END_VAR
+VAR
+    fbPower   : MC_Power;
+    fbReset   : MC_Reset;
+    fbSetPos  : MC_SetPosition;
+    fbExtOn   : MC_ExtSetPointGenEnable;
+    fbExtOff  : MC_ExtSetPointGenDisable;
+    fTarget   : LREAL;      // raftaar, seema lagane ke baad
+    fStep     : LREAL;      // ek cycle mein raftaar itni hi badle
+    fAcc      : LREAL;
+    fOld      : LREAL;
+    nDir      : DINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Axis.ReadStatus();
+fbReset(Axis := Axis, Execute := bReset);
+fbPower(Axis := Axis, Enable := bPower, Enable_Positive := bPower, Enable_Negative := bPower, Override := 100.0);
+fbSetPos(Axis := Axis, Execute := bSetPos AND NOT fbPower.Status, Position := fSetPos, Mode := FALSE);
+bPosDone := fbSetPos.Done;
+bError := Axis.Status.Error OR fbPower.Error OR fbSetPos.Error OR fbExtOn.Error;
+
+// Motor on hote hi NC ko bolo: ab position PLC dega.
+fbExtOn(Axis := Axis, Execute := fbPower.Status, Position := 0.0, PositionType := POSITIONTYPE_ABSOLUTE);
+fbExtOff(Axis := Axis, Execute := NOT bPower AND bReady);
+bReady := bPower AND fbPower.Status AND fbExtOn.Enabled AND NOT Axis.Status.Error;
+
+fOld := fVel;
+IF bReady THEN
+    fTarget := F_LimitVelo(nJoint, fVelo);
+    fStep := GVL_Config.aJoint[nJoint].fMaxAcc * GVL_Const.cDt;
+    IF bFastStop THEN
+        fTarget := 0.0;
+        fStep := 4.0 * fStep;
+    ELSIF fTarget = 0.0 AND ((fVel > 0.0 AND GVL_Iad.aHitPlus[nJoint]) OR (fVel < 0.0 AND GVL_Iad.aHitMinus[nJoint])) THEN
+        fStep := 4.0 * fStep;       // switch daba: tez ruko
+    END_IF
+    fVel := fVel + LIMIT(-fStep, fTarget - fVel, fStep);
+    fPos := fPos + fVel * GVL_Const.cDt;
+ELSE
+    fPos := Axis.NcToPlc.ActPos;    // off hone par motor jahan hai wahin se shuru
+    fVel := 0.0;
+    fOld := 0.0;
+END_IF
+fAcc := (fVel - fOld) / GVL_Const.cDt;
+nDir := 0;                          // 0 = khada. NC sirf 1 ya -1 par nayi position leta hai
+IF fVel > 0.0 THEN
+    nDir := 1;
+ELSIF fVel < 0.0 THEN
+    nDir := -1;
+END_IF
+MC_ExtSetPointGenFeed(Position := fPos, Velocity := fVel, Acceleration := fAcc, Direction := nDir, Axis := Axis);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

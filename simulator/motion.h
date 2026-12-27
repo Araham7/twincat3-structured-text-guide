@@ -3,14 +3,14 @@
  * The axis works like the TwinCAT NC task in small: every 2 ms a new set position is calculated (limited acceleration and
  * deceleration, no jerk limit), and a simple servo model follows it. Error numbers are those of the TwinCAT NC.
  * Not for real machines.   Copyright (c) 2026 Araham Abeddin. MIT License. */
-typedef struct { uint32_t ctl, ovr; } PlcNc;
+typedef struct { uint32_t ctl, ovr; double xp, xv, xa; int32_t xd; } PlcNc;   /* x..: set values of the external set point generator */
 typedef struct { uint32_t state, err; int32_t axst; uint32_t homing; double pos, mpos, velo, diff, spos, svelo, sacc, target, torque; } NcPlc;
 typedef struct { uint8_t error, errstop, disabled, stopping, still, discrete, cont, sync, homing, constv, acc, dec, oper, homed, moving, pos, neg, inpos, intarget, job; uint32_t errid; int32_t state; } AxSt;
-enum { J_NONE, J_POS, J_VEL, J_HALT, J_STOP, J_HOME }; enum { RES_DONE = 1, RES_ABORT, RES_ERR };
+enum { J_NONE, J_POS, J_VEL, J_HALT, J_STOP, J_HOME, J_EXT }; enum { RES_DONE = 1, RES_ABORT, RES_ERR };
 typedef struct { int32_t id, kind, buf, phase; double target, v, a, d, vend; } Job;
 typedef struct { int32_t id, res; uint32_t err; } Fin;
 typedef struct { Type *h; PlcNc o; NcPlc n; AxSt s;   /* what the program sees */
-  int32_t man, block, homed, lock, id, cam, ntick; uint32_t err; double p, v, sa, ap, av, ready, lagt; Job cur, nxt; Fin fin[16]; double vmax, adef, lagmax, smin, smax; int32_t slim, off; double vph; int32_t rev, nolag; } Axis;   /* off: AXIS_REF has no axis; vph: fastest speed of the real motor, 0 = no limit; rev: the encoder counts against the motor; nolag: no position lag monitoring */
+  int32_t man, block, homed, lock, id, cam, ntick; uint32_t err; double p, v, sa, ap, av, ready, lagt; Job cur, nxt; Fin fin[16]; double vmax, adef, lagmax, smin, smax; int32_t slim, off; double vph; int32_t rev, nolag, xold; } Axis;   /* off: AXIS_REF has no axis; vph: fastest speed of the real motor, 0 = no limit; rev: the encoder counts against the motor; nolag: no position lag monitoring */
 typedef struct { Type *h; Axis *ax; uint8_t ex, px, q, busy, active, abort, error, b1, b2, b3, fin, seen; uint32_t errid; int32_t id, mode, buf; double pos, velo, acc, dec, jerk, out, ovr; AxSt st; } Mc;
 #define MAXAX 16
 static struct { Axis *a; char name[64]; } axes[MAXAX]; static int naxes;
@@ -36,6 +36,7 @@ static void axstep(Axis *a, double dt) {
     double r = c->target - a->p, dir = r < 0 ? -1 : 1, e = blendv(a), top = fmin(c->v * o, sqrt(e * e + 2 * c->d * fabs(r))), v = a->v * dir;
     v = v < 0 ? fmin(0, v + c->d * dt) : v > top ? fmax(top, v - 1.3 * c->d * dt) : fmin(top, v + c->a * dt); a->v = v * dir;
     if (v > 0 && v * dt >= fabs(r) && v <= e + 4 * c->d * dt) { a->p = c->target; if (!e) a->v = 0; axnext(a); } else if (r == 0 && fabs(a->v) <= c->d * dt) { a->v = 0; axnext(a); } else a->p += a->v * dt; break; }
+  case J_EXT: { int now_ = a->o.xd != 0; if (now_ || a->xold) { a->p = a->o.xp; a->v = a->o.xv; } else a->v = 0; a->xold = now_; break; }   /* the program gives the position; with direction 0 only one more cycle counts */
   default: a->v = toward(a->v, 0, a->adef * dt, a->adef * dt); a->p += a->v * dt;
   }
   if (axon(a) && a->v > 0 && !(a->o.ctl & 2) && !a->man) axerr(a, 0x4358); if (axon(a) && a->v < 0 && !(a->o.ctl & 4) && !a->man) axerr(a, 0x4357);
@@ -103,6 +104,8 @@ static void n_jog(char *p) {
   }
   int fin = m->fin; m->fin = 0; mcwatch(m); (void)fin;
 }
+static void n_exton(char *p) { Mc *m = (void *)p; Axis *a = m->ax; if (mcedge(m)) { a->o.xp = a->p; a->o.xv = 0; a->o.xd = 0; a->xold = 0; uint32_t e = axgo(a, m, (Job){ .kind = J_EXT }); if (e) mcerr(m, e); else { m->q = m->fin = 1; m->id = 0; } } m->b3 = a->cur.kind == J_EXT; }
+static void n_extoff(char *p) { Mc *m = (void *)p; Axis *a = m->ax; if (mcedge(m)) { if (a->cur.kind == J_EXT) { axdrop(a, RES_DONE, 0); } m->q = m->fin = 1; } m->b3 = a->cur.kind == J_EXT; }
 static void n_read(char *p) { Mc *m = (void *)p; Axis *a = m->ax; m->q = m->busy = m->ex; m->error = 0; if (!m->ex) { m->out = 0; return; } m->out = m->mode == 1 ? a->n.velo : m->mode == 2 ? a->err : a->n.pos; }
 static void n_rdst(char *p) { Mc *m = (void *)p; m->q = m->busy = m->ex; if (m->ex) { AxSt k = m->ax->s; n_axis((char *)m->ax); m->st = m->ax->s; m->ax->s = k; } else memset(&m->st, 0, sizeof m->st); }
 
@@ -131,7 +134,7 @@ static void motionsetup(void) {
        *hm = mkenum("MC_HomingMode", "MC_DefaultHoming MC_Direct MC_ForceCalibration MC_ResetCalibration"), *jm = mkenum("E_JogMode", "MC_JOGMODE_STANDARD_SLOW MC_JOGMODE_STANDARD_FAST MC_JOGMODE_CONTINOUS MC_JOGMODE_INCHING"),
        *as = mkenum("MC_AxisStates", "MC_AXISSTATE_UNDEFINED MC_AXISSTATE_DISABLED MC_AXISSTATE_STANDSTILL MC_AXISSTATE_ERRORSTOP MC_AXISSTATE_STOPPING MC_AXISSTATE_HOMING MC_AXISSTATE_DISCRETEMOTION MC_AXISSTATE_CONTINUOUSMOTION MC_AXISSTATE_SYNCHRONIZEDMOTION");
   as->size = as->align = 4; Type *t, *pn = mkrec("PLCTONC_AXIS_REF", sizeof(PlcNc)), *np = mkrec("NCTOPLC_AXIS_REF", sizeof(NcPlc)), *st = mkrec("ST_AxisStatus", sizeof(AxSt));
-  nf(pn, "ControlDWord", w, S_VAR, offsetof(PlcNc, ctl)); nf(pn, "Override", u, S_VAR, offsetof(PlcNc, ovr));
+  nf(pn, "ControlDWord", w, S_VAR, offsetof(PlcNc, ctl)); nf(pn, "Override", u, S_VAR, offsetof(PlcNc, ovr)); nf(pn, "ExtSetPos", r, S_VAR, offsetof(PlcNc, xp)); nf(pn, "ExtSetVelo", r, S_VAR, offsetof(PlcNc, xv)); nf(pn, "ExtSetAcc", r, S_VAR, offsetof(PlcNc, xa)); nf(pn, "ExtSetDirection", tDINT, S_VAR, offsetof(PlcNc, xd));
 #define F(n, ty, m) nf(np, n, ty, S_VAR, offsetof(NcPlc, m));
   F("StateDWord", w, state) F("ErrorCode", u, err) F("ActPos", r, pos) F("ModuloActPos", r, mpos) F("ActVelo", r, velo) F("PosDiff", r, diff) F("SetPos", r, spos) F("SetVelo", r, svelo) F("SetAcc", r, sacc) F("TargetPos", r, target) F("ActTorque", r, torque)
 #undef F
@@ -158,6 +161,9 @@ static void motionsetup(void) {
   t = nat("MC_Stop", sizeof(Mc), n_stop); AX IN("Execute", b, ex) IN("Deceleration", r, dec) IN("Jerk", r, jerk) OUT("Done", b, q) MOVE
   t = nat("MC_Jog", sizeof(Mc), n_jog); AX IN("JogForward", b, b2) IN("JogBackwards", b, b3) IN("Mode", jm, mode) IN("Position", r, pos) DYN OUT("Done", b, q) MOVE
   t = nat("MC_SetPosition", sizeof(Mc), n_setpos); AX IN("Execute", b, ex) IN("Position", r, pos) IN("Mode", b, b1) OUT("Done", b, q) OUT("Busy", b, busy) ERR
+  Type *pt = mkenum("E_PositionType", "POSITIONTYPE_ABSOLUTE=1 POSITIONTYPE_RELATIVE");
+  t = nat("MC_ExtSetPointGenEnable", sizeof(Mc), n_exton); AX IN("Execute", b, ex) IN("Position", r, pos) IN("PositionType", pt, mode) OUT("Done", b, q) OUT("Busy", b, busy) ERR OUT("Enabled", b, b3)
+  t = nat("MC_ExtSetPointGenDisable", sizeof(Mc), n_extoff); AX IN("Execute", b, ex) OUT("Done", b, q) OUT("Busy", b, busy) ERR OUT("Enabled", b, b3)
   t = nat("MC_ReadActualPosition", sizeof(Mc), n_read); AX IN("Enable", b, ex) OUT("Valid", b, q) OUT("Busy", b, busy) ERR OUT("Position", r, out)
   t = nat("MC_ReadActualVelocity", sizeof(Mc), n_read); AX IN("Enable", b, ex) OUT("Valid", b, q) OUT("Busy", b, busy) ERR OUT("ActualVelocity", r, out) ((Mc *)t->img)->mode = 1;
   t = nat("MC_ReadStatus", sizeof(Mc), n_rdst); AX IN("Enable", b, ex) OUT("Valid", b, q) OUT("Busy", b, busy) ERR

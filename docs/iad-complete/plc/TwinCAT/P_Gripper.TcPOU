@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="P_Gripper" Id="{4adf0889-0b45-5503-a10f-6e472184611d}" SpecialFunc="None">
+    <Declaration><![CDATA[// Gripper. Valve spring wala hai: bijli ya signal gaya to jaws BAND rehte hain, saaman nahi girta.
+PROGRAM P_Gripper
+VAR
+    fbButton   : R_TRIG;
+    fbOpen     : R_TRIG;
+    fbClose    : R_TRIG;
+    tonMove    : TON;               // jaws ko itna time
+    tonForce   : TON;
+    tonHeld    : TON;
+    bOpenCmd   : BOOL;              // valve
+    bWantOpen  : BOOL;
+    bWantClose : BOOL;
+    bLoadFree  : BOOL;              // kholna theek hai: kuch hawa mein nahi latka
+    tonDown    : TON;
+    bUser      : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[bUser := GVL_Iad.eState = E_IadState.Running;
+fbButton(CLK := GVL_In.bHandleGripButton);
+fbOpen(CLK := (GVL_Iad.eMode = E_IadMode.Manual AND GVL_Hmi.stCmd.bGripOpen) OR GVL_Iad.bGripReqOpen);
+fbClose(CLK := (GVL_Iad.eMode = E_IadMode.Manual AND GVL_Hmi.stCmd.bGripClose) OR GVL_Iad.bGripReqClose);
+// Handle ka button: khula hai to band karo, band hai to kholo. Auto mein button ka asar nahi.
+bWantOpen := fbOpen.Q OR (fbButton.Q AND bOpenCmd = FALSE AND GVL_Iad.eMode <> E_IadMode.Auto);
+bWantClose := fbClose.Q OR (fbButton.Q AND bOpenCmd AND GVL_Iad.eMode <> E_IadMode.Auto);
+tonDown(IN := GVL_Machine.bRopeLoadValid AND GVL_Machine.fRopeLoadKg < 0.5, PT := T#50MS);
+GVL_Iad.bLoadDown := tonDown.Q;
+bLoadFree := NOT GVL_Iad.bPartHeld OR GVL_Iad.bLoadDown;
+tonForce(IN := bUser AND GVL_Iad.eMode = E_IadMode.Manual AND GVL_Hmi.stCmd.bForceOpen, PT := T#3S);
+
+IF bUser AND (bWantOpen OR tonForce.Q) THEN
+    IF NOT GVL_In.bAirPressureOk THEN
+        GVL_Iad.sNote := 'Gripper nahi khula: hawa kam hai';
+    ELSIF NOT bLoadFree AND NOT tonForce.Q THEN
+        GVL_Iad.sNote := 'Gripper nahi khula: saaman hawa mein hai, pehle neeche rakho';
+    ELSE
+        bOpenCmd := TRUE; GVL_Iad.sNote := '';
+    END_IF
+ELSIF bUser AND bWantClose THEN
+    bOpenCmd := FALSE; GVL_Iad.sNote := '';
+END_IF
+GVL_Out.bGripperValveOpen := bOpenCmd;
+
+GVL_Iad.bGripOpen := bOpenCmd AND GVL_In.bGripperIsOpen;
+// Band karne ko bola, par jaws beech mein ruke: matlab kuch pakda hai.
+tonHeld(IN := NOT bOpenCmd AND NOT GVL_In.bGripperIsOpen AND NOT GVL_In.bGripperIsClosed AND F_DeviceOk(GVL_In.stDiagGripper), PT := T#800MS);
+IF tonHeld.Q THEN
+    GVL_Iad.bPartHeld := TRUE;
+ELSIF bOpenCmd THEN
+    GVL_Iad.bPartHeld := FALSE;
+ELSIF GVL_In.bGripperIsClosed AND F_DeviceOk(GVL_In.stDiagGripper) THEN
+    IF GVL_Iad.bPartHeld THEN
+        GVL_Iad.aAlarm[GVL_Alarm.PartLost] := TRUE;       // pakda tha, ab jaws poore band: gir gaya
+    END_IF
+    GVL_Iad.bPartHeld := FALSE;
+END_IF
+GVL_Iad.bGripBusy := (bOpenCmd AND NOT GVL_In.bGripperIsOpen) OR (NOT bOpenCmd AND NOT GVL_In.bGripperIsClosed AND NOT GVL_Iad.bPartHeld);
+tonMove(IN := GVL_Iad.bGripBusy AND GVL_In.bAirPressureOk AND F_DeviceOk(GVL_In.stDiagGripper), PT := T#3S);
+IF tonMove.Q THEN
+    GVL_Iad.aAlarm[GVL_Alarm.GripperTime] := TRUE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

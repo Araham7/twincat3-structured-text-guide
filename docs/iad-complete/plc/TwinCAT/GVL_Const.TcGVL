@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Const" Id="{cd58c441-e0da-530a-a71f-301c6971751f}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL CONSTANT
+    cDt        : LREAL := 0.002;        // task ka cycle, s. Task badlo to yahan bhi badlo
+    cArm1      : LREAL := 1750.0;       // mm, J1 se J2
+    cArm2      : LREAL := 1500.0;       // mm, J2 se J3
+    cTool      : LREAL := 190.0;        // mm, J3 se tool ke beech tak
+    cRad       : LREAL := 0.0174532925199433;   // degree -> radian
+    cEncSteps  : LREAL := 8192.0;       // Baumer: 1 chakkar
+    cRopeMm    : LREAL := 647.168;      // mm ek drum chakkar mein: 2 x PI x 103
+    cSwl       : LREAL := 10.0;         // kg, kaam ki seema
+    cOverload  : LREAL := 11.0;         // kg, isse upar uthana band
+    cSlackKg   : LREAL := -4.0;         // kg, isse kam = rope dheeli, neeche jaana band
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

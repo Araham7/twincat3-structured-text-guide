@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{3a6318cc-b8c5-5736-a86e-6d19460848f0}" SpecialFunc="None">
+    <Declaration><![CDATA[// Task sirf isko chalata hai, 2 ms.
+PROGRAM MAIN
+VAR
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[P_ReadInputs(bTeachZero := GVL_Hmi.stCmd.bRopeZero, bTeachLoad := GVL_Hmi.stCmd.bRopeLoad);
+P_Safety();
+P_Machine();
+P_Axes();
+P_Gripper();
+P_Hmi();]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

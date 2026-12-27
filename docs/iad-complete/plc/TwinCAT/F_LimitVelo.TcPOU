@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="F_LimitVelo" Id="{0fd97b7c-17e0-5467-af39-282e1ff94bef}" SpecialFunc="None">
+    <Declaration><![CDATA[// Raftaar ko itna rakho ki soft limit par bina jhatke ruk sake. Switch daba ho to us taraf 0.
+FUNCTION F_LimitVelo : LREAL
+VAR_INPUT
+    nJoint : INT;
+    fVelo  : LREAL;
+END_VAR
+VAR
+    fWay   : LREAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[F_LimitVelo := LIMIT(-GVL_Config.aJoint[nJoint].fMaxVelo, fVelo, GVL_Config.aJoint[nJoint].fMaxVelo);
+IF F_LimitVelo > 0.0 THEN
+    IF GVL_Iad.aHitPlus[nJoint] THEN
+        F_LimitVelo := 0.0;
+    ELSIF GVL_Memory.aEncDone[nJoint] THEN
+        fWay := MAX(GVL_Config.aJoint[nJoint].fMax - GVL_Iad.aPos[nJoint], 0.0);
+        F_LimitVelo := MIN(F_LimitVelo, MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay));
+    END_IF
+ELSIF F_LimitVelo < 0.0 THEN
+    IF GVL_Iad.aHitMinus[nJoint] THEN
+        F_LimitVelo := 0.0;
+    ELSIF GVL_Memory.aEncDone[nJoint] THEN
+        fWay := MAX(GVL_Iad.aPos[nJoint] - GVL_Config.aJoint[nJoint].fMin, 0.0);
+        F_LimitVelo := MAX(F_LimitVelo, MAX(-SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), -20.0 * fWay));
+    END_IF
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

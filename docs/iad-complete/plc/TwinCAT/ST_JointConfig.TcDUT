@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_JointConfig" Id="{4f5dfcfa-89c5-597e-8fb1-dd6a48281fb6}">
+    <Declaration><![CDATA[// Ek joint ki seema aur raftaar.
+TYPE ST_JointConfig :
+STRUCT
+    fMin     : LREAL;                   // soft limit, switch se thoda pehle
+    fMax     : LREAL;
+    fMaxVelo : LREAL;                   // degree/s ya mm/s
+    fMaxAcc  : LREAL;                   // degree/s2 ya mm/s2
+    fEncTol  : LREAL;                   // encoder aur motor mein itna farq chalega
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

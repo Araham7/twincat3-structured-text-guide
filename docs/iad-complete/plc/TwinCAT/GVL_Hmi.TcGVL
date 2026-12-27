@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Hmi" Id="{10d3662b-9e84-5bf9-a36a-815d8401ec16}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    stCmd    : ST_HmiCmd;
+    stStatus : ST_HmiStatus;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

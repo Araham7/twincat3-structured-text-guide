@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="E_IadState" Id="{ef9ebbb3-cf88-5715-9fbe-09b4833c2024}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_IadState :
+(
+    Start     := 0,     // devices ka intezaar, phir encoder se position lena
+    NoSafety  := 10,    // safety relay off: emergency stop ya reset baaki
+    Ready     := 20,    // sab theek, dono enabling switch pakadne ka intezaar
+    PowerOn   := 30,    // motors on ho rahi hain
+    Running   := 40,    // machine chal sakti hai
+    Stopping  := 50,    // ruk kar motors off
+    Fault     := 90     // galti: wajah hatao, phir Reset
+) INT;
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

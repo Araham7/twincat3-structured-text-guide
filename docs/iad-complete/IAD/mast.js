@@ -28,8 +28,9 @@ IAD.mast = () => {
     /* cable chain, drawn in the position of the carriage */
     part('zChain', m => {
       const c = C.chain, Z = -C.pose.z + c.arm, F = c.fix, b = (F + Z - (F + C.limits.z[1] - c.arm + 30)) / 2, zc = (c.zm + c.zf) / 2, l1 = Z - b, la = PI * c.r, tot = l1 + la + F - b, n = Math.round(tot / c.pitch), at = q => q < l1 ? [-h2 + Z - q, c.zm, 0] : q < l1 + la ? [-h2 + b - c.r * Math.sin((q - l1) / c.r), zc + c.r * Math.cos((q - l1) / c.r), (q - l1) / c.r] : [-h2 + b + q - l1 - la, c.zf, PI];
-      const link = g => { [1, -1].forEach(s => { g.in(k => k.slab(rr(c.h, c.pitch + 9, 9, 4), -2.4, 2.4, M.plate, { b: .5, b0: .5 }), move(s * (c.w / 2 - 2.6), 0, 0), rot(1, H)); cyl(g, 5, 1.2, M.black, s * (c.w / 2 - .6), 0, 0, 'x', 14); }); [1, -1].forEach(s => box(g, c.w - 8, 12, 2.6, M.plate, 0, 0, s * (c.h / 2 - 1.4))); };
-      for (let i = 0; i < n; i++) { const [y, z, a] = at((i + .5) * tot / n); m.in(g => link(g), move(c.x, y, z), rot(0, a)); }
+      /* the page where the machine moves draws every link of the chain by itself (run-scene.js) */
+      const link = IAD.chainLink = g => { [1, -1].forEach(s => { g.in(k => k.slab(rr(c.h, c.pitch + 9, 9, 4), -2.4, 2.4, M.plate, { b: .5, b0: .5 }), move(s * (c.w / 2 - 2.6), 0, 0), rot(1, H)); cyl(g, 5, 1.2, M.black, s * (c.w / 2 - .6), 0, 0, 'x', 14); }); [1, -1].forEach(s => box(g, c.w - 8, 12, 2.6, M.plate, 0, 0, s * (c.h / 2 - 1.4))); };
+      if (!IAD.moving) for (let i = 0; i < n; i++) { const [y, z, a] = at((i + .5) * tot / n); m.in(g => link(g), move(c.x, y, z), rot(0, a)); }
       /* fixed end: bent angle, screwed on the back of the mast with two M6; the end piece of the chain is screwed on its other leg */
       const e = -h2 + F, z1 = c.zf - c.h / 2 - 3; box(m, 3.5, 58, 8 - z1 + 5, M.alu, -s / 2 - 1.75, e - 25, (8 + z1 - 5) / 2); K.plate(m, [[-117, e - 54], [-s / 2, e - 54], [-s / 2, e + 4], [-s / 2 - 4, e + 6], [-s / 2 - 4, e + 54], [-117, e + 54]], z1 - 5, z1, M.alu, .4);
       [-12, -42].forEach(y => screws(m, [[-s / 2 - 3.5, e + y, -3]], 6, rot(2, H))); chainEnd(m, D.hc + e, c.zf, move(c.x, e, c.zf), size(1, 1, -1)); EYE.forEach(([x, y]) => screws(m, [[c.x + x, e + y, z1 - 5]], 5, rot(0, -H)));

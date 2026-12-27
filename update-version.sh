@@ -14,7 +14,8 @@ for p in kit wiring automation-lab tension-station limit-switch-station limit-sw
 done; done
 for p in gripper gripper-station; do sed -i "s#sound.js\(?v=[0-9a-f]*\)\{0,1\}\"#sound.js?v=$(sha1sum gripper/sound.js | cut -c1-8)\"#" $p/index.html; done
 for f in quick.js field.js lab.js; do sed -i "s#src=\"$f\(?v=[0-9a-f]*\)\{0,1\}\"#src=\"$f?v=$(sha1sum "automation-lab/$f" | cut -c1-8)\"#" automation-lab/index.html; done
-for f in iad-complete/IAD/*.js; do n=IAD/$(basename "$f"); sed -i "s#src=\"$n\(?v=[0-9a-f]*\)\{0,1\}\"#src=\"$n?v=$(sha1sum "$f" | cut -c1-8)\"#" iad-complete/index.html; done
+for f in iad-complete/IAD/*.js; do n=IAD/$(basename "$f"); sed -i "s#src=\"$n\(?v=[0-9a-f]*\)\{0,1\}\"#src=\"$n?v=$(sha1sum "$f" | cut -c1-8)\"#" iad-complete/index.html iad-complete/run.html; done
+for f in $(grep -o 'book/model/[A-Za-z0-9./-]*\.js' iad-complete/run.html); do sed -i "s#$f\(?v=[0-9a-f]*\)\{0,1\}\"#$f?v=$(sha1sum "$f" | cut -c1-8)\"#" iad-complete/run.html; done
 # the version of every chapter, so that a phone only loads the chapters that have changed
 j=$(for f in english-docs/*.md hinglish-docs/*.md book/diagrams/index.json book/st.wasm book/tcvisu.js book/tcdata.json book/quiz/*.json; do printf '"%s":"%s",' "$f" "$(sha1sum "$f" | cut -c1-8)"; done)
 sed -i "s#\(id=\"files\">\).*\(</script>\)#\1{${j%,}}\2#" index.html

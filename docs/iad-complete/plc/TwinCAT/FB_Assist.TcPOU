@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_Assist" Id="{57d1d02e-56e4-5e6a-9af2-b635a68e3e5b}" SpecialFunc="None">
+    <Declaration><![CDATA[// Haath ka bal -> joints ki raftaar. Virtual "mass aur damping": dhakelo to chale, chhodo to dheere se ruke.
+FUNCTION_BLOCK FB_Assist
+VAR_INPUT
+    bRun     : BOOL;
+    aForce   : ARRAY[1..3] OF LREAL;        // N, tool ke hisaab se
+    fTorque  : LREAL;                       // Nm
+    fSpeed   : LREAL;                       // 0 se 1
+END_VAR
+VAR_OUTPUT
+    aVelo    : ARRAY[1..4] OF LREAL;
+END_VAR
+VAR
+    fYaw     : LREAL;       // tool ki disha, rad
+    fF       : LREAL;       // bal ka size
+    fFx, fFy, fFz, fM : LREAL;
+    fVx, fVy, fVz, fW : LREAL;      // chahi hui raftaar: mm/s, mm/s, mm/s, rad/s
+    fVmax    : LREAL;
+    fV       : LREAL;
+    fWx, fWy : LREAL;       // J3 (mast) ki raftaar
+    fX, fY, fR : LREAL;     // J3 ki jagah
+    fVr, fVt : LREAL;       // column se door, aur gol
+    fSide    : LREAL;       // kohni kis taraf hai
+    fArm     : LREAL;       // J2 ke 1 rad par column se doori kitni badalti hai
+    fSin, fCos : LREAL;
+    fScale   : LREAL;
+    aLast    : ARRAY[1..4] OF LREAL;
+    i        : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bRun THEN
+    fVx := 0.0; fVy := 0.0; fVz := 0.0; fW := 0.0;
+    FOR i := 1 TO 4 DO
+        aVelo[i] := 0.0; aLast[i] := 0.0;
+    END_FOR
+    RETURN;
+END_IF
+
+// 1. Bal ko machine ki disha mein ghumao, halka chhoona hatao.
+fYaw := (GVL_Iad.aPos[1] + GVL_Iad.aPos[2] + GVL_Iad.aPos[3]) * GVL_Const.cRad;
+fF := SQRT(aForce[1] * aForce[1] + aForce[2] * aForce[2]);
+fScale := 0.0;
+IF fF > GVL_Config.stAssist.fDeadband THEN
+    fScale := (fF - GVL_Config.stAssist.fDeadband) / fF;
+END_IF
+fFx := fScale * (aForce[1] * COS(fYaw) - aForce[2] * SIN(fYaw));
+fFy := fScale * (aForce[1] * SIN(fYaw) + aForce[2] * COS(fYaw));
+fFz := aForce[3] - LIMIT(-GVL_Config.stAssist.fDeadbandZ, aForce[3], GVL_Config.stAssist.fDeadbandZ);
+fM  := fTorque - LIMIT(-GVL_Config.stAssist.fDeadbandM, fTorque, GVL_Config.stAssist.fDeadbandM);
+
+// 2. Admittance: mass x acceleration = bal - damping x raftaar.  (mm/s, isliye 1000)
+fVx := fVx + (1000.0 * fFx - GVL_Config.stAssist.fDamping * fVx) / GVL_Config.stAssist.fMass * GVL_Const.cDt;
+fVy := fVy + (1000.0 * fFy - GVL_Config.stAssist.fDamping * fVy) / GVL_Config.stAssist.fMass * GVL_Const.cDt;
+fVz := fVz + (1000.0 * fFz - GVL_Config.stAssist.fDamping * fVz) / GVL_Config.stAssist.fMass * GVL_Const.cDt;
+fW  := fW  + (fM - GVL_Config.stAssist.fDampingM * fW) / GVL_Config.stAssist.fInertia * GVL_Const.cDt;
+fVmax := GVL_Config.stAssist.fMaxSpeed * LIMIT(0.05, fSpeed, 1.0);
+fV := SQRT(fVx * fVx + fVy * fVy + fVz * fVz);
+IF fV > fVmax THEN
+    fVx := fVx * fVmax / fV; fVy := fVy * fVmax / fV; fVz := fVz * fVmax / fV;
+END_IF
+fW := LIMIT(-GVL_Config.stAssist.fMaxTurn * GVL_Const.cRad, fW, GVL_Config.stAssist.fMaxTurn * GVL_Const.cRad);
+
+// 3. Tool se J3 tak: tool J3 se 190 mm bahar hai.
+fWx := fVx + fW * GVL_Const.cTool * SIN(fYaw);
+fWy := fVy - fW * GVL_Const.cTool * COS(fYaw);
+
+// 4. J3 ki raftaar -> J2 aur J1. Column se doori sirf J2 badalta hai, isliye pehle J2.
+fX := GVL_Const.cArm1 * COS(GVL_Iad.aPos[1] * GVL_Const.cRad) + GVL_Const.cArm2 * COS((GVL_Iad.aPos[1] + GVL_Iad.aPos[2]) * GVL_Const.cRad);
+fY := GVL_Const.cArm1 * SIN(GVL_Iad.aPos[1] * GVL_Const.cRad) + GVL_Const.cArm2 * SIN((GVL_Iad.aPos[1] + GVL_Iad.aPos[2]) * GVL_Const.cRad);
+fR := SQRT(fX * fX + fY * fY);
+fVr := (fWx * fX + fWy * fY) / fR;
+fVt := (fWy * fX - fWx * fY) / fR;
+fSin := SIN(GVL_Iad.aPos[2] * GVL_Const.cRad);
+fCos := COS(GVL_Iad.aPos[2] * GVL_Const.cRad);
+IF GVL_Iad.aPos[2] > 2.0 THEN
+    fSide := 1.0;
+ELSIF GVL_Iad.aPos[2] < -2.0 THEN
+    fSide := -1.0;
+ELSIF fSide = 0.0 THEN
+    fSide := GVL_Config.fElbow;
+END_IF
+// Arm seedha ho to J2 ghumane se doori nahi badalti (singular). Isliye kam se kam 6 degree jitna maano: wahan dheema, par atakta nahi.
+fArm := GVL_Const.cArm1 * GVL_Const.cArm2 / fR * MAX(ABS(fSin), 0.105);
+aVelo[2] := -fSide * fVr / fArm / GVL_Const.cRad;
+IF fVr > 0.0 THEN                           // seedha hote hue: 1 degree par ruko, doosri taraf mat jao
+    fV := SQRT(1.6 * GVL_Config.aJoint[2].fMaxAcc * MAX(fSide * GVL_Iad.aPos[2] - 1.0, 0.0));
+    aVelo[2] := LIMIT(-fV, aVelo[2], fV);
+END_IF
+aVelo[2] := F_LimitVelo(2, aVelo[2]);
+aVelo[1] := fVt / fR / GVL_Const.cRad - aVelo[2] * GVL_Const.cArm2 * (GVL_Const.cArm1 * fCos + GVL_Const.cArm2) / (fR * fR);
+aVelo[4] := fVz;
+
+// 5. Koi joint apni seema se tez na ho: sabko barabar dheema karo, taaki disha na badle.
+fScale := 1.0;
+FOR i := 1 TO 2 DO
+    IF ABS(aVelo[i]) * fScale > GVL_Config.aJoint[i].fMaxVelo THEN
+        fScale := GVL_Config.aJoint[i].fMaxVelo / ABS(aVelo[i]);
+    END_IF
+END_FOR
+aVelo[1] := F_LimitVelo(1, aVelo[1] * fScale);
+aVelo[2] := aVelo[2] * fScale;
+aVelo[3] := F_LimitVelo(3, fW / GVL_Const.cRad - aVelo[1] - aVelo[2]);     // tool ki disha wahi rahe
+
+// 6. Saare joints ek saath tez aur dheere hon, warna raaste mein tool tedha aur tez ho jaata hai.
+fScale := 1.0;
+FOR i := 1 TO 4 DO
+    fV := GVL_Config.aJoint[i].fMaxAcc * GVL_Const.cDt;
+    IF ABS(aVelo[i] - aLast[i]) * fScale > fV THEN
+        fScale := fV / ABS(aVelo[i] - aLast[i]);
+    END_IF
+END_FOR
+FOR i := 1 TO 4 DO
+    aVelo[i] := aLast[i] + fScale * (aVelo[i] - aLast[i]);
+END_FOR
+fV := F_ToolSpeed(GVL_Iad.aPos, aVelo);
+IF fV > fVmax THEN                          // aakhri jaanch: tool kabhi seema se tez nahi
+    FOR i := 1 TO 4 DO
+        aVelo[i] := aVelo[i] * fVmax / fV;
+    END_FOR
+END_IF
+aLast := aVelo;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

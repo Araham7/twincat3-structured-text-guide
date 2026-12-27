@@ -3,7 +3,8 @@
 The complete Intelligent Assist Device (IAD) on one page: column, two arms, mast, winch, gripper, control cabinet, compressor and every wire. All of it is drawn by code, there is no CAD file and no logo of a maker.
 
 - **Open it:** `index.html` (needs the files in `../book/model`), or `IAD-Complete-System.html`: one file, works without internet.
-- **Status:** 26 December 2026. A model for learning, not a drawing to build from.
+- **Run it:** `run.html`. The complete PLC program moves the machine: an operator walks to the handle, pushes it, lifts boxes; Manual, Auto, Home, emergency stop and eight faults.
+- **Status:** 28 December 2026. A model for learning, not a drawing to build from.
 
 ## What the page can do
 
@@ -51,9 +52,25 @@ flowchart LR
   P --> AX[GVL_Axis] --> NC[NC axes, SEW]
 ```
 
+## The complete program
+
+- [PROGRAM.md](PROGRAM.md): how the program works, how to put it into TwinCAT, first start, settings, alarms (in Hinglish).
+- [plc/IAD-Program.st](plc/IAD-Program.st): pushing the handle by hand (admittance control), Manual, Auto, Home, gripper with load lock, 15 alarms. `run.html` runs these files unchanged.
+
+```mermaid
+flowchart LR
+  U[You: handle, buttons] --> M[Model of the machine, simulator/iad.h]
+  M -->|inputs| P[PLC program, plc/*.st]
+  P -->|outputs, set points| M
+  M -->|joints, jaws, boxes| V[3D picture, run-scene.js and run-view.js]
+```
+
+The operator is a simple figure of this project. With **More > Choose a file** the page takes your own rigged figure (`.glb`, usual bone names). It stays in your browser.
+
 ## Checked
 
 - I/O list: page, code, document and wiring list agree. The code was compiled and run in the simulator of this guide (12 cases: terminal lost, switch pressed, broken wire, calibration, overload). Not yet tried in TwinCAT or on hardware.
+- The program was run in the simulator with the model of the machine: every mode, limit and fault, 12 random operators, the page with every button in a browser. Not in TwinCAT and not on hardware.
 - 164 connections: every end in its terminal, right voltage at 75 points, no short, every switch operated one after the other.
 - Cables: bend radius, distance to metal, no loose end. Nothing hangs in the air.
 - Gripper ports, force sensor and encoder connectors compared with the documents of SCHUNK and Baumer. Seen from the end, port A is left and B is right; the pages `gripper` and `gripper-station` show it the same way.
@@ -72,7 +89,10 @@ flowchart LR
 | `index.html` | the page |
 | `IAD-Complete-System.html` | the same in one file, made by `build.js` |
 | `IO-LIST.md` | I/O list with types, linking and settings |
-| `plc/` | the I/O as TwinCAT code |
+| `run.html`, `iad.wasm` | the running machine; the simulator with the model of the machine (`simulator/build-iad.sh`) |
+| `PROGRAM.md` | how the program works and how to use it |
+| `plc/` | I/O and program as TwinCAT code; `make-twincat.py` makes one file per object |
+| `IAD/run-*.js` | scene, viewer, operator, program runner and words of `run.html` |
 | `IAD/config.js` | all main sizes |
 | `IAD/wiring.js` | list of all connections |
 | `IAD/cabinet.js` | control cabinet, its wires and the air plate |

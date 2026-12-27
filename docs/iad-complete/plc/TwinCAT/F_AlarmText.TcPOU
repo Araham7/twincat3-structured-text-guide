@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="F_AlarmText" Id="{4ec64fca-345f-5113-b6cc-5e68244d41ba}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION F_AlarmText : STRING(80)
+VAR_INPUT
+    nAlarm : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE nAlarm OF
+    1:  F_AlarmText := 'EtherCAT device nahi mil raha: cable aur power dekho';
+    2:  F_AlarmText := 'Motor ya NC mein error: SEW drive ka display dekho';
+    3:  F_AlarmText := 'Encoder aur motor alag bol rahe: belt, coupling ya rope dekho';
+    4:  F_AlarmText := 'Baumer encoder ka alarm';
+    5:  F_AlarmText := 'Force sensor ka data galat ya zyada zor laga';
+    6:  F_AlarmText := 'Rope sensor: taar toota, fuse F9 ya transmitter dekho';
+    7:  F_AlarmText := 'Wazan 10 kg se zyada: neeche rakho';
+    8:  F_AlarmText := 'Jaws time par nahi pahunche: hawa aur valve dekho';
+    9:  F_AlarmText := 'Jaws ke dono sensor ek saath on: sensor B3, B4 dekho';
+    10: F_AlarmText := 'Hawa ka pressure kam hai';
+    11: F_AlarmText := 'Pakda hua saaman gir gaya';
+    12: F_AlarmText := 'Encoder ka zero sikhana baaki hai: Manual mein karo';
+    13: F_AlarmText := 'TwinSAFE group mein error: Error Ack do';
+    14: F_AlarmText := 'Motors on nahi hui: 24 V, STO aur drive dekho';
+    15: F_AlarmText := 'Limit switch galat jagah par daba: switch ya taar dekho';
+ELSE
+    F_AlarmText := '';
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Alarm" Id="{6d3b78ab-ae11-5ed7-8a91-16ff91e56640}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL CONSTANT  // GVL_Alarm: aAlarm[] mein har alarm ka number
+    DeviceLost      : INT := 1;   // EtherCAT device OP mein nahi
+    AxisError       : INT := 2;   // NC ya SEW drive mein error
+    EncoderMismatch : INT := 3;   // Baumer encoder aur motor alag bol rahe: belt, coupling ya rope fisli
+    EncoderAlarm    : INT := 4;   // Baumer ka alarm bit
+    ForceSensor     : INT := 5;   // SCHUNK ka data galat ya overload
+    RopeSensor      : INT := 6;   // rope sensor: taar toota ya range se bahar
+    Overload        : INT := 7;   // SWL se zyada wazan
+    GripperTime     : INT := 8;   // jaws time par nahi pahunche
+    GripperSensor   : INT := 9;   // khula aur band dono ek saath
+    AirLow          : INT := 10;  // hawa kam
+    PartLost        : INT := 11;  // pakda hua saaman gir gaya
+    NotReferenced   : INT := 12;  // encoder ka zero abhi sikhaya nahi
+    SafetyGroup     : INT := 13;  // TwinSAFE group mein error
+    DriveTimeout    : INT := 14;  // motors time par on nahi hui
+    LimitUnexpected : INT := 15;  // limit switch daba, par encoder kehta hai jagah door hai
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

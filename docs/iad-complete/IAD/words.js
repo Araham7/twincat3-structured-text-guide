@@ -1,6 +1,7 @@
 /* IAD: the words of the page in three languages. Key = the word used in the code; [Hindi, English, Hinglish], a missing entry = the key itself. MIT License. */
 window.STModel.IAD.WORDS = {
   // page
+  'Chala kar dekho': ['चलाकर देखो', 'Run it', 'Chala kar dekho'],
   title: ['IAD: पूरा system', 'IAD: the complete system', 'IAD: poora system'],
   wait: ['3D बन रहा है, थोड़ा रुको', 'Making the 3D picture, please wait', '3D ban raha hai, thoda ruko'],
   canvas: ['IAD का 3D model। उँगली से घुमाओ, दो उँगली से बड़ा करो', '3D model of the IAD. Turn it with one finger, zoom with two', 'IAD ka 3D model. Ungli se ghumao, do ungli se bada karo'],

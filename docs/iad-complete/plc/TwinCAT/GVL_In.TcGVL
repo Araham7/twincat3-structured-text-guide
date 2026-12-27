@@ -5,43 +5,110 @@
 VAR_GLOBAL
     // ===== EL1859 no. 1: limit switches (CNTD CLS-191, contact 11-12, NC) =====
     // NC hai, isliye FALSE par us taraf ki chaal roko.
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 1^Input'}
     bLimitJ1Plus_NC   AT %I* : BOOL;    // input 1, taar 311, LS1: J1 (column) plus taraf ka end
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 2^Input'}
     bLimitJ1Minus_NC  AT %I* : BOOL;    // input 2, taar 312, LS2: J1 minus taraf ka end
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 3^Input'}
     bLimitJ2Plus_NC   AT %I* : BOOL;    // input 3, taar 313, LS3: J2 (Arm-2) plus taraf ka end
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 4^Input'}
     bLimitJ2Minus_NC  AT %I* : BOOL;    // input 4, taar 314, LS4: J2 minus taraf ka end
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 5^Input'}
     bLimitJ3_NC       AT %I* : BOOL;    // input 5, taar 315, LS5: J3 (tool ghumana) ka end, dono taraf ek hi switch
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 6^Input'}
     bLimitZTop_NC     AT %I* : BOOL;    // input 6, taar 316, LS6: Z sabse upar
+    {attribute 'TcLinkTo' := 'TIIB[Limits (EL1859)]^Channel 7^Input'}
     bLimitZBottom_NC  AT %I* : BOOL;    // input 7, taar 317, LS7: Z sabse neeche
     // input 8: khaali (reserve)
 
     // ===== EL1859 no. 2: gripper, hawa, safety relay =====
+    {attribute 'TcLinkTo' := 'TIIB[Gripper (EL1859)]^Channel 1^Input'}
     bHandleGripButton AT %I* : BOOL;    // input 1, taar 322, S3: handle ka button. TRUE = daba hai
+    {attribute 'TcLinkTo' := 'TIIB[Gripper (EL1859)]^Channel 2^Input'}
     bAirPressureOk    AT %I* : BOOL;    // input 2, taar 342, B2: hawa ka pressure theek. FALSE = gripper mat kholo
+    {attribute 'TcLinkTo' := 'TIIB[Gripper (EL1859)]^Channel 3^Input'}
     bGripperIsOpen    AT %I* : BOOL;    // input 3, taar 324, B3: jaws poore khule
+    {attribute 'TcLinkTo' := 'TIIB[Gripper (EL1859)]^Channel 4^Input'}
     bGripperIsClosed  AT %I* : BOOL;    // input 4, taar 327, B4: jaws poore band. Dono FALSE = beech mein hai
+    {attribute 'TcLinkTo' := 'TIIB[Gripper (EL1859)]^Channel 5^Input'}
     bSafetyRelayOn    AT %I* : BOOL;    // input 5, taar 245, PNOZ s4 ka Y32: TRUE = relay on, emergency stop dabi nahi
     // input 6, 7, 8: khaali (reserve)
 
     // ===== EL3072 channel 1: rope ki tension, 4 se 20 mA, taar 358 =====
     // Pehle CoE 800D:11 = 19 karna zaroori hai, dekho IO-LIST.md.
+    {attribute 'TcLinkTo' := 'TIIB[Rope (EL3072)]^AI Standard Channel 1^Value'}
     nRopeTensionRaw    AT %I* : INT;    // Value. 0 = 4 mA, 30518 = 20 mA (Extended Range)
+    {attribute 'TcLinkTo' := 'TIIB[Rope (EL3072)]^AI Standard Channel 1^Status'}
     wRopeTensionStatus AT %I* : WORD;   // Status. bit 0 = range se neeche, 1 = upar, 6 = error, 14 = data galat
     // channel 2: khaali (reserve)
 
     // ===== EtherCAT devices =====
     // DHYAN: index = joint ka number, bus ka kram nahi. Bus par kram J1, J4, J2, J3 hai.
+    {attribute 'TcLinkTo' := '[1].nPosition := TIIB[Encoder J1 (EAL580)]^TPDO 3 mapping parameter^Position value;
+                                    [1].nSpeed := TIIB[Encoder J1 (EAL580)]^TPDO 3 mapping parameter^Speed value 4 bytes;
+                                    [1].nTime := TIIB[Encoder J1 (EAL580)]^TPDO 3 mapping parameter^System Time;
+                                    [1].wAlarms := TIIB[Encoder J1 (EAL580)]^TPDO 3 mapping parameter^Alarms;
+                                    [1].wWarnings := TIIB[Encoder J1 (EAL580)]^TPDO 3 mapping parameter^Warnings;
+                                    [2].nPosition := TIIB[Encoder J2 (EAL580)]^TPDO 3 mapping parameter^Position value;
+                                    [2].nSpeed := TIIB[Encoder J2 (EAL580)]^TPDO 3 mapping parameter^Speed value 4 bytes;
+                                    [2].nTime := TIIB[Encoder J2 (EAL580)]^TPDO 3 mapping parameter^System Time;
+                                    [2].wAlarms := TIIB[Encoder J2 (EAL580)]^TPDO 3 mapping parameter^Alarms;
+                                    [2].wWarnings := TIIB[Encoder J2 (EAL580)]^TPDO 3 mapping parameter^Warnings;
+                                    [3].nPosition := TIIB[Encoder J3 (EAL580)]^TPDO 3 mapping parameter^Position value;
+                                    [3].nSpeed := TIIB[Encoder J3 (EAL580)]^TPDO 3 mapping parameter^Speed value 4 bytes;
+                                    [3].nTime := TIIB[Encoder J3 (EAL580)]^TPDO 3 mapping parameter^System Time;
+                                    [3].wAlarms := TIIB[Encoder J3 (EAL580)]^TPDO 3 mapping parameter^Alarms;
+                                    [3].wWarnings := TIIB[Encoder J3 (EAL580)]^TPDO 3 mapping parameter^Warnings;
+                                    [4].nPosition := TIIB[Encoder J4 (EAL580)]^TPDO 3 mapping parameter^Position value;
+                                    [4].nSpeed := TIIB[Encoder J4 (EAL580)]^TPDO 3 mapping parameter^Speed value 4 bytes;
+                                    [4].nTime := TIIB[Encoder J4 (EAL580)]^TPDO 3 mapping parameter^System Time;
+                                    [4].wAlarms := TIIB[Encoder J4 (EAL580)]^TPDO 3 mapping parameter^Alarms;
+                                    [4].wWarnings := TIIB[Encoder J4 (EAL580)]^TPDO 3 mapping parameter^Warnings'}
     aEncoder       AT %I* : ARRAY[1..4] OF ST_EncoderIn;    // Baumer EAL580: 1 = J1, 2 = J2, 3 = J3, 4 = winch (Z)
+    {attribute 'TcLinkTo' := '.nStatus := TIIB[Force Sensor (IFB-EC)]^TxPDO^Status Double Word;
+                                    .nCounter := TIIB[Force Sensor (IFB-EC)]^TxPDO^Sample Counter;
+                                    .nFx := TIIB[Force Sensor (IFB-EC)]^TxPDO^Fx;
+                                    .nFy := TIIB[Force Sensor (IFB-EC)]^TxPDO^Fy;
+                                    .nFz := TIIB[Force Sensor (IFB-EC)]^TxPDO^Fz;
+                                    .nMx := TIIB[Force Sensor (IFB-EC)]^TxPDO^Tx;
+                                    .nMy := TIIB[Force Sensor (IFB-EC)]^TxPDO^Ty;
+                                    .nMz := TIIB[Force Sensor (IFB-EC)]^TxPDO^Tz;
+                                    .nDebug := TIIB[Force Sensor (IFB-EC)]^TxPDO^Debug'}
     stForceSensor  AT %I* : ST_ForceSensorIn;               // SCHUNK FTS: operator ka haath kidhar dhakel raha hai
     aDriveInfo     AT %I* : ARRAY[1..4] OF ST_DriveInfoIn;  // SEW MDA90A: 1 = J1, 2 = J2, 3 = J3, 4 = winch
     stSafety       AT %I* : ST_SafetyToPlc;                 // TwinSAFE ki copy, sirf dikhane ke liye
 
     // ===== Kaun zinda hai: har device ka WcState aur State =====
     // Taar tootne par EtherCAT input apni PURANI value par atka reh sakta hai, isliye ye check zaroori hai.
+    {attribute 'TcLinkTo' := '.bWcState := TIIB[Limits (EL1859)]^WcState^WcState;
+                                    .nState := TIIB[Limits (EL1859)]^InfoData^State'}
     stDiagLimits   AT %I* : ST_EcDeviceDiag;                    // EL1859 no. 1
+    {attribute 'TcLinkTo' := '.bWcState := TIIB[Gripper (EL1859)]^WcState^WcState;
+                                    .nState := TIIB[Gripper (EL1859)]^InfoData^State'}
     stDiagGripper  AT %I* : ST_EcDeviceDiag;                    // EL1859 no. 2
+    {attribute 'TcLinkTo' := '.bWcState := TIIB[Rope (EL3072)]^WcState^WcState;
+                                    .nState := TIIB[Rope (EL3072)]^InfoData^State'}
     stDiagRope     AT %I* : ST_EcDeviceDiag;                    // EL3072
+    {attribute 'TcLinkTo' := '[1].bWcState := TIIB[Encoder J1 (EAL580)]^WcState^WcState;
+                                    [1].nState := TIIB[Encoder J1 (EAL580)]^InfoData^State;
+                                    [2].bWcState := TIIB[Encoder J2 (EAL580)]^WcState^WcState;
+                                    [2].nState := TIIB[Encoder J2 (EAL580)]^InfoData^State;
+                                    [3].bWcState := TIIB[Encoder J3 (EAL580)]^WcState^WcState;
+                                    [3].nState := TIIB[Encoder J3 (EAL580)]^InfoData^State;
+                                    [4].bWcState := TIIB[Encoder J4 (EAL580)]^WcState^WcState;
+                                    [4].nState := TIIB[Encoder J4 (EAL580)]^InfoData^State'}
     aDiagEncoder   AT %I* : ARRAY[1..4] OF ST_EcDeviceDiag;     // Baumer, index = joint
+    {attribute 'TcLinkTo' := '.bWcState := TIIB[Force Sensor (IFB-EC)]^WcState^WcState;
+                                    .nState := TIIB[Force Sensor (IFB-EC)]^InfoData^State'}
     stDiagForce    AT %I* : ST_EcDeviceDiag;                    // SCHUNK box
+    {attribute 'TcLinkTo' := '[1].bWcState := TIIB[Drive J1 (MDA90A)]^WcState^WcState;
+                                    [1].nState := TIIB[Drive J1 (MDA90A)]^InfoData^State;
+                                    [2].bWcState := TIIB[Drive J2 (MDA90A)]^WcState^WcState;
+                                    [2].nState := TIIB[Drive J2 (MDA90A)]^InfoData^State;
+                                    [3].bWcState := TIIB[Drive J3 (MDA90A)]^WcState^WcState;
+                                    [3].nState := TIIB[Drive J3 (MDA90A)]^InfoData^State;
+                                    [4].bWcState := TIIB[Drive J4 (MDA90A)]^WcState^WcState;
+                                    [4].nState := TIIB[Drive J4 (MDA90A)]^InfoData^State'}
     aDiagDrive     AT %I* : ARRAY[1..4] OF ST_EcDeviceDiag;     // SEW, index = joint
 END_VAR]]></Declaration>
   </GVL>

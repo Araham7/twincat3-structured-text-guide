@@ -1009,6 +1009,12 @@ static void setup(void) {
   libsetup(); devsetup();
 }
 
+#ifdef IAD
+#include "iad.h"
+#define IADF(x) x;
+#else
+#define IADF(x)
+#endif
 /* ---------- interface for the command line, the browser and tests ---------- */
 #ifdef __wasm__
 #define TRY(bad) errmsg[0] = 0;
@@ -1027,7 +1033,7 @@ API(st_load) int st_load(const char *src) {
   for (Func *f = funcs; f; f = f->next) prepfunc(f); for (Type *t = types; t; t = t->next) for (Func *m = t->meth; m; m = m->next) prepfunc(m);
   for (Type *t = types; t; t = t->next) if (t->kind == K_FB) checkfb(t);
   for (Func *f = funcs; f; f = f->next) compfunc(f); for (Type *t = types; t; t = t->next) { for (Func *m = t->meth; m; m = m->next) compfunc(m); if (t->kind == K_FB) { own = t; cfn = 0; t->body = body(t->b0, t->b1); } }
-  choose(); findaxes(); findlinks(); return 1;
+  choose(); findaxes(); findlinks(); IADF(iadfind()) return 1;
 }
 API(st_error) const char *st_error(void) { return errmsg; }
 API(st_errline) int st_errline(void) { return errline; }
@@ -1037,7 +1043,7 @@ API(st_type) Type *st_type(const char *n) { return n ? findt(intern(n, strlen(n)
 API(st_global) Type *st_global(void) { return glob; } API(st_gimg) char *st_gimg(void) { return glob ? glob->img : 0; }
 API(st_new) char *st_new(Type *t) { TRY(0) if (!t) fail(0, "nothing to run: a PROGRAM is missing"); if (t->flags & M_ABSTRACT) fail(0, "%s is ABSTRACT, no instance is possible", t->name); if (t->prog) { for (Type *x = types; x; x = x->next) if (x->prog) memcpy(x->inst, x->img, x->size); return t->inst; } char *m = mem(t->size); memcpy(m, image(t), t->size); region(m, t->size, 1); return m; }
 API(st_inst) char *st_inst(Type *t) { return t ? t->inst : 0; }
-API(st_run) int st_run(char *o, int n, int ms) { dbg = 0; exc = hard = 0; sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; devio(0); runfb(*(Type **)o, o); devio(1); now += ms; nctask(ms); devstep(ms); recstep(); } return 1; }
+API(st_run) int st_run(char *o, int n, int ms) { dbg = 0; exc = hard = 0; sp = tp = 0; depth = 0; TRY(0) for (int i = 0; i < n; i++) { loopsum = 0; devio(0); IADF(iadin()) runfb(*(Type **)o, o); devio(1); now += ms; nctask(ms); IADF(iadstep(ms)) devstep(ms); recstep(); } return 1; }
 /* Debugger. st_break(line, on) sets a breakpoint. st_debug runs until the next stop or the end of the cycle; mode: 0 to the next
    breakpoint, 1 next statement, 2 next statement without going into calls, 3 out of the present call. After it, st_held() tells
    if the program stands inside a cycle; otherwise the cycle is finished, or there was an error. */
@@ -1049,7 +1055,7 @@ API(st_debug) int st_debug(char *o, int ms, int mode) {
 #ifndef __wasm__
   errmsg[0] = 0; if (setjmp(trap)) { dbg = 0; if (!dhold) { dend(); return 0; } return 2; }
 #endif
-  devio(0); runfb(*(Type **)o, o); devio(1); now += ms; nctask(ms); devstep(ms); recstep(); dend(); return 1;
+  devio(0); IADF(iadin()) runfb(*(Type **)o, o); devio(1); now += ms; nctask(ms); IADF(iadstep(ms)) devstep(ms); recstep(); dend(); return 1;
 }
 API(st_hold) int st_hold(void) { dbg = 0; if (!dhold) dend(); return dhold; }   /* the browser calls this after an error: was it a stop? */
 API(st_break) void st_break(int line, int on) { if (line > 0 && line < ndl) dbp[line] = on && dstmt[line]; else if (!line && ndl) memset(dbp, 0, ndl); }

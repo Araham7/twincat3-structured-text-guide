@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_AssistConfig" Id="{1f63f356-7d1e-5bd4-a11e-87efc19d9e5d}">
+    <Declaration><![CDATA[// Haath se chalane ki feeling. "Mass" bada = bhaari lagega, "damping" bada = dheere chalega.
+TYPE ST_AssistConfig :
+STRUCT
+    fDeadband  : LREAL := 6.0;          // N: isse halka chhoona mat maano
+    fMass      : LREAL := 35.0;         // kg, jaisa haath ko lagega
+    fDamping   : LREAL := 140.0;        // Ns/m: 35 N par 0.25 m/s
+    fDeadbandZ : LREAL := 8.0;          // N, upar neeche
+    fDeadbandM : LREAL := 0.6;          // Nm, tool ghumana
+    fInertia   : LREAL := 1.5;          // kgm2
+    fDampingM  : LREAL := 6.0;          // Nms/rad: 4 Nm par 38 degree/s
+    fMaxSpeed  : LREAL := 225.0;        // mm/s, tool ki chaal. Jhatke mein asli raftaar 250 tak jaati hai
+    fMaxTurn   : LREAL := 45.0;         // degree/s, tool ghumne ki
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

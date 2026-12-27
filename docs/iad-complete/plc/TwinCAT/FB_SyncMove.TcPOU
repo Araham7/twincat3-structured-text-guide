@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_SyncMove" Id="{cb98e8dc-2abb-5468-bc22-40c0414ac475}" SpecialFunc="None">
+    <Declaration><![CDATA[// Chaaron axis ek saath chalte aur ek saath rukte hain. Tool ki raftaar seema ke andar rehti hai.
+FUNCTION_BLOCK FB_SyncMove
+VAR_INPUT
+    bRun     : BOOL;                        // FALSE = ruko, TRUE = chalo ya wahin se aage
+    bNew     : BOOL;                        // edge: naya target
+    aTarget  : ARRAY[1..4] OF LREAL;
+    fSpeed   : LREAL;                       // 0 se 1
+END_VAR
+VAR_OUTPUT
+    aVelo    : ARRAY[1..4] OF LREAL;
+    bDone    : BOOL;
+    bActive  : BOOL;
+END_VAR
+VAR
+    fbNew    : R_TRIG;
+    fbGo     : R_TRIG;
+    aFrom    : ARRAY[1..4] OF LREAL;
+    aWay     : ARRAY[1..4] OF LREAL;
+    aEnd     : ARRAY[1..4] OF LREAL;
+    fS       : LREAL;                       // raaste ka kitna hissa hua, 0 se 1
+    fSd      : LREAL;                       // uski raftaar, 1/s
+    fSdMax   : LREAL;
+    fSdd     : LREAL;                       // sabse zyada acceleration, 1/s2
+    fTool    : LREAL;
+    fErr     : LREAL;
+    i        : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fbNew(CLK := bNew);
+fbGo(CLK := bRun);
+IF fbNew.Q OR (fbGo.Q AND bActive) THEN     // naya raasta, ya rukne ke baad jahan ho wahin se
+    IF fbNew.Q THEN
+        aEnd := aTarget;
+    END_IF
+    FOR i := 1 TO 4 DO
+        aFrom[i] := GVL_Iad.aPos[i];
+        aWay[i] := aEnd[i] - aFrom[i];
+    END_FOR
+    fS := 0.0; fSd := 0.0; bDone := FALSE; bActive := TRUE;
+END_IF
+
+FOR i := 1 TO 4 DO
+    aVelo[i] := 0.0;
+END_FOR
+IF bActive AND bRun THEN
+    fSdMax := 1000.0; fSdd := 1000.0;
+    FOR i := 1 TO 4 DO
+        IF ABS(aWay[i]) > 0.001 THEN
+            fSdMax := MIN(fSdMax, GVL_Config.aJoint[i].fMaxVelo / ABS(aWay[i]));
+            fSdd   := MIN(fSdd, 0.7 * GVL_Config.aJoint[i].fMaxAcc / ABS(aWay[i]));
+        END_IF
+    END_FOR
+    fTool := F_ToolSpeed(GVL_Iad.aPos, aWay);           // tool itna chalega jab fSd = 1
+    IF fTool > 0.001 THEN
+        fSdMax := MIN(fSdMax, 0.95 * GVL_Config.stAssist.fMaxSpeed / fTool);
+    END_IF
+    fSdMax := MIN(fSdMax * LIMIT(0.05, fSpeed, 1.0), SQRT(2.0 * fSdd * MAX(1.0 - fS, 0.0)));
+    fSd := MIN(fSd + fSdd * GVL_Const.cDt, MAX(fSdMax, 0.0005));
+    fS := MIN(fS + fSd * GVL_Const.cDt, 1.0);
+    IF fS >= 1.0 THEN
+        fSd := 0.0;
+    END_IF
+    bDone := fS >= 1.0;
+    FOR i := 1 TO 4 DO
+        fErr := aFrom[i] + fS * aWay[i] - GVL_Iad.aPos[i];
+        aVelo[i] := fSd * aWay[i] + 8.0 * fErr;         // raaste par rakhta hai
+        bDone := bDone AND ABS(fErr) < 0.05;
+    END_FOR
+    IF bDone THEN
+        bActive := FALSE;
+    END_IF
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

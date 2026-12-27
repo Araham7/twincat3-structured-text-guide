@@ -51,9 +51,7 @@ IF fbLoad.Q AND bSignalOk AND fTeachKg > 0.0 AND ABS(fMilliAmp - stCal.fMilliAmp
 END_IF
 
 fLoadKg := (fMilliAmp - stCal.fMilliAmpZero) * stCal.fKgPerMilliAmp;
-bValid  := bSignalOk AND stCal.bDone;
-
-// Task mein SABSE PEHLE chalao. Raw inputs ko saaf signals mein badalta hai.]]></ST>
+bValid  := bSignalOk AND stCal.bDone;]]></ST>
     </Implementation>
   </POU>
 </TcPlcObject>

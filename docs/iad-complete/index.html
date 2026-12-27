@@ -83,8 +83,8 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border
 <script src="IAD/column.js?v=2cc621a1"></script>
 <script src="IAD/arm-1.js?v=594722da"></script>
 <script src="IAD/arm-2.js?v=5945fbd7"></script>
-<script src="IAD/mast.js?v=0985cbfc"></script>
-<script src="IAD/winch-rope.js?v=2665133c"></script>
+<script src="IAD/mast.js?v=c0843045"></script>
+<script src="IAD/winch-rope.js?v=7a27bb67"></script>
 <script src="IAD/gripper.js?v=3f803021"></script>
 <script src="IAD/floor.js?v=b8923e7b"></script>
 <script src="IAD/motors.js?v=17fe479f"></script>
@@ -98,7 +98,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border
 <script src="IAD/cables.js?v=cca08385"></script>
 <script src="IAD/iad-system.js?v=a13e02e2"></script>
 <script src="IAD/floor-types.js?v=34dd034d"></script>
-<script src="IAD/words.js?v=adc3a249"></script>
+<script src="IAD/words.js?v=c988d595"></script>
 <script src="IAD/io-list.js?v=481f4bef"></script>
 <script src="IAD/wire-view.js?v=ef39b974"></script>
 <script>
@@ -142,7 +142,7 @@ function dress() { v.D.parts.forEach(q => { q.off = !!q.off0 || (open && shell.t
 function aim(m, r, y, p) { v.D.mid = [...m]; v.D.r = r; v.yaw = y; v.pitch = p; v.zoom = 1; v.pan = [0, 0]; v.dirty = true; }
 function go(i) { view = i; const [n, x, m, r, y, p, o, l] = VIEWS[i]; open = o ? 1 : 0; lids = l ? 0 : 1; aim(m, r, y, p); v.focus(null); pick = null; dress(); say(n, x); nav(); list(); }
 const btn = (k, on, f) => { const b = el('button', { textContent: t(k), onclick: f }); b.setAttribute('aria-pressed', !!on); return b; };
-function nav() { const x = $('#nav').scrollLeft; $('#nav').replaceChildren(btn('Wiring list', tab === 'w', () => { tab = tab === 'w' ? '' : 'w'; nav(); panel(); }), btn('PLC I/O', tab === 'io', () => { tab = tab === 'io' ? '' : 'io'; nav(); panel(); }), btn('Rang ka matlab', tab === 'rang', () => { tab = tab === 'rang' ? '' : 'rang'; nav(); panel(); }), btn('Darwaze', !open, () => { open = open ? 0 : 1; dress(); nav(); }), btn('Duct ke dhakkan', lids, () => { lids = lids ? 0 : 1; dress(); nav(); }), ...VIEWS.map((w, i) => btn(w[0], i === view && !pick, () => go(i)))); $('#nav').scrollLeft = x; }
+function nav() { const x = $('#nav').scrollLeft; $('#nav').replaceChildren(btn('Chala kar dekho', 0, () => { location.href = 'run.html'; }), btn('Wiring list', tab === 'w', () => { tab = tab === 'w' ? '' : 'w'; nav(); panel(); }), btn('PLC I/O', tab === 'io', () => { tab = tab === 'io' ? '' : 'io'; nav(); panel(); }), btn('Rang ka matlab', tab === 'rang', () => { tab = tab === 'rang' ? '' : 'rang'; nav(); panel(); }), btn('Darwaze', !open, () => { open = open ? 0 : 1; dress(); nav(); }), btn('Duct ke dhakkan', lids, () => { lids = lids ? 0 : 1; dress(); nav(); }), ...VIEWS.map((w, i) => btn(w[0], i === view && !pick, () => go(i)))); $('#nav').scrollLeft = x; }
 const label = k => { const [d, p] = k.split(':'); return t(NAME[d] || d) + ', ' + p; }, every = k => t3(NAME[k.split(':')[0]] || '');
 const PL = S.kit.on(S.kit.move(CX, 0, CZ), S.kit.move(0, 152, -168.5)), far = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
 /* a cable of the field as a line that runs away from the cabinet, along the EtherCAT line from one encoder to the next */

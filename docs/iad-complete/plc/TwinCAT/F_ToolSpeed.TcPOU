@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="F_ToolSpeed" Id="{9f7e726a-b2bc-570d-b9c6-17b91ea288d9}" SpecialFunc="None">
+    <Declaration><![CDATA[// Tool ki raftaar mm/s, jab joints aVel se chal rahe hon.
+FUNCTION F_ToolSpeed : LREAL
+VAR_INPUT
+    aPos : ARRAY[1..4] OF LREAL;
+    aVel : ARRAY[1..4] OF LREAL;
+END_VAR
+VAR
+    fA, fB, fC    : LREAL;      // direction of arm 1, arm 2 and the tool, rad
+    fWa, fWb, fWc : LREAL;      // their speeds, rad/s
+    fVx, fVy      : LREAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fA := aPos[1] * GVL_Const.cRad;       fWa := aVel[1] * GVL_Const.cRad;
+fB := fA + aPos[2] * GVL_Const.cRad;  fWb := fWa + aVel[2] * GVL_Const.cRad;
+fC := fB + aPos[3] * GVL_Const.cRad;  fWc := fWb + aVel[3] * GVL_Const.cRad;
+fVx := -GVL_Const.cArm1 * SIN(fA) * fWa - GVL_Const.cArm2 * SIN(fB) * fWb - GVL_Const.cTool * SIN(fC) * fWc;
+fVy :=  GVL_Const.cArm1 * COS(fA) * fWa + GVL_Const.cArm2 * COS(fB) * fWb + GVL_Const.cTool * COS(fC) * fWc;
+F_ToolSpeed := SQRT(fVx * fVx + fVy * fVy + aVel[4] * aVel[4]);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

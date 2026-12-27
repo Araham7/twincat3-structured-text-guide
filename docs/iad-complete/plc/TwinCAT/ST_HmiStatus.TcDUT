@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_HmiStatus" Id="{57da880d-b50a-5add-9e53-59d94c539f81}">
+    <Declaration><![CDATA[// PLC se HMI ko.
+TYPE ST_HmiStatus :
+STRUCT
+    eState      : E_IadState;
+    eMode       : E_IadMode;
+    sText       : STRING(80);           // abhi kya karna hai
+    sAlarm      : STRING(80);           // pehla alarm
+    nAlarm      : INT;
+    aJoint      : ARRAY[1..4] OF LREAL;
+    fToolX      : LREAL;                // mm
+    fToolY      : LREAL;
+    fToolZ      : LREAL;
+    fToolYaw    : LREAL;                // degree
+    fToolSpeed  : LREAL;                // mm/s
+    aForce      : ARRAY[1..3] OF LREAL; // N, haath ka bal, tool ke hisaab se
+    fTorque     : LREAL;                // Nm
+    fLoadKg     : LREAL;
+    bLoadValid  : BOOL;
+    bPartHeld   : BOOL;
+    nAutoStep   : INT;
+    nCycles     : UDINT;
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

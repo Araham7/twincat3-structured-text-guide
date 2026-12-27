@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Config" Id="{fb75e87b-6b32-54a5-bf89-c517bec471ea}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    aJoint : ARRAY[1..4] OF ST_JointConfig := [
+        (fMin := -167.0, fMax := 167.0,  fMaxVelo := 30.0,  fMaxAcc := 40.0,  fEncTol := 2.0),
+        (fMin := -117.0, fMax := 117.0,  fMaxVelo := 40.0,  fMaxAcc := 60.0,  fEncTol := 2.0),
+        (fMin := -174.0, fMax := 174.0,  fMaxVelo := 60.0,  fMaxAcc := 120.0, fEncTol := 3.0),
+        (fMin := 512.0,  fMax := 1900.0, fMaxVelo := 250.0, fMaxAcc := 500.0, fEncTol := 15.0)];   // machine 2282 tak ja sakti hai; 1900 se upar handle tak haath nahi pahunchta
+    aEncDir : ARRAY[1..4] OF LREAL := [1.0, 1.0, 1.0, 1.0];     // -1.0 agar encoder ulta ginta hai
+    stAssist : ST_AssistConfig;
+    stHome   : ST_IadPose := (aJoint := [0.0, 60.0, -60.0, 1800.0], bValid := TRUE);
+    fSafeZ     : LREAL := 1500.0;       // mm, Auto mein is unchai par ghoomo
+    fManualVelo : LREAL := 0.4;         // Manual mein raftaar ka hissa
+    fElbow     : LREAL := 1.0;          // arm bilkul seedha ho to kohni kis taraf mude: 1 ya -1
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

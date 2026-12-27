@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="P_Safety" Id="{61ec99dc-2d8d-5719-baaf-3548399cf71e}" SpecialFunc="None">
+    <Declaration><![CDATA[// Safety relay aur TwinSAFE se baat. Faisla unka hai, yahan sirf dekhna aur Run / Error Ack dena.
+PROGRAM P_Safety
+VAR
+    fbAck : TP;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[GVL_Out.stSafetyCmd.bGroupRun := TRUE;
+fbAck(IN := GVL_Hmi.stCmd.bReset, PT := T#500MS);
+GVL_Out.stSafetyCmd.bGroupErrorAck := fbAck.Q;
+
+GVL_Iad.bSafetyOk := GVL_In.bSafetyRelayOn AND F_DeviceOk(GVL_In.stDiagGripper);    // relay ki khabar EL1859 no. 2 se aati hai
+GVL_Iad.bEnabled := GVL_Iad.bSafetyOk
+    AND GVL_In.stSafety.bEnableSwitchLeft AND GVL_In.stSafety.bEnableSwitchRight
+    AND GVL_In.stSafety.bStoReleaseCh1 AND GVL_In.stSafety.bStoReleaseCh2;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

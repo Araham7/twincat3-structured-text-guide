@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="P_Axes" Id="{c0333c28-ca2b-5c5a-836c-b47af14376d7}" SpecialFunc="None">
+    <Declaration><![CDATA[// Chaaron motors.
+PROGRAM P_Axes
+VAR
+    aAxisFb  : ARRAY[1..4] OF FB_IadAxis;
+    nRef     : INT;                 // position lene ka kadam
+    tonRef   : TON;
+    bRefReq  : BOOL;
+    bResReq  : BOOL;
+    bAll     : BOOL;
+    bStill   : BOOL;
+    i        : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Motor on hone se pehle: purana error mitao (STO ke baad NC mein error aa sakta hai), phir NC ko encoder wali position do.
+tonRef(IN := nRef = 1 OR nRef = 3, PT := T#200MS);
+bRefReq := FALSE; bResReq := FALSE;
+CASE nRef OF
+    0:  IF NOT GVL_Iad.bReference AND NOT GVL_Iad.bPowerReq AND GVL_Machine.bAllDevicesOk THEN nRef := 1; END_IF
+    1:  bResReq := TRUE;
+        IF tonRef.Q THEN nRef := 2; END_IF
+    2:  GVL_Iad.bZeroNew := FALSE; nRef := 3;
+    3:  bRefReq := TRUE;
+        IF tonRef.Q THEN
+            bAll := TRUE;
+            FOR i := 1 TO 4 DO
+                bAll := bAll AND aAxisFb[i].bPosDone;
+            END_FOR
+            GVL_Iad.bReference := bAll AND NOT GVL_Iad.bZeroNew;
+            nRef := 0;
+        END_IF
+END_CASE
+
+GVL_Iad.bAxesReady := TRUE;
+bStill := TRUE;
+FOR i := 1 TO 4 DO
+    aAxisFb[i](nJoint := i,
+        bPower    := GVL_Iad.bPowerReq,
+        bReset    := bResReq OR GVL_Hmi.stCmd.bReset,
+        bSetPos   := bRefReq,
+        fSetPos   := GVL_Iad.aEnc[i],
+        fVelo     := GVL_Iad.aVeloCmd[i],
+        bFastStop := GVL_Iad.bFastStop,
+        Axis      := GVL_Axis.aAxis[i]);
+    GVL_Iad.aPos[i] := aAxisFb[i].fPos;
+    GVL_Iad.aVel[i] := aAxisFb[i].fVel;
+    GVL_Iad.bAxesReady := GVL_Iad.bAxesReady AND aAxisFb[i].bReady;
+    bStill := bStill AND ABS(aAxisFb[i].fVel) < 0.001 AND ABS(GVL_Axis.aAxis[i].NcToPlc.ActVelo) < 0.5;
+END_FOR
+GVL_Iad.bAxesStill := bStill;
+// Switch chhodne par STO se ruka ho to agli baar phir encoder se position lo.
+IF GVL_Iad.eState = E_IadState.Stopping AND NOT GVL_Iad.bEnabled THEN
+    GVL_Iad.bReference := FALSE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

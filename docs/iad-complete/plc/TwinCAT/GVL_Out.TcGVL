@@ -4,9 +4,13 @@
     <Declaration><![CDATA[{attribute 'qualified_only'}
 VAR_GLOBAL
     // ===== EL1859 no. 2, output 1 (point 9), taar 344. TwinCAT mein naam: Channel 9 > Output =====
+    {attribute 'TcLinkTo' := 'TIIB[Gripper (EL1859)]^Channel 9^Output'}
     bGripperValveOpen AT %Q* : BOOL;    // valve Y1. TRUE = jaws kholo, FALSE = jaws band (bijli gayi to bhi band)
     // EL1859 no. 1 ke output 1 se 8 aur no. 2 ke output 2 se 8: khaali (reserve)
 
+    {attribute 'TcLinkTo' := '.wControl := TIIB[Force Sensor (IFB-EC)]^RxPDO^Command Word;
+                                    .nToolNo := TIIB[Force Sensor (IFB-EC)]^RxPDO^Tool Settings Number;
+                                    .nFilterNo := TIIB[Force Sensor (IFB-EC)]^RxPDO^Noise Reduction Filter Number'}
     stForceSensorCmd  AT %Q* : ST_ForceSensorOut;   // SCHUNK box ko command
     stSafetyCmd       AT %Q* : ST_PlcToSafety;      // TwinSAFE ko Run aur Error Ack. STO yahan se NAHI chalta
 END_VAR]]></Declaration>

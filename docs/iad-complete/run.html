@@ -1,0 +1,208 @@
+<!doctype html><html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IAD: chala kar dekho</title>
+<style>
+:root{--ink:#1a2228;--soft:#56636d;--line:#c9d1d7;--panel:#fff;--bg:#e4e9ec;--blue:#1b5d8c;--red:#c4281c;--ok:#1c7f4b;--warn:#a65b00}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,sans-serif;overscroll-behavior:none}
+button,select,input{font:inherit;color:inherit}button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button:focus-visible,canvas:focus-visible{outline:3px solid #f0a020;outline-offset:1px}button:disabled{opacity:.5}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;pointer-events:none}#top>*{pointer-events:auto}
+#lang{display:flex;gap:4px}#lang button{padding:4px 9px;font-size:13px}#say{pointer-events:none;background:#ffffffe8;border-radius:8px;padding:7px 10px;border-left:6px solid var(--soft)}#say b{margin-right:6px}#say p{margin:0}#say .al{color:var(--red);font-weight:600}#say.s40{border-color:var(--ok)}#say.s90{border-color:var(--red)}#say.s10,#say.s20,#say.s30,#say.s50{border-color:var(--warn)}
+#view{margin-left:auto;min-width:0;max-width:150px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:44px;padding:4px 6px;font-size:13px}
+#num{position:absolute;left:8px;bottom:8px;margin:0;background:#ffffffe0;border-radius:8px;padding:6px 9px;font-size:12px;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:auto auto;gap:0 10px;pointer-events:none}#num dt{color:var(--soft)}#num dd{margin:0;text-align:right}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#1a2228d9;color:#fff;border-radius:5px;padding:1px 6px;font-size:12px;pointer-events:none;white-space:nowrap}
+#hmi{background:var(--panel);border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:8px;flex:none}
+#safe{display:grid;grid-template-columns:auto auto 1fr;gap:6px}#es{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}#es[aria-pressed=true]{background:#7e130b;border-color:#7e130b}#s2{background:var(--blue);border-color:var(--blue);color:#fff}#en{font-weight:600}#en[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+#tabs{display:flex;gap:4px;overflow-x:auto}#tabs button{flex:1 0 auto;padding:6px 9px}
+#body{height:188px;overflow:auto}#body p{margin:0 0 6px;color:var(--soft);font-size:14px}.row{display:flex;gap:6px;flex-wrap:wrap}.row>button{flex:1 1 auto}
+#hand{display:grid;grid-template-columns:176px 1fr;gap:10px;height:100%}#joy{position:relative;width:176px;height:176px;border-radius:50%;background:#edf1f4;border:1px solid var(--line);touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:var(--blue);box-shadow:0 2px 5px #0005;pointer-events:none}#joy span{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12px;color:var(--soft);pointer-events:none}
+#keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}#keys button{min-height:54px;padding:4px;touch-action:none}#keys .w{grid-column:1/3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.two button{font-size:14px;line-height:1.2;padding:5px}
+.jog{display:grid;grid-template-columns:62px 1fr 76px 1fr;gap:6px;align-items:center;margin-bottom:6px}.jog output{text-align:center;font-variant-numeric:tabular-nums}.jog button{touch-action:none;font-size:18px}
+#code{display:none;position:fixed;inset:0;background:#fff;z-index:5;flex-direction:column}#code.on{display:flex}#code header{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);align-items:center}#code header b{flex:1;overflow-wrap:anywhere}#code pre{margin:0;padding:10px;overflow:auto;flex:1;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4}#code i{color:#4d7a4f;font-style:normal}
+label.s{display:flex;align-items:center;gap:8px;margin:6px 0}label.s input{flex:1;min-height:36px}a{color:var(--blue)}
+@media(min-width:900px){body{display:grid;grid-template-columns:1fr 390px}#hmi{border-top:0;border-left:1px solid var(--line);overflow:auto}#body{height:auto;overflow:visible}#hand{height:auto}#top{right:auto;width:440px}#num{font-size:15px}}
+@media(max-height:620px) and (max-width:899px){#body{height:150px}#joy{width:140px;height:140px}#hand{grid-template-columns:140px 1fr}#keys button{min-height:44px}}
+</style></head><body>
+<div id="stage"><canvas id="c" tabindex="0"></canvas><div id="tags"></div><div id="top"><div id="lang" role="group"><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button><button data-l="hl" lang="hi-Latn">Hinglish</button><select id="view"></select></div><div id="say" role="status"><p>3D aur PLC program taiyaar ho rahe hain</p></div></div><dl id="num"></dl></div>
+<section id="hmi"><div id="safe"><button id="es"></button><button id="s2"></button><button id="en"></button></div><div id="tabs" role="group"></div><div id="body"></div></section>
+<section id="code" role="dialog" aria-modal="true"><header><b></b><button id="cc"></button><button id="cx"></button></header><pre tabindex="0"></pre></section>
+<script src="../book/model/viewer.js?v=bb4341c9"></script>
+<script src="../book/model/Beckhoff/housing.js?v=0aa06b3d"></script>
+<script src="../book/model/Beckhoff/c6040-0090.js?v=11491732"></script>
+<script src="../book/model/Beckhoff/c9900-k903.js?v=e137b85b"></script>
+<script src="../book/model/Beckhoff/cu8130-0240.js?v=91efe3c1"></script>
+<script src="../book/model/Beckhoff/ek1100.js?v=e360b882"></script>
+<script src="../book/model/Beckhoff/ek1110.js?v=539a7f4c"></script>
+<script src="../book/model/Beckhoff/el1859.js?v=e080dd45"></script>
+<script src="../book/model/Beckhoff/el1918.js?v=643b0f58"></script>
+<script src="../book/model/Beckhoff/el3072.js?v=131ec32a"></script>
+<script src="../book/model/Beckhoff/el5102.js?v=387e11c7"></script>
+<script src="../book/model/Beckhoff/el6070.js?v=5d0bb0c5"></script>
+<script src="../book/model/Beckhoff/el9184.js?v=6e6f45cc"></script>
+<script src="../book/model/Beckhoff/el9550-0012.js?v=7079717d"></script>
+<script src="../book/model/Beckhoff/ps2001-2420-1001.js?v=c5894fb3"></script>
+<script src="../book/model/Beckhoff/zk1090-9191-1020.js?v=5c4088f7"></script>
+<script src="../book/model/Beckhoff/beckhoff-station.js?v=17a49261"></script>
+<script src="../book/model/Beckhoff/beckhoff-system.js?v=563291c0"></script>
+<script src="../book/model/SEW/mda90a.js?v=264d9228"></script>
+<script src="../book/model/SEW/mdp90a-0100.js?v=1b9902e9"></script>
+<script src="../book/model/SEW/nd0300-503.js?v=08ac29ac"></script>
+<script src="../book/model/SEW/nf0420-513.js?v=5bc28f7f"></script>
+<script src="../book/model/SEW/bw047-010-t.js?v=25ad79d8"></script>
+<script src="../book/model/SEW/p5cg42-cm3c71s.js?v=d8499eb7"></script>
+<script src="../book/model/SEW/p5cg32-cm3c63s.js?v=9aa5b627"></script>
+<script src="../book/model/SEW/p5cg22-cm3c63s.js?v=e16edb44"></script>
+<script src="../book/model/Baumer/eal580.js?v=f7657957"></script>
+<script src="../book/model/SCHUNK/fts-070.js?v=cd55da31"></script>
+<script src="../book/model/SCHUNK/cable-fts-c-m8-m12.js?v=33ed9a78"></script>
+<script src="../book/model/SCHUNK/ifb-ec.js?v=5e6a5335"></script>
+<script src="../book/model/SCHUNK/phl50.js?v=b9124396"></script>
+<script src="../book/model/CNTD/cls-191.js?v=802d7939"></script>
+<script src="../book/model/CNTD/cable-gland-m20.js?v=feb679e8"></script>
+<script src="../book/model/ATO/lc-zl107.js?v=21369caf"></script>
+<script src="../book/model/ATO/lctr-dy510.js?v=073b1b0b"></script>
+<script src="../book/model/ATO/tension-set.js?v=e46e8c77"></script>
+<script src="../book/model/IAD/tool.js?v=9d460e02"></script>
+<script src="../book/model/IAD-Parts-To-Buy/tools.js?v=a5c85993"></script>
+<script src="../book/model/IAD-Parts-To-Buy/festo-ms4-lfr.js?v=1cbc7d64"></script>
+<script src="../book/model/IAD-Parts-To-Buy/festo-vuvs-lk20.js?v=7a96d73a"></script>
+<script src="../book/model/IAD-Parts-To-Buy/ganter-gn352-50-30-m10.js?v=848b3d39"></script>
+<script src="../book/model/IAD-Parts-To-Buy/hilti-hst3-m20.js?v=f501a93e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/hiwin-hgh20ca.js?v=0d3f3dbb"></script>
+<script src="../book/model/IAD-Parts-To-Buy/hiwin-hgr20r.js?v=5f3544dc"></script>
+<script src="../book/model/IAD-Parts-To-Buy/idec-he1b-m1n.js?v=889ad950"></script>
+<script src="../book/model/IAD-Parts-To-Buy/junair-of302-15b.js?v=c880af44"></script>
+<script src="../book/model/IAD-Parts-To-Buy/pilz-pnoz-s4.js?v=a298f414"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3110.js?v=4aa774dc"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3240-124.js?v=d5cf24cb"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3240-200.js?v=b7a69bbf"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-vx8245.js?v=b21514a5"></script>
+<script src="../book/model/IAD-Parts-To-Buy/schaeffler-vlu200414.js?v=5004f985"></script>
+<script src="../book/model/IAD-Parts-To-Buy/schneider-xalk178g.js?v=8ca9e68e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/schunk-mms22.js?v=d9db812d"></script>
+<script src="../book/model/IAD-Parts-To-Buy/siemens-3ld2103.js?v=5bc102dd"></script>
+<script src="../book/model/IAD-Parts-To-Buy/siemens-3rt2026.js?v=a1dbcc5a"></script>
+<script src="../book/model/IAD-Parts-To-Buy/siemens-5sy4325.js?v=2b122963"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-51112.js?v=f3b88d36"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-51114.js?v=94fd5f9e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-6012.js?v=6fc2b739"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-6014.js?v=76150dfe"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-6016.js?v=935aeb1c"></script>
+<script src="../book/model/IAD-Parts-To-Buy/skf-sy35tf.js?v=d90ea921"></script>
+<script src="../book/model/IAD-Parts-To-Buy/smc-ise20.js?v=2dd00946"></script>
+<script src="../book/model/IAD-Parts-To-Buy/tractel-csb012.js?v=1ffcd04e"></script>
+<script src="../book/model/IAD-Parts-To-Buy/rittal-vx8245-cooling.js?v=0afd66c7"></script>
+<script src="IAD/config.js?v=eea2cf18"></script>
+<script src="IAD/shapes.js?v=1276dc57"></script>
+<script src="IAD/column.js?v=2cc621a1"></script>
+<script src="IAD/arm-1.js?v=594722da"></script>
+<script src="IAD/arm-2.js?v=5945fbd7"></script>
+<script src="IAD/mast.js?v=c0843045"></script>
+<script src="IAD/winch-rope.js?v=7a27bb67"></script>
+<script src="IAD/gripper.js?v=3f803021"></script>
+<script src="IAD/floor.js?v=b8923e7b"></script>
+<script src="IAD/motors.js?v=17fe479f"></script>
+<script src="IAD/limit-switches.js?v=380c7f84"></script>
+<script src="IAD/encoders.js?v=e5f88f14"></script>
+<script src="IAD/lanes.js?v=a37ef9e8"></script>
+<script src="IAD/wiring.js?v=39483eeb"></script>
+<script src="IAD/el2904.js?v=bc5aa3ec"></script>
+<script src="IAD/cabinet.js?v=8fb2d2cc"></script>
+<script src="IAD/cable-lines.js?v=d6e4243e"></script>
+<script src="IAD/cables.js?v=cca08385"></script>
+<script src="IAD/iad-system.js?v=a13e02e2"></script>
+<script src="IAD/run-scene.js?v=b44f4ef0"></script>
+<script src="IAD/run-view.js?v=58c7da11"></script>
+<script src="IAD/run-operator.js?v=5e171533"></script>
+<script src="IAD/run-plc.js?v=6b5cb287"></script>
+<script src="IAD/run-words.js?v=4a5c47c5"></script>
+<script>
+(() => {
+'use strict';
+const S = window.STModel, I = S.IAD, { pt } = S.kit, $ = q => document.querySelector(q), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const LN = ['hi', 'en', 'hl']; let LG = 2; try { const i = LN.indexOf(localStorage.getItem('stn-lang')); if (i >= 0) LG = i; } catch { /* page without a memory */ }
+const t = k => { const w = I.RUN_WORDS[k]; return w && w[LG] || k; };
+/* places of the Auto cycle as joint values: box on the pallet, table */
+const PICK = [-6.667, 82.315, -75.647, 525], PLACE = [-88.56, 74.652, -76.092, 1083], MODES = ['Assist', 'Manual', 'Auto', 'Home'], FILES = ['IAD-IO.st', 'IAD-Program.st'];
+let plc, view, scene, op, tab = 'Assist', want = false, en = false, stop = false, dead = '', src = {}, look = 'v_all', last = 0, busy = null, note = '', noteAt = 0;
+const joy = [0, 0], key = { z: 0, r: 0 }, down = new Set(), fault = {};
+/* ---------- buttons ---------- */
+/* a button that works as long as it is pressed, with a finger, the mouse or the keyboard */
+const press = (k, f, p = {}) => { const b = el('button', { textContent: k, ...p }); let on = false; const go = v => { if (v === on) return; on = v; f(v); b.setAttribute('aria-pressed', v); }; b.onpointerdown = e => { e.preventDefault(); b.focus(); try { b.setPointerCapture(e.pointerId); } catch { /* old browser */ } go(true); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = b.onblur = () => go(false); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); go(true); } }; b.onkeyup = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(false); } }; return b; };
+const click = (k, f, on) => { const b = el('button', { textContent: k, onclick: f }); if (on !== undefined) b.setAttribute('aria-pressed', !!on); return b; }, cmd = k => v => plc && plc.cmd(k, v), row = (...b) => el('div', { className: 'row' }, ...b), P = k => el('p', { textContent: t(k) });
+const free = () => { for (const k of ['bStart', 'bPause', 'bGripOpen', 'bGripClose', 'bForceOpen', 'bTeachPick', 'bTeachPlace', 'aJogPlus[1]', 'aJogPlus[2]', 'aJogPlus[3]', 'aJogPlus[4]', 'aJogMinus[1]', 'aJogMinus[2]', 'aJogMinus[3]', 'aJogMinus[4]']) plc && plc.cmd(k, 0); joy[0] = joy[1] = key.z = key.r = 0; if (plc) plc.set(4, 0); };
+function mode(k) { free(); tab = k; const i = MODES.indexOf(k); if (i >= 0 && plc) plc.cmd('eMode', i); panel(); }
+function panel() {
+  $('#tabs').replaceChildren(...MODES.map(k => click(t(k), () => mode(k), tab === k)), ...['Faults', 'Code', 'More'].map(k => click(t(k), () => { tab = k; panel(); }, tab === k)));
+  const B = $('#body'); let L = [];
+  if (tab === 'Assist') {
+    const j = el('div', { id: 'joy' }, el('span', { textContent: t('push') }), el('i')), k = j.lastChild, set = (x, y) => { joy[0] = x; joy[1] = y; k.style.transform = `translate(${x * 53}px,${y * 53}px)`; }, at = e => { const q = j.getBoundingClientRect(), x = (e.clientX - q.left - q.width / 2) / (q.width * .32), y = (e.clientY - q.top - q.height / 2) / (q.height * .32), l = Math.max(1, Math.hypot(x, y)); set(x / l, y / l); };
+    j.onpointerdown = e => { e.preventDefault(); try { j.setPointerCapture(e.pointerId); } catch { /* old browser */ } j.on = 1; at(e); }; j.onpointermove = e => { if (j.on) at(e); }; j.onpointerup = j.onpointercancel = j.onlostpointercapture = () => { j.on = 0; set(0, 0); };
+    L = [el('div', { id: 'hand' }, j, el('div', { id: 'keys' }, press('\u2191 ' + t('up'), v => { key.z = v ? 1 : 0; }), press('\u21ba ' + t('left'), v => { key.r = v ? 1 : 0; }), press('\u2193 ' + t('down'), v => { key.z = v ? -1 : 0; }), press('\u21bb ' + t('right'), v => { key.r = v ? -1 : 0; }), press(t('grip'), v => plc && plc.set(4, v), { className: 'w' })))];
+  }
+  if (tab === 'Manual') L = [...[1, 2, 3, 4].map(i => el('div', { className: 'jog' }, el('b', { textContent: i < 4 ? 'J' + i : t('j4') }), press('\u2212', cmd(`aJogMinus[${i}]`), { ariaLabel: (i < 4 ? 'J' + i : t('j4')) + ' minus' }), el('output', { id: 'q' + i }), press('+', cmd(`aJogPlus[${i}]`), { ariaLabel: (i < 4 ? 'J' + i : t('j4')) + ' plus' }))), row(press(t('open'), cmd('bGripOpen')), press(t('close'), cmd('bGripClose')), press(t('tpick'), cmd('bTeachPick')), press(t('tplace'), cmd('bTeachPlace')))];
+  if (tab === 'Auto' || tab === 'Home') { const r = el('input', { type: 'range', min: 5, max: 100, step: 5, value: plc ? plc.get('stCmd.fSpeed') : 100, oninput: () => { plc.cmd('fSpeed', r.value); o.textContent = r.value + ' %'; } }), o = el('output', { textContent: r.value + ' %' }); L = [P(tab === 'Auto' ? 'autohelp' : 'homehelp'), row(press(t('start'), cmd('bStart')), press(t('pause'), cmd('bPause')), ...(tab === 'Auto' ? [click(t('boxes'), boxesBack)] : [])), el('label', { className: 's' }, t('speed'), r, o), ...(tab === 'Auto' ? [el('p', {}, t('cycles') + ': ', el('b', { id: 'cyc' }))] : [])]; }
+  if (tab === 'Faults') L = [P('faulthelp'), row(click(t('reset'), () => { busy = ['bReset', performance.now()]; plc.cmd('bReset', 1); })), el('div', { className: 'two' }, ...[['f_drive', 26, 1], ['f_enc', 14, 1], ['f_ft', 18, 1], ['f_wire', 22, 1], ['f_air', 5, 0, 1], ['f_slip', 31, 6], ['f_sw', 25, 1], ['f_safe', 23, 2]].map(([k, n, v, o = 0]) => { const b = click(t(k), () => { fault[k] = !fault[k]; plc.set(n, fault[k] ? v : k === 'f_safe' ? 1 : o); b.setAttribute('aria-pressed', !!fault[k]); }, fault[k]); return b; }))];
+  if (tab === 'Code') L = [P('codehelp'), ...FILES.map(f => el('div', { className: 'row', style: 'align-items:center;margin-bottom:6px' }, el('b', { textContent: f, style: 'flex:1 1 100%' }), click(t('show'), () => code(f)), window.IAD_ONE ? '' : click(t('save'), () => { const a = el('a', { href: URL.createObjectURL(new Blob([src[f]], { type: 'text/plain' })), download: f }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); })))];
+  if (tab === 'More') { const f = el('input', { type: 'file', accept: '.glb,.html,.htm', hidden: true, onchange: () => figure(f.files[0]) }); L = [P('note'), row(click(t('figure'), () => f.click()), ...(op && !op.own ? [click(t('figown'), () => { op.simple(); keep(null); panel(); })] : []), click(t('again'), () => { boot(); })), f, el('p', { style: 'margin-top:8px' }, el('a', { href: 'index.html', textContent: t('full') })), P('keys')]; if (window.IAD_ONE) L.splice(3, 1); }
+  B.replaceChildren(...L);
+}
+const boxesBack = () => { if (plc.now(5) >= 0) return; plc.set(60, 1); };
+function code(f) { const box = $('#code'), n = $('#code pre'); $('#code b').textContent = f; n.replaceChildren(...src[f].split('\n').flatMap(l => { const i = l.indexOf('//'); return i < 0 ? [l + '\n'] : [l.slice(0, i), el('i', { textContent: l.slice(i) }), '\n']; })); n.scrollTop = 0; $('#cc').textContent = t('copy'); $('#cx').textContent = t('back'); $('#cc').onclick = async () => { try { await navigator.clipboard.writeText(src[f]); $('#cc').textContent = t('copied'); } catch { getSelection().selectAllChildren(n); } }; $('#cx').onclick = () => { box.classList.remove('on'); $('#tabs').querySelector('[aria-pressed=true]').focus(); }; box.classList.add('on'); $('#cx').focus(); }
+/* ---------- figure of the user: it is kept only in this browser ---------- */
+const store = (m, f) => new Promise(r => { try { const q = indexedDB.open('iad-operator', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = () => r(null); q.onsuccess = () => { const x = f(q.result.transaction('f', m).objectStore('f')); x.onsuccess = () => r(x.result); x.onerror = () => r(null); }; } catch { r(null); } }), keep = b => store('readwrite', s => b ? s.put(b, 'glb') : s.delete('glb'));
+async function figure(f) { if (!f) return; try { const b = op.load(await f.arrayBuffer()); tell('figok'); keep(b); } catch { op.simple(); tell('fignone'); } panel(); }
+const tell = k => { note = k; noteAt = performance.now(); };
+/* ---------- safety buttons ---------- */
+$('#es').onclick = () => { stop = !stop; plc.set(0, stop); texts(); }; $('#s2').onclick = () => { plc.set(1, 1); setTimeout(() => plc.set(1, 0), 250); }; const grab = () => { want = !want; if (!want) free(); texts(); }; $('#en').onclick = grab;
+function texts() { document.documentElement.lang = ['hi', 'en', 'hi-Latn'][LG]; document.title = t('title'); $('#c').setAttribute('aria-label', t('canvas')); $('#es').textContent = t(stop ? 'unstop' : 'estop'); $('#es').setAttribute('aria-pressed', stop); $('#s2').textContent = t('s2'); $('#lang').setAttribute('aria-label', t('lang')); document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LN[LG])); grabbed(); }
+const grabbed = () => { const k = want ? en ? 'free' : 'going' : 'hold', b = $('#en'); if (b.dataset.k !== k + LG) { b.dataset.k = k + LG; b.textContent = t(k); b.setAttribute('aria-pressed', want); } };
+document.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { LG = LN.indexOf(b.dataset.l); try { localStorage.setItem('stn-lang', LN[LG]); } catch { /* page without a memory */ } texts(); panel(); views(); }; });
+/* ---------- views ---------- */
+const eye = () => { const F = scene.frames(...plc.state().q); return F; };
+function views() { const q = $('#view'), K = ['v_all', 'v_tool', 'v_eye', 'v_top']; q.setAttribute('aria-label', t('views')); q.replaceChildren(...K.map(k => el('option', { value: k, textContent: t(k) })), ...(look ? [] : [el('option', { value: '', textContent: t('v_own') })])); q.value = look; q.onchange = () => { look = q.value; go(look); views(); }; }
+function go(k) { if (k === 'v_all') { const wide = view.cv.clientWidth > view.cv.clientHeight * 1.2; view.mid = wide ? [500, 1500, 0] : [1350, 1550, 0]; view.yaw = -.5; view.pitch = .36; view.far = wide ? 8200 : 6900; } if (k === 'v_top') { view.mid = [900, 0, 0]; view.yaw = 0; view.pitch = 1.5; view.far = 9500; } if (k === 'v_tool') { view.far = 3000; view.pitch = .24; } if (k === 'v_eye') { view.far = 4300; view.pitch = .3; } }
+function follow(F, dt) {
+  if (look !== 'v_tool' && look !== 'v_eye') return; const p = pt(F.slide, [40, -60, 0]), e = 1 - Math.exp(-3 * dt); view.mid = view.mid.map((x, i) => x + (p[i] - x) * e); if (look === 'v_eye') { const o = [F.slide[0], F.slide[2]], y = Math.atan2(-o[0], o[1]) + .35, d = Math.atan2(Math.sin(y - view.yaw), Math.cos(y - view.yaw)); view.yaw += d * e; }
+}
+/* ---------- keyboard ---------- */
+const KEY = { w: 1, a: 1, s: 1, d: 1, r: 1, f: 1, q: 1, e: 1 };
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName) || $('#code').classList.contains('on')) return; const k = e.key.toLowerCase(); if (KEY[k]) down.add(k); else if (k === 'h' && !e.repeat) grab(); else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (tab === 'Assist' && plc) plc.set(4, 1); } }); addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' && plc) plc.set(4, 0); }); addEventListener('blur', () => { down.clear(); if (plc) free(); });
+/* ---------- one picture ---------- */
+const push = [0, 0, 0, 0]; let slow = 0, said = '', tags = [];
+function step(dt) {
+  const k = (a, b) => (down.has(a) ? 1 : 0) - (down.has(b) ? 1 : 0), hand = tab === 'Assist' && en, x = joy[0] + k('d', 'a'), y = joy[1] + k('s', 'w'), c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+  /* right on the page and away from the eye, seen on the floor: model X, Z; plan Y = -Z */ const to = hand ? [(c * x - s * y) * 62, -(s * x + c * y) * 62, (key.z + k('r', 'f')) * 62, (key.r + k('q', 'e')) * 5] : [0, 0, 0, 0], e = 1 - Math.exp(-9 * dt); for (let i = 0; i < 4; i++) { push[i] += (to[i] - push[i]) * e; if (Math.abs(push[i]) < .02) push[i] = 0; plc.set(6 + i, push[i]); }
+  plc.run(dt * 1000); if (busy && performance.now() - busy[1] > 200) { plc.cmd(busy[0], 0); busy = null; }
+  const st = plc.state(), F = scene.frames(...st.q), gap = op.tick(dt, F.slide, want, [push[0] / 62, push[2] / 62, -push[1] / 62]), on = want && op.near && Math.max(...gap) < 60; if (on !== en) { en = on; plc.set(2, on); plc.set(3, on); grabbed(); }
+  follow(F, dt); return [st, F];
+}
+const num = (v, n = 0) => (Math.abs(v) < .5 * 10 ** -n ? 0 : v).toFixed(n);
+function show(st) {
+  const s = plc.get('stStatus.eState'), al = plc.str('stStatus.sAlarm'), tx = plc.str('stStatus.sText'), nt = note && performance.now() - noteAt < 6000 ? t(note) : '', k = [s, al, tx, LG, nt].join('|');
+  if (k !== said) { said = k; const e = $('#say'); e.className = 's' + s; e.replaceChildren(el('p', {}, el('b', { textContent: t('s' + s) }), t(tx)), ...(al ? [el('p', { className: 'al', textContent: t(al) })] : []), ...(nt ? [el('p', { textContent: nt })] : [])); }
+  const f = Math.hypot(...[1, 2, 3].map(i => plc.get(`stStatus.aForce[${i}]`))); $('#num').replaceChildren(...[['J1', num(st.q[0], 1) + '°'], ['J2', num(st.q[1], 1) + '°'], ['J3', num(st.q[2], 1) + '°'], [t('j4'), num(st.q[3]) + ' mm'], [t('load'), plc.get('stStatus.bLoadValid') ? num(plc.get('stStatus.fLoadKg'), 1) + ' kg' : '\u2013'], [t('force'), num(f) + ' N'], [t('tool'), num(plc.get('stStatus.fToolSpeed')) + ' mm/s']].flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })]));
+  if (tab === 'Manual') for (let i = 0; i < 4; i++) $('#q' + (i + 1)).textContent = num(st.q[i], i < 3 ? 1 : 0) + (i < 3 ? '°' : ' mm'); if (tab === 'Auto') $('#cyc').textContent = plc.get('nCycles');
+}
+const NEXT = document.hidden === undefined ? f => setTimeout(f, 33) : f => requestAnimationFrame(f); let every = 0;
+function frame(now) {
+  if (dead || !plc) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000 || .016)); last = now; let q; try { q = step(dt); } catch (e) { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + dead })); return; }
+  const [st, F] = q, L = scene.list(st, F); L.push([op.fig.buf, S.kit.ID()]); view.draw(L);
+  st.box.forEach((b, i) => { const p = view.spot([b[0], b[2] + 130, -b[1]]), g = tags[i]; if (!p || view.far > 5200 || p[1] < 0 || p[0] < 0 || p[0] > view.cv.clientWidth) { g.style.display = 'none'; return; } g.style.display = ''; g.style.left = p[0] + 'px'; g.style.top = p[1] + 'px'; g.textContent = b[4] + ' kg'; });
+  if (++every % 6 === 0) show(st);
+  /* a slow phone gets a picture with fewer pixels */ slow = slow * .95 + dt * .05; if (every % 60 === 0) { if (slow > .045 && view.scale > .5) view.scale = Math.max(.5, view.scale * .8); else if (slow < .02 && view.scale < 1) view.scale = Math.min(1, view.scale * 1.1); }
+  NEXT(frame);
+}
+function boot() { free(); stop = want = en = false; for (const k in fault) fault[k] = false; plc.boot(); plc.commission(PICK, PLACE); if (MODES.includes(tab)) plc.cmd('eMode', MODES.indexOf(tab)); else tab = 'Assist'; texts(); panel(); }
+/* ---------- start ---------- */
+async function start() {
+  texts(); panel(); $('#say p').textContent = t('wait'); await new Promise(r => setTimeout(r, 60));
+  const one = window.IAD_ONE; for (const f of FILES) src[f] = one ? one[f] : await (await fetch('plc/' + f, { cache: 'no-cache' })).text(); const wasm = one ? Uint8Array.from(atob(one.wasm), c => c.charCodeAt(0)) : await (await fetch('iad.wasm', { cache: 'no-cache' })).arrayBuffer();
+  view = new I.RunView($('#c'), [.894, .914, .925]); if (view.dead) { $('#say p').textContent = t('no3d'); return; } view.onlost = () => { dead = 'lost'; $('#say').replaceChildren(el('p', { textContent: t('lost') })); }; view.onmove = n => { if (look === 'v_eye' || (n === 2 && look !== 'v_tool')) { look = ''; views(); } };
+  scene = I.scene(); op = new I.Operator(); const b = await store('readonly', s => s.get('glb')); if (b) try { op.load(b); } catch { op.simple(); }
+  if (one && one.figure) try { op.load(Uint8Array.from(atob(one.figure), c => c.charCodeAt(0)).buffer); } catch { op.simple(); }
+  plc = await I.Plc.start(wasm, FILES.map(f => src[f]).join('\n')); tags = [0, 1, 2].map(() => el('span', { className: 'tag' })); $('#tags').replaceChildren(...tags); boot(); go('v_all'); views(); last = performance.now(); window.IADRun = { plc, view, scene, op, step, frame, show, state: () => ({ en, want, tab, stop }) }; NEXT(frame);
+}
+start().catch(e => { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + e.message })); });
+})();
+
+</script></body></html>

@@ -24,13 +24,14 @@ IAD.winch = () => {
     }, AT)
   ];
 };
-/* the rope in four pieces, one for each link: on the drum, along arm 1 and up the J2 axis, along arm 2, down the J3 axis */
+/* the rope in five pieces, one for each link: on the drum, along arm 1 and up the J2 axis, along arm 2, down the J3 axis */
 IAD.rope = () => {
   const xr = -C.arm1.rear, r = D.rr, Rc = D.drumR + r, z0 = -C.winch.drumL / 2 + 9, n = D.coil, zE = z0 + n * C.winch.groove, x2 = C.arm1.forward, L = C.arm2.length, k = M.rope;
   const arc = (x, y, R, a, b) => Array.from({ length: 7 }, (_, i) => { const g = (a + (b - a) * i / 6) * PI / 180; return [x + R * Math.cos(g), y + R * Math.sin(g), 0]; });
   return [
     part('rope_drum', m => { const N = Math.ceil(n * 12), P = []; for (let i = 0; i <= N; i++) { const t = i / N, a = PI / 2 + (1 - t) * n * TAU; P.push([Rc * Math.cos(a), Rc * Math.sin(a), z0 + t * n * C.winch.groove]); } m.tube(P, r, k, 6); }, move(xr, D.drumY, 0), 'arm1'),
-    part('rope_arm1', m => { const g = [C.arm1.guideAt, D.yR, 0], x = x2 - D.R2; line(m, [xr, D.yR, zE], g, r, k); line(m, g, [x, D.yR, 0], r, k); m.tube(arc(x, D.yR + D.R2, D.R2, -90, 0), r, k, 8); line(m, [x2, D.yR + D.R2, 0], [x2, D.B2y, 0], r, k); }, null, 'arm1'),
+    part('rope_lead', m => line(m, [xr, D.yR, zE], [C.arm1.guideAt, D.yR, 0], r, k), null, 'arm1'),   // it swings when the drum turns
+    part('rope_arm1', m => { const g = [C.arm1.guideAt, D.yR, 0], x = x2 - D.R2; line(m, g, [x, D.yR, 0], r, k); m.tube(arc(x, D.yR + D.R2, D.R2, -90, 0), r, k, 8); line(m, [x2, D.yR + D.R2, 0], [x2, D.B2y, 0], r, k); }, null, 'arm1'),
     part('rope_arm2', m => { const x = L - D.R3; m.tube(arc(D.R2, D.B2y, D.R2, 180, 90), r, k, 8); const s = 345, q = -24.5; line(m, [D.R2, D.line2, 0], [s - 66, D.line2, 0], r, k); m.tube([[s - 66, D.line2, 0], [s - 55, D.line2, 0], [s - 40, D.line2 - 7, 0], [s - 13, D.line2 + q + 1.6, 0], [s, D.line2 + q, 0], [s + 13, D.line2 + q + 1.6, 0], [s + 40, D.line2 - 7, 0], [s + 55, D.line2, 0], [s + 66, D.line2, 0]], r, k, 8); line(m, [s + 66, D.line2, 0], [x, D.line2, 0], r, k); m.tube(arc(x, D.A3y, D.R3, 90, 0), r, k, 8); }, null, 'arm2'),
     part('rope_mast', m => line(m, [0, D.A3y, 0], [0, -D.h2 - C.pose.z + 236, 0], r, k), null, 'mast')
   ];
