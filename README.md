@@ -23,7 +23,7 @@ The editor in the book is built with [CodeMirror](https://codemirror.net) (MIT L
 
 ## 🔌 ESI Studio
 
-[`esi-studio/`](esi-studio/c/README.md) reads the EtherCAT device files (ESI) of any manufacturer, compares PDO mappings and writes Structured Text for TwinCAT 3: variables with links, STRUCTs and a function block. The parser is plain C and runs in the browser: download the folder and open `esi-studio/index.html`. It is not part of the digital book yet, and its code has not been tried in a real TwinCAT yet. Get the ESI files from the manufacturers; none are included. ESI Studio is not an official Beckhoff tool.
+[ESI Studio](https://araham7.github.io/twincat3-structured-text-guide/esi-studio/) reads the EtherCAT device files (ESI) of any manufacturer, compares PDO mappings and writes Structured Text for TwinCAT 3: variables with links, STRUCTs and a function block. The parser is plain C and runs in the browser, in English and Hinglish ([source](docs/esi-studio/c/README.md)). In the code editor of the book, choose **+ > Device from ESI file** and it puts the code straight into your project. The code has not been tried in a real TwinCAT yet. Get the ESI files from the manufacturers; none are included. ESI Studio is not an official Beckhoff tool.
 
 ## 🌐 Choose your language
 

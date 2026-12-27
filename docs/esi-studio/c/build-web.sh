@@ -7,6 +7,7 @@ $CC --target=wasm32-wasi -mexec-model=reactor -std=c99 -Os -s -Wall -Wextra -Wl,
 { printf "const WASM = '"; base64 esi.wasm | tr -d '\n'; printf "';\n"; cat glue.js; } > ../esi-wasm.js
 # one file for phones: a page opened from a phone's file manager cannot load a second file
 python3 - <<'PY'
+import re
 page, lib = open('../index.html', encoding='utf-8').read(), open('../esi-wasm.js', encoding='utf-8').read()
-open('../esi-viewer-mobile.html', 'w', encoding='utf-8').write(page.replace('<script src="esi-wasm.js"></script>', '<script>\n' + lib + '</script>'))
+open('../esi-viewer-mobile.html', 'w', encoding='utf-8').write(re.sub(r'<script src="esi-wasm.js[^"]*"></script>', lambda m: '<script>\n' + lib + '</script>', page))
 PY
