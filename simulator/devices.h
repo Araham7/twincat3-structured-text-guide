@@ -5,8 +5,8 @@
  * It is for learning; a real device differs in details.   Copyright (c) 2026 Araham Abeddin. MIT License. */
 typedef struct __attribute__((packed)) {   /* the process image: what travels over the cable */
   uint8_t di[8], dq[8], pad0[16];
-  uint16_t cw; int8_t mode; uint8_t p1; int32_t tpos, tvel; int16_t ttq; int8_t hm; uint8_t p2; uint32_t pvel, pacc, pdec, hv1, hv2, slope; uint8_t pad1[24];   /* 32: PLC to drive */
-  uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; uint8_t pad2[40];   /* 96: drive to PLC */
+  uint16_t cw; int8_t mode; uint8_t p1; int32_t tpos, tvel; int16_t ttq; int8_t hm; uint8_t p2; uint32_t pvel, pacc, pdec, hv1, hv2, slope; uint16_t tpf; uint8_t pad1[22];   /* 32: PLC to drive */
+  uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; int32_t perr, tpos1; uint16_t tps; uint8_t pad2[30];   /* 96: drive to PLC */
   uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint32_t eraw; int32_t etmp; uint16_t epos2; uint8_t pad3[6];   /* 160: encoder */
   uint32_t fst; uint16_t fcnt; int32_t ft[6]; uint8_t fres[4]; uint16_t fcw, ftool, ffil; uint8_t pad4[24];   /* 192: interface box of the force/torque sensor: 34 bytes to the PLC, then 6 bytes from the PLC */
 } Img;
@@ -90,7 +90,7 @@ static void fts(int ms) {
 static void devstep(int ms) {
   if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode && !d->sto) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
-  img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
+  img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->perr = s == D_OE && (m == 1 || m == 6 || m == 8) ? (int32_t)lround((d->pref - d->rev) * INC) : 0; img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
   /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */
   double e0 = d->erev; if (d->coupled) d->erev += d->rev - r0; else d->erev += d->erpm / 60 * sec; double rpm = (d->erev - e0) / sec * 60; d->espdf += (rpm - d->espdf) * fmin(1, sec / .04); int64_t raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr) + d->eoff, z = d->etmr; raw %= z; if (raw < 0) raw += z;
   img->epos = (uint32_t)raw; img->epos2 = (uint16_t)raw; { int64_t q = (int64_t)floor(d->erev * 8192) % 536870912; img->eraw = (uint32_t)(q < 0 ? q + 536870912 : q); } img->etmp = 34;
@@ -158,6 +158,7 @@ static const struct { const char *n; int off, size, out; const char *type; } cha
 #define E2(i) { "Term 1 (EK1200)^Term 3 (EL2008)^Channel " #i "^Output", 7 + i, 1, 1, "BOOL" },
   E1(1) E1(2) E1(3) E1(4) E2(1) E2(2) E2(3) E2(4) E2(5) E2(6) E2(7) E2(8)
   { DRV "Transmit PDO 1^Last error code", P_(ec), 0, "UINT" }, { DRV "Transmit PDO 1^Status word", P_(sw), 0, "UINT" }, { DRV "Transmit PDO 1^Modes of operation display", P_(moded), 0, "SINT" }, { DRV "Transmit PDO 1^Actual motor position", P_(apos), 0, "DINT" }, { DRV "Transmit PDO 1^Actual motor velocity", P_(avel), 0, "DINT" }, { DRV "Transmit PDO 1^Actual motor torque", P_(atq), 0, "INT" }, { DRV "Transmit PDO 1^Digital inputs", P_(din), 0, "UDINT" },
+  { DRV "Transmit PDO 1^Position loop error", P_(perr), 0, "DINT" }, { DRV "Transmit PDO 1^Touch Probe Status", P_(tps), 0, "UINT" }, { DRV "Transmit PDO 1^Touch probe pos1 pos value", P_(tpos1), 0, "DINT" }, { DRV "Receive PDO 1^Touch Probe Function", P_(tpf), 1, "UINT" },
   { DRV "Receive PDO 1^Control word", P_(cw), 1, "UINT" }, { DRV "Receive PDO 1^Modes of operation", P_(mode), 1, "SINT" }, { DRV "Receive PDO 1^Profile target position", P_(tpos), 1, "DINT" }, { DRV "Receive PDO 1^Target velocity", P_(tvel), 1, "DINT" }, { DRV "Receive PDO 1^Target Torque", P_(ttq), 1, "INT" }, { DRV "Receive PDO 4^Homing method", P_(hm), 1, "SINT" }, { DRV "Receive PDO 4^Homing velocity (fast)", P_(hv1), 1, "UDINT" }, { DRV "Receive PDO 4^Homing velocity (slow)", P_(hv2), 1, "UDINT" },
   { DRV "Receive PDO 1^Profile target velocity", P_(pvel), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target acceleration", P_(pacc), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target deceleration", P_(pdec), 1, "UDINT" }, { DRV "Receive PDO 1^Torque slope", P_(slope), 1, "UDINT" },
   { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed value 4 bytes", P_(espd), 0, "DINT" }, { ENC "System Time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "UINT" }, { ENC "Warnings", P_(ewrn), 0, "UINT" },

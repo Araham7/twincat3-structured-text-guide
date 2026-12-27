@@ -1001,6 +1001,7 @@ St esi_st(const Device *d, const Image *img, const char *box, const char *net, i
 
 #include "fts.h"
 #include "enc.h"
+#include "drv.h"
 /* ---------- STRUCTs and a function block ----------
  * FB_x holds the raw process data (AT %I*, AT %Q*) and copies it from and to the STRUCTs. TwinCAT takes the links of a
  * function block at its instance, so they are in the GVL. Three known devices also get values with a meaning. */
@@ -1013,10 +1014,33 @@ static int have(const St *st, int in, const char *names) {   /* every one of the
     return 1;
 }
 static int is_enc(const Device *d) { return d->item->file->vid == 0xEC && strstr(*d->item->type ? d->item->type : d->item->name, "EAx580") != NULL; }
+static int is_drv(const Device *d) { return d->item->file->vid == 0x4321 && !strncmp(*d->item->type ? d->item->type : d->item->name, "EL7", 3); }
+/* the process data that the functions of a known drive need, added to its PDOs as one would do it in TwinCAT; 0 = as in the file */
+int esi_full(Device *d, int full) {
+    int n = 0; if (!is_drv(d)) return 0;
+    for (size_t k = 0; k < sizeof DRV_FULL / sizeof *DRV_FULL; k++) for (int i = 0; i < d->pdos.n; i++) {
+        Pdo *p = d->pdos.v[i]; int at = -1; if (p->index != DRV_FULL[k].pdo || p->byMod) continue;
+        for (int j = 0; j < p->entries.n; j++) if (((Entry *)p->entries.v[j])->index == DRV_FULL[k].index) at = j;
+        if (!full) { if (at >= 0 && ((Entry *)p->entries.v[at])->added) { memmove(&p->entries.v[at], &p->entries.v[at + 1], (size_t)(p->entries.n - at - 1) * sizeof(void *)); p->entries.n--; n++; } continue; }
+        if (at >= 0) continue;
+        List O = {0}; esi_objects(d, NULL, 0, &O);
+        for (int j = 0; j < O.n; j++) { Obj *o = O.v[j]; if (o->index != DRV_FULL[k].index) continue;
+            Entry *e = mem(sizeof *e); e->index = o->index; e->sub = 0; e->bits = o->bits; e->slotIdx = 0; e->pad = 0; e->name = o->name; e->type = o->type; e->note = NULL; e->added = 1; push(&p->entries, e); n++; break; }
+    }
+    return n;
+}
+#define DRV_NEEDS "nLastErrorCode nStatusWord nModesOfOperationDisplay nActualMotorPosition nActualMotorVelocity nActualMotorTorque nPositionLoopError"
 const char *esi_know(const Device *d, const St *st) {
+    if (is_drv(d) && st->vars.n) return have(st, 1, DRV_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nProfileTargetPosition nTargetVelocity nProfileTargetVelocity nProfileTargetAcceleration nProfileTargetDeceleration") ? "drv" : "drv0";
     if (have(st, 1, "nStatusDoubleWord nSampleCounter nFx nFy nFz nTx nTy nTz") && have(st, 0, "nCommandWord nToolSettingsNumber nNoiseReductionFilterNumber")) return "fts";
     if (st->vars.n && is_enc(d)) return "enc";
     return "";
+}
+/* the chosen parts; @ becomes the name of the device, @D ends an old bDone */
+static void parts(Str *o, const Part *p, int opt, const char *id) {
+    for (; p->part >= 0; p++) if (!p->part || p->part & opt) for (const char *c = p->text; *c; c++) {
+        if (*c != '@') add(o, c, 1); else if (c[1] == 'D') { c++; if (opt & DRV_POS) adds(o, " bDone := FALSE;"); } else adds(o, id);
+    }
 }
 List esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt) {
     List G = {0}; St st = esi_st(d, img, box, net, 1); const char *type = *d->item->type ? d->item->type : d->item->name; char *n; const char *id;
@@ -1025,8 +1049,8 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     id = w.n ? w.s : "Device";
     int cnt[2] = {0, 0}; VARS(v, st.vars) cnt[v->in]++;
     if (!cnt[0] && !cnt[1]) return G;
-    int ft = !strcmp(esi_know(d, &st), "fts");
-    for (int in = 1; in >= 0; in--) if (cnt[in] && (in || !ft)) {
+    int ft = !strcmp(esi_know(d, &st), "fts"), drv = !strcmp(esi_know(d, &st), "drv"), own = ft || drv;   /* own: the block gives the orders itself, no stOut */
+    for (int in = 1; in >= 0; in--) if (cnt[in] && (in || !own)) {
         Str s = {0}; P(s, "// %s: process data %s the PLC\nTYPE ST_%s_%s :\nSTRUCT\n", type, in ? "to" : "from", id, in ? "In" : "Out");
         VARS(v, st.vars) { if (v->in == in) P(s, "    %s : %s;   // %s\n", v->name, v->type, v->note); }
         adds(&s, "END_STRUCT\nEND_TYPE\n"); fmt(n, "ST_%s_%s", id, in ? "In" : "Out"); unit(&G, "DUT", n, s.s, NULL);
@@ -1034,6 +1058,13 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     int ai = !strncmp(type, "EL3072", 6), di = !strncmp(type, "EL1859", 6), enc = is_enc(d);
     Str par = {0}, res = {0}, loc = {0}, body = {0}; add(&par, "", 0); add(&res, "", 0); add(&loc, "", 0); add(&body, "", 0);
     if (ft) { adds(&par, FTS_PAR); adds(&res, FTS_RES); adds(&loc, FTS_LOC); adds(&body, FTS_BODY); }
+    if (drv) {
+        char *q; fmt(q, DRV_STATE, type, id); fmt(n, "E_%s_State", id); unit(&G, "DUT", n, q, NULL);
+        P(res, "    eState : E_%s_State;\n", id); parts(&par, DRV_PAR, opt, id); parts(&res, DRV_RES, opt, id); parts(&loc, DRV_LOC, opt, id); parts(&body, DRV_BODY, opt, id);
+        P(body, "\n// %d. Text for the fault, only when the code changes\nIF _nLastErrorCode <> nCodeOld THEN\n    nCodeOld := _nLastErrorCode;\n    CASE _nLastErrorCode OF\n        0: sFault := '';\n", opt & DRV_POS ? 7 : 6);
+        for (int i = 0; DRV_ERR[i].text; i++) P(body, "        16#%s: sFault := '%s';\n", hexs(DRV_ERR[i].code, 4), DRV_ERR[i].text);
+        adds(&body, "    ELSE\n        sFault := 'look for stIn.nLastErrorCode in the manual of the drive (603Fh)';\n    END_CASE\nEND_IF\n");
+    }
     if (ai) VARS(v, st.vars) {
         const char *c = v->ch ? v->ch : "1"; int k = digits(c);
         if (!v->in) continue;
@@ -1070,10 +1101,10 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         if (spd) P(body, "\n// 5. Speed\nfRpm := DINT_TO_LREAL(_%s);\nIF nSpeedUnit < 3 AND nSteps > 0 THEN\n    fRpm := fRpm * 60.0 / LINT_TO_LREAL(nSteps);\n    CASE nSpeedUnit OF\n        1: fRpm := fRpm * 10.0;\n        2: fRpm := fRpm * 100.0;\n    END_CASE\nEND_IF\nIF bReverse THEN\n    fRpm := -fRpm;\nEND_IF\n", spd->name);
     }
     Str f = {0}, b = {0}; P(f, "// %s\nFUNCTION_BLOCK FB_%s\n", *d->item->name ? d->item->name : type, id);
-    if ((cnt[0] && !ft) || par.n) { adds(&f, "VAR_INPUT\n"); if (cnt[0] && !ft) P(f, "    stOut : ST_%s_Out;   // to the device\n", id); adds(&f, par.s); adds(&f, "END_VAR\n"); }
+    if ((cnt[0] && !own) || par.n) { adds(&f, "VAR_INPUT\n"); if (cnt[0] && !own) P(f, "    stOut : ST_%s_Out;   // to the device\n", id); adds(&f, par.s); adds(&f, "END_VAR\n"); }
     if (cnt[1] || res.n) { adds(&f, "VAR_OUTPUT\n"); if (cnt[1]) P(f, "    stIn : ST_%s_In;   // from the device\n", id); adds(&f, res.s); adds(&f, "END_VAR\n"); }
     adds(&f, "VAR\n"); add(&b, "", 0);
-    for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else if (!ft) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
+    for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else if (!own) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
     adds(&f, loc.s); adds(&f, "END_VAR\n"); if (body.n) { adds(&b, "\n"); adds(&b, body.s); } fmt(n, "FB_%s", id); unit(&G, "POU", n, f.s, b.s);
     if (ft && opt & 1) {
         char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);

@@ -58,6 +58,12 @@ const ESI = (() => {
     }
     X.w_free(hs); return d;
   }
+  /* changes the entries of d.pdos; d.added = [[name of the PDO, [entries that are not in the file]], ...] */
+  function full(d, on) {
+    if (!X.w_full(d._c, on ? 1 : 0)) return d; X.w_device_json(d._c); const L = json().pdos;
+    d.added = []; d.pdos.forEach((p, k) => { if (on) { const n = L[k].entries.filter(e => !p.entries.some(q => q.index === e.index && q.sub === e.sub)); if (n.length) d.added.push([p.name, n]); } p.entries = L[k].entries; });
+    return d;
+  }
   function moduleIn(d, slot, nth, M) {
     const h = X.w_module(d._c, slot._c, nth, slot.mods.indexOf(M)); X.w_module_json(h);
     const m = { ...json(), mod: M }, owner = own({ dev: d }, h); tag(m.pdos, h, owner); return m;
@@ -86,9 +92,9 @@ const ESI = (() => {
       const box = str(o.box), net = str(o.net); X.w_st(d._c, L, n, F, box, net, o.bare ? 1 : 0); X.w_free(box); X.w_free(net); return json();
     });
   }
-  const gen = (d, img, o = {}) => withList(img._c.P, img._c.on, (L, n, F) => { const box = str(o.box), net = str(o.net); X.w_gen(d._c, L, n, F, box, net, o.settings ? 1 : 0); X.w_free(box); X.w_free(net); return json(); });
+  const gen = (d, img, o = {}) => withList(img._c.P, img._c.on, (L, n, F) => { const box = str(o.box), net = str(o.net); X.w_gen(d._c, L, n, F, box, net, (o.settings ? 1 : 0) | (o.parts ?? 7) << 1); X.w_free(box); X.w_free(net); return json(); });
   const check = (d, on, mods = []) => withList(pdosOf(d, mods), on, (L, n, F) => { X.w_check(d._c, L, n, F); return json(); });
   const value = o => o.value;
-  return { ready, open, unzip, device, moduleIn, pdosOf, objects, start, toggle, useSet, image, st, gen, check, value, hex };
+  return { ready, open, unzip, device, full, moduleIn, pdosOf, objects, start, toggle, useSet, image, st, gen, check, value, hex };
 })();
 if (typeof module !== 'undefined') module.exports = ESI;

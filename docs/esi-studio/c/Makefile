@@ -1,7 +1,7 @@
 CC ?= cc
 CFLAGS ?= -std=c99 -O2 -Wall -Wextra
 
-esi: main.c esi.c esi.h json.h fts.h enc.h
+esi: main.c esi.c esi.h json.h fts.h enc.h drv.h
 	$(CC) $(CFLAGS) -o $@ main.c esi.c
 
 test: esi

@@ -49,9 +49,9 @@ int main(int argc, char **argv) {
             if (want < 0) { printf("%s: %s, %d device(s), %d module(s)\n", f->name, *f->kind ? f->kind : "?", f->devices.n, f->modules.n); LOOP(Warn, w, f->warn) printf("  warning, line %lld: %s\n", (long long)w->line, w->msg); }
             LOOP(Item, it, f->devices) {
                 if (want == k) {
-                    Device *d = esi_device(it, files, nf); List P; esi_pdos(d, NULL, 0, &P);
+                    Device *d = esi_device(it, files, nf); List P; if (gen) esi_full(d, 1); esi_pdos(d, NULL, 0, &P);
                     char *on = malloc((size_t)P.n + 1); esi_start(&P, on); Image img = esi_image(d, &P, on);
-                    if (gen) { List G = esi_gen(d, &img, NULL, NULL, 1); LOOP(Unit, u, G) printf("// ===== %s =====\n%s%s\n", u->name, u->decl, u->impl ? u->impl : ""); }
+                    if (gen) { List G = esi_gen(d, &img, NULL, NULL, 15); LOOP(Unit, u, G) printf("// ===== %s =====\n%s%s\n", u->name, u->decl, u->impl ? u->impl : ""); }
                     else fputs(esi_st(d, &img, NULL, NULL, 0).code, stdout);
                     free(on);
                 } else if (want < 0) printf("  [%d] %s (product 0x%llX) %s\n", k, it->type, (unsigned long long)(it->pc == NONE ? 0 : it->pc), it->name);

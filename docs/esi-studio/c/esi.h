@@ -27,7 +27,7 @@ struct File {
     Node *dict;                                 /* only for an EtherCATDict file */
 };
 
-typedef struct { int64_t index, sub, bits; int slotIdx, pad; char *name, *type, *note; } Entry;
+typedef struct { int64_t index, sub, bits; int slotIdx, pad, added; char *name, *type, *note; } Entry;
 typedef struct { int64_t i; int s; } Ex;
 typedef struct {
     int in, slotIdx, fixed, must, byMod, def;
@@ -80,8 +80,9 @@ void    esi_use_set(const List *P, const Set *set, char *on);
 Image   esi_image(const Device *d, const List *P, const char *on);
 St      esi_st(const Device *d, const Image *img, const char *box, const char *net, int bare);
 /* STRUCTs, a function block and its linked instance: a list of Unit */
-List    esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt);   /* opt 1: also the block for the parameters (CoE) */
-const char *esi_know(const Device *d, const St *st);   /* kind of a device whose functions are known: "fts", "enc", else "" */
+List    esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt);   /* opt 1: also the block for the parameters (CoE); drives: + 2 position, 4 speed, 8 jog */
+int     esi_full(Device *d, int full);   /* EL7 drives: add the entries that all functions need to the PDOs (1) or take them out (0); gives how many changed */
+const char *esi_know(const Device *d, const St *st);   /* kind of a device whose functions are known: "fts", "enc", "drv" ("drv0": a known drive without the entries of esi_full), else "" */
 char   *esi_value(const char *def, const char *data, const char *type);
 void    esi_free(void);
 void    esi_check(const Device *d, const List *P, const char *on, const List *objects,
