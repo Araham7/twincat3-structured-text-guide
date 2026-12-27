@@ -937,12 +937,24 @@ static const char *channel(const char *s) {                   /* "Channel 2", "C
     return NULL;
 }
 static int used_has(const List *L, const char *n) { for (int i = 0; i < L->n; i++) if (ieq(L->v[i], n)) return 1; return 0; }
+/* A safety frame goes to the safety controller (TwinSAFE), never to the PLC. It has FSoE in a name, or a CRC and a connection ID. */
+static int has(const char *s, const char *w) { size_t n = strlen(w); for (; *s; s++) { size_t k = 0; while (k < n && s[k] && lower(s[k]) == w[k]) k++; if (k == n) return 1; } return 0; }
+static int is_safety(const Pdo *p) {
+    int crc = 0, id = 0; if (has(p->name, "fsoe")) return 1;
+    for (int i = 0; i < p->entries.n; i++) {
+        const char *n = ((Entry *)p->entries.v[i])->name; if (has(n, "fsoe")) return 1;
+        if (has(n, "crc")) crc = 1;
+        if (has(n, "connid") || has(n, "conn id") || has(n, "connectionid") || has(n, "connection id")) id = 1;
+    }
+    return crc && id;
+}
 St esi_st(const Device *d, const Image *img, const char *box, const char *net, int bare) {
     St out = {0}; Str L = {0}; add(&L, "", 0); List used = {0};
     if (!box) { char *b; fmt(b, "Box 1 (%s)", *d->item->type ? d->item->type : d->item->name); box = b; }
     if (!net) net = "Device 1 (EtherCAT)";
     int nr = 0; Row **R = mem((size_t)(img->n + 1) * sizeof *R); char **key = mem((size_t)(img->n + 1) * sizeof *key);
-    for (int i = 0; i < img->n; i++) if (!img->rows[i].e->pad) { key[nr] = lowered(ident(short_name(img->rows[i].e->name))); R[nr++] = &img->rows[i]; }
+    int left = 0, safe = 0; const Pdo *was = NULL;
+    for (int i = 0; i < img->n; i++) if (!img->rows[i].e->pad) { if (img->rows[i].p != was) { was = img->rows[i].p; safe = is_safety(was); } if (safe) { left++; continue; } key[nr] = lowered(ident(short_name(img->rows[i].e->name))); R[nr++] = &img->rows[i]; }
     Pdo *last = NULL; int lines = 0;
 #define LINE(...) do { char *l_; fmt(l_, __VA_ARGS__); if (lines++) add(&L, "\n", 1); adds(&L, l_); } while (0)
     for (int in = 1; in >= 0; in--) for (int i = 0; i < nr; i++) {
@@ -980,6 +992,7 @@ St esi_st(const Device *d, const Image *img, const char *box, const char *net, i
         LINE("    {attribute 'TcLinkTo' := '%s'}", q.s);
         LINE("    %s AT %%%s* : %s;   // %s", n, in ? "I" : "Q", t, note);
     }
+    if (left) { if (nr) LINE("%s", ""); LINE("    // %d safety entries (FSoE) are left out: they belong to the safety controller (TwinSAFE), not to the PLC", left); }
     if (bare) out.code = L.s;
     else fmt(out.code, "{attribute 'qualified_only'}\nVAR_GLOBAL\n%s\nEND_VAR\n", L.s);
     out.count = used.n - out.notes.n;

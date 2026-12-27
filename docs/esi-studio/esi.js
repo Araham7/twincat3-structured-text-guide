@@ -187,7 +187,7 @@ const ESI = (() => {
   }
   const ident = s => s.replace(/%/g, ' Percent ').normalize('NFKD').replace(/[^\w]+/g, ' ').trim().split(/[ _]+/).map(w => w && w[0].toUpperCase() + w.slice(1)).join('') || 'Entry';
   function st(d, img, o = {}) {
-    const box = o.box || `Box 1 (${d.type || d.name})`, net = o.net || 'Device 1 (EtherCAT)', L = [], notes = [], used = new Set(), cnt = new Map(), R = img.rows.filter(r => !r.e.pad); for (const r of R) { const k = ident(r.e.name.split('__').pop()).toLowerCase(); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const box = o.box || `Box 1 (${d.type || d.name})`, net = o.net || 'Device 1 (EtherCAT)', L = [], notes = [], used = new Set(), cnt = new Map(), all = img.rows.filter(r => !r.e.pad), safe = new Set(all.map(r => r.p).filter(p => { const any = q => p.entries.some(e => q.test(e.name)); return /fsoe/i.test(p.name) || any(/fsoe/i) || any(/crc/i) && any(/conn(ection)? ?id/i); })), R = all.filter(r => !safe.has(r.p)); for (const r of R) { const k = ident(r.e.name.split('__').pop()).toLowerCase(); cnt.set(k, (cnt.get(k) || 0) + 1); }
     const names = new Map(), q = s => s.replace(/\$/g, '$$$$').replace(/'/g, "$'"); let last = null; for (const r of R) { const k = r.p.index + '^' + r.e.name; names.set(k, (names.get(k) || 0) + 1); }
     for (const r of [...R.filter(r => r.p.dir === 'in'), ...R.filter(r => r.p.dir === 'out')]) {
       const { p, e } = r; if (p !== last) { if (last) L.push(''); L.push(`    // ${p.dir === 'in' ? 'Inputs' : 'Outputs'}: ${p.who ? p.who + ', ' : ''}${p.name} (16#${hex(p.index)})`); last = p; }
@@ -196,6 +196,7 @@ const ESI = (() => {
       if (why) { L.push(`${c}${hex(e.index)}:${hex(e.sub, 2)} ${e.name || ''}: ${why}, link it by hand`); notes.push(`${e.name || hex(e.index)}: ${why}`); continue; }
       const note = `${hex(e.index)}:${hex(e.sub, 2)}`; L.push(`${c}{attribute 'TcLinkTo' := '${q(link)}'}`, `${c}${n} AT %${p.dir === 'in' ? 'I' : 'Q'}* : ${t};   // ${note}`);
     }
+    if (all.length > R.length) { if (R.length) L.push(''); L.push(`    // ${all.length - R.length} safety entries (FSoE) are left out: they belong to the safety controller (TwinSAFE), not to the PLC`); }
     const body = L.join('\n'); return { code: o.bare ? body : `{attribute 'qualified_only'}\nVAR_GLOBAL\n${body}\nEND_VAR\n`, notes, count: used.size - notes.length };
   }
   return { open, unzip, device, moduleIn, pdosOf, objects, start, toggle, useSet, image, st, value, hex, num, stType, xml };
