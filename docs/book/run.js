@@ -135,7 +135,7 @@ function live() { if (!X || !dirty || busy || box.hidden) return; if (E.some(e =
 /* ---------- visualization (HMI) ---------- */
 let visu = null, V = null, vo = false, where = new Map();   // visu: the page, V: its editor, vo: the page is open
 /* Pages that are not code: axis, EtherCAT devices, Scope (plant.js). They lie over the two editors, which stay as they are. */
-let po = null; const PNAME = { 'io:dev': 'Device 1 (EtherCAT)', 'io:img': 'Image', 'io:el1': 'EL1004', 'io:el2': 'EL2008', 'io:drive': 'EL7-EC400S', 'io:enc': 'EAL580', 'io:fts': 'FTS IFB-EC', 'io:sewm': 'SEW motors', 'io:t50': 'EK1100', 'io:t51': 'EL1859 (51)', 'io:t52': 'EL1859 (52)', 'io:t53': 'EL3072', 'io:t54': 'EL5102', 'io:t55': 'EK1110', 'sew:0': 'SEW MOVIDRIVE', sc: 'Scope', 'inf:sync': 'SyncUnits', 'inf:wc': 'InfoData' }, pname = id => PNAME[id] || 'Axis ' + (+id.slice(3) + 1);
+let po = null; const PNAME = { 'io:dev': 'Device 1 (EtherCAT)', 'io:img': 'Image', 'io:el1': 'EL1004', 'io:el2': 'EL2008', 'io:drive': 'EL7-EC400S', 'io:enc': 'EAL580', 'io:fts': 'FTS IFB-EC', 'io:sewm': 'SEW drives', 'io:t50': 'EK1100', 'io:t51': 'EL1859 (51)', 'io:t52': 'EL1859 (52)', 'io:t53': 'EL3072', 'io:t54': 'EL5102', 'io:t55': 'EK1110', 'sew:0': 'SEW MOVIDRIVE', sc: 'Scope', 'inf:sync': 'SyncUnits', 'inf:wc': 'InfoData' }, pname = id => PNAME[id] || 'Axis ' + (+id.slice(3) + 1);
 function openPage(id) {
   if (vo) show(ui, ki); po = id; box.classList.add('page'); $('.ed').classList.add('pgo'); $('.pw').hidden = false; tabs(); if (innerWidth <= 800) tab(0); const [t, k] = id.split(':'); $('.msg').classList.remove('stop');
   window.STPlant.open({ t, k, i: +k }, {
