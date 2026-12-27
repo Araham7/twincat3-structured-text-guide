@@ -151,7 +151,7 @@ static const struct { const char *n; int off, size, out; const char *type; } cha
   { DRV "Receive PDO 1^Profile target velocity", P_(pvel), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target acceleration", P_(pacc), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target deceleration", P_(pdec), 1, "UDINT" }, { DRV "Receive PDO 1^Torque slope", P_(slope), 1, "UDINT" },
   { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed value 4 bytes", P_(espd), 0, "DINT" }, { ENC "System Time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "UINT" }, { ENC "Warnings", P_(ewrn), 0, "UINT" },
 #define F6(n, i) { FTS "TxPDO^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
-  { FTS "TxPDO^Status Double Word", P_(fst), 0, "UDINT" }, { FTS "TxPDO^Sample Counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5)
+  { FTS "TxPDO^Status Double Word", P_(fst), 0, "UDINT" }, { FTS "TxPDO^Sample Counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5) { FTS "TxPDO^Debug", P_(fres), 0, "DINT" },
   { FTS "RxPDO^Command Word", P_(fcw), 1, "WORD" }, { FTS "RxPDO^Tool Settings Number", P_(ftool), 1, "UINT" }, { FTS "RxPDO^Noise Reduction Filter Number", P_(ffil), 1, "UINT" } };
 #define NCHAN ((int)(sizeof chan / sizeof *chan))
 API(st_chans) int st_chans(void) { return NCHAN; } API(st_chan) const char *st_chan(int i) { return chan[i].n; } API(st_chtype) const char *st_chtype(int i) { return chan[i].type; } API(st_choff) int st_choff(int i) { return chan[i].off | chan[i].size << 16 | chan[i].out << 24; }
@@ -160,9 +160,17 @@ static int linkto(const char *s, char *p, Type *t, const char *name) {
     if (t->kind > K_REAL || t->size != chan[i].size || (t->kind == K_REAL) != !strcmp(chan[i].type, "REAL")) { warn("%s cannot be linked: %s has the type %s", name, q, chan[i].type); return 0; } return st_link(p, chan[i].off, chan[i].size, chan[i].out); }
   warn("%s: there is no '%s' in the I/O tree", name, q); return 0;
 }
+/* '.a := TIID^...; .b := TIID^...' at an instance of a function block links its inner variables */
+static void linkfb(const char *s, char *p, Type *t, const char *name) {
+  while (*s) {
+    while (isspace((unsigned char)*s) || *s == ';') s++; if (*s != '.') return; const char *a = ++s; while (isalnum((unsigned char)*s) || *s == '_') s++; const char *low = intern(a, s - a, 1);
+    while (*s && *s != '=') s++; if (*s) s++; while (isspace((unsigned char)*s)) s++; const char *e = strchr(s, ';'); if (!e) e = s + strlen(s); char *q = mem(e - s + 1); memcpy(q, s, e - s); s = e;
+    Var *v = 0; for (Type *x = t; x && !v; x = x->base) v = findv(x->vars, low); if (v && !v->isk) linkto(q, p + v->off, v->t, v->name); else warn("%s: the block has no variable %s for the link", name, low);
+  }
+}
 static void linkwalk(Type *t, char *p, int d) {
   if (t->native || t->star || d > 6) return; if (t->kind == K_ARRAY && t->elem->kind >= K_STRUCT && t->elem->kind <= K_FB && t->elem->size) for (long i = 0; i < t->size / t->elem->size && i < 200; i++) linkwalk(t->elem, p + i * t->elem->size, d + 1);
-  if (t->kind == K_STRUCT || t->kind == K_FB) for (Type *x = t; x; x = x->base) for (Var *v = x->vars; v; v = v->next) { if (v->sec == S_INOUT || v->sec == S_TEMP || v->isk) continue; if (v->link) { curline = v->line; linkto(v->link, p + v->off, v->t, v->name); } linkwalk(v->t, p + v->off, d + 1); }
+  if (t->kind == K_STRUCT || t->kind == K_FB) for (Type *x = t; x; x = x->base) for (Var *v = x->vars; v; v = v->next) { if (v->sec == S_INOUT || v->sec == S_TEMP || v->isk) continue; if (v->link) { curline = v->line; const char *c = v->link; while (isspace((unsigned char)*c)) c++; if (*c == '.' && v->t->kind == K_FB) linkfb(c, p + v->off, v->t, v->name); else linkto(v->link, p + v->off, v->t, v->name); } linkwalk(v->t, p + v->off, d + 1); }
 }
 static void findlinks(void) { nlinks = 0; if (glob) linkwalk(glob, glob->img, 0); for (Type *t = types; t; t = t->next) if (t->prog) linkwalk(t, t->inst, 0); }
 API(st_sdo) int st_sdo(int addr, int ix, int sub, char *v, int wr) { int64_t x; memcpy(&x, v, 8); int n = sdo(addr, ix, sub, &x, wr); memcpy(v, &x, 8); return n; }

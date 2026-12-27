@@ -999,6 +999,7 @@ St esi_st(const Device *d, const Image *img, const char *box, const char *net, i
     return out;
 }
 
+#include "fts.h"
 /* ---------- STRUCTs and a function block ----------
  * FB_x holds the raw process data (AT %I*, AT %Q*) and copies it from and to the STRUCTs. TwinCAT takes the links of a
  * function block at its instance, so they are in the GVL. Three known devices also get values with a meaning. */
@@ -1006,20 +1007,30 @@ static int digits(const char *s) { int v = 0; while (*s >= '0' && *s <= '9') v =
 static void unit(List *G, const char *kind, char *name, char *decl, char *impl) { Unit *u = mem(sizeof *u); u->kind = kind; u->name = name; u->decl = decl; u->impl = impl; push(G, u); }
 #define VARS(X, L) for (int i_##X = 0; i_##X < (L).n; i_##X++) for (Var *X = (L).v[i_##X]; X; X = NULL)
 #define P(b, ...) do { char *l_; fmt(l_, __VA_ARGS__); adds(&(b), l_); } while (0)
-List esi_gen(const Device *d, const Image *img, const char *box, const char *net) {
+static int have(const St *st, int in, const char *names) {   /* every one of these variables, one space between them */
+    while (*names) { size_t n = strcspn(names, " "); int ok = 0; VARS(v, st->vars) if (v->in == in && strlen(v->name) == n && !memcmp(v->name, names, n)) ok = 1; if (!ok) return 0; names += n; while (*names == ' ') names++; }
+    return 1;
+}
+const char *esi_know(const St *st) {
+    if (have(st, 1, "nStatusDoubleWord nSampleCounter nFx nFy nFz nTx nTy nTz") && have(st, 0, "nCommandWord nToolSettingsNumber nNoiseReductionFilterNumber")) return "fts";
+    return "";
+}
+List esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt) {
     List G = {0}; St st = esi_st(d, img, box, net, 1); const char *type = *d->item->type ? d->item->type : d->item->name; char *n; const char *id;
     Str w = {0}; add(&w, "", 0); for (const char *c = type; *c; c++) { if ((*c >= '0' && *c <= '9') || ((*c | 32) >= 'a' && (*c | 32) <= 'z')) add(&w, c, 1); else if (w.n && w.s[w.n - 1] != '_') add(&w, "_", 1); }
     while (w.n && w.s[w.n - 1] == '_') w.s[--w.n] = 0;
     id = w.n ? w.s : "Device";
     int cnt[2] = {0, 0}; VARS(v, st.vars) cnt[v->in]++;
     if (!cnt[0] && !cnt[1]) return G;
-    for (int in = 1; in >= 0; in--) if (cnt[in]) {
+    int ft = !strcmp(esi_know(&st), "fts");
+    for (int in = 1; in >= 0; in--) if (cnt[in] && (in || !ft)) {
         Str s = {0}; P(s, "// %s: process data %s the PLC\nTYPE ST_%s_%s :\nSTRUCT\n", type, in ? "to" : "from", id, in ? "In" : "Out");
         VARS(v, st.vars) { if (v->in == in) P(s, "    %s : %s;   // %s\n", v->name, v->type, v->note); }
         adds(&s, "END_STRUCT\nEND_TYPE\n"); fmt(n, "ST_%s_%s", id, in ? "In" : "Out"); unit(&G, "DUT", n, s.s, NULL);
     }
     int ai = !strncmp(type, "EL3072", 6), di = !strncmp(type, "EL1859", 6), enc = d->item->file->vid == 0xEC && strstr(type, "EAx580");
     Str par = {0}, res = {0}, loc = {0}, body = {0}; add(&par, "", 0); add(&res, "", 0); add(&loc, "", 0); add(&body, "", 0);
+    if (ft) { adds(&par, FTS_PAR); adds(&res, FTS_RES); adds(&loc, FTS_LOC); adds(&body, FTS_BODY); }
     if (ai) VARS(v, st.vars) {
         const char *c = v->ch ? v->ch : "1"; int k = digits(c);
         if (!v->in) continue;
@@ -1036,11 +1047,15 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         adds(&par, "    nCountsPerTurn : UDINT;   // from the type plate, for example 2 to the power 18 = 262144\n    nZero : UDINT;   // position value at 0 degrees\n    bReverse : BOOL;\n"); adds(&res, "    bValid : BOOL;   // FALSE while nCountsPerTurn is 0\n    fTurns : LREAL;\n    fDegrees : LREAL;   // over all turns\n");
         P(body, "bValid := nCountsPerTurn > 0;\nIF bValid THEN\n    // put nZero so that the axis never passes the end of the encoder range\n    fTurns := (UDINT_TO_LREAL(_%s) - UDINT_TO_LREAL(nZero)) / UDINT_TO_LREAL(nCountsPerTurn);\n    IF bReverse THEN\n        fTurns := -fTurns;\n    END_IF\n    fDegrees := fTurns * 360.0;\nEND_IF\n", v->name); break; }
     Str f = {0}, b = {0}; P(f, "// %s\nFUNCTION_BLOCK FB_%s\n", *d->item->name ? d->item->name : type, id);
-    if (cnt[0] || par.n) { adds(&f, "VAR_INPUT\n"); if (cnt[0]) P(f, "    stOut : ST_%s_Out;   // to the device\n", id); adds(&f, par.s); adds(&f, "END_VAR\n"); }
+    if ((cnt[0] && !ft) || par.n) { adds(&f, "VAR_INPUT\n"); if (cnt[0] && !ft) P(f, "    stOut : ST_%s_Out;   // to the device\n", id); adds(&f, par.s); adds(&f, "END_VAR\n"); }
     if (cnt[1] || res.n) { adds(&f, "VAR_OUTPUT\n"); if (cnt[1]) P(f, "    stIn : ST_%s_In;   // from the device\n", id); adds(&f, res.s); adds(&f, "END_VAR\n"); }
     adds(&f, "VAR\n"); add(&b, "", 0);
-    for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else P(b, "_%s := stOut.%s;\n", v->name, v->name); }
+    for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else if (!ft) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
     adds(&f, loc.s); adds(&f, "END_VAR\n"); if (body.n) { adds(&b, "\n"); adds(&b, body.s); } fmt(n, "FB_%s", id); unit(&G, "POU", n, f.s, b.s);
+    if (ft && opt & 1) {
+        char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);
+        fmt(q, FTS_SET_DECL, id, id, id, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)FTS_SET_BODY);
+    }
     Str g = {0}; adds(&g, "{attribute 'qualified_only'}\nVAR_GLOBAL\n    {attribute 'TcLinkTo' := '"); int k = 0;
     VARS(v, st.vars) { if (k++) adds(&g, ";\n        "); P(g, "._%s := %s", v->name, v->link); }
     P(g, "'}\n    fb%s_1 : FB_%s;   // call it once in every cycle\nEND_VAR\n", id, id); fmt(n, "GVL_%s", id); unit(&G, "GVL", n, g.s, NULL);

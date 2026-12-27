@@ -26,6 +26,8 @@ inside one file; rare non-Latin-1 letters in a PLC name may be split differently
 - New: `ESI.gen(device, image, { box, net })` gives `[{ name, kind, decl, impl }]`: `ST_x_In`, `ST_x_Out`, `FB_x`, `GVL_x`.
   Every device gets the plain block. EL3072 also gets the scaled value, EL1859 the edges, the Baumer EAx580 encoder the angle.
   These three need knowledge that is not in an ESI file (range setting, counts per turn), so check their inputs.
+- `fts.h`: all functions of the SCHUNK FTS (EtherCAT, firmware 2.3.x), written after the manual 1674269-EC. `esi_know` recognises the device
+  by its process data. `ESI.gen(..., { settings: true })` adds `FB_x_Settings`, which reads and writes the tool settings, limits and scaling (CoE).
 - Not tested in a real TwinCAT yet.
 
 ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.

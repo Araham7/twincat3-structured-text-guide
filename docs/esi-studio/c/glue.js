@@ -86,7 +86,7 @@ const ESI = (() => {
       const box = str(o.box), net = str(o.net); X.w_st(d._c, L, n, F, box, net, o.bare ? 1 : 0); X.w_free(box); X.w_free(net); return json();
     });
   }
-  const gen = (d, img, o = {}) => withList(img._c.P, img._c.on, (L, n, F) => { const box = str(o.box), net = str(o.net); X.w_gen(d._c, L, n, F, box, net); X.w_free(box); X.w_free(net); return json(); });
+  const gen = (d, img, o = {}) => withList(img._c.P, img._c.on, (L, n, F) => { const box = str(o.box), net = str(o.net); X.w_gen(d._c, L, n, F, box, net, o.settings ? 1 : 0); X.w_free(box); X.w_free(net); return json(); });
   const check = (d, on, mods = []) => withList(pdosOf(d, mods), on, (L, n, F) => { X.w_check(d._c, L, n, F); return json(); });
   const value = o => o.value;
   return { ready, open, unzip, device, moduleIn, pdosOf, objects, start, toggle, useSet, image, st, gen, check, value, hex };

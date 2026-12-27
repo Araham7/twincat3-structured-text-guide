@@ -140,7 +140,7 @@ function openPage(id) {
   if (vo) show(ui, ki); po = id; box.classList.add('page'); $('.ed').classList.add('pgo'); $('.pw').hidden = false; tabs(); if (innerWidth <= 800) tab(0); const [t, k] = id.split(':'); $('.msg').classList.remove('stop');
   window.STPlant.open({ t, k, i: +k }, {
     X: () => X, str, ms: MS, nc: () => cur.nc, lang: () => cur.lang, on: () => on, held: () => !!held, conf: () => PLC.strict0 && !PLC.run, locked, ready: () => !!(X && obj && !dirty), broken: () => !!bad, load: async () => { if (!locked() && !(PLC.strict0 && !PLC.run)) await start(false, true); }, play: () => act('run'), say, go: openPage, fields: fieldsOf, type: n => put(n, p => X.st_type(p)), place: placeOf, keep: (k, v) => save.set(cur.key + '.' + k, JSON.stringify(v)),
-    vars: scopeVars, links: () => ioLinks().filter(v => v.to), ioVars: ioLinks, sizeOf: t => ({ BOOL: 1, BYTE: 1, SINT: 1, USINT: 1, WORD: 2, INT: 2, UINT: 2, DWORD: 4, DINT: 4, UDINT: 4, REAL: 4 }[t.toUpperCase()] || 0), link: (v, to) => setLink(v, to), unlink: v => setLink(v, ''), newVar
+    vars: scopeVars, links: () => [...ioLinks(), ...fbLinks()].filter(v => v.to), ioVars: ioLinks, sizeOf: t => ({ BOOL: 1, BYTE: 1, SINT: 1, USINT: 1, WORD: 2, INT: 2, UINT: 2, DWORD: 4, DINT: 4, UDINT: 4, REAL: 4 }[t.toUpperCase()] || 0), link: (v, to) => setLink(v, to), unlink: v => setLink(v, ''), newVar
   }, $('.pw')).catch(e => { console.error(e); say(T.crash, 'err'); });
 }
 function closePage() { if (!po) return; po = null; window.STPlant.close(); box.classList.remove('page'); $('.ed').classList.remove('pgo'); $('.pw').hidden = true; if (E) E.forEach(e => e.view.requestMeasure()); }
