@@ -1,7 +1,7 @@
 /* devices.h - a small simulated EtherCAT line and a recorder for the Scope, included by st.c.
  *
  * Term 2 EL1004 (4 inputs), Term 3 EL2008 (8 outputs), Drive 4: a servo drive with CiA 402 state machine and seven modes,
- * Box 5: an absolute encoder, Box 6: the interface box of a 6-axis force/torque sensor, Drive 11: a SEW MOVIDRIVE double module with CiA 402 profile.
+ * Box 5: an absolute encoder, Box 6: the interface box of a 6-axis force/torque sensor, Drive 11 to Drive 14: SEW MOVIDRIVE double modules with CiA 402 profile, 8 axes.
  * The behaviour was written from the public manuals.
  * It is for learning; a real device differs in details.   Copyright (c) 2026 Araham Abeddin. MIT License. */
 typedef struct __attribute__((packed)) {   /* one axis of the SEW drive: 32 bytes from the PLC, 32 bytes to the PLC */
@@ -14,13 +14,13 @@ typedef struct __attribute__((packed)) {   /* the process image: what travels ov
   uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; int32_t perr, tpos1; uint16_t tps; uint8_t pad2[30];   /* 96: drive to PLC */
   uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint32_t eraw; int32_t etmp; uint16_t epos2; uint8_t pad3[6];   /* 160: encoder */
   uint32_t fst; uint16_t fcnt; int32_t ft[6]; uint8_t fres[4]; uint16_t fcw, ftool, ffil; uint8_t pad4[24];   /* 192: interface box of the force/torque sensor: 34 bytes to the PLC, then 6 bytes from the PLC */
-  Wio x[2];   /* 256 and 320: the two axes of the SEW double module */
+  Wio x[8];   /* from 256: the axes of the four SEW double modules, 64 bytes each */
 } Img;
 enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
 typedef struct { int32_t st, lastcw, ack, reach, hst, homed, moving, sto, fault, prb, probe[4], cnt[4], par[32], act, open; double rev, w, wref, pref, tq, tqref, integ, target, home, t; } Sew;
 typedef struct {
   int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
-  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; int32_t homed, prb, dpar[12]; double t, stot; Sew sew[2]; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; int32_t homed, prb, dpar[12]; double t, stot; Sew sew[8]; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
 } Dev;
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[256]; static int nlinks;
 #define INC 10000.0
@@ -34,7 +34,7 @@ static void dparreset(void) { for (int i = 0; i < 12; i++) dv->dpar[i] = DPAR[i]
 /* the same for the SEW drive, values as delivered from its manual 27805557, pages 17 to 21 */
 static const struct { uint16_t ix; uint8_t sub, n; int32_t v; } WPAR[32] = { { 0x6098, 0, 1, 37 }, { 0x6099, 1, 4, 2000000 }, { 0x6099, 2, 4, 500000 }, { 0x609A, 0, 4, 300000 }, { 0x607C, 0, 4, 0 }, { 0x60B8, 0, 2, 0 }, { 0x60D0, 1, 2, 0 }, { 0x605A, 0, 2, 2 }, { 0x6085, 0, 4, 20000000 }, { 0x6072, 0, 2, 5000 }, { 0x60E0, 0, 2, 5000 }, { 0x60E1, 0, 2, 5000 }, { 0x6065, 0, 4, -1 }, { 0x6066, 0, 2, 0 }, { 0x60C2, 1, 1, 1 }, { 0x607D, 1, 4, 0 }, { 0x607D, 2, 4, 0 }, { 0x60F2, 0, 2, 0 }, { 0x605E, 0, 2, -1 }, { 0x605D, 0, 2, 1 }, { 0x2149, 1, 4, 0 }, { 0x2149, 3, 4, 100000 }, { 0x2149, 6, 4, 1000 }, { 0x607B, 1, 4, 0 }, { 0x607B, 2, 4, 0 }, { 0x60B0, 0, 4, 0 }, { 0x60B1, 0, 4, 0 }, { 0x60B2, 0, 2, 0 }, { 0x6066, 1, 2, 0 }, { 0x2149, 20, 4, 0 }, { 0x2149, 21, 4, 0 }, { 0x2149, 24, 4, 0 } };
 enum { W_HM, W_V1, W_V2, W_HA, W_OFF, W_PF, W_PS, W_QC, W_QR, W_DIR = 17, W_MN = 23, W_MX, W_OP, W_OV, W_OT };
-static void sewreset(void) { memset(dv->sew, 0, sizeof dv->sew); for (int k = 0; k < 2; k++) { Sew *q = &dv->sew[k]; for (int i = 0; i < 32; i++) q->par[i] = WPAR[i].v; q->st = D_SOD; q->rev = k ? -.5 : 1.25; } }
+static void sewreset(void) { memset(dv->sew, 0, sizeof dv->sew); for (int k = 0; k < 8; k++) { Sew *q = &dv->sew[k]; for (int i = 0; i < 32; i++) q->par[i] = WPAR[i].v; q->st = D_SOD; q->rev = k ? -.5 : 1.25; } }
 static int32_t sewpos(Sew *q, double rev) { double v = (rev - q->home) * WINC, R = (double)q->par[W_MX] - q->par[W_MN]; if (R > 0) { v = fmod(v - q->par[W_MN], R); if (v < 0) v += R; v += q->par[W_MN]; } return (int32_t)lround(v); }   /* the position, inside the modulo range if there is one */
 static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dparreset(); sewreset(); dv->estr = 8192; dv->etmr = 536870912; dv->espu[1] = 1; dv->espu[2] = 3; dv->espu[3] = 16; dv->espu[4] = 5; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
@@ -147,7 +147,7 @@ static void fts(int ms) {
 }
 static void devstep(int ms) {
   if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode && !d->sto) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
-  for (int k = 0; k < 2; k++) { Sew *a = &d->sew[k]; Wio *io = &img->x[k]; if (a->st != D_SOD || io->wcw || a->w || a->fault || a->tq || io->wmode != a->act || a->par[W_PF] != a->prb) { int q = ms * 4 > 400 ? 400 : ms * 4; double e = sec / q; for (int i = 0; i < q; i++) { dleft = (q - i) * e; sewstep(k, e); } } sewout(k); }
+  for (int k = 0; k < 8; k++) { Sew *a = &d->sew[k]; Wio *io = &img->x[k]; if (a->st != D_SOD || io->wcw || a->w || a->fault || a->tq || io->wmode != a->act || a->par[W_PF] != a->prb) { int q = ms * 4 > 400 ? 400 : ms * 4; double e = sec / q; for (int i = 0; i < q; i++) { dleft = (q - i) * e; sewstep(k, e); } } sewout(k); }
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
   if (d->homed && s == D_OE && (m == 1 || m == 6 || m == 8)) w |= 0x8000;
   /* touch probe 1: the Z signal comes once in every turn, EXT1 is a sensor at 2 turns */
@@ -184,8 +184,8 @@ static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the n
     if (ix == 0x2060) { if (wr) d->unlock = *v & 1; else *v = d->unlock; return 1; } if (ix == 0x3021) { if (wr) { if (*v < 1 || *v > 1000000) return 0; d->scale = (uint32_t)*v; } else *v = d->scale; return 4; }
     if (!wr) { if (ix == 0x2035 || ix == 0x2036) { float t = (float)(31.5 + 4 * (1 - exp(-d->t / 300))); uint32_t u; memcpy(&u, &t, 4); *v = u; return 4; } if (ix == 0x2037) { *v = 0; return 4; } if (ix == 0x3032) { *v = 1; return 1; } if ((ix == 0x2003 || ix == 0x3002) && sub == 1) { memcpy(v, "2.3.0\0\0", 8); return 8; } }
   }
-  if (addr == 1011) {   /* the objects of the second axis are 1000h higher */
-    int k = ix >= 0x7000 || (ix >= 0x3000 && ix < 0x4000); Sew *q = &d->sew[k]; if (k) ix -= 0x1000; for (int i = 0; i < 32; i++) if (WPAR[i].ix == ix && WPAR[i].sub == sub) {
+  if (addr >= 1011 && addr <= 1014) {   /* the objects of the second axis are 1000h higher */
+    int k = ix >= 0x7000 || (ix >= 0x3000 && ix < 0x4000); if (k) ix -= 0x1000; k += 2 * (addr - 1011); Sew *q = &d->sew[k]; for (int i = 0; i < 32; i++) if (WPAR[i].ix == ix && WPAR[i].sub == sub) {
       if (wr) { int32_t x = WPAR[i].n == 1 ? (int8_t)*v : WPAR[i].n == 2 ? (int16_t)*v : (int32_t)*v; if (ix == 0x6098 && (x < 1 || !strchr("\x01\x02\x0A\x0E\x11\x12\x1A\x1E\x21\x25", x))) return 0; q->par[i] = x; } else *v = q->par[i]; return WPAR[i].n; }
     if (wr) return 0; if (ix >= 0x60BA && ix <= 0x60BD && !sub) { *v = q->probe[ix - 0x60BA]; return 4; } if (ix >= 0x60D5 && ix <= 0x60D8 && !sub) { *v = (uint16_t)q->cnt[ix - 0x60D5]; return 2; } if (ix == 0x208E && sub == 1) { *v = 1 | (q->rev >= 2 && q->rev < 3) << 1; return 4; } if (ix == 0x20AC && sub == 0xA0) { *v = 560; return 4; } if (ix == 0x20AC && sub == 0x76) { *v = (int32_t)fabs(q->tq * 10); return 4; } if (ix == 0x603F) { *v = q->fault ? 0x1000 : 0; return 2; } if (ix == 0x6502) { *v = 933; return 4; } if (ix == 0x60FD) { *v = (q->rev <= -5) | (q->rev >= 5) << 1 | (q->rev >= 2 && q->rev < 3) << 2; return 4; }
     if (ix == 0x2149 && (sub == 8 || sub == 9 || sub == 13)) { *v = sub == 9 ? img->x[k].watq : 0; return 4; } }
@@ -195,19 +195,19 @@ static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the n
 typedef struct { Type *h; uint8_t ex, px, busy, err; uint8_t sub, abort; uint16_t addr, ix; uint32_t len, id, n; void *buf; uint32_t to; int64_t t; char net[24]; } Sdo;
 static void n_sdo(char *p, int wr) {
   Sdo *s = (void *)p; if (s->ex && !s->px) { s->busy = 1; s->err = 0; s->id = 0; s->t = now; } if (!s->ex && !s->busy) { s->err = 0; s->id = 0; } s->px = s->ex; if (!s->busy || now - s->t < 20) return;   /* a real answer also takes several cycles */
-  s->busy = 0; int64_t v = 0; if (!s->buf || !okptr(s->buf, s->len) || s->len > 8) { s->err = 1; s->id = 0x705; return; } int n = sdo(s->addr, s->ix, s->sub, &v, 0); if (!n) { s->err = 1; s->id = s->addr < 1001 || s->addr > 1006 && s->addr != 1011 ? 0x6 : 0x700; return; } if (s->len < (uint32_t)n) { s->err = 1; s->id = 0x705; return; }
+  s->busy = 0; int64_t v = 0; if (!s->buf || !okptr(s->buf, s->len) || s->len > 8) { s->err = 1; s->id = 0x705; return; } int n = sdo(s->addr, s->ix, s->sub, &v, 0); if (!n) { s->err = 1; s->id = s->addr < 1001 || s->addr > 1006 && (s->addr < 1011 || s->addr > 1014) ? 0x6 : 0x700; return; } if (s->len < (uint32_t)n) { s->err = 1; s->id = 0x705; return; }
   if (wr) { v = 0; memcpy(&v, s->buf, n); if (!sdo(s->addr, s->ix, s->sub, &v, 1)) { s->err = 1; s->id = 0x70B; } } else { memset(s->buf, 0, s->len); memcpy(s->buf, &v, n); s->n = n; }
 }
 static void n_sdor(char *p) { n_sdo(p, 0); } static void n_sdow(char *p) { n_sdo(p, 1); }
 static void devsetup(void) {
-  img = mem(512); dv = mem(sizeof *dv); region((char *)img, 512, 1); region((char *)dv, sizeof *dv, 1); nlinks = 0; devreset(); Type *b = tBOOL, *t, *ns = mks(23), *w = findt(SYM("word")), *u = findt(SYM("udint")), *by = findt(SYM("byte")), *pv = findt(SYM("pvoid")); base[nbase].low = SYM("t_amsnetid"); base[nbase++].t = ns;
+  img = mem(1024); dv = mem(sizeof *dv); region((char *)img, 1024, 1); region((char *)dv, sizeof *dv, 1); nlinks = 0; devreset(); Type *b = tBOOL, *t, *ns = mks(23), *w = findt(SYM("word")), *u = findt(SYM("udint")), *by = findt(SYM("byte")), *pv = findt(SYM("pvoid")); base[nbase].low = SYM("t_amsnetid"); base[nbase++].t = ns;
   for (int i = 0; i < 2; i++) { t = nat(i ? "FB_EcCoESdoWrite" : "FB_EcCoESdoRead", sizeof(Sdo), i ? n_sdow : n_sdor); nf(t, "sNetId", ns, S_IN, offsetof(Sdo, net)); nf(t, "nSlaveAddr", findt(SYM("uint")), S_IN, offsetof(Sdo, addr)); nf(t, "nSubIndex", by, S_IN, offsetof(Sdo, sub)); nf(t, "nIndex", w, S_IN, offsetof(Sdo, ix)); nf(t, i ? "pSrcBuf" : "pDstBuf", pv, S_IN, offsetof(Sdo, buf)); nf(t, "cbBufLen", u, S_IN, offsetof(Sdo, len)); nf(t, "bExecute", b, S_IN, offsetof(Sdo, ex)); nf(t, "tTimeout", tTIME, S_IN, offsetof(Sdo, to)); nf(t, "bBusy", b, S_OUT, offsetof(Sdo, busy)); nf(t, "bError", b, S_OUT, offsetof(Sdo, err)); nf(t, "nErrId", u, S_OUT, offsetof(Sdo, id)); if (!i) nf(t, "cbRead", u, S_OUT, offsetof(Sdo, n)); }
 }
 API(st_image) char *st_image(void) { return (char *)img; }
 API(st_unlink) void st_unlink(void) { nlinks = 0; }
 API(st_link) int st_link(char *p, int off, int n, int out) { if (nlinks == 256 || off < 0 || off + n > (int)sizeof(Img)) return 0; links[nlinks++] = (Link){ p, off, n, out }; return 1; }
-API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; case 17: return d->sto; default: if (k >= 30 && k < 50) { Sew *a = &d->sew[(k - 30) / 10]; switch (k % 10) { case 0: return a->rev; case 1: return a->w * 60; case 2: return a->tq; case 3: return a->st; case 4: return a->sto; case 5: return a->fault; case 6: return a->open; } } return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
-API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; case 17: d->sto = (int)v & 3; break; case 34: case 44: d->sew[k / 10 - 3].sto = v != 0; break; case 35: case 45: d->sew[k / 10 - 3].fault = v != 0; break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
+API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; case 17: return d->sto; default: if (k >= 30 && k < 110) { Sew *a = &d->sew[(k - 30) / 10]; switch (k % 10) { case 0: return a->rev; case 1: return a->w * 60; case 2: return a->tq; case 3: return a->st; case 4: return a->sto; case 5: return a->fault; case 6: return a->open; } } return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
+API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; case 17: d->sto = (int)v & 3; break; case 34: case 44: case 54: case 64: case 74: case 84: case 94: case 104: d->sew[k / 10 - 3].sto = v != 0; break; case 35: case 45: case 55: case 65: case 75: case 85: case 95: case 105: d->sew[k / 10 - 3].fault = v != 0; break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
 
 /* The recorder: one value of every channel after each cycle. */
 #define RECN 32768
@@ -221,12 +221,12 @@ API(st_recdel) void st_recdel(int i) { rec[i].t = 0; } API(st_recbuf) double *st
 #define P_(f) offsetof(Img, f), sizeof(((Img *)0)->f)
 #define DRV "Drive 4 (EL7-EC400S)^"
 #define ENC "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^"
-#define SEWN(m) "Drive 11 (MOVI-C MOVIDRIVE CiA402)^Module " m " (Switching modes of operation (pp + pv))^"
+#define SEWN(b, m) "Drive " b " (MOVI-C MOVIDRIVE CiA402)^Module " m " (Switching modes of operation (pp + pv))^"
 #define EN_(n) "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO " n " mapping parameter^"   /* the other sets of process data */
 #define FTS "Box 6 (SCHUNK FTS V2.3)^"
-#define SEWCH(m, k) \
-  { SEWN(m) "Inputs^Modes of operation display", P_(x[k].wmoded), 0, "SINT" }, { SEWN(m) "Inputs^Status word", P_(x[k].wsw), 0, "UINT" }, { SEWN(m) "Inputs^Position actual value", P_(x[k].wapos), 0, "DINT" }, { SEWN(m) "Inputs^Velocity actual value", P_(x[k].wavel), 0, "DINT" }, { SEWN(m) "Inputs^Following error actual value", P_(x[k].wperr), 0, "DINT" }, { SEWN(m) "Inputs^Torque actual value", P_(x[k].watq), 0, "INT" }, { SEWN(m) "Inputs^Touch probe status", P_(x[k].wtps), 0, "UINT" }, \
-  { SEWN(m) "Outputs^Modes of operation", P_(x[k].wmode), 1, "SINT" }, { SEWN(m) "Outputs^Control word", P_(x[k].wcw), 1, "UINT" }, { SEWN(m) "Outputs^Target position", P_(x[k].wtpos), 1, "DINT" }, { SEWN(m) "Outputs^Target velocity", P_(x[k].wtvel), 1, "DINT" }, { SEWN(m) "Outputs^Profile velocity", P_(x[k].wpvel), 1, "UDINT" }, { SEWN(m) "Outputs^Profile acceleration", P_(x[k].wpacc), 1, "UDINT" }, { SEWN(m) "Outputs^Profile deceleration", P_(x[k].wpdec), 1, "UDINT" }, { SEWN(m) "Outputs^Target torque", P_(x[k].wttq), 1, "INT" },
+#define SEWCH(b, m, k) \
+  { SEWN(b, m) "Inputs^Modes of operation display", P_(x[k].wmoded), 0, "SINT" }, { SEWN(b, m) "Inputs^Status word", P_(x[k].wsw), 0, "UINT" }, { SEWN(b, m) "Inputs^Position actual value", P_(x[k].wapos), 0, "DINT" }, { SEWN(b, m) "Inputs^Velocity actual value", P_(x[k].wavel), 0, "DINT" }, { SEWN(b, m) "Inputs^Following error actual value", P_(x[k].wperr), 0, "DINT" }, { SEWN(b, m) "Inputs^Torque actual value", P_(x[k].watq), 0, "INT" }, { SEWN(b, m) "Inputs^Touch probe status", P_(x[k].wtps), 0, "UINT" }, \
+  { SEWN(b, m) "Outputs^Modes of operation", P_(x[k].wmode), 1, "SINT" }, { SEWN(b, m) "Outputs^Control word", P_(x[k].wcw), 1, "UINT" }, { SEWN(b, m) "Outputs^Target position", P_(x[k].wtpos), 1, "DINT" }, { SEWN(b, m) "Outputs^Target velocity", P_(x[k].wtvel), 1, "DINT" }, { SEWN(b, m) "Outputs^Profile velocity", P_(x[k].wpvel), 1, "UDINT" }, { SEWN(b, m) "Outputs^Profile acceleration", P_(x[k].wpacc), 1, "UDINT" }, { SEWN(b, m) "Outputs^Profile deceleration", P_(x[k].wpdec), 1, "UDINT" }, { SEWN(b, m) "Outputs^Target torque", P_(x[k].wttq), 1, "INT" },
 static const struct { const char *n; int off, size, out; const char *type; } chan[] = {
 #define E1(i) { "Term 1 (EK1200)^Term 2 (EL1004)^Channel " #i "^Input", i - 1, 1, 0, "BOOL" },
 #define E2(i) { "Term 1 (EK1200)^Term 3 (EL2008)^Channel " #i "^Output", 7 + i, 1, 1, "BOOL" },
@@ -242,7 +242,7 @@ static const struct { const char *n; int off, size, out; const char *type; } cha
 #define F6(n, i) { FTS "TxPDO^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
   { FTS "TxPDO^Status Double Word", P_(fst), 0, "UDINT" }, { FTS "TxPDO^Sample Counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5) { FTS "TxPDO^Debug", P_(fres), 0, "DINT" },
   { FTS "RxPDO^Command Word", P_(fcw), 1, "WORD" }, { FTS "RxPDO^Tool Settings Number", P_(ftool), 1, "UINT" }, { FTS "RxPDO^Noise Reduction Filter Number", P_(ffil), 1, "UINT" },
-  SEWCH("1", 0) SEWCH("3", 1) };
+  SEWCH("11", "1", 0) SEWCH("11", "3", 1) SEWCH("12", "1", 2) SEWCH("12", "3", 3) SEWCH("13", "1", 4) SEWCH("13", "3", 5) SEWCH("14", "1", 6) SEWCH("14", "3", 7) };
 #define NCHAN ((int)(sizeof chan / sizeof *chan))
 API(st_chans) int st_chans(void) { return NCHAN; } API(st_chan) const char *st_chan(int i) { return chan[i].n; } API(st_chtype) const char *st_chtype(int i) { return chan[i].type; } API(st_choff) int st_choff(int i) { return chan[i].off | chan[i].size << 16 | chan[i].out << 24; }
 static int linkto(const char *s, char *p, Type *t, const char *name) {

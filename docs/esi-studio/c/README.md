@@ -42,6 +42,7 @@ inside one file; rare non-Latin-1 letters in a PLC name may be split differently
   are written before mode 6; both touch probes work over CoE; brake test (256). Also: `nDirection` for a modulo axis (60F2h and bits 5, 6), SEW stop modes -13 and -14, offsets and modulo range in the settings
   block, `FB_x_Values` (512) for inputs, DC link voltage and current, and `bOpenBrake` (1024), which opens the brake without current. A second module "(pp + pv)" in the slot of axis 2
   gives a second instance of the same block with `nAxis := 2`, its objects are 1000h higher. Not there: the number of a fault (603Fh only says 1000h), saving the settings (SEW does that with MOVISUITE or FoE), the scale of the DC link voltage and current (not in the manual).
+- Several axes: the page (`make` in `index.html`) calls `ESI.gen` once for every drive and joins the GVLs: `fbX_1`, `fbX_2`, `fbX_3` ... Two axes in a drive for SEW double modules.
 - Not tested in a real TwinCAT or with a real drive yet.
 
 ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.
