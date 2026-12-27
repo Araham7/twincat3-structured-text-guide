@@ -13,7 +13,7 @@ typedef struct __attribute__((packed)) {   /* the process image: what travels ov
 enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
 typedef struct {
   int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
-  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; double t;
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; double t, stot; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
 } Dev;
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
 #define INC 10000.0
@@ -26,7 +26,12 @@ static double toward2(double p, double v, double to, double vm, double a, double
 static double dleft;   /* time that is left in this cycle */
 static void drive(double dt) {
   uint16_t c = img->cw; int up = c & ~dv->lastcw; int low = c & 15; Dev *d = dv;
-  if (d->st == D_FAULT) { if (up & 0x80) { d->st = D_SOD; img->ec = 0; d->lagt = 0; } }
+  /* Safe Torque Off, after pages 92 to 94 and 696 to 698 of the EL7-ECS manual: no 24 V at an input, the current is cut and the alarm comes (Er 1C0 both, 1C1, 1C2).
+     1C0 goes by itself 200 ms after both are back, the other two need a fault reset. The drive is off after it and waits for the control word. */
+  if (d->sto != d->sto_) { d->sto_ = d->sto; d->stot = 0; } d->stot += dt;
+  if (d->sto && d->st != D_FAULT && d->stot >= .002) { d->st = D_FAULT; img->ec = d->sto == 3 ? 0x8313 : d->sto == 1 ? 0x8314 : 0x8315; d->moving = 0; }
+  if (!d->sto && d->st == D_FAULT && img->ec == 0x8313 && d->stot >= .2) { d->st = D_SOD; img->ec = 0; d->lagt = 0; up &= ~0x80; }
+  if (d->st == D_FAULT) { if (up & 0x80 && !d->sto) { d->st = D_SOD; img->ec = 0; d->lagt = 0; } }
   else {
     if (!(c & 2)) { if (d->st != D_SOD) d->st = D_SOD; } else if (!(c & 4)) { if (d->st == D_OE) d->st = D_QS; else if (d->st != D_QS) d->st = D_SOD; }
     else if ((c & 7) == 6) { if (d->st == D_SOD || d->st == D_SO || d->st == D_OE) d->st = D_RTSO; } else if (low == 7) { if (d->st == D_RTSO || d->st == D_OE) d->st = D_SO; } else if (low == 15) { if (d->st == D_RTSO) d->st = D_SO; else if (d->st == D_SO) { d->st = D_OE; d->pref = d->rev; d->wref = 0; d->target = d->rev; d->hst = 0; d->reach = 1; d->tqref = 0; d->integ = 0; d->moving = 0; } }
@@ -83,7 +88,7 @@ static void fts(int ms) {
   img->fst = 3 | d->fbits | (over || d->unlock ? 4 : 0) | (over ? 0x200 : 0) | (own ? 0x400 : 0); img->fcnt += 2 * ms;
 }
 static void devstep(int ms) {
-  if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
+  if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode && !d->sto) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
   img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
   /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */
@@ -126,8 +131,8 @@ static void devsetup(void) {
 API(st_image) char *st_image(void) { return (char *)img; }
 API(st_unlink) void st_unlink(void) { nlinks = 0; }
 API(st_link) int st_link(char *p, int off, int n, int out) { if (nlinks == 128 || off < 0 || off + n > 256) return 0; links[nlinks++] = (Link){ p, off, n, out }; return 1; }
-API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
-API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
+API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; case 17: return d->sto; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
+API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; case 17: d->sto = (int)v & 3; break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
 
 /* The recorder: one value of every channel after each cycle. */
 #define RECN 32768

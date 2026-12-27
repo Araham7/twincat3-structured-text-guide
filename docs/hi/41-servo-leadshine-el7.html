@@ -40,7 +40,8 @@
 </ul>
 <hr>
 <p>EtherCAT wala servo drive <strong>CiA 402</strong> standard follow karta hai. Ise samajh liya to lagbhag har company ka drive chala sakte ho. Is chapter me drive ko haath se, step by step on karenge aur saaton modes try karenge.</p>
-<p><img loading="lazy" width="640" height="320" src="../book/devices/drive.webp" alt="Servo drive aur motor, apna drawing"></p>
+<p><img loading="lazy" width="640" height="320" src="../book/devices/drive.webp" alt="Servo drive, uski wiring aur motor, apna drawing"></p>
+<p>Drive ke saath uska STO plug, encoder battery aur 230 V wala hissa: breaker, line filter, contactor, earth. Circuit EL7-ECS manual ke hisaab se hai, drive ke bagal ke parts aam size ke hain. Ye seekhne ke liye hai, isse dekhkar asli wiring mat banao.</p>
 <h2 id="pehle-check-karo-drive-aur-motor-ki-jodi-sahi-hai">Pehle check karo: drive aur motor ki jodi sahi hai?</h2>
 <div class="tb"><table>
 <thead>
@@ -635,6 +636,57 @@ Scaling Factor Denominator = 10000</code></pre>
 <p>Ab khud karo, bina hardware ke: Config mode, <strong>Scan</strong> (ya haath se Add New Item), NC axis, scaling, <code>AXIS_REF</code> se link, Activate Configuration, Login, Start. Gearbox nahi, 5:1 ya 10:1 chuno aur scaling khud type karo.</p>
 <p><a href="https://araham7.github.io/twincat3-structured-text-guide/#hi/41-servo-leadshine-el7" title="Scan drv">Practice kholo</a></p>
 <p>Galat number daal kar bhi dekho: table batata hai ki shaft asal me kitna ghooma. Scan aur drive yahan simulate hote hain.</p>
+<h2 id="practice-sto-plug-nikalo">Practice: STO plug nikalo</h2>
+<p>Simulator me hara plug nikaal kar dekh sakte ho. Chalte program ke saath drive kholo aur <strong>STO plug nikalo</strong> dabao, ya photo me plug ko chhuo.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Kahan 24 V nahi</th>
+<th>Display</th>
+<th>603Fh</th>
+<th>Kaise hatega</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>STO1 aur STO2 (plug nikala)</td>
+<td>Er 1C0</td>
+<td>16#8313</td>
+<td>khud, plug wapas lagne ke lagbhag 0.2 s baad</td>
+</tr>
+<tr>
+<td>sirf STO1</td>
+<td>Er 1C1</td>
+<td>16#8314</td>
+<td>taar wapas, phir fault reset</td>
+</tr>
+<tr>
+<td>sirf STO2</td>
+<td>Er 1C2</td>
+<td>16#8315</td>
+<td>taar wapas, phir fault reset</td>
+</tr>
+</tbody></table></div>
+<p>Simulator me load sirf motor ko dheema karta hai, girta nahi.</p>
+<p><strong>Er 1C0 ko dhyan se dekho.</strong> Ye fault bina reset ke hat jata hai. <code>FB_Cia402</code> ka <code>bEnable</code> tab bhi TRUE ho to plug lagte hi motor phir chal padta hai. Ye block use rokta hai: fault ke baad <code>bEnable</code> ko pehle FALSE aur phir TRUE karna padega.</p>
+<pre><code><span class="k">FUNCTION_BLOCK</span> FB_EnableOnce
+<span class="k">VAR_INPUT</span>
+    bEnable : <span class="t">BOOL</span>;
+    bFault  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// FB_Cia402 ka bFault</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR_OUTPUT</span>
+    bArmed  : <span class="t">BOOL</span>;  <span class="g">               </span><span class="c">// FB_Cia402 ke bEnable me jata hai</span>
+<span class="k">END_VAR</span>
+<span class="k">VAR</span>
+    fbStart : <span class="t">R_TRIG</span>;
+<span class="k">END_VAR</span>
+<span class="c">// ---------- Implementation ----------</span>
+fbStart(CLK := bEnable);
+bArmed := (bArmed <span class="k">OR</span> fbStart.Q) <span class="k">AND</span> bEnable <span class="k">AND</span> <span class="k">NOT</span> bFault;</code></pre>
+<pre><code>fbEnable(bEnable := bEnable, bFault := fbCia.bFault);
+fbCia(bEnable := fbEnable.bArmed, bReset := bReset, nStatus := GVL_Drive.nStatus);</code></pre>
+<blockquote>
+<p><strong>Dhyan do:</strong> Asli drive ka plug motor chalte samay haath se mat kheencho. Manual me STO ka test taaron me switch lagakar hota hai. Pehle bina load ke karo. Emergency stop ke liye safety relay ya TwinSAFE chahiye, akela PLC code nahi.</p>
+</blockquote>
 <h2 id="jab-na-chale">Jab na chale</h2>
 <div class="tb"><table>
 <thead>
@@ -658,6 +710,10 @@ Scaling Factor Denominator = 10000</code></pre>
 <tr>
 <td>CSP me on karte hi jhatka</td>
 <td>target asli position ke barabar nahi tha</td>
+</tr>
+<tr>
+<td>error 8313h se 8315h</td>
+<td>STO: CN6 par 24 V nahi, upar ki practice dekho</td>
 </tr>
 <tr>
 <td>error 8611h</td>

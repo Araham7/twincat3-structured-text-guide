@@ -20,7 +20,9 @@
 
 A servo drive with EtherCAT follows the standard **CiA 402**. Whoever understands it can run drives of almost every maker. This chapter switches the drive on by hand, step by step, and tries all seven modes.
 
-![Servo drive with motor, own drawing](../book/devices/drive.webp)
+![Servo drive with its wiring and motor, own drawing](../book/devices/drive.webp)
+
+The drive with its STO plug, encoder battery and 230 V side: breaker, line filter, contactor, earth. The circuit follows the EL7-ECS manual; the parts beside the drive are typical ones. It is a picture to learn from, not a plan to build from.
 
 ## Check first: do drive and motor fit?
 
@@ -520,6 +522,44 @@ Now do it yourself, without hardware: Config mode, **Scan** (or Add New Item by 
 
 A wrong number is allowed: the table shows the angle the shaft really reaches. The scan and the drive are simulated.
 
+## Practice: pull the STO plug
+
+The green plug can be pulled in the simulator. Open the drive beside a running program and press **Pull the STO plug**, or tap the plug in the picture.
+
+| What is without 24 V | Display | 603Fh | How it goes away |
+|---|---|---|---|
+| STO1 and STO2 (plug pulled) | Er 1C0 | 16#8313 | by itself, about 0.2 s after the plug is back |
+| only STO1 | Er 1C1 | 16#8314 | wire back, then a fault reset |
+| only STO2 | Er 1C2 | 16#8315 | wire back, then a fault reset |
+
+In the simulator the load only slows the motor down, it does not fall.
+
+**Look closely at Er 1C0.** The fault goes away without a reset. If `bEnable` of `FB_Cia402` is still TRUE, the motor starts again as soon as the plug is back. This block stops that: after a fault, `bEnable` must go to FALSE and to TRUE again.
+
+```iecst
+FUNCTION_BLOCK FB_EnableOnce
+VAR_INPUT
+    bEnable : BOOL;
+    bFault  : BOOL;                 // bFault of FB_Cia402
+END_VAR
+VAR_OUTPUT
+    bArmed  : BOOL;                 // goes to bEnable of FB_Cia402
+END_VAR
+VAR
+    fbStart : R_TRIG;
+END_VAR
+// ---------- Implementation ----------
+fbStart(CLK := bEnable);
+bArmed := (bArmed OR fbStart.Q) AND bEnable AND NOT bFault;
+```
+
+```iecst
+fbEnable(bEnable := bEnable, bFault := fbCia.bFault);
+fbCia(bEnable := fbEnable.bArmed, bReset := bReset, nStatus := GVL_Drive.nStatus);
+```
+
+> **Careful:** Do not pull the plug of a real drive by hand while the motor turns. The manual tests STO with switches in the wires. Begin without a load. An emergency stop needs a safety relay or TwinSAFE, not PLC code alone.
+
 ## When it does not run
 
 | What you see | Look here |
@@ -528,6 +568,7 @@ A wrong number is allowed: the table shows the angle the shaft really reaches. T
 | Fault again after each reset | the cause is still there: read 603Fh and the display |
 | switched on, but no movement in PP | bit 4 was not FALSE between two targets, or 6081h is 0 |
 | jump when switching on in CSP | target was not equal to the actual position |
+| error 8313h to 8315h | STO: no 24 V at CN6, see the practice above |
 | error 8611h | the motor cannot follow: blocked, ramp too steep, drive too small |
 
 ## Quiz
