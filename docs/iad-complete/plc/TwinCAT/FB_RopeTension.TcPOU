@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_RopeTension" Id="{68f9f210-7314-5390-b967-322e6c0e7114}" SpecialFunc="None">
+    <Declaration><![CDATA[// EL3072 ki raw value se mA, phir kg. Taar tootna bhi pakadta hai.
+FUNCTION_BLOCK FB_RopeTension
+VAR_INPUT
+    nRaw        : INT;      // GVL_In.nRopeTensionRaw
+    wStatus     : WORD;     // GVL_In.wRopeTensionStatus
+    bDeviceOk   : BOOL;     // F_DeviceOk(GVL_In.stDiagRope)
+    bTeachZero  : BOOL;     // edge: rope par sirf khaali tool, isko 0 kg maano
+    bTeachLoad  : BOOL;     // edge: fTeachKg jitna wazan laga hai
+    fTeachKg    : LREAL := 10.0;    // teach wala pata wazan, kg
+END_VAR
+VAR_IN_OUT
+    stCal       : ST_RopeCalibration;   // GVL_Persistent.stRopeCal
+END_VAR
+VAR_OUTPUT
+    fMilliAmp   : LREAL;    // sensor ka current
+    fLoadKg     : LREAL;    // load, kg
+    bWireBreak  : BOOL;     // 3.6 mA se kam: taar toota, fuse F9 gaya ya transmitter band
+    bOverRange  : BOOL;     // 21 mA se zyada: load bahut zyada ya short
+    bValid      : BOOL;     // TRUE = fLoadKg use kar sakte ho
+END_VAR
+VAR
+    fbZero      : R_TRIG;
+    fbLoad      : R_TRIG;
+    bSignalOk   : BOOL;
+END_VAR
+VAR CONSTANT
+    cRawAt20mA  : LREAL := 30518.0; // Extended Range (800D:12 = 0). Legacy Range mein 32767.0
+    cBreakMa    : LREAL := 3.6;     // NAMUR NE43: isse kam = fault
+    cOverMa     : LREAL := 21.0;    // NAMUR NE43: isse zyada = fault
+    cMinStepMa  : LREAL := 0.05;    // teach mein kam se kam itna farq, warna calibration galat hogi
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fMilliAmp  := 4.0 + INT_TO_LREAL(nRaw) / cRawAt20mA * 16.0;     // 0 = 4 mA, 30518 = 20 mA
+bWireBreak := bDeviceOk AND fMilliAmp < cBreakMa;
+bOverRange := bDeviceOk AND fMilliAmp > cOverMa;
+bSignalOk  := bDeviceOk AND NOT bWireBreak AND NOT bOverRange
+              AND NOT wStatus.6 AND NOT wStatus.14;             // bit 6 = Error, bit 14 = TxPDO State
+
+fbZero(CLK := bTeachZero);
+fbLoad(CLK := bTeachLoad);
+IF fbZero.Q AND bSignalOk THEN
+    stCal.fMilliAmpZero := fMilliAmp;
+    stCal.bDone := FALSE;                                       // ab wazan wala teach dobara karo
+END_IF
+IF fbLoad.Q AND bSignalOk AND fTeachKg > 0.0 AND ABS(fMilliAmp - stCal.fMilliAmpZero) > cMinStepMa THEN
+    stCal.fKgPerMilliAmp := fTeachKg / (fMilliAmp - stCal.fMilliAmpZero);
+    stCal.bDone := TRUE;
+END_IF
+
+fLoadKg := (fMilliAmp - stCal.fMilliAmpZero) * stCal.fKgPerMilliAmp;
+bValid  := bSignalOk AND stCal.bDone;
+
+// Task mein SABSE PEHLE chalao. Raw inputs ko saaf signals mein badalta hai.]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

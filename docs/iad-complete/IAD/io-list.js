@@ -1,0 +1,31 @@
+/* IAD: the I/O list of the PLC, shown on the page. Names and types are those of plc/IAD-IO.st, the wires those of wiring.js.
+   One row: [terminal, meaning, variable, type, number of the wire]. MIT License. */
+window.STModel.IAD.IO = [
+  ['EL1859 no. 1, input 1', 'J1 + limit, NC', 'GVL_In.bLimitJ1Plus_NC', '%I* BOOL', '311'],
+  ['EL1859 no. 1, input 2', 'J1 - limit, NC', 'GVL_In.bLimitJ1Minus_NC', '%I* BOOL', '312'],
+  ['EL1859 no. 1, input 3', 'J2 + limit, NC', 'GVL_In.bLimitJ2Plus_NC', '%I* BOOL', '313'],
+  ['EL1859 no. 1, input 4', 'J2 - limit, NC', 'GVL_In.bLimitJ2Minus_NC', '%I* BOOL', '314'],
+  ['EL1859 no. 1, input 5', 'J3 limit, NC', 'GVL_In.bLimitJ3_NC', '%I* BOOL', '315'],
+  ['EL1859 no. 1, input 6', 'Z upar limit, NC', 'GVL_In.bLimitZTop_NC', '%I* BOOL', '316'],
+  ['EL1859 no. 1, input 7', 'Z neeche limit, NC', 'GVL_In.bLimitZBottom_NC', '%I* BOOL', '317'],
+  ['EL1859 no. 1, input 8', 'khaali', '-', '', ''],
+  ['EL1859 no. 2, input 1', 'handle ka button', 'GVL_In.bHandleGripButton', '%I* BOOL', '322'],
+  ['EL1859 no. 2, input 2', 'hawa ka pressure theek', 'GVL_In.bAirPressureOk', '%I* BOOL', '342'],
+  ['EL1859 no. 2, input 3', 'jaws khule', 'GVL_In.bGripperIsOpen', '%I* BOOL', '324'],
+  ['EL1859 no. 2, input 4', 'jaws band', 'GVL_In.bGripperIsClosed', '%I* BOOL', '327'],
+  ['EL1859 no. 2, input 5', 'safety relay on', 'GVL_In.bSafetyRelayOn', '%I* BOOL', '245'],
+  ['EL1859 no. 2, output 1', 'valve, TRUE = kholo', 'GVL_Out.bGripperValveOpen', '%Q* BOOL', '344'],
+  ['EL3072, channel 1', 'rope tension, 4 se 20 mA', 'GVL_In.nRopeTensionRaw', '%I* INT', '358'],
+  ['EL3072, channel 1, Status', 'taar toota ya range ke bahar', 'GVL_In.wRopeTensionStatus', '%I* WORD', ''],
+  ['EL1918, input 1', 'enabling switch, baayan', 'GVL_In.stSafety.bEnableSwitchLeft', 'TwinSAFE safeBOOL, PLC: %I* BOOL', '332'],
+  ['EL1918, input 2', 'enabling switch, daayan', 'GVL_In.stSafety.bEnableSwitchRight', 'TwinSAFE safeBOOL, PLC: %I* BOOL', '334'],
+  ['EL2904, output 1', 'STO channel 1, sirf TwinSAFE chalata hai', 'GVL_In.stSafety.bStoReleaseCh1', 'TwinSAFE safeBOOL, PLC: %I* BOOL', '204'],
+  ['EL2904, output 2', 'STO channel 2, sirf TwinSAFE chalata hai', 'GVL_In.stSafety.bStoReleaseCh2', 'TwinSAFE safeBOOL, PLC: %I* BOOL', '205'],
+  ['TwinSAFE group', 'Run aur Error Ack', 'GVL_Out.stSafetyCmd', '%Q* ST_PlcToSafety', ''],
+  ['Baumer EAL580', 'encoder: 1 = J1, 2 = J2, 3 = J3, 4 = winch', 'GVL_In.aEncoder[1..4]', '%I* ST_EncoderIn', ''],
+  ['SCHUNK IFB-EC', 'Fx Fy Fz Mx My Mz, status', 'GVL_In.stForceSensor', '%I* ST_ForceSensorIn', ''],
+  ['SCHUNK IFB-EC', 'tare, tool, filter', 'GVL_Out.stForceSensorCmd', '%Q* ST_ForceSensorOut', ''],
+  ['SEW MDA90A', 'motor: 1 = J1, 2 = J2, 3 = J3, 4 = winch', 'GVL_Axis.aAxis[1..4]', 'AXIS_REF, NC', ''],
+  ['SEW MDA90A', 'error code, torque', 'GVL_In.aDriveInfo[1..4]', '%I* ST_DriveInfoIn', ''],
+  ['Har device', 'zinda hai ya nahi: WcState, State', 'GVL_In.stDiag..., aDiag...', '%I* ST_EcDeviceDiag', '']
+];

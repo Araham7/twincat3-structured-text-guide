@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="F_DeviceOk" Id="{f5adb49e-a6e7-5c8e-a6a1-3537558b9282}" SpecialFunc="None">
+    <Declaration><![CDATA[// Device theek hai: data taaza aur State = OP.
+FUNCTION F_DeviceOk : BOOL
+VAR_INPUT
+    stDiag : ST_EcDeviceDiag;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[F_DeviceOk := NOT stDiag.bWcState AND ((stDiag.nState AND 16#000F) = 8);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

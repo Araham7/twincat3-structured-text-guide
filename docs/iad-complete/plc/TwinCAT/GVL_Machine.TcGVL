@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Machine" Id="{2bf2a083-20bd-5a76-9f37-babcb5250a3f}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    bLimitJ1PlusHit   : BOOL;   // TRUE = J1 plus end par hai, plus taraf mat jao
+    bLimitJ1MinusHit  : BOOL;   // TRUE = J1 minus end par hai
+    bLimitJ2PlusHit   : BOOL;   // TRUE = J2 plus end par hai
+    bLimitJ2MinusHit  : BOOL;   // TRUE = J2 minus end par hai
+    bLimitJ3Hit       : BOOL;   // TRUE = J3 end par hai
+    bLimitZTopHit     : BOOL;   // TRUE = Z sabse upar hai
+    bLimitZBottomHit  : BOOL;   // TRUE = Z sabse neeche hai
+    bAllDevicesOk     : BOOL;   // TRUE = saare EtherCAT devices OP mein aur data taaza
+    bGripperFault     : BOOL;   // TRUE = khula aur band dono saath TRUE: sensor ya taar kharab
+    fRopeLoadKg       : LREAL;  // rope par load, kg. Sirf tab use karo jab bRopeLoadValid TRUE ho
+    bRopeLoadValid    : BOOL;   // TRUE = fRopeLoadKg par bharosa karo
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

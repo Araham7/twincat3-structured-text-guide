@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_DriveInfoIn" Id="{46faece7-8e88-556c-b315-6db1eb82d20d}">
+    <Declaration><![CDATA[// SEW drive ki extra jaankari, sirf dikhane aur alarm ke liye. Motor NC chalata hai, ye struct nahi.
+// CSP module ke process data mein ye dono pehle se NAHI hote: Process Data tab mein 1A00h mein khud jodo.
+TYPE ST_DriveInfoIn :
+STRUCT
+    nErrorCode    : UINT;   // 603Fh. 0 = koi error nahi
+    nTorqueActual : INT;    // 6077h. 0.1 % mein: 1000 = motor ka poora nominal torque
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

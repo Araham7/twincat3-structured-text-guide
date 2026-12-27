@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_RopeCalibration" Id="{a2c82e8e-4f45-513b-8843-76bc198b6584}">
+    <Declaration><![CDATA[// Rope sensor ki calibration. Load ruka ho tab pehle khaali, phir pata wazan lagakar teach karo.
+TYPE ST_RopeCalibration :
+STRUCT
+    bDone         : BOOL;           // TRUE = dono teach ho chuke
+    fMilliAmpZero : LREAL := 4.0;   // jis current par load 0 kg maana hai
+    fKgPerMilliAmp : LREAL := 0.0;  // 1 mA badhne par kitne kg
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

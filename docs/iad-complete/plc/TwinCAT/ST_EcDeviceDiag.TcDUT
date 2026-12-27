@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_EcDeviceDiag" Id="{0a3ed5a5-df77-58d9-afcc-42606f32ec49}">
+    <Declaration><![CDATA[// Ek EtherCAT device zinda hai ya nahi. Ye dono value TwinCAT har device ke neeche khud deta hai.
+TYPE ST_EcDeviceDiag :
+STRUCT
+    bWcState : BOOL;    // WcState > WcState. FALSE = data taaza hai, TRUE = data purana hai, bharosa mat karo
+    nState   : UINT;    // InfoData > State. 8 = OP, yaani device kaam kar raha hai
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

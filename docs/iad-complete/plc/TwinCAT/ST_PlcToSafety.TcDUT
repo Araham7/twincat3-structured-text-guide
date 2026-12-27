@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_PlcToSafety" Id="{cc025fb9-5724-5cb1-b3e4-93fe28f3862d}">
+    <Declaration><![CDATA[// PLC se TwinSAFE ko. In dono ke bina TwinSAFE project valid nahi hota.
+TYPE ST_PlcToSafety :
+STRUCT
+    bGroupRun      : BOOL;      // group ka "Run/Stop": TRUE = safety program chalao
+    bGroupErrorAck : BOOL;      // group ka "Err Ack": error theek karne ke baad FALSE > TRUE > FALSE
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

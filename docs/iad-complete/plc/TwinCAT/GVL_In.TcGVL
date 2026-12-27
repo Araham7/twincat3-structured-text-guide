@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_In" Id="{6a5f208c-c333-56c6-b240-62df3ee27717}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    // ===== EL1859 no. 1: limit switches (CNTD CLS-191, contact 11-12, NC) =====
+    // NC hai, isliye FALSE par us taraf ki chaal roko.
+    bLimitJ1Plus_NC   AT %I* : BOOL;    // input 1, taar 311, LS1: J1 (column) plus taraf ka end
+    bLimitJ1Minus_NC  AT %I* : BOOL;    // input 2, taar 312, LS2: J1 minus taraf ka end
+    bLimitJ2Plus_NC   AT %I* : BOOL;    // input 3, taar 313, LS3: J2 (Arm-2) plus taraf ka end
+    bLimitJ2Minus_NC  AT %I* : BOOL;    // input 4, taar 314, LS4: J2 minus taraf ka end
+    bLimitJ3_NC       AT %I* : BOOL;    // input 5, taar 315, LS5: J3 (tool ghumana) ka end, dono taraf ek hi switch
+    bLimitZTop_NC     AT %I* : BOOL;    // input 6, taar 316, LS6: Z sabse upar
+    bLimitZBottom_NC  AT %I* : BOOL;    // input 7, taar 317, LS7: Z sabse neeche
+    // input 8: khaali (reserve)
+
+    // ===== EL1859 no. 2: gripper, hawa, safety relay =====
+    bHandleGripButton AT %I* : BOOL;    // input 1, taar 322, S3: handle ka button. TRUE = daba hai
+    bAirPressureOk    AT %I* : BOOL;    // input 2, taar 342, B2: hawa ka pressure theek. FALSE = gripper mat kholo
+    bGripperIsOpen    AT %I* : BOOL;    // input 3, taar 324, B3: jaws poore khule
+    bGripperIsClosed  AT %I* : BOOL;    // input 4, taar 327, B4: jaws poore band. Dono FALSE = beech mein hai
+    bSafetyRelayOn    AT %I* : BOOL;    // input 5, taar 245, PNOZ s4 ka Y32: TRUE = relay on, emergency stop dabi nahi
+    // input 6, 7, 8: khaali (reserve)
+
+    // ===== EL3072 channel 1: rope ki tension, 4 se 20 mA, taar 358 =====
+    // Pehle CoE 800D:11 = 19 karna zaroori hai, dekho IO-LIST.md.
+    nRopeTensionRaw    AT %I* : INT;    // Value. 0 = 4 mA, 30518 = 20 mA (Extended Range)
+    wRopeTensionStatus AT %I* : WORD;   // Status. bit 0 = range se neeche, 1 = upar, 6 = error, 14 = data galat
+    // channel 2: khaali (reserve)
+
+    // ===== EtherCAT devices =====
+    // DHYAN: index = joint ka number, bus ka kram nahi. Bus par kram J1, J4, J2, J3 hai.
+    aEncoder       AT %I* : ARRAY[1..4] OF ST_EncoderIn;    // Baumer EAL580: 1 = J1, 2 = J2, 3 = J3, 4 = winch (Z)
+    stForceSensor  AT %I* : ST_ForceSensorIn;               // SCHUNK FTS: operator ka haath kidhar dhakel raha hai
+    aDriveInfo     AT %I* : ARRAY[1..4] OF ST_DriveInfoIn;  // SEW MDA90A: 1 = J1, 2 = J2, 3 = J3, 4 = winch
+    stSafety       AT %I* : ST_SafetyToPlc;                 // TwinSAFE ki copy, sirf dikhane ke liye
+
+    // ===== Kaun zinda hai: har device ka WcState aur State =====
+    // Taar tootne par EtherCAT input apni PURANI value par atka reh sakta hai, isliye ye check zaroori hai.
+    stDiagLimits   AT %I* : ST_EcDeviceDiag;                    // EL1859 no. 1
+    stDiagGripper  AT %I* : ST_EcDeviceDiag;                    // EL1859 no. 2
+    stDiagRope     AT %I* : ST_EcDeviceDiag;                    // EL3072
+    aDiagEncoder   AT %I* : ARRAY[1..4] OF ST_EcDeviceDiag;     // Baumer, index = joint
+    stDiagForce    AT %I* : ST_EcDeviceDiag;                    // SCHUNK box
+    aDiagDrive     AT %I* : ARRAY[1..4] OF ST_EcDeviceDiag;     // SEW, index = joint
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

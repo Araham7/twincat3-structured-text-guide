@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_SafetyToPlc" Id="{e841799f-bf59-5494-a48d-f972153461e6}">
+    <Declaration><![CDATA[// TwinSAFE se PLC ko: sirf COPY hai, dekhne ke liye. Safety ka faisla TwinSAFE khud karta hai.
+TYPE ST_SafetyToPlc :
+STRUCT
+    bEnableSwitchLeft  : BOOL;  // EL1918 input 1: TRUE = baayan enabling switch pakda hai
+    bEnableSwitchRight : BOOL;  // EL1918 input 2: TRUE = daayan enabling switch pakda hai
+    bStoReleaseCh1     : BOOL;  // EL2904 output 1: TRUE = STO channel 1 chhoda, motor chal sakta hai
+    bStoReleaseCh2     : BOOL;  // EL2904 output 2: TRUE = STO channel 2 chhoda
+    bGroupFbError      : BOOL;  // TwinSAFE group "FB Err": safety block mein error
+    bGroupComError     : BOOL;  // TwinSAFE group "Com Err": safety terminal se baat tooti
+    bGroupOutError     : BOOL;  // TwinSAFE group "Out Err": safe output mein error
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

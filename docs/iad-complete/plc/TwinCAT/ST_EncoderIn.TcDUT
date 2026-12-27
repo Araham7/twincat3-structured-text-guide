@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_EncoderIn" Id="{14f070fa-14cc-51b7-b8cc-aa29bc89b1dc}">
+    <Declaration><![CDATA[// Baumer EAL580, process data set 3 (1A02h). Kul 16 byte.
+TYPE ST_EncoderIn :
+STRUCT
+    nPosition : UDINT;  // Position value, 6004h. 8192 steps = 1 chakkar, chakkar bhi isi mein ginte hain
+    nSpeed    : DINT;   // Speed value 4 bytes, 2004h. Minus = ulti taraf
+    nTime     : UDINT;  // System Time, 2000h. Har cycle badalna chahiye, ruka to data purana hai
+    wAlarms   : WORD;   // Alarms, 6503h. 0 = theek
+    wWarnings : WORD;   // Warnings, 6505h. 0 = theek
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

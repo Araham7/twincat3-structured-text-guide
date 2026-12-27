@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="P_ReadInputs" Id="{d4740e8d-183c-55f3-918f-8f60c1e40345}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM P_ReadInputs
+VAR_INPUT
+    bTeachZero  : BOOL;     // HMI ka button: khaali tool = 0 kg
+    bTeachLoad  : BOOL;     // HMI ka button: 10 kg ka pata wazan laga hai
+END_VAR
+VAR
+    fbRope      : FB_RopeTension;
+    bLimitsOk   : BOOL;     // limit switch wala terminal zinda hai
+    i           : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// 1. Limit switches: ulta karo (NC). Terminal hi mar gaya to sabko "daba hua" maano, yahi surakshit hai.
+bLimitsOk := F_DeviceOk(GVL_In.stDiagLimits);
+GVL_Machine.bLimitJ1PlusHit  := NOT (bLimitsOk AND GVL_In.bLimitJ1Plus_NC);
+GVL_Machine.bLimitJ1MinusHit := NOT (bLimitsOk AND GVL_In.bLimitJ1Minus_NC);
+GVL_Machine.bLimitJ2PlusHit  := NOT (bLimitsOk AND GVL_In.bLimitJ2Plus_NC);
+GVL_Machine.bLimitJ2MinusHit := NOT (bLimitsOk AND GVL_In.bLimitJ2Minus_NC);
+GVL_Machine.bLimitJ3Hit      := NOT (bLimitsOk AND GVL_In.bLimitJ3_NC);
+GVL_Machine.bLimitZTopHit    := NOT (bLimitsOk AND GVL_In.bLimitZTop_NC);
+GVL_Machine.bLimitZBottomHit := NOT (bLimitsOk AND GVL_In.bLimitZBottom_NC);
+
+// 2. Khula aur band ek saath nahi ho sakte.
+GVL_Machine.bGripperFault := GVL_In.bGripperIsOpen AND GVL_In.bGripperIsClosed;
+
+// 3. Saare devices.
+GVL_Machine.bAllDevicesOk := bLimitsOk AND F_DeviceOk(GVL_In.stDiagGripper)
+    AND F_DeviceOk(GVL_In.stDiagRope) AND F_DeviceOk(GVL_In.stDiagForce);
+FOR i := 1 TO 4 DO
+    GVL_Machine.bAllDevicesOk := GVL_Machine.bAllDevicesOk
+        AND F_DeviceOk(GVL_In.aDiagEncoder[i]) AND F_DeviceOk(GVL_In.aDiagDrive[i]);
+END_FOR
+
+// 4. Rope ka load.
+fbRope(nRaw       := GVL_In.nRopeTensionRaw,
+       wStatus    := GVL_In.wRopeTensionStatus,
+       bDeviceOk  := F_DeviceOk(GVL_In.stDiagRope),
+       bTeachZero := bTeachZero,
+       bTeachLoad := bTeachLoad,
+       stCal      := GVL_Persistent.stRopeCal);
+GVL_Machine.fRopeLoadKg    := fbRope.fLoadKg;
+GVL_Machine.bRopeLoadValid := fbRope.bValid;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_ForceSensorOut" Id="{eed98bbd-6f11-5084-8c1d-f92da7d25707}">
+    <Declaration><![CDATA[// SCHUNK FTS, PLC se box ko. Kul 6 byte.
+TYPE ST_ForceSensorOut :
+STRUCT
+    wControl  : WORD;   // Command Word. bit 0 = tare (abhi ka load zero), bit 1 = tare hatao. Ek baar mein ek hi bit
+    nToolNo   : UINT;   // Tool Settings Number, 0 se 3
+    nFilterNo : UINT;   // Noise Reduction Filter Number, 0 se 4 (1, 2, 4, 8, 16 values ka average)
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

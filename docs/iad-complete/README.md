@@ -12,7 +12,7 @@ The complete Intelligent Assist Device (IAD) on one page: column, two arms, mast
 - **Click a wire:** it shines, all others turn pale, start and end are marked. Every connection has a code (001 to 604) that is also written on the wire: [WIRE-CODES.md](WIRE-CODES.md).
 - **Floor:** four floors to choose from, and a yellow safety line.
 - **What the colors mean:** what the color of each cable means. A1 (blue) and A2 (yellow) are air hoses, orange is motor power.
-- **PLC I/O:** which terminal and which variable.
+- **PLC I/O:** terminal, wire, variable and type of every signal. The full list with linking and settings: [IO-LIST.md](IO-LIST.md).
 
 ## How it is connected
 
@@ -39,8 +39,21 @@ flowchart LR
   V -->|port 2, A2 yellow| B[Gripper port B: closes]
 ```
 
+## Program: inputs and outputs
+
+- [IO-LIST.md](IO-LIST.md): every signal with wire, name, type and meaning, how to set the EL3072 to 4 to 20 mA, TwinSAFE, encoders, force sensor, SEW axes (in Hinglish).
+- [plc/IAD-IO.st](plc/IAD-IO.st): the same as commented TwinCAT code. [plc/TwinCAT](plc/TwinCAT): one file per object, for "Add > Existing Item".
+
+```mermaid
+flowchart LR
+  HW[Terminals and devices] -->|"AT %I*"| IN[GVL_In] --> R[P_ReadInputs] --> M[GVL_Machine: clear signals] --> P[Your program]
+  P --> OUT[GVL_Out] -->|"AT %Q*"| HW
+  P --> AX[GVL_Axis] --> NC[NC axes, SEW]
+```
+
 ## Checked
 
+- I/O list: page, code, document and wiring list agree. The code was compiled and run in the simulator of this guide (12 cases: terminal lost, switch pressed, broken wire, calibration, overload). Not yet tried in TwinCAT or on hardware.
 - 164 connections: every end in its terminal, right voltage at 75 points, no short, every switch operated one after the other.
 - Cables: bend radius, distance to metal, no loose end. Nothing hangs in the air.
 - Gripper ports, force sensor and encoder connectors compared with the documents of SCHUNK and Baumer. Seen from the end, port A is left and B is right; the pages `gripper` and `gripper-station` show it the same way.
@@ -58,10 +71,13 @@ flowchart LR
 |---|---|
 | `index.html` | the page |
 | `IAD-Complete-System.html` | the same in one file, made by `build.js` |
+| `IO-LIST.md` | I/O list with types, linking and settings |
+| `plc/` | the I/O as TwinCAT code |
 | `IAD/config.js` | all main sizes |
 | `IAD/wiring.js` | list of all connections |
 | `IAD/cabinet.js` | control cabinet, its wires and the air plate |
 | `IAD/cables.js`, `lanes.js`, `cable-lines.js` | cables of the machine and their final lines |
+| `IAD/io-list.js` | I/O list shown on the page |
 | `IAD/words.js` | all words of the page in the three languages |
 | `IAD/wire-view.js`, `floor-types.js` | viewer with clickable wires, floors |
 | other files in `IAD/` | one part of the machine each |

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_ForceSensorIn" Id="{2fd72490-492a-546e-9c99-14903cee054a}">
+    <Declaration><![CDATA[// SCHUNK FTS (box IFB-EC), box se PLC ko. Kul 34 byte.
+// pack_mode 1 zaroori hai: warna TwinCAT nCounter ke baad 2 khaali byte daal dega.
+{attribute 'pack_mode' := '1'}
+TYPE ST_ForceSensorIn :
+STRUCT
+    nStatus  : DWORD;   // Status Double Word. bit 0 = ready, 1 = control PLC ke paas, 2 = data galat, 9 = overload
+    nCounter : UINT;    // Sample Counter. Badalta rahe to nayi value aa rahi hai
+    nFx      : DINT;    // force X, N x 1000 (12345 = 12.345 N)
+    nFy      : DINT;    // force Y, N x 1000
+    nFz      : DINT;    // force Z, N x 1000
+    nMx      : DINT;    // torque X (SCHUNK ise Tx kehta hai), Nm x 1000
+    nMy      : DINT;    // torque Y (Ty), Nm x 1000
+    nMz      : DINT;    // torque Z (Tz), Nm x 1000
+    nDebug   : DINT;    // use nahi hota, sirf 34 byte poore karne ke liye
+END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

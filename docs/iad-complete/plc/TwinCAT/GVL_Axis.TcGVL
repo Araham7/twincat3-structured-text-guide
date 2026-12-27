@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Axis" Id="{a14d1c28-fe55-5821-bfe0-eacff6cb0b3e}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    // SEW MDA90A, mode CSP. AT %I* ya %Q* yahan nahi lagta: har element ko NC axis se link karo.
+    // Control word 6040h, status word 6041h, target 607Ah, position 6064h NC khud sambhalta hai.
+    aAxis : ARRAY[1..4] OF AXIS_REF;    // 1 = J1 column, 2 = J2 Arm-2, 3 = J3 tool, 4 = winch (Z)
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>
