@@ -1,0 +1,32 @@
+# ESI parser, C version
+
+Plain C99, no library. `esi.c` + `esi.h` is the parser.
+
+```
+make                      # builds ./esi (command line)
+./esi file.xml file.zip   # list devices and warnings
+./esi --st 0 file.xml     # Structured Text of device 0
+./esi --gen 0 file.xml     # STRUCT, function block and GVL of device 0
+./esi --json file.xml     # everything
+./build-web.sh            # builds ../esi-wasm.js for the page (needs: pip install ziglang)
+make test                 # compares C with ../esi.js (needs Node.js and ../ESI Files)
+```
+
+The page: `index.html` loads `esi-wasm.js` = the compiled C (inside the file, so no server is needed)
+plus `glue.js`, which only carries data between the page and C.
+
+Differences from esi.js: an apostrophe in a TcLinkTo link is written as `$'`; there is no progress
+inside one file; rare non-Latin-1 letters in a PLC name may be split differently.
+
+27 December 2026:
+
+- Predefined PDO sets (`AlternativeSmMapping`) are read from `<Info><VendorSpecific>`; before, no device showed them.
+- GB2312, Shift-JIS, EUC-KR and other encodings are read correctly in the page. The command line still knows only UTF-8, UTF-16 and Windows-1252.
+- Memory above 2 GB in the browser is addressed correctly, and a full memory gives a message.
+- New: `ESI.gen(device, image, { box, net })` gives `[{ name, kind, decl, impl }]`: `ST_x_In`, `ST_x_Out`, `FB_x`, `GVL_x`.
+  Every device gets the plain block. EL3072 also gets the scaled value, EL1859 the edges, the Baumer EAx580 encoder the angle.
+  These three need knowledge that is not in an ESI file (range setting, counts per turn), so check their inputs.
+- Not tested in a real TwinCAT yet.
+
+ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.
+ESI files belong to their companies, so none are in this repository. For `make test`, put your own in `../ESI Files`.
