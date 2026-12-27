@@ -1032,20 +1032,22 @@ int esi_full(Device *d, int full) {
 }
 /* the same for the first axis of a SEW drive: its process data is in the module "Switching modes of operation (pp + pv)" */
 int esi_full_mod(const Device *d, Module *m) {
-    if (!is_sew(d) || m->pos || !strstr(m->who, "(pp + pv)")) return 0;
-    int n = 0;
+    if (!is_sew(d) || (m->pos != 0 && m->pos != 2) || !strstr(m->who, "(pp + pv)")) return 0;
+    int n = 0; int64_t ax = m->pos ? 0x1000 : 0, px = m->pos ? 0x20 : 0;   /* the second axis of a double module */
     for (size_t k = 0; k < sizeof SEW_FULL / sizeof *SEW_FULL; k++) for (int i = 0; i < m->pdos.n; i++) {
-        Pdo *p = m->pdos.v[i]; Obj *o = NULL; int there = 0; if (p->index != SEW_FULL[k][0]) continue;
-        for (int j = 0; j < p->entries.n; j++) { Entry *e = p->entries.v[j]; if (e->index == SEW_FULL[k][1]) there = 1; if (e->index == 0x607C) { memmove(&p->entries.v[j], &p->entries.v[j + 1], (size_t)(p->entries.n - j - 1) * sizeof(void *)); p->entries.n--; j--; } }
-        for (int j = 0; j < m->dict.n; j++) if (((Obj *)m->dict.v[j])->index == SEW_FULL[k][1]) o = m->dict.v[j];
+        Pdo *p = m->pdos.v[i]; Obj *o = NULL; int there = 0; if (p->index != SEW_FULL[k][0] + px) continue;
+        for (int j = 0; j < p->entries.n; j++) { Entry *e = p->entries.v[j]; if (e->index == SEW_FULL[k][1] + ax) there = 1; if (e->index == 0x607C + ax) { memmove(&p->entries.v[j], &p->entries.v[j + 1], (size_t)(p->entries.n - j - 1) * sizeof(void *)); p->entries.n--; j--; } }
+        for (int j = 0; j < m->dict.n; j++) if (((Obj *)m->dict.v[j])->index == SEW_FULL[k][1] + ax) o = m->dict.v[j];
         if (there || !o) continue;
         Entry *e = mem(sizeof *e); e->index = o->index; e->sub = 0; e->bits = o->bits; e->slotIdx = 0; e->pad = 0; e->name = o->name; e->type = o->type; e->note = NULL; e->added = 1; push(&p->entries, e); n++;
     }
     return n;
 }
 #define SEW_NEEDS "nModesOfOperationDisplay nStatusWord nPositionActualValue nVelocityActualValue nTorqueActualValue nFollowingErrorActualValue nTouchProbeStatus"
+#define SEW_NEEDS2 "nModesOfOperationDisplay_2 nStatusWord_2 nPositionActualValue_2 nVelocityActualValue_2 nTorqueActualValue_2 nFollowingErrorActualValue_2 nTouchProbeStatus_2"
 #define DRV_NEEDS "nLastErrorCode nStatusWord nModesOfOperationDisplay nActualMotorPosition nActualMotorVelocity nActualMotorTorque nPositionLoopError"
 const char *esi_know(const Device *d, const St *st) {
+    if (is_sew(d) && have(st, 1, "nStatusWord_2") && !(have(st, 1, SEW_NEEDS2) && have(st, 0, "nTargetTorque_2 nProfileDeceleration_2"))) return "sew0";   /* two axes: both need everything */
     if (is_sew(d) && st->vars.n) return have(st, 1, SEW_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nTargetPosition nTargetVelocity nProfileVelocity nProfileAcceleration nProfileDeceleration nTargetTorque") ? "sew" : "sew0";
     if (is_drv(d) && st->vars.n) return have(st, 1, DRV_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nProfileTargetPosition nTargetVelocity nProfileTargetVelocity nProfileTargetAcceleration nProfileTargetDeceleration") ? "drv" : "drv0";
     if (have(st, 1, "nStatusDoubleWord nSampleCounter nFx nFy nFz nTx nTy nTz") && have(st, 0, "nCommandWord nToolSettingsNumber nNoiseReductionFilterNumber")) return "fts";
@@ -1066,8 +1068,10 @@ static void parts(Str *o, const Part *p, int opt, const char *id) {
               "NOT (nHomingMethod = 1 OR nHomingMethod = 2 OR nHomingMethod = 10 OR nHomingMethod = 14 OR nHomingMethod = 17 OR nHomingMethod = 18 OR nHomingMethod = 26 OR nHomingMethod = 30 OR nHomingMethod = 33 OR nHomingMethod = 37)"},
         {'V', "ELSE\n    nMode := 1;                          // PP: hold or go to a position\nEND_IF\n", "ELSIF nJob = 1 OR nJob = 5 THEN\n    nMode := 1;                          // PP: go to a position\nELSE\n    nMode := -19;                        // hold the position, the brake stays open\nEND_IF\n"},
         {'W', "4;                          // PT: push", "10;                         // CST: push"}, {'C', "", " AND nJob <> 0 AND nJob <> 9"}, {'G', "", " AND NOT bHalt"},
-        {'I', "", "    IF bHalt THEN\n        nStep := 1;                      // after the halt the target is given again\n    END_IF\n"},
-        {'J', "            wControl.5 := bInterrupt;\n            wControl.6 := bRelativeJob;\n", ""}, {'L', "", " AND nHomeStep > 4"}, {'A', "", " bAtTarget := TRUE;"},
+        {'R', "_nModesOfOperationDisplay = 3", "(_nModesOfOperationDisplay = 3 OR bStopMode)"}, {'X', "", " OR nDirection < 0 OR nDirection > 3"}, {'+', "", " + nOffset"},
+        {'Z', "1", "0; nDirectionJob := SEL(fbRelative.Q, nDirection, 0)"},
+        {'I', "", "    IF bHalt AND nStep > 0 THEN\n        nStep := 1;                      // after the halt the target is given again\n    END_IF\n"},
+        {'J', "            wControl.5 := bInterrupt;\n            wControl.6 := bRelativeJob;\n", "            wControl.5 := (nDirectionJob MOD 2) = 1;\n            wControl.6 := nDirectionJob >= 2;\n"}, {'L', "", " AND nHomeStep > 4"}, {'A', "", " bAtTarget := TRUE;"},
         {'H', "", "\n        ELSE\n            wControl := 16#0006;             // off: the drive brakes and closes the brake, then the current goes off"},
         {'Y', "wStatus.10", "ABS(DINT_TO_LREAL(_nActualMotorVelocity) - LIMIT(-fTop, fWanted, fTop)) < 0.01 * fTop"}};
     for (; p->part >= 0; p++) {
@@ -1079,7 +1083,7 @@ static void parts(Str *o, const Part *p, int opt, const char *id) {
             if (k < n) { c++; adds(o, sew ? W[k].sew : W[k].el); continue; }
             switch (c[1]) {
             case 'D': c++; if (opt & DRV_POS) adds(o, " bDone := FALSE;"); break;
-            case 'E': c++; if (opt & (DRV_HOME | DRV_TORQUE | DRV_CYCLIC) || (sew && opt & DRV_PROBE)) { adds(o, "                            // 5 = homing failed, 6 = too fast during a torque order, 7 = "); adds(o, sew ? "a value was not written or read over CoE (nCoeError)\n" : "homing values not written (nCoeError)\n"); } break;
+            case 'E': c++; if (opt & (DRV_HOME | DRV_TORQUE | DRV_CYCLIC) || (sew && opt & (DRV_PROBE | DRV_POS))) { adds(o, "                            // 5 = homing failed, 6 = too fast during a torque order, 7 = "); adds(o, sew ? "a value was not written or read over CoE (nCoeError)\n" : "homing values not written (nCoeError)\n"); } break;
             case 'T': c++; if (opt & (DRV_TORQUE | DRV_CYCLIC)) adds(o, "fDt := TIME_TO_LREAL(tCycle) / 1000.0;\n"); break;
             case 'O': c++; if (opt & DRV_TORQUE) adds(o, " bTorqueOk := FALSE;"); if (opt & DRV_CYCLIC) adds(o, " bCyclicOk := FALSE;"); break;
             case 'N': c++; adds(o, opt & DRV_POS ? "7" : "6"); break;
@@ -1098,10 +1102,15 @@ static Str sew_names(Str a) {
     return o;
 }
 List esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt) {
-    List G = {0}; St st = esi_st(d, img, box, net, 1); const char *type = *d->item->type ? d->item->type : d->item->name; char *n; const char *id;
+    List G = {0}; St st = esi_st(d, img, box, net, 1), st2 = {0}; Image one = *img, two = *img; const char *type = *d->item->type ? d->item->type : d->item->name; char *n; const char *id;
     Str w = {0}; add(&w, "", 0); for (const char *c = type; *c; c++) { if ((*c >= '0' && *c <= '9') || ((*c | 32) >= 'a' && (*c | 32) <= 'z')) add(&w, c, 1); else if (w.n && w.s[w.n - 1] != '_') add(&w, "_", 1); }
     while (w.n && w.s[w.n - 1] == '_') w.s[--w.n] = 0;
     id = w.n ? w.s : "Device";
+    if (!strcmp(esi_know(d, &st), "sew")) {   /* one block; every axis of a double module is an instance of it */
+        one.rows = mem((size_t)(img->n + 1) * sizeof(Row)); two.rows = mem((size_t)(img->n + 1) * sizeof(Row)); one.n = two.n = 0;
+        for (int i = 0; i < img->n; i++) { const char *w = img->rows[i].p->who; Image *o = w && !strncmp(w, "Module 3 ", 9) ? &two : &one; o->rows[o->n++] = img->rows[i]; }
+        if (one.n && two.n) { st = esi_st(d, &one, box, net, 1); st2 = esi_st(d, &two, box, net, 1); }
+    }
     int cnt[2] = {0, 0}; VARS(v, st.vars) cnt[v->in]++;
     if (!cnt[0] && !cnt[1]) return G;
     int ft = !strcmp(esi_know(d, &st), "fts"), sew = !strcmp(esi_know(d, &st), "sew"), drv = sew || !strcmp(esi_know(d, &st), "drv"), own = ft || drv;   /* own: the block gives the orders itself, no stOut */
@@ -1114,7 +1123,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     Str par = {0}, res = {0}, loc = {0}, body = {0}; add(&par, "", 0); add(&res, "", 0); add(&loc, "", 0); add(&body, "", 0);
     if (ft) { adds(&par, FTS_PAR); adds(&res, FTS_RES); adds(&loc, FTS_LOC); adds(&body, FTS_BODY); }
     if (drv) {
-        opt = sew ? opt | DRV_SEW : (opt & ~DRV_BRAKE) | DRV_EL;
+        opt = sew ? opt | DRV_SEW : (opt & 255) | DRV_EL;
         char *q; fmt(q, DRV_STATE, type, id); fmt(n, "E_%s_State", id); unit(&G, "DUT", n, q, NULL);
         P(res, "    eState : E_%s_State;\n", id); parts(&par, DRV_PAR, opt, id); parts(&res, DRV_RES, opt, id); parts(&loc, DRV_LOC, opt, id); parts(&body, DRV_BODY, opt, id);
         if (sew) { body = sew_names(body); adds(&body, "IF bFault THEN\n    sFault := 'Fault: read the number on the display of the drive, then bReset';\nELSE\n    sFault := '';\nEND_IF\n"); }
@@ -1168,6 +1177,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     if (drv && opt & 1) {
         Str q = {0}, u = {0}; parts(&q, DRV_SET_DECL, opt, id); parts(&u, DRV_SET_BODY, opt, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q.s, u.s);
     }
+    if (sew && opt & DRV_VALUES) { Part a[] = {{0, SEW_VAL_DECL}, {-1, NULL}}; Str q = {0}; parts(&q, a, opt, id); fmt(n, "FB_%s_Values", id); unit(&G, "POU", n, q.s, (char *)SEW_VAL_BODY); }
     if (ft && opt & 1) {
         char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);
         fmt(q, FTS_SET_DECL, id, id, id, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)FTS_SET_BODY);
@@ -1175,7 +1185,13 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     if (enc && opt & 1) { char *q; fmt(q, ENC_SET_DECL, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)ENC_SET_BODY); }
     Str g = {0}; adds(&g, "{attribute 'qualified_only'}\nVAR_GLOBAL\n    {attribute 'TcLinkTo' := '"); int k = 0;
     VARS(v, st.vars) { if (k++) adds(&g, ";\n        "); P(g, "._%s := %s", v->name, v->link); }
-    P(g, "'}\n    fb%s_1 : FB_%s;   // call it once in every cycle\nEND_VAR\n", id, id); fmt(n, "GVL_%s", id); unit(&G, "GVL", n, g.s, NULL);
+    P(g, "'}\n    fb%s_1 : FB_%s%s;   // call it once in every cycle\n", id, id, !st2.vars.n && sew && two.n && opt & (DRV_HOME | DRV_PROBE | DRV_POS) ? " := (nAxis := 2)" : "");
+    if (st2.vars.n) {
+        adds(&g, "\n    // the second axis of the double module\n    {attribute 'TcLinkTo' := '"); k = 0;
+        VARS(v, st2.vars) { if (k++) adds(&g, ";\n        "); P(g, "._%s := %s", v->name, v->link); }
+        P(g, "'}\n    fb%s_2 : FB_%s%s;\n", id, id, opt & (DRV_HOME | DRV_PROBE | DRV_POS) ? " := (nAxis := 2)" : "");
+    }
+    adds(&g, "END_VAR\n"); fmt(n, "GVL_%s", id); unit(&G, "GVL", n, g.s, NULL);
     return G;
 }
 #undef P

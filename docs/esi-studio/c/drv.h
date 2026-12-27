@@ -3,9 +3,9 @@
  * SEW MOVIDRIVE modular with CiA402 profile: manual 27805557/EN (07/2023), chapters 4 and 10, and operating instructions 33349126/EN (09/2025), chapter 7.
  * The orders need more process data than the drive sends as delivered: esi_full() adds it to 1600h and 1A00h (EL7: at most 10 entries each).
  * SEW allows 8 entries: in the module "(pp + pv)" esi_full_mod() puts 6071h in the place of 607Ch; the touch probe is switched and read over CoE.
- * opt: 2 = position (PP), 4 = speed (PV), 8 = jog (PV), 16 = torque (PT), 32 = homing (HM), 64 = touch probe, 128 = cyclic (CSP, CSV, CST). FB_x is put together from the chosen parts. 256 = brake test (SEW).
+ * opt: 2 = position (PP), 4 = speed (PV), 8 = jog (PV), 16 = torque (PT), 32 = homing (HM), 64 = touch probe, 128 = cyclic (CSP, CSV, CST). FB_x is put together from the chosen parts. 256 = brake test, 512 = the block for inputs, voltage and current, 1024 = open the brake without current (all SEW).
  * DRV_EL and DRV_SEW mark a text for one maker only. The texts use the names of the EL7, SEW_NAME changes them. */
-enum { DRV_BRAKE = 256, DRV_EL = 4096, DRV_SEW = 8192, DRV_POS = 2, DRV_SPEED = 4, DRV_JOG = 8, DRV_TORQUE = 16, DRV_HOME = 32, DRV_PROBE = 64, DRV_CYCLIC = 128 };
+enum { DRV_BRAKE = 256, DRV_VALUES = 512, DRV_OPEN = 1024, DRV_EL = 4096, DRV_SEW = 8192, DRV_POS = 2, DRV_SPEED = 4, DRV_JOG = 8, DRV_TORQUE = 16, DRV_HOME = 32, DRV_PROBE = 64, DRV_CYCLIC = 128 };
 static const struct { int64_t pdo, index; } DRV_FULL[] = {
     {0x1600, 0x6060}, {0x1600, 0x60FF}, {0x1600, 0x6071}, {0x1600, 0x6081}, {0x1600, 0x6083}, {0x1600, 0x6084}, {0x1600, 0x6087},
     {0x1A00, 0x606C}, {0x1A00, 0x6077}, {0x1A00, 0x60F4}};
@@ -30,6 +30,8 @@ static const Part DRV_PAR[] = {
     "    bMoveRelative : BOOL;   // rising edge: go on by the distance fPosition\n"
     "    bInterrupt : BOOL;      // TRUE: a new position order replaces the running one at once; FALSE: it is refused (nErrorId 2)\n"
     "    fPosition : LREAL;      // in the unit of fUnitsPerTurn\n"},
+{DRV_POS | DRV_SEW, "    nDirection : INT;       // for bMoveAbsolute on an axis that turns endlessly (modulo range in 607Bh, see FB_@_Settings):\n"
+    "                            // 0 = normal, 1 = only backwards, 2 = only forwards, 3 = the shortest way. A change is written over CoE before the move\n"},
 {DRV_SPEED, "    bRun : BOOL;            // TRUE: turn with fSpeed, minus = backwards; FALSE: brake and hold\n"},
 {DRV_JOG, "    bJogForward : BOOL;     // turn as long as the button is pressed\n    bJogBackward : BOOL;    // both together: stop\n"
     "    fJogSpeed : LREAL := 90.0;            // units per second\n"},
@@ -53,15 +55,21 @@ static const Part DRV_PAR[] = {
 {DRV_HOME | DRV_EL,
     "    sNetId : T_AmsNetId;    // AMS NetId of the EtherCAT master; homing writes its values over CoE (library Tc2_EtherCAT)\n"
     "    nSlaveAddr : UINT;      // EtherCAT address of the drive, for example 1004\n"},
-{DRV_HOME | DRV_PROBE | DRV_SEW,
-    "    sNetId : T_AmsNetId;    // AMS NetId of the EtherCAT master; homing and touch probe work over CoE (library Tc2_EtherCAT)\n"
-    "    nSlaveAddr : UINT;      // EtherCAT address of the drive, for example 1011\n"},
+{DRV_SEW, "    nStopMode : SINT;       // how bStop brakes: 0 = with fDeceleration, -13 = at the application limit, -14 = emergency stop ramp of the drive. No safety function\n"},
+{DRV_HOME | DRV_PROBE | DRV_POS | DRV_SEW,
+    "    sNetId : T_AmsNetId;    // AMS NetId of the EtherCAT master; homing, touch probe and nDirection work over CoE (library Tc2_EtherCAT)\n"
+    "    nSlaveAddr : UINT;      // EtherCAT address of the drive, for example 1011\n"
+    "    nAxis : USINT := 1;     // 2 = second axis of a double module (its objects are 1000h higher)\n"},
 {DRV_PROBE | DRV_SEW, "    bProbe : BOOL;          // TRUE: catch the position at the next edge. Again: FALSE, wait until bProbeReady is FALSE, then TRUE\n"
     "    nProbe : USINT := 1;    // touch probe 1 or 2 of the drive\n"
     "    bProbeFalling : BOOL;   // TRUE: falling edge, FALSE: rising edge\n"
-    "    nProbeSource : INT;     // 0 = the touch probe input, 1 to 4 = digital input 1 to 4, 5 = hardware zero pulse (60D0h:01)\n"},
+    "    nProbeSource : INT;     // 0 = the touch probe input, 1 to 4 = digital input 1 to 4, 5 = hardware zero pulse (60D0h:01)\n"
+    "    bProbeEvery : BOOL;     // TRUE: go on catching until bProbe is FALSE. The values are read over CoE, so edges faster than about 0.1 s are only counted\n"},
 {DRV_BRAKE | DRV_SEW, "    bBrakeTest : BOOL;      // TRUE: brake test (mode -21) as set up in MOVISUITE, until FALSE: the motor pushes against the closed brake\n"
     "                            // the results are in FB_@_Settings\n"},
+{DRV_OPEN | DRV_SEW, "    bOpenBrake : BOOL;      // TRUE: open the brake without current, only while bEnable is FALSE and the motor is off (control word, bit 14)\n"
+    "                            // DANGER: a hanging load falls down. The drive only does it if it is allowed under FCB 01 in MOVISUITE\n"
+    "    tOpenBrakeMax : TIME := T#10S;        // then the brake closes by itself; again: FALSE, then TRUE\n"},
 {DRV_PROBE | DRV_EL, "    bProbe : BOOL;          // TRUE: catch the position at the next rising edge of probe 1 (EXT1). Again: FALSE, then TRUE\n"
     "    bProbeZ : BOOL;         // TRUE: the Z signal of the encoder instead of EXT1\n"
     "    bProbeEvery : BOOL;     // TRUE: catch every edge, not only the first\n"},
@@ -87,8 +95,10 @@ static const Part DRV_RES[] = {
 {DRV_HOME | DRV_EL, "    bHomed : BOOL;          // the drive knows its zero point (status word, bit 15); with an absolute encoder it stays TRUE\n"
     "    nCoeError : UDINT;      // error of the CoE block, with nErrorId 7\n"},
 {DRV_HOME | DRV_SEW, "    bHomed : BOOL;          // homing has worked since the PLC started and the connection was never lost\n"},
-{DRV_HOME | DRV_PROBE | DRV_SEW, "    nCoeError : UDINT;      // error of the CoE block, with nErrorId 7\n"},
-{DRV_PROBE | DRV_SEW, "    bProbeReady : BOOL;     // the drive waits for the edge\n"},
+{DRV_HOME | DRV_PROBE | DRV_POS | DRV_SEW, "    nCoeError : UDINT;      // error of the CoE block, with nErrorId 7\n"},
+{DRV_PROBE | DRV_SEW, "    bProbeReady : BOOL;     // the drive waits for the edge\n"
+    "    nProbeCount : UINT;     // with bProbeEvery: counter of the drive (60D5h to 60D8h). It changes with every edge, fProbePosition is the newest\n"},
+{DRV_OPEN | DRV_SEW, "    bBrakeOpen : BOOL;      // the block orders the brake to open\n"},
 {DRV_PROBE, "    bProbeDone : BOOL;      // caught: look at fProbePosition\n    fProbePosition : LREAL; // in your unit\n"},
 {0, "    bStanding : BOOL;       // slower than 10 rpm for 50 ms\n"
     "    bLimit : BOOL;          // a limit of the drive works (status word, bit 11)\n"
@@ -104,7 +114,8 @@ static const Part DRV_LOC[] = {
 {0, "    fbStart : R_TRIG;\n    fbReset : R_TRIG;\n    tpReset : TP;\n    tonOn : TON;\n    tonStop : TON;\n    tonStill : TON;\n"},
 {DRV_POS, "    fbAbsolute : R_TRIG;\n    fbRelative : R_TRIG;\n    tonTake : TON;\n    tonReached : TON;\n    nStep : INT;            // 1 = values, 2 = bit 4 on, 3 = bit 4 off, 4 = on the way\n    nTarget : DINT;\n    fTarget : LREAL;\n"},
 {DRV_POS | DRV_EL, "    bRelativeJob : BOOL;\n"},
-{DRV_POS | DRV_SEW, "    bAtTarget : BOOL;       // it still holds at nTarget: a relative order counts from there\n"},
+{DRV_POS | DRV_SEW, "    bAtTarget : BOOL;       // it still holds at nTarget: a relative order counts from there\n"
+    "    fbDirection : FB_EcCoESdoWrite;\n    nDirectionJob : INT;\n    nDirectionNow : INT;    // what 60F2h holds: 0 as delivered, -1 = unknown\n    nDirectionValue : UINT;\n"},
 {DRV_SPEED, "    fbRun : R_TRIG;\n    bRunOk : BOOL;          // bRun came while the drive was switched on\n"},
 {DRV_JOG, "    fbJog : R_TRIG;\n    bJog : BOOL;\n    bJogOk : BOOL;\n"},
 {DRV_TORQUE, "    fbTorque : R_TRIG;\n    bTorqueOk : BOOL;\n"},
@@ -112,8 +123,11 @@ static const Part DRV_LOC[] = {
 {DRV_CYCLIC, "    fbCyclic : R_TRIG;\n    bCyclicOk : BOOL;\n    bCyclicWish : BOOL;\n    nCyclicOld : INT;\n    nCyclic : SINT;\n    fRampSpeed : LREAL;     // units per second\n    fGoal : LREAL;\n    fWay : LREAL;\n    fTopUnits : LREAL;\n"},
 {DRV_HOME, "    fbHome : R_TRIG;\n    fbWrite : FB_EcCoESdoWrite;\n    tonHoming : TON;\n    tonHomed : TON;\n    nHomeStep : INT;        // 1 to 4 = write the values, 5 = mode 6, 6 = search\n    nIndex : WORD;\n    nSub : BYTE;\n    nLength : UDINT;\n    nValue : UDINT;\n    nMethodJob : SINT;\n"},
 {DRV_PROBE | DRV_EL, "    bProbeFresh : BOOL;     // the old result is gone\n    nProbe : UINT;\n"},
-{DRV_PROBE | DRV_SEW, "    fbProbeWrite : FB_EcCoESdoWrite;\n    fbProbeRead : FB_EcCoESdoRead;\n    nProbeStep : INT;       // 1 = old one off, 2 = source, 3 = on, 4 = wait for the edge, 5 = read the position, 6 = off\n"
-    "    bProbeLock : BOOL;\n    nProbeWord : UINT;      // for 60B8h\n    nProbeMask : UINT;      // the bit in 60B9h: caught\n    nProbeIndex : WORD;     // 60BAh to 60BDh: the position\n    nProbeSub : BYTE;\n    nProbeIx : WORD;\n    nProbeValue : UINT;\n    nProbePos : DINT;\n"},
+{DRV_PROBE | DRV_SEW, "    fbProbeWrite : FB_EcCoESdoWrite;\n    fbProbeRead : FB_EcCoESdoRead;\n    nProbeStep : INT;       // 1 = old one off, 2 = source, 3 = on, 4 = wait for the edge, 5 = read the position, 6 = off, 7 and 8 = read the counter\n"
+    "    bProbeLock : BOOL;\n    nProbeWord : UINT;      // for 60B8h\n    nProbeMask : UINT;      // the bit in 60B9h: caught\n    nProbeIndex : WORD;     // 60BAh to 60BDh: the position\n    nProbeSub : BYTE;\n    nProbeIx : WORD;\n    nProbeValue : UINT;\n    nProbePos : DINT;\n    nProbeCnt : UINT;\n    bProbeAll : BOOL;\n    nProbeNext : INT;\n"},
+{DRV_SEW, "    bStopMode : BOOL;\n"},
+{DRV_HOME | DRV_PROBE | DRV_POS | DRV_SEW, "    nOffset : WORD;         // 1000h for the second axis\n"},
+{DRV_OPEN | DRV_SEW, "    fbOpen : R_TRIG;\n    tonOpen : TON;\n"},
 {DRV_BRAKE | DRV_SEW, "    fbBrake : R_TRIG;\n    bBrakeOk : BOOL;\n"},
 {0, "    wStatus : WORD;\n    wControl : WORD;\n    bArmed : BOOL;          // the drive shall be on\n    bWasOn : BOOL;\n    bStopping : BOOL;\n    bQuick : BOOL;\n    bFree : BOOL;           // orders are allowed\n    bValuesOk : BOOL;\n"
     "    nJob : INT;             // 0 = holds the position, 1 = position, 2 = speed, 3 = jog, 4 = brakes in PV, 5 = brakes in PP, 6 = torque, 7 = homing, 8 = cyclic@B\n"
@@ -164,6 +178,8 @@ static const Part DRV_BODY[] = {
     "bFree  := bOn AND bArmed AND NOT bStopping AND NOT bQuick;\n"
     "\n"
     "// 3. Orders\n"},
+{DRV_SEW, "bStopMode := bStop AND (nStopMode = -13 OR nStopMode = -14);\n"},
+{DRV_HOME | DRV_PROBE | DRV_POS | DRV_SEW, "nOffset := 0;\nIF nAxis = 2 THEN\n    nOffset := 16#1000;\nEND_IF\n"},
 {DRV_SPEED, "fbRun(CLK := bRun);\nbRunOk := bRun AND (bRunOk OR fbRun.Q) AND bArmed AND NOT bStop;    // after a fault bRun must come again\n"},
 {DRV_JOG, "bJog := bJogForward XOR bJogBackward;\nfbJog(CLK := bJog);\nbJogOk := bJog AND (bJogOk OR fbJog.Q) AND bArmed AND NOT bStop;\n"},
 {DRV_POS, "fbAbsolute(CLK := bMoveAbsolute);\nfbRelative(CLK := bMoveRelative);\n"},
@@ -173,6 +189,7 @@ static const Part DRV_BODY[] = {
 {DRV_CYCLIC, "bCyclicWish := nCyclicMode <> 0 AND nCyclicMode = nCyclicOld;     // another mode: brake first, then start again\nnCyclicOld  := nCyclicMode;\nfbCyclic(CLK := bCyclicWish);\nbCyclicOk := bCyclicWish AND (bCyclicOk OR fbCyclic.Q) AND bArmed AND NOT bStop;\n"},
 {0, "IF NOT bOn THEN\n    nJob := 0;\n"
     "ELSIF bStop OR NOT bFree THEN\n    IF nJob = 1 THEN\n        nJob := 5;\n    ELSIF nJob <> 0 AND nJob <> 5 THEN\n        nJob := 4;\n    END_IF\nEND_IF\n"},
+{DRV_SEW, "IF bStopMode AND nJob = 5 THEN\n    nJob := 4;\nEND_IF\n"},
 {DRV_SPEED, "IF nJob = 2 AND NOT bRunOk THEN\n    nJob := 4;\nEND_IF\n"},
 {DRV_JOG, "IF nJob = 3 AND NOT bJogOk THEN\n    nJob := 4;\nEND_IF\n"},
 {DRV_TORQUE, "IF nJob = 6 AND NOT bTorqueOk THEN\n    nJob := 4;\nEND_IF\n"},
@@ -180,20 +197,20 @@ static const Part DRV_BODY[] = {
 {DRV_POS | DRV_SEW, "IF NOT bOn OR nJob > 1 THEN\n    bAtTarget := FALSE;\nEND_IF\n"},
 {DRV_CYCLIC, "IF nJob = 8 AND NOT bCyclicOk THEN\n    nJob := 4;\nEND_IF\n"},
 {0, "IF bFree AND bStanding THEN\n    IF nJob = 5 THEN\n        nJob := 4;                       // over PV: so the drive forgets the old target\n"
-    "    ELSIF nJob = 4 AND _nModesOfOperationDisplay = 3 THEN\n        nJob := 0;\n    END_IF\nEND_IF\n"},
+    "    ELSIF nJob = 4 AND @R THEN\n        nJob := 0;\n    END_IF\nEND_IF\n"},
 {DRV_JOG, "IF bFree AND bJogOk THEN\n    IF NOT bValuesOk THEN\n        nErrorId := 1; bJogOk := FALSE;\n    ELSIF nJob = 0 OR nJob = 4 THEN\n        nJob := 3; nErrorId := 0;@D\n    ELSIF nJob <> 3 THEN\n        nErrorId := 2; bJogOk := FALSE;\n    END_IF\nEND_IF\n"},
 {DRV_SPEED, "IF bFree AND bRunOk THEN\n    IF NOT bValuesOk THEN\n        nErrorId := 1; bRunOk := FALSE;\n    ELSIF nJob = 0 OR nJob = 4 THEN\n        nJob := 2; nErrorId := 0;@D\n    ELSIF nJob <> 2 THEN\n        nErrorId := 2; bRunOk := FALSE;\n    END_IF\nEND_IF\n"},
 {DRV_POS, "IF bFree AND NOT bStop AND (fbAbsolute.Q OR fbRelative.Q) THEN\n"
     "    fTarget := fPosition * fFactor;\n"},
-{DRV_POS | DRV_SEW, "    IF fbRelative.Q AND (nJob = 1 OR bAtTarget) THEN      // bits 5 and 6 of the SEW control word choose the direction, so the way is added here\n        fTarget := fTarget + DINT_TO_LREAL(nTarget);\n    ELSIF fbRelative.Q THEN\n        fTarget := fTarget + DINT_TO_LREAL(_nPositionActualValue);\n    END_IF\n"},
+{DRV_POS | DRV_SEW, "    IF fbRelative.Q AND (nJob = 1 OR (bAtTarget AND ABS(DINT_TO_LREAL(nTarget) - DINT_TO_LREAL(_nPositionActualValue)) < 1000.0)) THEN      // bits 5 and 6 of the SEW control word choose the direction, so the way is added here\n        fTarget := fTarget + DINT_TO_LREAL(nTarget);\n    ELSIF fbRelative.Q THEN\n        fTarget := fTarget + DINT_TO_LREAL(_nPositionActualValue);\n    END_IF\n"},
 {DRV_POS,
     "    IF (fbAbsolute.Q AND fbRelative.Q) OR (nJob <> 0 AND NOT (nJob = 1 AND nStep = 4 AND bInterrupt)) THEN\n        nErrorId := 2;\n"
-    "    ELSIF NOT bValuesOk OR fSpeed <= 0.0 OR ABS(fTarget) > 2147483000.0 THEN\n        nErrorId := 1;\n"
+    "    ELSIF NOT bValuesOk OR fSpeed <= 0.0 OR ABS(fTarget) > 2147483000.0@X THEN\n        nErrorId := 1;\n"
     "    ELSE\n"
     "        nTarget := LREAL_TO_DINT(fTarget);\n"},
 {DRV_POS | DRV_EL, "        bRelativeJob := fbRelative.Q;\n"},
 {DRV_POS,
-    "        nJob := 1; nStep := 1; nErrorId := 0; bDone := FALSE;\n"
+    "        nJob := 1; nStep := @Z; nErrorId := 0; bDone := FALSE;\n"
     "    END_IF\nEND_IF\n"},
 {DRV_TORQUE, "IF bFree AND bTorqueOk THEN\n    IF NOT bValuesOk OR fTorqueSlope <= 0.0 OR fTorqueMaxRpm <= 0.0 OR tCycle = T#0MS THEN\n        nErrorId := 1; bTorqueOk := FALSE;\n    ELSIF nJob = 0 THEN\n        nJob := 6; nErrorId := 0; fTorqueRamp := 0.0;@D\n    ELSIF nJob <> 6 AND nJob <> 4 THEN\n        nErrorId := 2; bTorqueOk := FALSE;\n    END_IF\nEND_IF\n"},
 {DRV_CYCLIC, "IF bFree AND bCyclicOk THEN\n    IF NOT bValuesOk OR fSpeed <= 0.0 OR fTorqueSlope <= 0.0 OR fTorqueMaxRpm <= 0.0 OR tCycle = T#0MS OR nCyclicMode < 8 OR nCyclicMode > 10 THEN\n        nErrorId := 1; bCyclicOk := FALSE;\n    ELSIF nJob = 0 THEN\n        nJob := 8; nErrorId := 0; nCyclic := INT_TO_SINT(nCyclicMode); fTorqueRamp := 0.0;@D\n    ELSIF nJob <> 8 AND nJob <> 4 THEN\n        nErrorId := 2; bCyclicOk := FALSE;\n    END_IF\nEND_IF\n"},
@@ -203,6 +220,7 @@ static const Part DRV_BODY[] = {
 {DRV_BRAKE | DRV_SEW, "IF bFree AND bBrakeOk THEN\n    IF nJob = 0 THEN\n        nJob := 9; nErrorId := 0;@D\n    ELSIF nJob <> 9 AND nJob <> 4 THEN\n        nErrorId := 2; bBrakeOk := FALSE;\n    END_IF\nEND_IF\n"},
 {0, "\n// 4. Values for the drive\n"
     "IF nJob >= 2 AND nJob <= 4 THEN\n    nMode := 3;                          // PV: turn with a speed\n@V"},
+{DRV_SEW, "IF nJob = 4 AND bStopMode THEN\n    nMode := nStopMode;\nEND_IF\n"},
 {DRV_BRAKE | DRV_SEW, "IF nJob = 9 THEN\n    nMode := -21;\nEND_IF\n"},
 {DRV_TORQUE, "IF nJob = 6 AND NOT bHalt THEN\n    nMode := @W\nELSIF nJob = 6 THEN\n    nMode := 3;                          // halt: brake with a speed of 0\nEND_IF\n"},
 {DRV_HOME | DRV_SEW, "// the search can start with mode 6, so its values must be in the drive before\n"},
@@ -259,23 +277,36 @@ static const Part DRV_BODY[] = {
     "    ELSE\n"
     "        nProbeStep := 1; nProbeWord := 16#0011; nProbeMask := 2; nProbeIndex := 16#60BA;      // on, rising edge\n"
     "        IF bProbeFalling THEN\n            nProbeWord := 16#0021; nProbeMask := 4; nProbeIndex := 16#60BB;\n        END_IF\n"
+    "        bProbeAll := bProbeEvery;\n        IF bProbeAll THEN\n            nProbeWord := nProbeWord + 2;\n        END_IF\n"
     "        IF nProbeSource > 0 THEN\n            nProbeWord := nProbeWord + 8;    // the source is in 60D0h:01\n        END_IF\n"
     "        IF nProbe = 2 THEN\n            nProbeWord := nProbeWord * 256; nProbeMask := nProbeMask * 256; nProbeIndex := nProbeIndex + 2;\n        END_IF\n"
     "    END_IF\nEND_IF\n"
-    "bProbeReady := nProbeStep = 4 AND bCommOk;\n"
+    "bProbeReady := (nProbeStep = 4 OR nProbeStep = 8) AND bCommOk;\n"
     "IF nProbeStep = 4 THEN\n"
-    "    IF NOT bProbe OR NOT bCommOk THEN\n        nProbeStep := 6;\n    ELSIF (_nTouchProbeStatus AND nProbeMask) <> 0 THEN\n        nProbeStep := 5;\n    END_IF\n"
+    "    IF NOT bProbe OR NOT bCommOk THEN\n        nProbeStep := 6;\n"
+    "    ELSIF (_nTouchProbeStatus AND nProbeMask) <> 0 THEN\n        nProbeStep := 5;\n        IF bProbeAll THEN\n            nProbeStep := 7;                 // first the counter, then the position\n        END_IF\n    END_IF\n"
     "ELSIF nProbeStep = 5 THEN\n"
-    "    fbProbeRead(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nProbeIndex, nSubIndex := 0, pDstBuf := ADR(nProbePos), cbBufLen := 4, bExecute := TRUE, tTimeout := T#2S);\n"
+    "    fbProbeRead(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nProbeIndex + nOffset, nSubIndex := 0, pDstBuf := ADR(nProbePos), cbBufLen := 4, bExecute := TRUE, tTimeout := T#2S);\n"
     "    IF NOT fbProbeRead.bBusy THEN\n"
+    "        nProbeNext := 6;\n"
     "        IF fbProbeRead.bError THEN\n            nCoeError := fbProbeRead.nErrId; nErrorId := 7;\n"
-    "        ELSIF bProbe AND fFactor > 0.0 THEN\n            fProbePosition := DINT_TO_LREAL(nProbePos) / fFactor; bProbeDone := TRUE;\n        END_IF\n"
-    "        fbProbeRead(bExecute := FALSE); nProbeStep := 6;\n"
+    "        ELSIF bProbe AND fFactor > 0.0 THEN\n            fProbePosition := DINT_TO_LREAL(nProbePos) / fFactor; bProbeDone := TRUE;\n"
+    "            IF bProbeAll THEN\n                nProbeCount := nProbeCnt; nProbeNext := 8;\n            END_IF\n        END_IF\n"
+    "        fbProbeRead(bExecute := FALSE); nProbeStep := nProbeNext;\n"
+    "    END_IF\n"
+    "ELSIF nProbeStep >= 7 THEN\n"
+    "    nProbeIx := nProbeIndex + 16#001B;       // 60BAh -> 60D5h: the counter of the same edge\n"
+    "    fbProbeRead(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nProbeIx + nOffset, nSubIndex := 0, pDstBuf := ADR(nProbeCnt), cbBufLen := 2, bExecute := TRUE, tTimeout := T#2S);\n"
+    "    IF NOT fbProbeRead.bBusy THEN\n"
+    "        IF fbProbeRead.bError THEN\n            nCoeError := fbProbeRead.nErrId; nErrorId := 7; nProbeStep := 6;\n"
+    "        ELSIF NOT bProbe OR NOT bCommOk THEN\n            nProbeStep := 6;\n"
+    "        ELSIF nProbeStep = 7 OR nProbeCnt <> nProbeCount THEN\n            nProbeStep := 5;\n        END_IF\n"
+    "        fbProbeRead(bExecute := FALSE);\n"
     "    END_IF\n"
     "ELSIF nProbeStep > 0 THEN\n"
     "    nProbeIx := 16#60B8; nProbeSub := 0; nProbeValue := 0;\n"
     "    IF nProbeStep = 2 THEN\n        nProbeIx := 16#60D0; nProbeSub := 1; nProbeValue := INT_TO_UINT(nProbeSource);\n    ELSIF nProbeStep = 3 THEN\n        nProbeValue := nProbeWord;\n    END_IF\n"
-    "    fbProbeWrite(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nProbeIx, nSubIndex := nProbeSub, pSrcBuf := ADR(nProbeValue), cbBufLen := 2, bExecute := TRUE, tTimeout := T#2S);\n"
+    "    fbProbeWrite(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nProbeIx + nOffset, nSubIndex := nProbeSub, pSrcBuf := ADR(nProbeValue), cbBufLen := 2, bExecute := TRUE, tTimeout := T#2S);\n"
     "    IF NOT fbProbeWrite.bBusy THEN\n"
     "        IF fbProbeWrite.bError THEN\n            nCoeError := fbProbeWrite.nErrId; nErrorId := 7; nProbeStep := 0;\n"
     "        ELSIF nProbeStep = 6 THEN\n            nProbeStep := 0;\n"
@@ -301,8 +332,22 @@ static const Part DRV_BODY[] = {
     "    E_@_State.OperationEnabled:\n        IF bQuick THEN\n            wControl := 16#0002;\n        ELSIF bArmed THEN\n            wControl   := 16#000F;\n            wControl.8 := (bHalt AND nJob <> 8@C) OR bStopping OR nJob = 5;@H\n        END_IF\n"
     "    E_@_State.QuickStop:                 // wait until it stands: 0 would cut the current at once\n        IF bEnable OR NOT bStanding THEN\n            wControl := 16#0002;\n        END_IF\n"
     "END_CASE\n"},
+{DRV_POS | DRV_SEW, "\n// the direction for an endless axis: 60F2h and the bits 5 and 6 of the control word must say the same\n"
+    "IF NOT bCommOk AND nDirectionNow <> 0 THEN\n    nDirectionNow := -1;\nEND_IF\n"
+    "IF nJob = 1 AND nStep = 0 THEN\n"
+    "    IF nDirectionNow = nDirectionJob THEN\n        nStep := 1;\n"
+    "    ELSE\n"
+    "        nDirectionValue := INT_TO_UINT(nDirectionJob) * 64;\n"
+    "        fbDirection(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := 16#60F2 + nOffset, nSubIndex := 0, pSrcBuf := ADR(nDirectionValue), cbBufLen := 2, bExecute := TRUE, tTimeout := T#2S);\n"
+    "        IF NOT fbDirection.bBusy THEN\n"
+    "            IF fbDirection.bError THEN\n                nCoeError := fbDirection.nErrId; nErrorId := 7; nDirectionNow := -1; nJob := 5;\n"
+    "            ELSE\n                nDirectionNow := nDirectionJob; nStep := 1;\n            END_IF\n"
+    "            fbDirection(bExecute := FALSE);\n"
+    "        END_IF\n"
+    "    END_IF\n"
+    "ELSIF fbDirection.bBusy THEN\n    nDirectionNow := -1;                  // the order ended while it was written\n    fbDirection(bExecute := FALSE);\nEND_IF\n"},
 {DRV_POS, "\n// 6. Position order: bit 4 on, the drive answers with bit 12, bit 4 off, then bit 10 = reached\n"
-    "tonTake(IN := nJob = 1 AND nStep < 4@G, PT := T#1S);\n"
+    "tonTake(IN := nJob = 1 AND nStep > 0 AND nStep < 4@G, PT := T#1S);\n"
     "tonReached(IN := nJob = 1 AND nStep = 4 AND wStatus.10 AND NOT bHalt, PT := T#20MS);\n"
     "IF nJob = 1 THEN\n@I"
     "    CASE nStep OF\n"
@@ -327,7 +372,7 @@ static const Part DRV_BODY[] = {
     "        3: nIndex := 16#6099; nSub := 2; nValue := LREAL_TO_UDINT(LIMIT(1.0, fHomingSlow * fFactor, fTop));\n"
     "        4: nIndex := 16#609A; nValue := LREAL_TO_UDINT(LIMIT(1.0, fHomingAcceleration * fFactor, 2147483000.0));\n"
     "    END_CASE\n"
-    "    fbWrite(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nIndex, nSubIndex := nSub, pSrcBuf := ADR(nValue), cbBufLen := nLength, bExecute := TRUE, tTimeout := T#2S);\n"
+    "    fbWrite(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nIndex@+, nSubIndex := nSub, pSrcBuf := ADR(nValue), cbBufLen := nLength, bExecute := TRUE, tTimeout := T#2S);\n"
     "    IF NOT fbWrite.bBusy THEN\n"
     "        IF fbWrite.bError THEN\n            nCoeError := fbWrite.nErrId; nErrorId := 7; nJob := 4;\n"
     "        ELSE\n            nHomeStep := nHomeStep + 1;\n        END_IF\n"
@@ -340,6 +385,10 @@ static const Part DRV_BODY[] = {
     "    IF tonHomed.Q THEN\n        nJob := 0;\n"
     "    ELSIF wStatus.13 THEN\n        nErrorId := 5; nJob := 4;\n    END_IF\nEND_IF\n"
     "IF tonHoming.Q THEN\n    nErrorId := 5; nJob := 4;\nEND_IF\n"},
+{DRV_OPEN | DRV_SEW, "\n// the brake without current: only while the drive is off\n"
+    "fbOpen(CLK := bOpenBrake);\ntonOpen(IN := bBrakeOpen, PT := tOpenBrakeMax);\n"
+    "bBrakeOpen := bOpenBrake AND (bBrakeOpen OR fbOpen.Q) AND bCommOk AND NOT bFault AND NOT bEnable AND NOT bArmed AND NOT bOn AND eState <> E_@_State.QuickStop AND NOT tonOpen.Q;\n"
+    "wControl.14 := bBrakeOpen;\n"},
 {0, "_nControlWord := WORD_TO_UINT(wControl);\n"
     "bBusy  := nJob <> 0;\nbError := nErrorId <> 0;\n"},
 {DRV_SPEED | DRV_JOG, "bAtSpeed := (nJob = 2 OR nJob = 3) AND _nModesOfOperationDisplay = 3 AND @Y AND NOT bHalt;\n"},
@@ -361,6 +410,9 @@ static const Part DRV_SET_DECL[] = {{0,
 {0,
 "    bReadOne : BOOL;        // rising edge: read one parameter of your choice: nIndex, nSubIndex, nLength\n"
 "    bWriteOne : BOOL;       // rising edge: write nValue to it\n"},
+{DRV_SEW, "    bModulo : BOOL;         // rising edge: write nModuloMin and nModuloMax (607Bh): the range of an axis that turns endlessly; both 0 = no range\n"
+"    bOffsets : BOOL;        // rising edge: write the three offsets for CSP, CSV and CST\n"
+"    nAxis : USINT := 1;     // 2 = second axis of a double module: 1000h is added to every index\n"},
 {DRV_EL, "    nDirection : DINT := -1;              // 607Eh: 0 = normal, 224 = the other way round in all modes\n"
 "    nStepsPerTurn : DINT := -1;           // 6092h:01, works after save and power off/on; then give it to nStepsPerTurn of FB_@ too\n"
 "    nMaxTorque : DINT := -1;              // 6072h, 0.1 percent of the rated torque\n"
@@ -380,8 +432,13 @@ static const Part DRV_SET_DECL[] = {{0,
 {0,
 "    nLimitMin : DINT;       // steps\n"
 "    nLimitMax : DINT;\n"},
+{DRV_SEW, "    nModuloMin : DINT;      // steps, for example 0\n"
+"    nModuloMax : DINT;      // steps, for example 65536 = one motor turn\n"
+"    nPositionOffset : DINT; // 60B0h, steps\n"
+"    nVelocityOffset : DINT; // 60B1h, steps per second; the manual allows no negative value\n"
+"    nTorqueOffset : INT;    // 60B2h, 0.1 percent of the rated torque\n"},
 {DRV_EL, "    nIndex : WORD;          // for bReadOne and bWriteOne; the manual names them, for example P31.06 = 16#2031, sub index 7\n"},
-{DRV_SEW, "    nIndex : WORD;          // for bReadOne and bWriteOne, for example 16#607C = home offset (4 bytes). Second axis of a double module: index + 16#1000\n"},
+{DRV_SEW, "    nIndex : WORD;          // for bReadOne and bWriteOne, for example 16#607C = home offset (4 bytes)\n"},
 {0,
 "    nSubIndex : BYTE;\n"
 "    nLength : UDINT := 2;   // bytes: 1, 2 or 4\n"
@@ -412,17 +469,19 @@ static const Part DRV_SET_DECL[] = {{0,
 {DRV_SEW, "    nInterpolationTimeRead : UDINT;\n"
 "    nBrakeStatus : UDINT;   // brake test, 2149h:08: status; its numbers are not explained in the manual, look at it in MOVISUITE\n"
 "    nBrakeTorque : DINT;    // 2149h:09: measured motor torque, relative\n"
-"    nBrakeMovement : DINT;  // 2149h:0D: measured movement\n"},
+"    nBrakeMovement : DINT;  // 2149h:0D: measured movement\n"
+"    nModuloMinRead : DINT;\n    nModuloMaxRead : DINT;\n"},
 {0,
 "END_VAR\n"
 "VAR\n"
 "    fbInfo : R_TRIG;\n    fbSetup : R_TRIG;\n    fbLimits : R_TRIG;\n"},
 {DRV_EL, "    fbSave : R_TRIG;\n    fbFactory : R_TRIG;"},
+{DRV_SEW, "    fbModulo : R_TRIG;\n    fbOffsets : R_TRIG;\n    nTorqueJob : INT;"},
 {0, "\n    fbReadOne : R_TRIG;\n    fbWriteOne : R_TRIG;\n"
 "    fbRead : FB_EcCoESdoRead;\n    fbWrite : FB_EcCoESdoWrite;\n"
 "    nJob : INT;             // 0 = none, 1 = info, 2 = setup, "},
 {DRV_EL, "3 = limits, 4 = save, 5 = factory settings, 6"},
-{DRV_SEW, "3 = limits, 6"},
+{DRV_SEW, "3 = limits, 8 = modulo, 9 = offsets, 6"},
 {0, " = read one, 7 = write one\n"
 "    nStep : INT;\n    nLast : INT;\n    nJobs : INT;\n"
 "    aSetup : ARRAY[1..8] OF DINT;         // the order keeps its own copy, the inputs may change\n"
@@ -433,9 +492,11 @@ static const Part DRV_SET_DECL[] = {{0,
 static const Part DRV_SET_BODY[] = {{0,
 "fbInfo(CLK := bReadInfo);\nfbSetup(CLK := bSetup);\nfbLimits(CLK := bSoftLimits);\n"},
 {DRV_EL, "fbSave(CLK := bSave);\nfbFactory(CLK := bFactory);\n"},
+{DRV_SEW, "fbModulo(CLK := bModulo);\nfbOffsets(CLK := bOffsets);\n"},
 {0, "fbReadOne(CLK := bReadOne);\nfbWriteOne(CLK := bWriteOne);\n"
 "nJobs := BOOL_TO_INT(fbInfo.Q) + BOOL_TO_INT(fbSetup.Q) + BOOL_TO_INT(fbLimits.Q)"},
 {DRV_EL, " + BOOL_TO_INT(fbSave.Q) + BOOL_TO_INT(fbFactory.Q)"},
+{DRV_SEW, " + BOOL_TO_INT(fbModulo.Q) + BOOL_TO_INT(fbOffsets.Q)"},
 {0, " + BOOL_TO_INT(fbReadOne.Q) + BOOL_TO_INT(fbWriteOne.Q);\n"
 "bDone := FALSE;\n\n"
 "IF nJob = 0 AND nJobs > 0 THEN\n"
@@ -445,22 +506,27 @@ static const Part DRV_SET_BODY[] = {{0,
 {DRV_SEW, "    aSetup[1] := nMaxTorque;  aSetup[2] := nTorqueLimitPos; aSetup[3] := nTorqueLimitNeg; aSetup[4] := nFollowWindow;\n"
 "    aSetup[5] := nFollowTime; aSetup[6] := nQuickStopCode;  aSetup[7] := nQuickStopRamp;  aSetup[8] := nInterpolationTime;\n"},
 {0,
-"    nMinJob   := nLimitMin; nMaxJob := nLimitMax; nOneJob := nValue; nIndexJob := nIndex; nSubJob := nSubIndex; nLengthJob := nLength;\n"
-"    IF nJobs > 1 THEN\n        nErrorId := 2;\n"
+"    nMinJob   := nLimitMin; nMaxJob := nLimitMax; nOneJob := nValue; nIndexJob := nIndex; nSubJob := nSubIndex; nLengthJob := nLength;\n"},
+{DRV_SEW, "    IF fbModulo.Q THEN\n        nMinJob := nModuloMin; nMaxJob := nModuloMax;\n    ELSIF fbOffsets.Q THEN\n        nMinJob := nPositionOffset; nMaxJob := nVelocityOffset; nTorqueJob := nTorqueOffset;\n    END_IF\n"},
+{0, "    IF nJobs > 1 THEN\n        nErrorId := 2;\n"
 "    ELSIF fbSetup.Q AND "},
 {DRV_EL, "(nDirection > 255 OR nStepsPerTurn = 0 OR nStepsPerTurn > 67108864 OR nMaxTorque > 7500 OR nFollowTime > 65535 OR nQuickStopCode > 6)"},
 {DRV_SEW, "(nMaxTorque > 32767 OR nTorqueLimitPos > 32767 OR nTorqueLimitNeg > 32767 OR nFollowTime > 65535 OR (nQuickStopCode >= 0 AND nQuickStopCode <> 2 AND nQuickStopCode <> 6) OR nInterpolationTime = 0 OR nInterpolationTime > 10)"},
 {0, " THEN\n        nErrorId := 1;\n"
 "    ELSIF fbLimits.Q AND nLimitMin >= nLimitMax AND (nLimitMin <> 0 OR nLimitMax <> 0) THEN\n        nErrorId := 1;\n"
 "    ELSIF (fbReadOne.Q OR fbWriteOne.Q) AND (nIndex = 0 OR (nLength <> 1 AND nLength <> 2 AND nLength <> 4)) THEN\n        nErrorId := 1;\n"
-"    ELSIF fbInfo.Q THEN\n        nJob := 1; "},
+},
+{DRV_SEW, "    ELSIF fbModulo.Q AND ((nModuloMin >= nModuloMax AND (nModuloMin <> 0 OR nModuloMax <> 0)) OR nModuloMin < -1073741824 OR nModuloMax > 1073741823) THEN\n        nErrorId := 1;\n"
+"    ELSIF fbOffsets.Q AND nVelocityOffset < 0 THEN\n        nErrorId := 1;\n"},
+{0, "    ELSIF fbInfo.Q THEN\n        nJob := 1; "},
 {DRV_EL, "nLast := 11;"},
-{DRV_SEW, "nLast := 13;"},
+{DRV_SEW, "nLast := 15;"},
 {0, "\n"
 "    ELSIF fbSetup.Q THEN\n        nJob := 2; nLast := 8;\n"
 "    ELSIF fbLimits.Q THEN\n        nJob := 3; nLast := 2;\n"},
 {DRV_EL, "    ELSIF fbSave.Q THEN\n        nJob := 4;\n"
 "    ELSIF fbFactory.Q THEN\n        nJob := 5;\n"},
+{DRV_SEW, "    ELSIF fbModulo.Q THEN\n        nJob := 8; nLast := 2;\n    ELSIF fbOffsets.Q THEN\n        nJob := 9; nLast := 3;\n"},
 {0,
 "    ELSIF fbReadOne.Q THEN\n        nJob := 6;\n"
 "    ELSE\n        nJob := 7;\n    END_IF\n"
@@ -493,7 +559,9 @@ static const Part DRV_SET_BODY[] = {{0,
 {DRV_EL, "                11: nIx := 16#6079;\n"},
 {DRV_SEW, "                11: nIx := 16#2149; nSub := 16#08;\n"
 "                12: nIx := 16#2149; nSub := 16#09;\n"
-"                13: nIx := 16#2149; nSub := 16#0D;\n"},
+"                13: nIx := 16#2149; nSub := 16#0D;\n"
+"                14: nIx := 16#607B; nSub := 1;\n"
+"                15: nIx := 16#607B; nSub := 2;\n"},
 {0,
 "            END_CASE\n"
 "            IF nJob = 2 THEN\n"
@@ -507,8 +575,12 @@ static const Part DRV_SET_BODY[] = {{0,
 "        5: nIx := 16#1011; nSub := 1; nData := 16#64616F6C;    // the word load\n"},
 {0,
 "        6: nIx := nIndexJob; nSub := nSubJob; nLen := nLengthJob;\n"
-"        7: nIx := nIndexJob; nSub := nSubJob; nLen := nLengthJob; nData := DINT_TO_UDINT(nOneJob);\n"
-"    END_CASE\n\n"
+"        7: nIx := nIndexJob; nSub := nSubJob; nLen := nLengthJob; nData := DINT_TO_UDINT(nOneJob);\n"},
+{DRV_SEW, "        8:\n            nIx := 16#607B; nSub := INT_TO_BYTE(nStep);\n            IF nStep = 1 THEN\n                nData := DINT_TO_UDINT(nMinJob);\n            ELSE\n                nData := DINT_TO_UDINT(nMaxJob);\n            END_IF\n"
+"        9:\n            CASE nStep OF\n                1: nIx := 16#60B0; nData := DINT_TO_UDINT(nMinJob);\n                2: nIx := 16#60B1; nData := DINT_TO_UDINT(nMaxJob);\n                3: nIx := 16#60B2; nLen := 2; nData := DINT_TO_UDINT(INT_TO_DINT(nTorqueJob));\n            END_CASE\n"},
+{0, "    END_CASE\n"},
+{DRV_SEW, "    IF nAxis = 2 THEN\n        nIx := nIx + 16#1000;\n    END_IF\n"},
+{0, "\n"
 "    IF bSkip THEN\n        bStepDone := TRUE; bStepError := FALSE;\n"
 "    ELSIF nJob = 1 OR nJob = 6 THEN\n"
 "        IF NOT fbRead.bBusy THEN\n            nData := 0;\n        END_IF\n"
@@ -528,7 +600,8 @@ static const Part DRV_SET_BODY[] = {{0,
 {DRV_SEW, "                1: nMaxTorqueRead := nData;\n                2: nTorqueLimitPosRead := nData;\n                3: nTorqueLimitNegRead := nData;\n                4: nFollowWindowRead := nData;\n"
 "                5: nFollowTimeRead := nData;\n                6: nQuickStopCodeRead := nData;\n                7: nQuickStopRampRead := nData;\n                8: nInterpolationTimeRead := nData;\n"
 "                9: nLimitMinRead := UDINT_TO_DINT(nData);\n                10: nLimitMaxRead := UDINT_TO_DINT(nData);\n"
-"                11: nBrakeStatus := nData;\n                12: nBrakeTorque := UDINT_TO_DINT(nData);\n                13: nBrakeMovement := UDINT_TO_DINT(nData);\n"},
+"                11: nBrakeStatus := nData;\n                12: nBrakeTorque := UDINT_TO_DINT(nData);\n                13: nBrakeMovement := UDINT_TO_DINT(nData);\n"
+"                14: nModuloMinRead := UDINT_TO_DINT(nData);\n                15: nModuloMaxRead := UDINT_TO_DINT(nData);\n"},
 {0,
 "            END_CASE\n"
 "        ELSIF nJob = 6 AND NOT bStepError THEN\n            nValueRead := nData;\n        END_IF\n"
@@ -537,6 +610,67 @@ static const Part DRV_SET_BODY[] = {{0,
 "        ELSE\n            nStep := nStep + 1;\n        END_IF\n"
 "    END_IF\nEND_IF\n"
 "bBusy  := nJob <> 0;\nbError := nErrorId <> 0;\n"}, {-1, NULL}};
+/* SEW: what is not in the process data, read all the time */
+static const char SEW_VAL_DECL[] =
+"// Digital inputs, DC link voltage and current of the drive, read over CoE one after the other. Needs the library Tc2_EtherCAT\n"
+"// All four are new after about 0.1 to 0.2 s: for a display or a warning, not for fast control\n"
+"FUNCTION_BLOCK FB_@_Values\n"
+"VAR_INPUT\n"
+"    bRead : BOOL := TRUE;   // TRUE: read again and again\n"
+"    sNetId : T_AmsNetId;    // AMS NetId of the EtherCAT master, from its tab EtherCAT\n"
+"    nSlaveAddr : UINT;      // EtherCAT address of the drive, for example 1011\n"
+"    nAxis : USINT := 1;     // 2 = second axis of a double module\n"
+"    fVoltageScale : LREAL := 1.0;         // volts for one step of nVoltageRaw. The manual does not give it: compare once with MOVISUITE\n"
+"    fCurrentScale : LREAL := 1.0;         // for one step of nCurrentRaw: compare too\n"
+"END_VAR\n"
+"VAR_OUTPUT\n"
+"    bLimitMinus : BOOL;     // 60FDh: negative limit switch\n"
+"    bLimitPlus : BOOL;      // positive limit switch\n"
+"    bHomeSwitch : BOOL;     // reference cam\n"
+"    bInterlock : BOOL;\n"
+"    nDigitalInputs : UDINT; // 208Eh:01: all digital inputs as bits; the manual does not say which bit is which input: try it once\n"
+"    fVoltage : LREAL;       // DC link\n"
+"    fCurrent : LREAL;       // absolute torque-generating current\n"
+"    nVoltageRaw : DINT;     // 20ACh:A0 (8364.160)\n"
+"    nCurrentRaw : DINT;     // 20ACh:76 (8364.118)\n"
+"    bValid : BOOL;          // all four were read without an error in the last round\n"
+"    bError : BOOL;\n"
+"    nErrorId : UDINT;       // error of the CoE block\n"
+"    nErrorIndex : WORD;     // the parameter that failed\n"
+"END_VAR\n"
+"VAR\n"
+"    fbRead : FB_EcCoESdoRead;\n    nStep : INT := 1;\n    nIx : WORD;\n    nSub : BYTE;\n    nData : UDINT;\n    bRoundOk : BOOL := TRUE;\n    bRunning : BOOL;\n"
+"END_VAR\n";
+static const char SEW_VAL_BODY[] =
+"IF bRead OR bRunning THEN\n"
+"    nSub := 0;\n"
+"    CASE nStep OF\n"
+"        1: nIx := 16#60FD;\n"
+"        2: nIx := 16#208E; nSub := 1;\n"
+"        3: nIx := 16#20AC; nSub := 16#A0;\n"
+"        4: nIx := 16#20AC; nSub := 16#76;\n"
+"    END_CASE\n"
+"    IF nAxis = 2 THEN\n        nIx := nIx + 16#1000;\n    END_IF\n"
+"    fbRead(sNetId := sNetId, nSlaveAddr := nSlaveAddr, nIndex := nIx, nSubIndex := nSub, pDstBuf := ADR(nData), cbBufLen := 4, bExecute := TRUE, tTimeout := T#2S);\n"
+"    bRunning := fbRead.bBusy;\n"
+"    IF NOT fbRead.bBusy THEN\n"
+"        IF fbRead.bError THEN\n            bRoundOk := FALSE; nErrorId := fbRead.nErrId; nErrorIndex := nIx;\n"
+"        ELSE\n"
+"            CASE nStep OF\n"
+"                1: bLimitMinus := nData.0; bLimitPlus := nData.1; bHomeSwitch := nData.2; bInterlock := nData.3;\n"
+"                2: nDigitalInputs := nData;\n"
+"                3: nVoltageRaw := UDINT_TO_DINT(nData);\n"
+"                4: nCurrentRaw := UDINT_TO_DINT(nData);\n"
+"            END_CASE\n"
+"        END_IF\n"
+"        fbRead(bExecute := FALSE);\n"
+"        nData := 0;\n"
+"        IF nStep < 4 THEN\n            nStep := nStep + 1;\n"
+"        ELSE\n            nStep := 1; bValid := bRoundOk; bError := NOT bRoundOk; bRoundOk := TRUE;\n        END_IF\n"
+"    END_IF\n"
+"ELSE\n    bValid := FALSE;\nEND_IF\n"
+"fVoltage := DINT_TO_LREAL(nVoltageRaw) * fVoltageScale;\n"
+"fCurrent := DINT_TO_LREAL(nCurrentRaw) * fCurrentScale;\n";
 /* 603Fh -> display, chapter 8 of the manual */
 static const struct { int code; const char *text; } DRV_ERR[] = {
 {0x2211, "Er 0E0: too much current"}, {0x2212, "Er 0E1: too much current in the power module"}, {0x2218, "Er 0E2: motor cable to earth"}, {0x3130, "Er 0D1: a phase of the main supply is missing"},

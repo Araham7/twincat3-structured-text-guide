@@ -35,11 +35,13 @@ inside one file; rare non-Latin-1 letters in a PLC name may be split differently
   enable, stop, quick stop, fault reset and the text of a fault are always there. A second block reads and writes the settings over CoE.
   As delivered, the drive sends too little process data for this. `ESI.full(device, true)` adds the missing entries to 1600h and 1A00h;
   the page lists them, because the same entries must be added in TwinCAT. Not there: touch probe 2 and falling edges (no room in the PDO), tuning.
-- `drv.h` also holds the SEW MOVIDRIVE modular with CiA402 profile (device variant -E.., first axis), written after the manuals 27805557 (07/2023) and
+- `drv.h` also holds the SEW MOVIDRIVE modular with CiA402 profile (device variant -E..), written after the manuals 27805557 (07/2023) and
   33349126 (09/2025). The process data is in the module "Switching modes of operation (pp + pv)": `ESI.moduleIn(device, slot, n, module, true)` adds 606Ch, 60F4h,
   6077h and 60B9h, and puts 6071h in the place of 607Ch, because the drive takes 8 entries at most. What differs from the EL7: 65536 steps in a turn; bits 5 and 6
   of the control word choose the direction in PP, so a relative target is calculated in the PLC; torque uses CST; mode -19 holds the position; the homing values
-  are written before mode 6; both touch probes work over CoE; brake test. Not there: the number of a fault (603Fh only says 1000h), saving the settings (SEW does that with MOVISUITE or FoE), axis 2.
+  are written before mode 6; both touch probes work over CoE; brake test (256). Also: `nDirection` for a modulo axis (60F2h and bits 5, 6), SEW stop modes -13 and -14, offsets and modulo range in the settings
+  block, `FB_x_Values` (512) for inputs, DC link voltage and current, and `bOpenBrake` (1024), which opens the brake without current. A second module "(pp + pv)" in the slot of axis 2
+  gives a second instance of the same block with `nAxis := 2`, its objects are 1000h higher. Not there: the number of a fault (603Fh only says 1000h), saving the settings (SEW does that with MOVISUITE or FoE), the scale of the DC link voltage and current (not in the manual).
 - Not tested in a real TwinCAT or with a real drive yet.
 
 ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.

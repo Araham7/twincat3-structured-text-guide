@@ -160,7 +160,7 @@ function newVar(h) {
   const L = u.decl.split('\n'); let at = L.findIndex(l => /^\s*END_VAR\b/.test(l)); const T_ = [`    {attribute 'TcLinkTo' := '${LINK0}${h.n}'}`, `    ${n} AT %${h.out ? 'Q' : 'I'}* : ${h.t};`]; if (at < 0) { L.push('VAR', ...T_, 'END_VAR'); } else L.splice(at, 0, ...T_); newDecl(U.indexOf(u), L.join('\n')); return S.nameOf(u.decl) + '.' + n;
 }
 /* After a change of the links: load again and keep all values. */
-const devState = () => { const m = new Uint8Array(X.memory.buffer); return [m.slice(X.st_dev(), X.st_dev() + X.st_devsize()), m.slice(X.st_image(), X.st_image() + 320)]; }, devBack = d => { const m = new Uint8Array(X.memory.buffer); m.set(d[0], X.st_dev()); m.set(d[1], X.st_image()); };   // the simulated devices
+const devState = () => { const m = new Uint8Array(X.memory.buffer); return [m.slice(X.st_dev(), X.st_dev() + X.st_devsize()), m.slice(X.st_image(), X.st_image() + 384)]; }, devBack = d => { const m = new Uint8Array(X.memory.buffer); m.set(d[0], X.st_dev()); m.set(d[1], X.st_image()); };   // the simulated devices
 async function relink(v) { pause(); if (!await start(true)) return; putBack(v.keep); X.st_settime(v.t); cycles = v.n; devBack(v.dev); refresh(); if (v.on) act('run', true); }
 /* Variables for the Scope: all numbers and BOOLs, and the values of every axis. */
 function scopeVars() { const db = S.scan(U), o = []; for (const v of programVars()) { if (/^AXIS_REF$/i.test(v.t)) for (const m of db.t.nctoplc_axis_ref.v) o.push({ path: `${v.path}.NcToPlc.${m.n}`, t: m.t }); else o.push(v); } return o.filter(v => { const p = placeOf(v.path); return p && p.k <= K.TIME; }).sort((a, b) => a.path.split('.').length - b.path.split('.').length); }
