@@ -43,6 +43,8 @@ Handle *EXPORT(w_device)(Handle *fh, int k, Handle **hs, int n) {
 void EXPORT(w_device_json)(Handle *h) { begin(); device_json(h->dev); drop(); }
 /* EL7 drives: the entries that all functions need are added to the PDOs or taken out */
 int EXPORT(w_full)(Handle *h, int on) { void *old = esi_arena_swap(h->arena); int n = esi_full(h->dev, on); h->arena = esi_arena_swap(old); return n; }
+/* the same for the process data that a module of a SEW drive brings */
+int EXPORT(w_full_mod)(Handle *dh, Handle *h) { void *old = esi_arena_swap(h->arena); int n = esi_full_mod(dh->dev, h->mod); h->arena = esi_arena_swap(old); return n; }
 /* which module can go in which slot: index into the modules of the device */
 Handle *EXPORT(w_module)(Handle *dh, int slot, int nth, int k) {
     begin(); Slot *s = dh->dev->slots.v[slot];

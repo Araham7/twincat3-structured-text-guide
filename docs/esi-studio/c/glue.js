@@ -64,9 +64,14 @@ const ESI = (() => {
     d.added = []; d.pdos.forEach((p, k) => { if (on) { const n = L[k].entries.filter(e => !p.entries.some(q => q.index === e.index && q.sub === e.sub)); if (n.length) d.added.push([p.name, n]); } p.entries = L[k].entries; });
     return d;
   }
-  function moduleIn(d, slot, nth, M) {
-    const h = X.w_module(d._c, slot._c, nth, slot.mods.indexOf(M)); X.w_module_json(h);
-    const m = { ...json(), mod: M }, owner = own({ dev: d }, h); tag(m.pdos, h, owner); return m;
+  /* on: a SEW module gets the entries that all functions need; m.added as above, m.gone = [[name of the PDO, [entries to take out]], ...] */
+  function moduleIn(d, slot, nth, M, on) {
+    const h = X.w_module(d._c, slot._c, nth, slot.mods.indexOf(M)); X.w_module_json(h); const m = { ...json(), mod: M };
+    if (on && X.w_full_mod(d._c, h)) {
+      X.w_module_json(h); const L = json().pdos, less = (a, b) => a.map((p, k) => [p.name, p.entries.filter(e => !b[k].entries.some(q => q.index === e.index && q.sub === e.sub))]).filter(p => p[1].length);
+      m.added = less(L, m.pdos); m.gone = less(m.pdos, L); m.pdos = L;
+    }
+    const owner = own({ dev: d }, h); tag(m.pdos, h, owner); return m;
   }
   const pdosOf = (d, mods = []) => { const M = [].concat(...mods.map(m => m.pdos)); return d.pdos.filter(p => !(p.byMod && M.some(q => q.dir === p.dir && q.index === p.index))).concat(M); };
   const objects = (d, mods = []) => d.objects.concat(...mods.map(m => m.dict)).sort((a, b) => a.index - b.index);

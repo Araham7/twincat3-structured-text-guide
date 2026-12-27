@@ -1,7 +1,8 @@
 /* devices.h - a small simulated EtherCAT line and a recorder for the Scope, included by st.c.
  *
  * Term 2 EL1004 (4 inputs), Term 3 EL2008 (8 outputs), Drive 4: a servo drive with CiA 402 state machine and seven modes,
- * Box 5: an absolute encoder, Box 6: the interface box of a 6-axis force/torque sensor. The behaviour was written from the public manuals.
+ * Box 5: an absolute encoder, Box 6: the interface box of a 6-axis force/torque sensor, Drive 11: a SEW MOVIDRIVE with CiA 402 profile.
+ * The behaviour was written from the public manuals.
  * It is for learning; a real device differs in details.   Copyright (c) 2026 Araham Abeddin. MIT License. */
 typedef struct __attribute__((packed)) {   /* the process image: what travels over the cable */
   uint8_t di[8], dq[8], pad0[16];
@@ -9,11 +10,14 @@ typedef struct __attribute__((packed)) {   /* the process image: what travels ov
   uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; int32_t perr, tpos1; uint16_t tps; uint8_t pad2[30];   /* 96: drive to PLC */
   uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint32_t eraw; int32_t etmp; uint16_t epos2; uint8_t pad3[6];   /* 160: encoder */
   uint32_t fst; uint16_t fcnt; int32_t ft[6]; uint8_t fres[4]; uint16_t fcw, ftool, ffil; uint8_t pad4[24];   /* 192: interface box of the force/torque sensor: 34 bytes to the PLC, then 6 bytes from the PLC */
+  int8_t wmode; uint8_t p5; uint16_t wcw; int32_t wtpos, wtvel; uint32_t wpvel, wpacc, wpdec; int16_t wttq; uint8_t pad5[6];   /* 256: SEW drive, from the PLC */
+  int8_t wmoded; uint8_t p6; uint16_t wsw; int32_t wapos, wavel, wperr; int16_t watq; uint16_t wtps; uint8_t pad6[12];   /* 288: SEW drive, to the PLC */
 } Img;
 enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
+typedef struct { int32_t st, lastcw, ack, reach, hst, homed, moving, sto, fault, prb, probe[4], par[24]; double rev, w, wref, pref, tq, tqref, integ, target, home, t; } Sew;
 typedef struct {
   int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
-  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; int32_t homed, prb, dpar[12]; double t, stot; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; int32_t homed, prb, dpar[12]; double t, stot; Sew sew; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
 } Dev;
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
 #define INC 10000.0
@@ -23,7 +27,11 @@ static const double FLIM[6] = { 500, 500, 1200, 28, 28, 28 };   /* measuring ran
 /* parameters of the drive that are only kept here: index, sub index, bytes, value as delivered */
 static const struct { uint16_t ix; uint8_t sub, n; int32_t v; } DPAR[12] = { { 0x609A, 0, 4, 1000000 }, { 0x607E, 0, 1, 0 }, { 0x6092, 1, 4, 10000 }, { 0x6072, 0, 2, 5000 }, { 0x6080, 0, 4, 10000 }, { 0x6065, 0, 4, 30000 }, { 0x6066, 0, 2, 0 }, { 0x605A, 0, 2, 2 }, { 0x6085, 0, 4, 2000000 }, { 0x607D, 1, 4, 0 }, { 0x607D, 2, 4, 0 }, { 0x2031, 7, 2, 1 } };
 static void dparreset(void) { for (int i = 0; i < 12; i++) dv->dpar[i] = DPAR[i].v; }
-static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dparreset(); dv->estr = 8192; dv->etmr = 536870912; dv->espu[1] = 1; dv->espu[2] = 3; dv->espu[3] = 16; dv->espu[4] = 5; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
+/* the same for the SEW drive, values as delivered from its manual 27805557, pages 17 to 21 */
+static const struct { uint16_t ix; uint8_t sub, n; int32_t v; } WPAR[24] = { { 0x6098, 0, 1, 37 }, { 0x6099, 1, 4, 2000000 }, { 0x6099, 2, 4, 500000 }, { 0x609A, 0, 4, 300000 }, { 0x607C, 0, 4, 0 }, { 0x60B8, 0, 2, 0 }, { 0x60D0, 1, 2, 0 }, { 0x605A, 0, 2, 2 }, { 0x6085, 0, 4, 20000000 }, { 0x6072, 0, 2, 5000 }, { 0x60E0, 0, 2, 5000 }, { 0x60E1, 0, 2, 5000 }, { 0x6065, 0, 4, -1 }, { 0x6066, 0, 2, 0 }, { 0x60C2, 1, 1, 1 }, { 0x607D, 1, 4, 0 }, { 0x607D, 2, 4, 0 }, { 0x60F2, 0, 2, 0 }, { 0x605E, 0, 2, -1 }, { 0x605D, 0, 2, 1 }, { 0x2149, 1, 4, 0 }, { 0x2149, 3, 4, 100000 }, { 0x2149, 6, 4, 1000 }, { 0x607B, 1, 4, 0 } };
+enum { W_HM, W_V1, W_V2, W_HA, W_OFF, W_PF, W_PS, W_QC, W_QR };
+static void sewreset(void) { memset(&dv->sew, 0, sizeof dv->sew); for (int i = 0; i < 24; i++) dv->sew.par[i] = WPAR[i].v; dv->sew.st = D_SOD; dv->sew.rev = 1.25; }
+static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dparreset(); sewreset(); dv->estr = 8192; dv->etmr = 536870912; dv->espu[1] = 1; dv->espu[2] = 3; dv->espu[3] = 16; dv->espu[4] = 5; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
 static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
 static double dleft;   /* time that is left in this cycle */
@@ -65,6 +73,49 @@ static void drive(double dt) {
   if (posm && d->st == D_OE && fabs(d->pref - d->rev) > 3) { d->st = D_FAULT; img->ec = 0x8611; d->moving = 0; }   /* position deviation too large */
   dv->lastcw = c;
 }
+/* SEW MOVIDRIVE modular with CiA 402 profile: 65536 steps in one turn. After manual 27805557: state machine pages 15 and 16, modes page 13, bits 5 and 6
+   of the control word in PP choose the direction (page 72), homing starts with the mode or with bit 4 (pages 17 and 76), touch probe page 20.
+   Limit switches at -5 and +5 turns, the cam from 2 to 3 turns. With STO the drive stays off; the manual does not say more about it. */
+#define WINC 65536.0
+static void sewstep(double dt) {
+  Sew *d = &dv->sew; uint16_t c = img->wcw; int up = c & ~d->lastcw, m = img->wmoded, want = img->wmode, start = 0; d->lastcw = c; double qr = d->par[W_QR] / WINC, r0 = d->rev;
+  if (d->fault && d->st != D_FAULT) { d->st = D_FAULT; }
+  if (d->st == D_FAULT) { if (up & 0x80) { d->st = D_SOD; d->fault = 0; } }
+  else if (d->sto || !(c & 2)) d->st = D_SOD;
+  else if (!(c & 4)) { if (d->st == D_OE) d->st = D_QS; else if (d->st != D_QS) d->st = D_SOD; }
+  else if (d->st == D_QS) { if ((c & 15) == 15) d->st = D_OE; }
+  else if ((c & 7) == 6) { if (d->st != D_OE) d->st = D_RTSO; else if (fabs(d->w) < .02) d->st = D_RTSO; }
+  else if ((c & 15) == 7) { if (d->st == D_RTSO) d->st = D_SO; else if (d->st == D_OE && fabs(d->w) < .02) d->st = D_SO; }
+  else if ((c & 15) == 15) { if (d->st == D_RTSO) d->st = D_SO; else if (d->st == D_SO) { d->st = D_OE; d->pref = d->target = d->rev; d->wref = 0; d->tqref = d->integ = 0; d->moving = d->hst = 0; start = m == 6; } }
+  if (d->st == D_QS && fabs(d->w) < .02 && d->par[W_QC] != 6) d->st = D_SOD;
+  if (want != m && (want == 0 || want == 1 || want == 3 || want == 6 || (want >= 8 && want <= 10) || want == -13 || want == -14 || want == -19 || want == -21)) { img->wmoded = m = want; d->pref = d->target = d->rev; d->wref = d->w; d->hst = d->reach = d->moving = d->ack = 0; d->tqref = d->tq; start = m == 6; }
+  double acc = fmax(.1, img->wpacc / WINC), dec = fmax(.1, img->wpdec / WINC), vm = img->wpvel / WINC, ff = 0; int posm = 0, tqm = 0, stop = c & 256;
+  if (d->st == D_OE) { if (!(c & 8) || (c & 7) != 7) { d->wref = ramp(d->wref, 0, qr * dt); } else switch (m) {
+  case 1: if (up & 16) { d->target = img->wtpos / WINC + d->home; if ((c & 96) == 32 && d->target > d->rev) d->target -= 100; if ((c & 96) == 64 && d->target < d->rev) d->target += 100; d->moving = d->ack = d->hst = 1; d->reach = 0; } if (!(c & 16)) d->ack = 0;
+    ff = d->moving ? toward2(d->pref, d->wref, d->target, stop ? 0 : vm, acc, dec, dt) : 0; d->wref = ff; d->pref += ff * dt; posm = 1; if (d->moving && fabs(d->target - d->pref) < 1e-9) { d->moving = 0; d->wref = 0; } d->reach = d->ack || d->moving ? 0 : fabs(d->rev - d->target) < .003 && d->hst; break;
+  case 3: { double t = stop ? 0 : img->wtvel / WINC; d->wref = ramp(d->wref, t, (fabs(t) > fabs(d->wref) ? acc : dec) * dt); break; }
+  case 6: { int h = d->par[W_HM], idx = h == 1 || h == 2 || h == 10 || h == 14 || h == 33, neg = h == 1 || h == 17 || h == 30 || h == 14; double v1 = d->par[W_V1] / WINC, v2 = d->par[W_V2] / WINC, v = 0;
+    if (up & 16) start = d->hst == 0; if (start) d->hst = h == 37 ? 5 : h == 33 ? 3 : 1;
+    int on = h == 1 || h == 17 ? d->rev <= -5 : h == 2 || h == 18 ? d->rev >= 5 : h == 10 || h == 26 ? d->rev >= 3 : d->rev <= 2;
+    if (d->hst == 1) { v = neg ? -v1 : v1; if (on) d->hst = 2; } else if (d->hst == 2) { v = neg ? v2 : -v2; if (!on) d->hst = idx ? 3 : 5; } else if (d->hst == 3) { v = neg ? v2 : -v2; if (floor(d->rev) != floor(d->rev + v * dt * 2)) d->hst = 5; }
+    d->wref = v = ramp(d->wref, stop ? 0 : v, fmax(1, d->par[W_HA] / WINC) * 10 * dt); if (d->hst == 5) { d->home = d->rev - d->par[W_OFF] / WINC; d->hst = 9; d->homed = 1; } if (d->hst == 9) d->wref = ramp(d->wref, 0, 200 * dt); d->pref += d->wref * dt; ff = d->wref; posm = 1; break; }
+  case 8: { double t = img->wtpos / WINC + d->home; ff = (t - d->pref) / (dleft > dt ? dleft : dt); if (fabs(ff) > 120) ff = ff > 0 ? 120 : -120; d->pref += ff * dt; posm = 1; ff = d->wref = d->wref * .97 + ff * .03; break; }
+  case 9: d->wref = img->wtvel / WINC; break;
+  case 10: d->tqref = img->wttq / 10.; tqm = 1; break;
+  case -19: posm = 1; if (fabs(d->wref) > .01) { d->wref = ramp(d->wref, 0, qr * dt); d->pref += d->wref * dt; ff = d->wref; } break;
+  default: d->wref = ramp(d->wref, 0, qr * dt); } }
+  if (d->st == D_QS) d->wref = ramp(d->wref, 0, qr * dt);
+  double T = 0; if (d->st == D_OE || d->st == D_QS) { double wc = posm ? ff + 60 * (d->pref - d->rev) : d->wref; wc = fmax(-60, fmin(60, wc)); if (tqm) T = d->tqref; else { double e = wc - d->w; if (fabs(e * 40 + d->integ) < 290 || e * d->integ < 0) d->integ += e * dt * 600; T = e * 40 + d->integ; } } else { d->integ = 0; d->wref = d->w; d->pref = d->rev; }
+  T = fmax(-300, fmin(300, T)); d->tq += (T - d->tq) * fmin(1, dt / .0005); double fr = d->w * .15 + (d->w > .01 ? 2 : d->w < -.01 ? -2 : d->w * 200);
+  if (d->st < D_OE || d->st == D_FAULT || m == -21) d->w = ramp(d->w, 0, 150 * dt); else d->w += (d->tq - fr) * 6 * dt; d->rev += d->w * dt;   /* the brake closes when the drive is off, and in the brake test */
+  /* touch probe 1 and 2: input 1 is a sensor from 2 to 3 turns, source 5 of 60D0h the zero pulse in every turn */
+  int f = d->par[W_PF]; for (int k = 0; k < 2; k++) { int g = f >> 8 * k & 255, o = d->prb >> 8 * k & 255, at = 8 * k, z = g & 4 || (g & 8 && d->par[W_PS] == 5); if (!(g & 1)) { img->wtps &= ~(7 << at); continue; } if (!(o & 1)) img->wtps = (img->wtps & ~(7 << at)) | 1 << at;
+    int a = r0 >= 2 && r0 < 3, b = d->rev >= 2 && d->rev < 3; if (z) { a = 0; b = floor(r0) != floor(d->rev); } if (g & 16 && b && !a && !(img->wtps & 2 << at)) { img->wtps |= 2 << at; d->probe[2 * k] = (int32_t)lround((d->rev - d->home) * WINC); } if (g & 32 && a && !b && !(img->wtps & 4 << at)) { img->wtps |= 4 << at; d->probe[2 * k + 1] = (int32_t)lround((d->rev - d->home) * WINC); } } d->prb = f;
+}
+static void sewout(void) {
+  Sew *d = &dv->sew; int s = d->st, m = img->wmoded; uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (m == 1) w |= (d->reach ? 0x400 : 0) | (d->ack ? 0x1000 : 0); if (m == 6 && d->hst == 9) w |= 0x1000; if (m >= 8) { d->t += 1; w |= 0x1000 | ((int)d->t & 1) << 10; } }
+  img->wsw = w; img->wapos = (int32_t)lround((d->rev - d->home) * WINC); img->wavel = (int32_t)lround(d->w * WINC); img->watq = (int16_t)lround(d->tq * 10); img->wperr = s == D_OE && (m == 1 || m == 6 || m == 8 || m == -19) ? (int32_t)lround((d->pref - d->rev) * WINC) : 0;
+}
 /* Force/torque sensor with interface box, after the commissioning instructions for firmware 2.3 (1674269-EC). The sensor measures 1000 times
    a second here. Status: 0 ready, 1 fieldbus has control, 2 data invalid, 3 command error, 4 command done (toggles), 5 wrong number,
    6 number changed (toggles), 7 temperature, 8 hardware, 9 mechanical overrange, 10 own limit, 11 firmware mismatch. */
@@ -92,6 +143,7 @@ static void fts(int ms) {
 }
 static void devstep(int ms) {
   if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode && !d->sto) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
+  if (d->sew.st != D_SOD || img->wcw || d->sew.w || d->sew.fault || d->sew.tq || img->wmode != img->wmoded) { int q = ms * 4 > 400 ? 400 : ms * 4; double e = sec / q; for (int i = 0; i < q; i++) { dleft = (q - i) * e; sewstep(e); } } sewout();
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
   if (d->homed && s == D_OE && (m == 1 || m == 6 || m == 8)) w |= 0x8000;
   /* touch probe 1: the Z signal comes once in every turn, EXT1 is a sensor at 2 turns */
@@ -128,13 +180,18 @@ static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the n
     if (ix == 0x2060) { if (wr) d->unlock = *v & 1; else *v = d->unlock; return 1; } if (ix == 0x3021) { if (wr) { if (*v < 1 || *v > 1000000) return 0; d->scale = (uint32_t)*v; } else *v = d->scale; return 4; }
     if (!wr) { if (ix == 0x2035 || ix == 0x2036) { float t = (float)(31.5 + 4 * (1 - exp(-d->t / 300))); uint32_t u; memcpy(&u, &t, 4); *v = u; return 4; } if (ix == 0x2037) { *v = 0; return 4; } if (ix == 0x3032) { *v = 1; return 1; } if ((ix == 0x2003 || ix == 0x3002) && sub == 1) { memcpy(v, "2.3.0\0\0", 8); return 8; } }
   }
+  if (addr == 1011) {
+    Sew *q = &d->sew; for (int i = 0; i < 24; i++) if (WPAR[i].ix == ix && WPAR[i].sub == sub) {
+      if (wr) { int32_t x = WPAR[i].n == 1 ? (int8_t)*v : WPAR[i].n == 2 ? (int16_t)*v : (int32_t)*v; if (ix == 0x6098 && (x < 1 || !strchr("\x01\x02\x0A\x0E\x11\x12\x1A\x1E\x21\x25", x))) return 0; q->par[i] = x; } else *v = q->par[i]; return WPAR[i].n; }
+    if (wr) return 0; if (ix >= 0x60BA && ix <= 0x60BD && !sub) { *v = q->probe[ix - 0x60BA]; return 4; } if (ix == 0x603F) { *v = q->fault ? 0x1000 : 0; return 2; } if (ix == 0x6502) { *v = 933; return 4; } if (ix == 0x60FD) { *v = (q->rev <= -5) | (q->rev >= 5) << 1 | (q->rev >= 2 && q->rev < 3) << 2; return 4; }
+    if (ix == 0x2149 && (sub == 8 || sub == 9 || sub == 13)) { *v = sub == 9 ? img->watq : 0; return 4; } }
   return 0;
 #undef OBJ
 }
 typedef struct { Type *h; uint8_t ex, px, busy, err; uint8_t sub, abort; uint16_t addr, ix; uint32_t len, id, n; void *buf; uint32_t to; int64_t t; char net[24]; } Sdo;
 static void n_sdo(char *p, int wr) {
   Sdo *s = (void *)p; if (s->ex && !s->px) { s->busy = 1; s->err = 0; s->id = 0; s->t = now; } if (!s->ex && !s->busy) { s->err = 0; s->id = 0; } s->px = s->ex; if (!s->busy || now - s->t < 20) return;   /* a real answer also takes several cycles */
-  s->busy = 0; int64_t v = 0; if (!s->buf || !okptr(s->buf, s->len) || s->len > 8) { s->err = 1; s->id = 0x705; return; } int n = sdo(s->addr, s->ix, s->sub, &v, 0); if (!n) { s->err = 1; s->id = s->addr < 1001 || s->addr > 1006 ? 0x6 : 0x700; return; } if (s->len < (uint32_t)n) { s->err = 1; s->id = 0x705; return; }
+  s->busy = 0; int64_t v = 0; if (!s->buf || !okptr(s->buf, s->len) || s->len > 8) { s->err = 1; s->id = 0x705; return; } int n = sdo(s->addr, s->ix, s->sub, &v, 0); if (!n) { s->err = 1; s->id = s->addr < 1001 || s->addr > 1006 && s->addr != 1011 ? 0x6 : 0x700; return; } if (s->len < (uint32_t)n) { s->err = 1; s->id = 0x705; return; }
   if (wr) { v = 0; memcpy(&v, s->buf, n); if (!sdo(s->addr, s->ix, s->sub, &v, 1)) { s->err = 1; s->id = 0x70B; } } else { memset(s->buf, 0, s->len); memcpy(s->buf, &v, n); s->n = n; }
 }
 static void n_sdor(char *p) { n_sdo(p, 0); } static void n_sdow(char *p) { n_sdo(p, 1); }
@@ -144,9 +201,9 @@ static void devsetup(void) {
 }
 API(st_image) char *st_image(void) { return (char *)img; }
 API(st_unlink) void st_unlink(void) { nlinks = 0; }
-API(st_link) int st_link(char *p, int off, int n, int out) { if (nlinks == 128 || off < 0 || off + n > 256) return 0; links[nlinks++] = (Link){ p, off, n, out }; return 1; }
-API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; case 17: return d->sto; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
-API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; case 17: d->sto = (int)v & 3; break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
+API(st_link) int st_link(char *p, int off, int n, int out) { if (nlinks == 128 || off < 0 || off + n > (int)sizeof(Img)) return 0; links[nlinks++] = (Link){ p, off, n, out }; return 1; }
+API(st_devget) double st_devget(int k) { Dev *d = dv; switch (k) { case 0: return d->rev; case 1: return d->w * 60; case 2: return d->tq; case 3: return d->st; case 4: return d->erev; case 5: return d->erpm; case 6: return d->espdf; case 7: return d->coupled; case 8: return d->blocked; case 9: return d->load; case 10: return d->tool; case 11: return d->noise; case 12: return d->pref; case 13: return d->home; case 14: return d->scale; case 15: return d->fboot; case 16: return d->unlock; case 17: return d->sto; case 30: return d->sew.rev; case 31: return d->sew.w * 60; case 32: return d->sew.tq; case 33: return d->sew.st; case 34: return d->sew.sto; case 35: return d->sew.fault; default: return k >= 20 && k < 26 ? d->f[k - 20] : 0; } }
+API(st_devset) void st_devset(int k, double v) { Dev *d = dv; switch (k) { case 4: d->erev = v; break; case 5: d->erpm = v; break; case 7: d->coupled = v != 0; break; case 8: d->blocked = v != 0; break; case 9: d->load = v; break; case 10: d->tool = (int)v; break; case 11: d->noise = (int)v; break; case 14: if (d->st != D_FAULT) { d->st = D_FAULT; img->ec = (uint16_t)v; } break; case 17: d->sto = (int)v & 3; break; case 34: d->sew.sto = v != 0; break; case 35: d->sew.fault = v != 0; break; default: if (k >= 20 && k < 26) d->f[k - 20] = v; } }
 
 /* The recorder: one value of every channel after each cycle. */
 #define RECN 32768
@@ -160,6 +217,8 @@ API(st_recdel) void st_recdel(int i) { rec[i].t = 0; } API(st_recbuf) double *st
 #define P_(f) offsetof(Img, f), sizeof(((Img *)0)->f)
 #define DRV "Drive 4 (EL7-EC400S)^"
 #define ENC "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^"
+#define SEWO "Drive 11 (MOVI-C MOVIDRIVE CiA402)^Module 1 (Switching modes of operation (pp + pv))^Outputs^"
+#define SEWI "Drive 11 (MOVI-C MOVIDRIVE CiA402)^Module 1 (Switching modes of operation (pp + pv))^Inputs^"
 #define EN_(n) "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO " n " mapping parameter^"   /* the other sets of process data */
 #define FTS "Box 6 (SCHUNK FTS V2.3)^"
 static const struct { const char *n; int off, size, out; const char *type; } chan[] = {
@@ -176,7 +235,9 @@ static const struct { const char *n; int off, size, out; const char *type; } cha
   { EN_("6") "Position value", P_(epos), 0, "UDINT" }, { EN_("6") "Warnings", P_(ewrn), 0, "UINT" }, { EN_("6") "System Time", P_(etime), 0, "UDINT" }, { EN_("7") "Position value 2 bytes", P_(epos2), 0, "UINT" },
 #define F6(n, i) { FTS "TxPDO^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
   { FTS "TxPDO^Status Double Word", P_(fst), 0, "UDINT" }, { FTS "TxPDO^Sample Counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5) { FTS "TxPDO^Debug", P_(fres), 0, "DINT" },
-  { FTS "RxPDO^Command Word", P_(fcw), 1, "WORD" }, { FTS "RxPDO^Tool Settings Number", P_(ftool), 1, "UINT" }, { FTS "RxPDO^Noise Reduction Filter Number", P_(ffil), 1, "UINT" } };
+  { FTS "RxPDO^Command Word", P_(fcw), 1, "WORD" }, { FTS "RxPDO^Tool Settings Number", P_(ftool), 1, "UINT" }, { FTS "RxPDO^Noise Reduction Filter Number", P_(ffil), 1, "UINT" },
+  { SEWI "Modes of operation display", P_(wmoded), 0, "SINT" }, { SEWI "Status word", P_(wsw), 0, "UINT" }, { SEWI "Position actual value", P_(wapos), 0, "DINT" }, { SEWI "Velocity actual value", P_(wavel), 0, "DINT" }, { SEWI "Following error actual value", P_(wperr), 0, "DINT" }, { SEWI "Torque actual value", P_(watq), 0, "INT" }, { SEWI "Touch probe status", P_(wtps), 0, "UINT" },
+  { SEWO "Modes of operation", P_(wmode), 1, "SINT" }, { SEWO "Control word", P_(wcw), 1, "UINT" }, { SEWO "Target position", P_(wtpos), 1, "DINT" }, { SEWO "Target velocity", P_(wtvel), 1, "DINT" }, { SEWO "Profile velocity", P_(wpvel), 1, "UDINT" }, { SEWO "Profile acceleration", P_(wpacc), 1, "UDINT" }, { SEWO "Profile deceleration", P_(wpdec), 1, "UDINT" }, { SEWO "Target torque", P_(wttq), 1, "INT" } };
 #define NCHAN ((int)(sizeof chan / sizeof *chan))
 API(st_chans) int st_chans(void) { return NCHAN; } API(st_chan) const char *st_chan(int i) { return chan[i].n; } API(st_chtype) const char *st_chtype(int i) { return chan[i].type; } API(st_choff) int st_choff(int i) { return chan[i].off | chan[i].size << 16 | chan[i].out << 24; }
 static int linkto(const char *s, char *p, Type *t, const char *name) {

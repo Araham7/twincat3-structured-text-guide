@@ -82,7 +82,8 @@ St      esi_st(const Device *d, const Image *img, const char *box, const char *n
 /* STRUCTs, a function block and its linked instance: a list of Unit */
 List    esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt);   /* opt 1: also the block for the parameters (CoE); drives: + 2 position, 4 speed, 8 jog */
 int     esi_full(Device *d, int full);   /* EL7 drives: add the entries that all functions need to the PDOs (1) or take them out (0); gives how many changed */
-const char *esi_know(const Device *d, const St *st);   /* kind of a device whose functions are known: "fts", "enc", "drv" ("drv0": a known drive without the entries of esi_full), else "" */
+int     esi_full_mod(const Device *d, Module *m);   /* the same for the module "(pp + pv)" of a SEW drive, first axis; only adds */
+const char *esi_know(const Device *d, const St *st);   /* kind of a device whose functions are known: "fts", "enc", "drv" or "sew" ("drv0", "sew0": a known drive without the entries of esi_full), else "" */
 char   *esi_value(const char *def, const char *data, const char *type);
 void    esi_free(void);
 void    esi_check(const Device *d, const List *P, const char *on, const List *objects,

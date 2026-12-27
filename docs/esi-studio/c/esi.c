@@ -1014,6 +1014,7 @@ static int have(const St *st, int in, const char *names) {   /* every one of the
     return 1;
 }
 static int is_enc(const Device *d) { return d->item->file->vid == 0xEC && strstr(*d->item->type ? d->item->type : d->item->name, "EAx580") != NULL; }
+static int is_sew(const Device *d) { return d->item->file->vid == 89 && strstr(*d->item->type ? d->item->type : d->item->name, "MOVIDRIVE CiA402") != NULL; }
 static int is_drv(const Device *d) { return d->item->file->vid == 0x4321 && !strncmp(*d->item->type ? d->item->type : d->item->name, "EL7", 3); }
 /* the process data that the functions of a known drive need, added to its PDOs as one would do it in TwinCAT; 0 = as in the file */
 int esi_full(Device *d, int full) {
@@ -1029,8 +1030,23 @@ int esi_full(Device *d, int full) {
     }
     return n;
 }
+/* the same for the first axis of a SEW drive: its process data is in the module "Switching modes of operation (pp + pv)" */
+int esi_full_mod(const Device *d, Module *m) {
+    if (!is_sew(d) || m->pos || !strstr(m->who, "(pp + pv)")) return 0;
+    int n = 0;
+    for (size_t k = 0; k < sizeof SEW_FULL / sizeof *SEW_FULL; k++) for (int i = 0; i < m->pdos.n; i++) {
+        Pdo *p = m->pdos.v[i]; Obj *o = NULL; int there = 0; if (p->index != SEW_FULL[k][0]) continue;
+        for (int j = 0; j < p->entries.n; j++) { Entry *e = p->entries.v[j]; if (e->index == SEW_FULL[k][1]) there = 1; if (e->index == 0x607C) { memmove(&p->entries.v[j], &p->entries.v[j + 1], (size_t)(p->entries.n - j - 1) * sizeof(void *)); p->entries.n--; j--; } }
+        for (int j = 0; j < m->dict.n; j++) if (((Obj *)m->dict.v[j])->index == SEW_FULL[k][1]) o = m->dict.v[j];
+        if (there || !o) continue;
+        Entry *e = mem(sizeof *e); e->index = o->index; e->sub = 0; e->bits = o->bits; e->slotIdx = 0; e->pad = 0; e->name = o->name; e->type = o->type; e->note = NULL; e->added = 1; push(&p->entries, e); n++;
+    }
+    return n;
+}
+#define SEW_NEEDS "nModesOfOperationDisplay nStatusWord nPositionActualValue nVelocityActualValue nTorqueActualValue nFollowingErrorActualValue nTouchProbeStatus"
 #define DRV_NEEDS "nLastErrorCode nStatusWord nModesOfOperationDisplay nActualMotorPosition nActualMotorVelocity nActualMotorTorque nPositionLoopError"
 const char *esi_know(const Device *d, const St *st) {
+    if (is_sew(d) && st->vars.n) return have(st, 1, SEW_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nTargetPosition nTargetVelocity nProfileVelocity nProfileAcceleration nProfileDeceleration nTargetTorque") ? "sew" : "sew0";
     if (is_drv(d) && st->vars.n) return have(st, 1, DRV_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nProfileTargetPosition nTargetVelocity nProfileTargetVelocity nProfileTargetAcceleration nProfileTargetDeceleration") ? "drv" : "drv0";
     if (have(st, 1, "nStatusDoubleWord nSampleCounter nFx nFy nFz nTx nTy nTz") && have(st, 0, "nCommandWord nToolSettingsNumber nNoiseReductionFilterNumber")) return "fts";
     if (st->vars.n && is_enc(d)) return "enc";
@@ -1038,19 +1054,48 @@ const char *esi_know(const Device *d, const St *st) {
 }
 /* the chosen parts; @ becomes the name of the device, @D ends an old bDone */
 static void parts(Str *o, const Part *p, int opt, const char *id) {
-    for (; p->part >= 0; p++) if (!p->part || p->part & opt) for (const char *c = p->text; *c; c++) {
-if (*c != '@') { add(o, c, 1); continue; }
-        /* @D ends an old bDone, @E the numbers of nErrorId, @T cycle time, @O the edge after too much speed, @H halt before homing, @N number of the chapter */
-        switch (c[1]) {
-        case 'D': c++; if (opt & DRV_POS) adds(o, " bDone := FALSE;"); break;
-        case 'E': c++; if (opt & (DRV_HOME | DRV_TORQUE | DRV_CYCLIC)) adds(o, "                            // 5 = homing failed, 6 = too fast during a torque order, 7 = homing values not written (nCoeError)\n"); break;
-        case 'T': c++; if (opt & (DRV_TORQUE | DRV_CYCLIC)) adds(o, "fDt := TIME_TO_LREAL(tCycle) / 1000.0;\n"); break;
-        case 'O': c++; if (opt & DRV_TORQUE) adds(o, " bTorqueOk := FALSE;"); if (opt & DRV_CYCLIC) adds(o, " bCyclicOk := FALSE;"); break;
-        case 'H': c++; break;
-        case 'N': c++; adds(o, opt & DRV_POS ? "7" : "6"); break;
-        default: adds(o, id);
+    int sew = !!(opt & DRV_SEW);
+    /* what differs in the middle of a line: letter, for EL7, for SEW */
+    static const struct { char c; const char *el, *sew; } W[] = {
+        {'Q', "(as delivered: as hard as it can)", "(ramp 6085h)"}, {'M', "Set 6080h in the drive too", "The drive itself has no such limit for torque orders"},
+        {'P', "10000;       // as in 6092h:01 of the drive", "65536;       // always 65536 with a SEW drive"},
+        {'F', "display of the drive and what it means", "the fault number is only on the display of the drive"}, {'S', "main supply? fault?", "main supply? 24 V at DI00? STO? fault?"},
+        {'B', "", ", 9 = brake test"},
+        {'K', "    nMode : SINT := 1;      // as 6060h: 1 = PP, 3 = PV, 4 = PT, 6 = HM, 8 = CSP, 9 = CSV, 10 = CST\n", "    nMode : SINT := -19;    // as 6060h: 1 = PP, 3 = PV, 6 = HM, 8 = CSP, 9 = CSV, 10 = CST, -19 = hold the position, -21 = brake test\n"},
+        {'U', "nHomingMethod < -6 OR nHomingMethod = 0 OR nHomingMethod = 15 OR nHomingMethod = 16 OR nHomingMethod = 31 OR nHomingMethod = 32 OR nHomingMethod > 37",
+              "NOT (nHomingMethod = 1 OR nHomingMethod = 2 OR nHomingMethod = 10 OR nHomingMethod = 14 OR nHomingMethod = 17 OR nHomingMethod = 18 OR nHomingMethod = 26 OR nHomingMethod = 30 OR nHomingMethod = 33 OR nHomingMethod = 37)"},
+        {'V', "ELSE\n    nMode := 1;                          // PP: hold or go to a position\nEND_IF\n", "ELSIF nJob = 1 OR nJob = 5 THEN\n    nMode := 1;                          // PP: go to a position\nELSE\n    nMode := -19;                        // hold the position, the brake stays open\nEND_IF\n"},
+        {'W', "4;                          // PT: push", "10;                         // CST: push"}, {'C', "", " AND nJob <> 0 AND nJob <> 9"}, {'G', "", " AND NOT bHalt"},
+        {'I', "", "    IF bHalt THEN\n        nStep := 1;                      // after the halt the target is given again\n    END_IF\n"},
+        {'J', "            wControl.5 := bInterrupt;\n            wControl.6 := bRelativeJob;\n", ""}, {'L', "", " AND nHomeStep > 4"}, {'A', "", " bAtTarget := TRUE;"},
+        {'H', "", "\n        ELSE\n            wControl := 16#0006;             // off: the drive brakes and closes the brake, then the current goes off"},
+        {'Y', "wStatus.10", "ABS(DINT_TO_LREAL(_nActualMotorVelocity) - LIMIT(-fTop, fWanted, fTop)) < 0.01 * fTop"}};
+    for (; p->part >= 0; p++) {
+        int maker = p->part & (DRV_EL | DRV_SEW), job = p->part & ~(DRV_EL | DRV_SEW);
+        if ((!maker || maker & opt) && (!job || job & opt)) for (const char *c = p->text; *c; c++) {
+            if (*c != '@') { add(o, c, 1); continue; }
+            /* @D ends an old bDone, @E the numbers of nErrorId, @T cycle time, @O the edge after too much speed, @N number of the chapter; @ alone is the name of the block */
+            size_t k = 0, n = sizeof W / sizeof *W; while (k < n && W[k].c != c[1]) k++;
+            if (k < n) { c++; adds(o, sew ? W[k].sew : W[k].el); continue; }
+            switch (c[1]) {
+            case 'D': c++; if (opt & DRV_POS) adds(o, " bDone := FALSE;"); break;
+            case 'E': c++; if (opt & (DRV_HOME | DRV_TORQUE | DRV_CYCLIC) || (sew && opt & DRV_PROBE)) { adds(o, "                            // 5 = homing failed, 6 = too fast during a torque order, 7 = "); adds(o, sew ? "a value was not written or read over CoE (nCoeError)\n" : "homing values not written (nCoeError)\n"); } break;
+            case 'T': c++; if (opt & (DRV_TORQUE | DRV_CYCLIC)) adds(o, "fDt := TIME_TO_LREAL(tCycle) / 1000.0;\n"); break;
+            case 'O': c++; if (opt & DRV_TORQUE) adds(o, " bTorqueOk := FALSE;"); if (opt & DRV_CYCLIC) adds(o, " bCyclicOk := FALSE;"); break;
+            case 'N': c++; adds(o, opt & DRV_POS ? "7" : "6"); break;
+            default: adds(o, id);
+            }
         }
     }
+}
+/* the body speaks with the names of the EL7 process data: change them to those of the SEW drive */
+static Str sew_names(Str a) {
+    Str o = {0}; add(&o, "", 0);
+    for (const char *c = a.s; *c;) {
+        size_t k, n = 0; for (k = 0; k < sizeof SEW_NAME / sizeof *SEW_NAME; k++) { n = strlen(SEW_NAME[k][0]); if (*c == '_' && !strncmp(c, SEW_NAME[k][0], n)) break; }
+        if (k < sizeof SEW_NAME / sizeof *SEW_NAME) { adds(&o, SEW_NAME[k][1]); c += n; } else add(&o, c++, 1);
+    }
+    return o;
 }
 List esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt) {
     List G = {0}; St st = esi_st(d, img, box, net, 1); const char *type = *d->item->type ? d->item->type : d->item->name; char *n; const char *id;
@@ -1059,7 +1104,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     id = w.n ? w.s : "Device";
     int cnt[2] = {0, 0}; VARS(v, st.vars) cnt[v->in]++;
     if (!cnt[0] && !cnt[1]) return G;
-    int ft = !strcmp(esi_know(d, &st), "fts"), drv = !strcmp(esi_know(d, &st), "drv"), own = ft || drv;   /* own: the block gives the orders itself, no stOut */
+    int ft = !strcmp(esi_know(d, &st), "fts"), sew = !strcmp(esi_know(d, &st), "sew"), drv = sew || !strcmp(esi_know(d, &st), "drv"), own = ft || drv;   /* own: the block gives the orders itself, no stOut */
     for (int in = 1; in >= 0; in--) if (cnt[in] && (in || !own)) {
         Str s = {0}; P(s, "// %s: process data %s the PLC\nTYPE ST_%s_%s :\nSTRUCT\n", type, in ? "to" : "from", id, in ? "In" : "Out");
         VARS(v, st.vars) { if (v->in == in) P(s, "    %s : %s;   // %s\n", v->name, v->type, v->note); }
@@ -1069,11 +1114,15 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     Str par = {0}, res = {0}, loc = {0}, body = {0}; add(&par, "", 0); add(&res, "", 0); add(&loc, "", 0); add(&body, "", 0);
     if (ft) { adds(&par, FTS_PAR); adds(&res, FTS_RES); adds(&loc, FTS_LOC); adds(&body, FTS_BODY); }
     if (drv) {
+        opt = sew ? opt | DRV_SEW : (opt & ~DRV_BRAKE) | DRV_EL;
         char *q; fmt(q, DRV_STATE, type, id); fmt(n, "E_%s_State", id); unit(&G, "DUT", n, q, NULL);
         P(res, "    eState : E_%s_State;\n", id); parts(&par, DRV_PAR, opt, id); parts(&res, DRV_RES, opt, id); parts(&loc, DRV_LOC, opt, id); parts(&body, DRV_BODY, opt, id);
+        if (sew) { body = sew_names(body); adds(&body, "IF bFault THEN\n    sFault := 'Fault: read the number on the display of the drive, then bReset';\nELSE\n    sFault := '';\nEND_IF\n"); }
+        else {
         P(body, "\n// %d. Text for the fault, only when the code changes\nIF _nLastErrorCode <> nCodeOld THEN\n    nCodeOld := _nLastErrorCode;\n    CASE _nLastErrorCode OF\n        0: sFault := '';\n", 6 + !!(opt & DRV_POS) + !!(opt & DRV_HOME));
         for (int i = 0; DRV_ERR[i].text; i++) P(body, "        16#%s: sFault := '%s';\n", hexs(DRV_ERR[i].code, 4), DRV_ERR[i].text);
         adds(&body, "    ELSE\n        sFault := 'look for stIn.nLastErrorCode in the manual of the drive (603Fh)';\n    END_CASE\nEND_IF\n");
+        }
     }
     if (ai) VARS(v, st.vars) {
         const char *c = v->ch ? v->ch : "1"; int k = digits(c);
@@ -1117,7 +1166,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else if (!own) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
     adds(&f, loc.s); adds(&f, "END_VAR\n"); if (body.n) { adds(&b, "\n"); adds(&b, body.s); } fmt(n, "FB_%s", id); unit(&G, "POU", n, f.s, b.s);
     if (drv && opt & 1) {
-        Part a[] = {{0, DRV_SET_DECL}, {-1, NULL}}; Str q = {0}; parts(&q, a, opt, id); adds(&q, ""); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q.s, (char *)DRV_SET_BODY);
+        Str q = {0}, u = {0}; parts(&q, DRV_SET_DECL, opt, id); parts(&u, DRV_SET_BODY, opt, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q.s, u.s);
     }
     if (ft && opt & 1) {
         char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);

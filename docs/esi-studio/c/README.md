@@ -35,7 +35,12 @@ inside one file; rare non-Latin-1 letters in a PLC name may be split differently
   enable, stop, quick stop, fault reset and the text of a fault are always there. A second block reads and writes the settings over CoE.
   As delivered, the drive sends too little process data for this. `ESI.full(device, true)` adds the missing entries to 1600h and 1A00h;
   the page lists them, because the same entries must be added in TwinCAT. Not there: touch probe 2 and falling edges (no room in the PDO), tuning.
-- Not tested in a real TwinCAT yet.
+- `drv.h` also holds the SEW MOVIDRIVE modular with CiA402 profile (device variant -E.., first axis), written after the manuals 27805557 (07/2023) and
+  33349126 (09/2025). The process data is in the module "Switching modes of operation (pp + pv)": `ESI.moduleIn(device, slot, n, module, true)` adds 606Ch, 60F4h,
+  6077h and 60B9h, and puts 6071h in the place of 607Ch, because the drive takes 8 entries at most. What differs from the EL7: 65536 steps in a turn; bits 5 and 6
+  of the control word choose the direction in PP, so a relative target is calculated in the PLC; torque uses CST; mode -19 holds the position; the homing values
+  are written before mode 6; both touch probes work over CoE; brake test. Not there: the number of a fault (603Fh only says 1000h), saving the settings (SEW does that with MOVISUITE or FoE), axis 2.
+- Not tested in a real TwinCAT or with a real drive yet.
 
 ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.
 ESI files belong to their companies, so none are in this repository. For `make test`, put your own in `../ESI Files`.
