@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"CiA 402 servo drive in TwinCAT 3: Leadshine EL7-EC","description":"Leadshine EL7-EC400S servo drive with TwinCAT 3: CiA 402 state machine and all modes PP, PV, PT, HM, CSP, CSV and CST in ST.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/41-servo-leadshine-el7.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"CiA 402 servo drive in TwinCAT 3: Leadshine EL7-EC"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"CiA 402 servo drive in TwinCAT 3: Leadshine EL7-EC","description":"Leadshine EL7-EC400S servo drive with TwinCAT 3: CiA 402 state machine and all modes PP, PV, PT, HM, CSP, CSV and CST in ST.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/41-servo-leadshine-el7.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-27","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"CiA 402 servo drive in TwinCAT 3: Leadshine EL7-EC"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/41-servo-leadshine-el7.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -73,6 +73,9 @@
 <p>Motor data (ELM2H-0750LA80F): flange 80 mm, 2.39 Nm rated, 7.17 Nm peak, 3000 rpm rated, 23-bit encoder. The last letter F of the motor means without brake, E with brake. In older drive names, F at the end meant &quot;full functions&quot; (EL7-EC400F); S is the newer series with STO.</p>
 <blockquote>
 <p><strong>Danger:</strong> 230 V can kill. The capacitors stay charged after switching off. Wiring is work for an electrician, and the first run is done with an uncoupled motor shaft.</p>
+</blockquote>
+<blockquote>
+<p><strong>STO plug (CN6):</strong> On top of the drive sits a small plug with jumper wires. It joins 24 V with STO1 and STO2. Without safety wiring it must stay in: if you take it out, the drive cuts the motor current and shows <strong>Er 1c0</strong> (603Fh = 16#8313). A turning motor then runs out slowly, and a hanging load can fall. In a real machine an emergency stop or safety relay takes the place of the jumpers. (EL7-ECS manual V1.1, chapters 2 and 9)</p>
 </blockquote>
 <h2 id="install-the-esi-file">Install the ESI file</h2>
 <p>The ESI file is an XML file that tells TwinCAT which process data and settings a device has. It belongs to the maker, so this guide links to it and does not copy it.</p>

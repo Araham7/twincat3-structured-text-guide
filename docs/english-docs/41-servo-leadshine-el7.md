@@ -38,6 +38,8 @@ Motor data (ELM2H-0750LA80F): flange 80 mm, 2.39 Nm rated, 7.17 Nm peak, 3000 rp
 
 > **Danger:** 230 V can kill. The capacitors stay charged after switching off. Wiring is work for an electrician, and the first run is done with an uncoupled motor shaft.
 
+> **STO plug (CN6):** On top of the drive sits a small plug with jumper wires. It joins 24 V with STO1 and STO2. Without safety wiring it must stay in: if you take it out, the drive cuts the motor current and shows **Er 1c0** (603Fh = 16#8313). A turning motor then runs out slowly, and a hanging load can fall. In a real machine an emergency stop or safety relay takes the place of the jumpers. (EL7-ECS manual V1.1, chapters 2 and 9)
+
 ## Install the ESI file
 
 The ESI file is an XML file that tells TwinCAT which process data and settings a device has. It belongs to the maker, so this guide links to it and does not copy it.
