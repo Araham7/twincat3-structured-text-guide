@@ -84,7 +84,7 @@ Bars connect the modules side by side. No cable is needed between them for power
 | X31 | service interface for the software of SEW |
 | X6 | Safe Torque Off (STO), on top of the module |
 
-EtherCAT goes from **X30 OUT** of one module to **X30 IN** of the next one at its right. The plug for OUT is red, the plug for IN is black.
+EtherCAT goes from **X30 OUT** of one module to **X30 IN** of the next one at its right. The cable has one red and one black plug, but the papers of SEW do not agree which one is for IN: go by the words **X30 IN** and **X30 OUT** at the sockets, not by the color. In the 3D model OUT is red and IN is black.
 
 > **Danger:** The DC link stays charged after the mains is off, and it can kill. Never take a cover off before the waiting time printed on the device is over and an electrician has measured that there is no voltage. In the 3D model you may look inside at any time.
 
