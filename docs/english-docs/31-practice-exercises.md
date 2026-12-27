@@ -571,7 +571,7 @@ fRounded := DINT_TO_LREAL(LREAL_TO_DINT(fValue * 100.0)) / 100.0;
 
 ### 22. Raw analog value to volts
 
-An EL3xxx terminal delivers 0 to 32767 for 0 to 10 V. Calculate the voltage.
+An EL3062 terminal delivers 0 to 32767 for 0 to 10 V. Calculate the voltage.
 
 <details>
 <summary>Solution</summary>
@@ -587,6 +587,8 @@ fVolt := INT_TO_REAL(nRaw) * 10.0 / 32767.0;
 ```
 
 Convert first, then calculate. `nRaw * 10 / 32767` in integers would lose everything after the decimal point.
+
+Other terminals can scale differently: an EL3072 as delivered gives 30518 at 10 V, so there you divide by 30518.0. See [Chapter 19](19-analog-filter-pid.md).
 
 </details>
 

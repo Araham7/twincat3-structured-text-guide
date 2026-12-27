@@ -4,12 +4,22 @@
 
 ## Raw value se engineering value
 
-Beckhoff ke 16-bit standard analog terminals me aam taur par `0..32767` ka matlab poora range hota hai (jaise 0 se 10 V). Apne terminal ki documentation me confirm zaroor karo.
+100 % par kaunsi raw value aayegi, ye terminal aur uski setting par depend karta hai:
+
+| Terminal | Setting | 10 V par raw value |
+|---|---|---|
+| EL3002, EL3062 | jaisa company se aata hai | 32767 |
+| EL3072, EL3074 (10 V range) | Extended Range, jaisa company se aata hai | 30518 (`16#7736`) |
+| EL3072, EL3074 (10 V range) | Legacy Range | 32767 |
+
+Extended Range me terminal range se lagbhag 7 % aage tak bhi naap sakta hai, isliye wahan 32767 ka matlab lagbhag 10.7 V hai. Ye setting CoE object `80nD:12` (Scaler) me hai. Extended Range me 32767 use karoge to har value lagbhag 7 % kam aayegi. Source: Beckhoff ka [EL3002 aur EL3062](https://infosys.beckhoff.com/content/1033/el30xx/1709009675.html) aur [EL3072 aur EL3074](https://infosys.beckhoff.com/content/1033/el30xx/11335311627.html) wala page. Apne terminal ki documentation zaroor dekho.
+
+Ye example us terminal ke liye hai jisme 100 % = 32767 hai:
 
 ```iecst
 fPressure := F_Scale(
     fIn     := INT_TO_LREAL(GVL_IO.nPressureRaw),
-    fInMin  := 0.0,  fInMax  := 32767.0,
+    fInMin  := 0.0,  fInMax  := 32767.0,   // EL3072 as delivered: 30518.0
     fOutMin := 0.0,  fOutMax := 10.0);      // bar
 ```
 

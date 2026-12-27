@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"100 Structured Text exercises, solutions ke saath","description":"Structured Text me 100 PLC programming exercises solutions ke saath, pehle IF se batch mixer tak. Online chalao aur check karo.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/31-practice-exercises.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"100 Structured Text exercises, solutions ke saath"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"100 Structured Text exercises, solutions ke saath","description":"Structured Text me 100 PLC programming exercises solutions ke saath, pehle IF se batch mixer tak. Online chalao aur check karo.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/31-practice-exercises.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-27","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"100 Structured Text exercises, solutions ke saath"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/31-practice-exercises.html" hreflang="en">English</a></nav></header>
@@ -373,7 +373,7 @@ fSpeed := F_SafeDiv(fTop := fDistance, fBottom := fTime, fDefault := <span class
 fRounded := DINT_TO_LREAL(LREAL_TO_DINT(fValue * <span class="n">100.0</span>)) / <span class="n">100.0</span>;</code></pre>
 <p><code>LREAL_TO_DINT</code> round karta hai, <code>TRUNC</code> kaat deta hai. Ye lagbhag 2.1 crore tak chalta hai; usse badi value ke liye <code>LINT</code> lo.</p>
 </details><h3 id="22-raw-analog-value-se-volts">22. Raw analog value se volts</h3>
-<p>EL3xxx terminal 0 se 10 V ke liye 0 se 32767 deta hai. Voltage nikalo.</p>
+<p>EL3062 terminal 0 se 10 V ke liye 0 se 32767 deta hai. Voltage nikalo.</p>
 <details>
 <summary>Solution dikhao</summary><pre><code><span class="k">PROGRAM</span> P_RawToVolt
 <span class="k">VAR</span>
@@ -383,6 +383,7 @@ fRounded := DINT_TO_LREAL(LREAL_TO_DINT(fValue * <span class="n">100.0</span>)) 
 <span class="c">// ---------- Implementation ----------</span>
 fVolt := INT_TO_REAL(nRaw) * <span class="n">10.0</span> / <span class="n">32767.0</span>;</code></pre>
 <p>Pehle convert karo, phir calculate. Integer me <code>nRaw * 10 / 32767</code> karne par decimal wala hissa chala jata hai.</p>
+<p>Doosre terminal ki scaling alag ho sakti hai: EL3072 company se jaisa aata hai, 10 V par 30518 deta hai, isliye wahan 30518.0 se bhaag do. <a href="19-analog-filter-pid.html">Chapter 19</a> dekho.</p>
 </details><h3 id="23-ghante-ke-hisaab-se-bijli-ka-rate">23. Ghante ke hisaab se bijli ka rate</h3>
 <p>Per unit rate: 22 se 5 baje tak 5.0, 18 se 21 tak 9.0, baaki time 7.0. <code>CASE</code> me range use karo.</p>
 <details>
