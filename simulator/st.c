@@ -1136,11 +1136,11 @@ int main(int argc, char **argv) {
     if (argv[i][0] == '-' && argv[i][1] && i + 1 < argc && strchr("ndwsg", argv[i][1])) { char o = argv[i][1]; const char *a = argv[++i]; if (o == 'n') n = atoi(a); else if (o == 'g') stop = atoi(a); else if (o == 'd') ms = atoi(a); else if (o == 'w' && nw_ < 32) watch[nw_++] = a; else if (o == 's' && ns < 64) set[ns++] = a; }
     else if (!strcmp(argv[i], "-a")) all = 1; else if (!strcmp(argv[i], "-b")) bench = 1; else file = argv[i];
   }
-  if (!file) { puts("st - Structured Text checker and simulator\n\n  st file.st                       check the code\n  st file.st -n 500                run 500 cycles, show the variables at the end\n  st file.st -n 500 -w bLamp       show a line whenever bLamp changes\n  st file.st -n 500 -s '100: bStart := TRUE;'   do this in cycle 100\n\n  -d ms   cycle time (10)     -a   show every cycle     -b   measure the speed\n  -g 12   stop at line 12 and show the way from there, statement by statement"); return 2; }
+  if (!file) { puts("st - Structured Text checker and simulator\n\n  st file.st                       check the code\n  st file.st -n 500                run 500 cycles, show the variables at the end\n  st file.st -n 500 -w bLamp       show a line whenever bLamp changes\n  st file.st -n 500 -s '100: bStart := TRUE;'   do this in cycle 100\n  st file.st -n 500 -s '100: #1020 12.5'        set value 1020 of the simulated devices (st_devset in devices.h)\n\n  -d ms   cycle time (10)     -a   show every cycle     -b   measure the speed\n  -g 12   stop at line 12 and show the way from there, statement by statement"); return 2; }
   FILE *f = strcmp(file, "-") ? fopen(file, "rb") : stdin; if (!f) { perror(file); return 2; } char *src = 0; size_t z = 0, r; do { src = realloc(src, z + 65537); r = fread(src + z, 1, 65536, f); z += r; } while (r); src[z] = 0;
   if (!st_load(src)) return bad(file); if (n < 0) { if (!mainprog) printf("%s\n", st_demo()); else printf("%s: OK\n", file); return 0; } char *o = st_new(mainprog); if (!o) return bad(file);
   Node *W[32], *S[64]; int at[64]; static char old[32][400]; for (int i = 0; i < nw_; i++) if (!(W[i] = snippet(watch[i], 0))) return bad(watch[i]);
-  for (int i = 0; i < ns; i++) { char *q; at[i] = strtol(set[i], &q, 10); if (*q != ':') { fprintf(stderr, "-s needs 'cycle: statement;'\n"); return 2; } if (!(S[i] = snippet(q + 1, 1))) return bad(set[i]); }
+  for (int i = 0; i < ns; i++) { char *q; at[i] = strtol(set[i], &q, 10); if (*q != ':') { fprintf(stderr, "-s needs 'cycle: statement;'\n"); return 2; } if (q[1 + strspn(q + 1, " ")] == '#') { set[i] = q + 2 + strspn(q + 1, " "); S[i] = 0; } else if (!(S[i] = snippet(q + 1, 1))) return bad(set[i]); }
   if (bench) { clock_t c = clock(); if (!st_run(o, n, ms)) return bad(file); double s = (double)(clock() - c) / CLOCKS_PER_SEC; printf("%d cycles in %.3f s, %.3f microseconds per cycle\n", n, s, s / n * 1e6); return 0; }
   if (stop) {
     if (!st_isline(stop)) { fprintf(stderr, "there is no statement in line %d\n", stop); return 2; } st_break(stop, 1); int k = 1, m = D_GO, c = 0;
@@ -1149,7 +1149,7 @@ int main(int argc, char **argv) {
   }
   if (nw_) { printf("%7s %9s", "cycle", "time"); for (int i = 0; i < nw_; i++) printf("  %-14s", watch[i]); puts(""); }
   for (int k = 1; k <= n; k++) {
-    for (int i = 0; i < ns; i++) if (at[i] == k && !exec1(S[i], o)) return bad(set[i]); int64_t t = now; if (!st_run(o, 1, ms)) return bad(file); int ch = all || k == 1;
+    for (int i = 0; i < ns; i++) if (at[i] == k) { if (!S[i]) { char *e; long d = strtol(set[i], &e, 10); st_devset((int)d, atof(e)); } else if (!exec1(S[i], o)) return bad(set[i]); } int64_t t = now; if (!st_run(o, 1, ms)) return bad(file); int ch = all || k == 1;
     for (int i = 0; i < nw_; i++) { char b[400]; if (!evalshow(W[i], o, b, sizeof b)) return bad(watch[i]); if (strcmp(b, old[i])) { ch = 1; strcpy(old[i], b); } }
     if (ch && nw_) { printf("%7d %6lld ms", k, (long long)t); for (int i = 0; i < nw_; i++) printf("  %-14s", old[i]); puts(""); }
   }

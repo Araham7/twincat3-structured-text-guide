@@ -1001,6 +1001,7 @@ St esi_st(const Device *d, const Image *img, const char *box, const char *net, i
 
 #include "fts.h"
 #include "enc.h"
+#include "term.h"
 #include "drv.h"
 /* ---------- STRUCTs and a function block ----------
  * FB_x holds the raw process data (AT %I*, AT %Q*) and copies it from and to the STRUCTs. TwinCAT takes the links of a
@@ -1046,7 +1047,18 @@ int esi_full_mod(const Device *d, Module *m) {
 #define SEW_NEEDS "nModesOfOperationDisplay nStatusWord nPositionActualValue nVelocityActualValue nTorqueActualValue nFollowingErrorActualValue nTouchProbeStatus"
 #define SEW_NEEDS2 "nModesOfOperationDisplay_2 nStatusWord_2 nPositionActualValue_2 nVelocityActualValue_2 nTorqueActualValue_2 nFollowingErrorActualValue_2 nTouchProbeStatus_2"
 #define DRV_NEEDS "nLastErrorCode nStatusWord nModesOfOperationDisplay nActualMotorPosition nActualMotorVelocity nActualMotorTorque nPositionLoopError"
+/* Beckhoff: "coup" = no process data (couplers, end caps), "dio" = only BOOL channels, "ai" = EL307x, "inc" = EL5102 */
+static const char *term(const Device *d, const St *st) {
+    const char *t = *d->item->type ? d->item->type : d->item->name; int n = 0, b = 0; if (d->item->file->vid != 2) return "";
+    if (!st->vars.n) return !strncmp(t, "EK1", 3) || !strncmp(t, "EL9", 3) || !strncmp(t, "EL6070", 6) ? "coup" : "";
+    if (!strncmp(t, "EL307", 5)) return have(st, 1, "nValue_Ch1") ? "ai" : "";
+    if (!strncmp(t, "EL5102", 6)) return have(st, 1, "nCounterValue_Ch1 nLatchValue_Ch1 bLatchCValid_Ch1 bLatchExternValid_Ch1") && have(st, 0, "bEnableLatchC_Ch1 bEnableLatchExternOnPositiveEdge_Ch1 bEnableLatchExternOnNegativeEdge_Ch1") ? "inc" : "";
+    if (strncmp(t, "EL1", 3) && strncmp(t, "EL2", 3)) return "";
+    VARS(v, st->vars) { n++; if (!strcmp(v->type, "BOOL") && v->ch && (!strcmp(v->e->name, "Input") || !strcmp(v->e->name, "Output"))) b++; }
+    return n == b ? "dio" : "";
+}
 const char *esi_know(const Device *d, const St *st) {
+    if (*term(d, st)) return term(d, st);
     if (is_sew(d) && have(st, 1, "nStatusWord_2") && !(have(st, 1, SEW_NEEDS2) && have(st, 0, "nTargetTorque_2 nProfileDeceleration_2"))) return "sew0";   /* two axes: both need everything */
     if (is_sew(d) && st->vars.n) return have(st, 1, SEW_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nTargetPosition nTargetVelocity nProfileVelocity nProfileAcceleration nProfileDeceleration nTargetTorque") ? "sew" : "sew0";
     if (is_drv(d) && st->vars.n) return have(st, 1, DRV_NEEDS) && have(st, 0, "nControlWord nModesOfOperation nProfileTargetPosition nTargetVelocity nProfileTargetVelocity nProfileTargetAcceleration nProfileTargetDeceleration") ? "drv" : "drv0";
@@ -1112,14 +1124,20 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         if (one.n && two.n) { st = esi_st(d, &one, box, net, 1); st2 = esi_st(d, &two, box, net, 1); }
     }
     int cnt[2] = {0, 0}; VARS(v, st.vars) cnt[v->in]++;
+    const char *tk = term(d, &st); int coup = !strcmp(tk, "coup"), dio = !strcmp(tk, "dio"), ai = !strcmp(tk, "ai"), inc = !strcmp(tk, "inc"), nch = 0;
+    char *base; if (!box) { char *b; fmt(b, "Box 1 (%s)", type); box = b; } fmt(base, "TIID^%s^%s^", net ? net : "Device 1 (EtherCAT)", box);
+    if (coup) {
+        char *q; fmt(q, COUP_DECL, type, id); fmt(n, "FB_%s", id); unit(&G, "POU", n, q, (char *)COUP_BODY);
+        fmt(q, "{attribute 'qualified_only'}\nVAR_GLOBAL\n    {attribute 'TcLinkTo' := '._nEcState := %sInfoData^State'}\n    fb%s_1 : FB_%s;   // call it once in every cycle\nEND_VAR\n", base, id, id); fmt(n, "GVL_%s", id); unit(&G, "GVL", n, q, NULL); return G;
+    }
     if (!cnt[0] && !cnt[1]) return G;
-    int ft = !strcmp(esi_know(d, &st), "fts"), sew = !strcmp(esi_know(d, &st), "sew"), drv = sew || !strcmp(esi_know(d, &st), "drv"), own = ft || drv;   /* own: the block gives the orders itself, no stOut */
+    int ft = !strcmp(esi_know(d, &st), "fts"), sew = !strcmp(esi_know(d, &st), "sew"), drv = sew || !strcmp(esi_know(d, &st), "drv"), own = ft || drv || inc;   /* own: the block gives the orders itself, no stOut */
     for (int in = 1; in >= 0; in--) if (cnt[in] && (in || !own)) {
         Str s = {0}; P(s, "// %s: process data %s the PLC\nTYPE ST_%s_%s :\nSTRUCT\n", type, in ? "to" : "from", id, in ? "In" : "Out");
         VARS(v, st.vars) { if (v->in == in) P(s, "    %s : %s;   // %s\n", v->name, v->type, v->note); }
         adds(&s, "END_STRUCT\nEND_TYPE\n"); fmt(n, "ST_%s_%s", id, in ? "In" : "Out"); unit(&G, "DUT", n, s.s, NULL);
     }
-    int ai = !strncmp(type, "EL3072", 6), di = !strncmp(type, "EL1859", 6), enc = is_enc(d);
+    int enc = is_enc(d);
     Str par = {0}, res = {0}, loc = {0}, body = {0}; add(&par, "", 0); add(&res, "", 0); add(&loc, "", 0); add(&body, "", 0);
     if (ft) { adds(&par, FTS_PAR); adds(&res, FTS_RES); adds(&loc, FTS_LOC); adds(&body, FTS_BODY); }
     if (drv) {
@@ -1133,18 +1151,34 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         adds(&body, "    ELSE\n        sFault := 'look for stIn.nLastErrorCode in the manual of the drive (603Fh)';\n    END_CASE\nEND_IF\n");
         }
     }
-    if (ai) VARS(v, st.vars) {
-        const char *c = v->ch ? v->ch : "1"; int k = digits(c);
-        if (!v->in) continue;
-        if (!strcmp(v->e->name, "Value")) {
-            P(par, "    fFullScale_Ch%d : LREAL := 10.0;   // end of the range set in 80%d0h: 10.0 for V, 20.0 for mA\n", k, k - 1);
-            P(res, "    fValue_Ch%d : LREAL;   // in the unit of fFullScale_Ch%d\n", k, k);
-            P(body, "fValue_Ch%d := INT_TO_LREAL(_%s) / fDigits * fFullScale_Ch%d;\n", k, v->name, k);
-            if (!loc.n) { adds(&loc, "    fDigits : LREAL;   // value at the end of the range\n"); Str b = {0}; adds(&b, "IF bLegacyRange THEN\n    fDigits := 32767.0;\nELSE\n    fDigits := 30517.578125;   // Extended Range: 16#7736 = 30518 is 100 %\nEND_IF\n"); adds(&b, body.s); body = b;
-                Str p = {0}; adds(&p, "    bLegacyRange : BOOL;   // TRUE when 80n Dh:12h Integer Scaler is \"Legacy Range\"; normal is Extended Range\n"); adds(&p, par.s); par = p; }
-        } else if (!strcmp(v->e->name, "Status__Error")) { P(res, "    bValid_Ch%d : BOOL;   // no error and the value is new\n", k); P(body, "bValid_Ch%d := NOT _%s", k, v->name); VARS(w, st.vars) if (!strcmp(w->e->name, "Status__TxPDO State") && w->ch && v->ch && !strcmp(w->ch, v->ch)) P(body, " AND NOT _%s", w->name); adds(&body, ";\n"); }
+    if (dio || ai || inc) {
+        adds(&loc, ONLINE_VAR); adds(&res, "    bOnline : BOOL;         // the terminal runs and its values are new\n"); adds(&body, "bOnline := NOT _bWcState AND _nEcState = 8;\n");
     }
-    if (di) VARS(v, st.vars) { if (!v->in || strcmp(v->type, "BOOL")) continue; const char *c = v->ch ? v->ch : "1"; P(res, "    bRise_Ch%s : BOOL;   // TRUE for one cycle\n    bFall_Ch%s : BOOL;\n", c, c); P(loc, "    _bOld_Ch%s : BOOL;\n", c); P(body, "bRise_Ch%s := _%s AND NOT _bOld_Ch%s;\nbFall_Ch%s := NOT _%s AND _bOld_Ch%s;\n_bOld_Ch%s := _%s;\n", c, v->name, c, c, v->name, c, c, v->name); }
+    if (dio && cnt[1]) {
+        adds(&par, "    tFilter : TIME := T#0MS;   // an input must stay the same for this time, against bouncing contacts\n"); adds(&body, "// a signal counts when it has stayed for tFilter. A terminal that is away gives FALSE, so a normally closed limit switch then reports the end\n");
+        VARS(v, st.vars) if (v->in) { const char *c = v->ch; P(res, "    bRise_Ch%s : BOOL;   // TRUE for one cycle\n    bFall_Ch%s : BOOL;\n", c, c); P(loc, "    tonCh%s : TON;\n    bOld_Ch%s : BOOL;\n", c, c);
+            P(body, "tonCh%s(IN := _%s <> stIn.%s, PT := tFilter);\nIF NOT bOnline THEN\n    stIn.%s := FALSE;\nELSIF tonCh%s.Q OR tFilter = T#0MS THEN\n    stIn.%s := _%s;\nEND_IF\nbRise_Ch%s := stIn.%s AND NOT bOld_Ch%s;\nbFall_Ch%s := NOT stIn.%s AND bOld_Ch%s;\nbOld_Ch%s := stIn.%s;\n", c, v->name, v->name, v->name, c, v->name, v->name, c, v->name, c, c, v->name, c, c, v->name); }
+    }
+    if (ai || inc) {
+        VARS(v, st.vars) if (v->ch && digits(v->ch) > nch) nch = (int)digits(v->ch);
+        char *q; adds(&par, "    tCycle : TIME := T#10MS;   // cycle time of the task that calls the block\n");
+        if (ai) fmt(q, AI_PAR, type, id, "19"); else fmt(q, INC_PAR, type, id);
+        fmt(n, "ST_%s_Par", id); unit(&G, "DUT", n, q, NULL); fmt(q, ai ? AI_VAL : INC_VAL, type, id); fmt(n, "ST_%s_Val", id); unit(&G, "DUT", n, q, NULL);
+        fmt(q, ai ? AI_CH_DECL : INC_CH_DECL, id, id, id, id); fmt(n, "FB_%s_Channel", id); unit(&G, "POU", n, q, (char *)(ai ? AI_CH_BODY : INC_CH_BODY));
+        for (int k = 1; k <= nch; k++) {
+            char *cv; fmt(cv, "%s_Ch%d", ai ? "nValue" : "nCounterValue", k); if (!have(&st, 1, cv)) continue;
+            P(par, "    stPar_Ch%d : ST_%s_Par;   // set its members, for example stPar_Ch%d.%s\n", k, id, k, ai ? "nRange" : "nLines"); P(res, "    stCh%d : ST_%s_Val;\n", k, id); P(loc, "    fbCh%d : FB_%s_Channel;\n", k, id);
+            P(body, "\nfbCh%d(%s := _%s, bFault := NOT bOnline", k, ai ? "nRaw" : "nCounter", cv);
+            if (ai) { VARS(v, st.vars) if (v->ch && digits(v->ch) == k && !strcmp(v->e->name, "Status__TxPDO State")) P(body, " OR _%s", v->name); VARS(v, st.vars) if (v->ch && digits(v->ch) == k && !strcmp(v->e->name, "Status__Error")) P(body, ", bError := _%s", v->name); P(body, ", stPar := stPar_Ch%d, tCycle := tCycle);\nstCh%d := fbCh%d.stVal;\n", k, k, k); }
+            else {
+                int b16 = 0; VARS(v, st.vars) if (!strcmp(v->name, cv)) b16 = !strcmp(v->type, "UINT");
+                VARS(v, st.vars) if (v->ch && digits(v->ch) == k && !strcmp(v->e->name, "Status__TxPDO State")) P(body, " OR _%s", v->name);
+                VARS(v, st.vars) if (v->ch && digits(v->ch) == k && !strcmp(v->e->name, "Status__Open circuit")) P(body, ", bOpen := _%s", v->name);
+                P(body, ", nLatch := _nLatchValue_Ch%d, b16Bit := %s,\n    bLatchCValid := _bLatchCValid_Ch%d, bLatchValid := _bLatchExternValid_Ch%d, stPar := stPar_Ch%d, tCycle := tCycle);\nstCh%d := fbCh%d.stVal;\n", k, b16 ? "TRUE" : "FALSE", k, k, k, k, k);
+                P(body, "_bEnableLatchC_Ch%d := fbCh%d.bEnableC;\n_bEnableLatchExternOnPositiveEdge_Ch%d := fbCh%d.bEnableRise;\n_bEnableLatchExternOnNegativeEdge_Ch%d := fbCh%d.bEnableFall;\n", k, k, k, k, k, k);
+            }
+        }
+    }
     if (enc) {
         Var *pos = NULL, *spd = NULL, *tim = NULL, *alm = NULL, *wrn = NULL, *tmp = NULL;
         VARS(v, st.vars) switch (v->e->index) { case 0x6004: case 0x600C: case 0x2003: pos = v; break; case 0x2004: spd = v; break; case 0x2000: tim = v; break; case 0x6503: alm = v; break; case 0x6505: wrn = v; break; case 0x2120: tmp = v; break; }
@@ -1172,7 +1206,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     if ((cnt[0] && !own) || par.n) { adds(&f, "VAR_INPUT\n"); if (cnt[0] && !own) P(f, "    stOut : ST_%s_Out;   // to the device\n", id); adds(&f, par.s); adds(&f, "END_VAR\n"); }
     if (cnt[1] || res.n) { adds(&f, "VAR_OUTPUT\n"); if (cnt[1]) P(f, "    stIn : ST_%s_In;   // from the device\n", id); adds(&f, res.s); adds(&f, "END_VAR\n"); }
     adds(&f, "VAR\n"); add(&b, "", 0);
-    for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else if (!own) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
+    for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) { if (!dio) P(b, "stIn.%s := _%s;\n", v->name, v->name); } else if (!own) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
     adds(&f, loc.s); adds(&f, "END_VAR\n"); if (body.n) { adds(&b, "\n"); adds(&b, body.s); } fmt(n, "FB_%s", id); unit(&G, "POU", n, f.s, b.s);
     if (drv && opt & 1) {
         Str q = {0}, u = {0}; parts(&q, DRV_SET_DECL, opt, id); parts(&u, DRV_SET_BODY, opt, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q.s, u.s);
@@ -1182,9 +1216,11 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);
         fmt(q, FTS_SET_DECL, id, id, id, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)FTS_SET_BODY);
     }
+    if (ai && opt & 1) { char *q; fmt(q, AI_SET_DECL, id, nch, nch, nch, nch, nch); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)AI_SET_BODY); }
     if (enc && opt & 1) { char *q; fmt(q, ENC_SET_DECL, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)ENC_SET_BODY); }
     Str g = {0}; adds(&g, "{attribute 'qualified_only'}\nVAR_GLOBAL\n    {attribute 'TcLinkTo' := '"); int k = 0;
     VARS(v, st.vars) { if (k++) adds(&g, ";\n        "); P(g, "._%s := %s", v->name, v->link); }
+    if (dio || ai || inc) P(g, ";\n        ._bWcState := %sWcState^WcState;\n        ._nEcState := %sInfoData^State", base, base);
     P(g, "'}\n    fb%s_1 : FB_%s%s;   // call it once in every cycle\n", id, id, !st2.vars.n && sew && two.n && opt & (DRV_HOME | DRV_PROBE | DRV_POS) ? " := (nAxis := 2)" : "");
     if (st2.vars.n) {
         adds(&g, "\n    // the second axis of the double module\n    {attribute 'TcLinkTo' := '"); k = 0;
