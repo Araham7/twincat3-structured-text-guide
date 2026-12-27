@@ -28,6 +28,8 @@ inside one file; rare non-Latin-1 letters in a PLC name may be split differently
   These three need knowledge that is not in an ESI file (range setting, counts per turn), so check their inputs.
 - `fts.h`: all functions of the SCHUNK FTS (EtherCAT, firmware 2.3.x), written after the manual 1674269-EC. `esi_know` recognises the device
   by its process data. `ESI.gen(..., { settings: true })` adds `FB_x_Settings`, which reads and writes the tool settings, limits and scaling (CoE).
+- `enc.h`: the functions of the Baumer EAx580 encoder (EtherCAT), written after the manual 174.02.079, for TPDO 1 to 7. `FB_x_Settings` writes preset,
+  direction, scaling, speed settings and factory settings (CoE).
 - Not tested in a real TwinCAT yet.
 
 ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.

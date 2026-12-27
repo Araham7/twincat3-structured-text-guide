@@ -1000,6 +1000,7 @@ St esi_st(const Device *d, const Image *img, const char *box, const char *net, i
 }
 
 #include "fts.h"
+#include "enc.h"
 /* ---------- STRUCTs and a function block ----------
  * FB_x holds the raw process data (AT %I*, AT %Q*) and copies it from and to the STRUCTs. TwinCAT takes the links of a
  * function block at its instance, so they are in the GVL. Three known devices also get values with a meaning. */
@@ -1011,8 +1012,10 @@ static int have(const St *st, int in, const char *names) {   /* every one of the
     while (*names) { size_t n = strcspn(names, " "); int ok = 0; VARS(v, st->vars) if (v->in == in && strlen(v->name) == n && !memcmp(v->name, names, n)) ok = 1; if (!ok) return 0; names += n; while (*names == ' ') names++; }
     return 1;
 }
-const char *esi_know(const St *st) {
+static int is_enc(const Device *d) { return d->item->file->vid == 0xEC && strstr(*d->item->type ? d->item->type : d->item->name, "EAx580") != NULL; }
+const char *esi_know(const Device *d, const St *st) {
     if (have(st, 1, "nStatusDoubleWord nSampleCounter nFx nFy nFz nTx nTy nTz") && have(st, 0, "nCommandWord nToolSettingsNumber nNoiseReductionFilterNumber")) return "fts";
+    if (st->vars.n && is_enc(d)) return "enc";
     return "";
 }
 List esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt) {
@@ -1022,13 +1025,13 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     id = w.n ? w.s : "Device";
     int cnt[2] = {0, 0}; VARS(v, st.vars) cnt[v->in]++;
     if (!cnt[0] && !cnt[1]) return G;
-    int ft = !strcmp(esi_know(&st), "fts");
+    int ft = !strcmp(esi_know(d, &st), "fts");
     for (int in = 1; in >= 0; in--) if (cnt[in] && (in || !ft)) {
         Str s = {0}; P(s, "// %s: process data %s the PLC\nTYPE ST_%s_%s :\nSTRUCT\n", type, in ? "to" : "from", id, in ? "In" : "Out");
         VARS(v, st.vars) { if (v->in == in) P(s, "    %s : %s;   // %s\n", v->name, v->type, v->note); }
         adds(&s, "END_STRUCT\nEND_TYPE\n"); fmt(n, "ST_%s_%s", id, in ? "In" : "Out"); unit(&G, "DUT", n, s.s, NULL);
     }
-    int ai = !strncmp(type, "EL3072", 6), di = !strncmp(type, "EL1859", 6), enc = d->item->file->vid == 0xEC && strstr(type, "EAx580");
+    int ai = !strncmp(type, "EL3072", 6), di = !strncmp(type, "EL1859", 6), enc = is_enc(d);
     Str par = {0}, res = {0}, loc = {0}, body = {0}; add(&par, "", 0); add(&res, "", 0); add(&loc, "", 0); add(&body, "", 0);
     if (ft) { adds(&par, FTS_PAR); adds(&res, FTS_RES); adds(&loc, FTS_LOC); adds(&body, FTS_BODY); }
     if (ai) VARS(v, st.vars) {
@@ -1043,9 +1046,29 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         } else if (!strcmp(v->e->name, "Status__Error")) { P(res, "    bValid_Ch%d : BOOL;   // no error and the value is new\n", k); P(body, "bValid_Ch%d := NOT _%s", k, v->name); VARS(w, st.vars) if (!strcmp(w->e->name, "Status__TxPDO State") && w->ch && v->ch && !strcmp(w->ch, v->ch)) P(body, " AND NOT _%s", w->name); adds(&body, ";\n"); }
     }
     if (di) VARS(v, st.vars) { if (!v->in || strcmp(v->type, "BOOL")) continue; const char *c = v->ch ? v->ch : "1"; P(res, "    bRise_Ch%s : BOOL;   // TRUE for one cycle\n    bFall_Ch%s : BOOL;\n", c, c); P(loc, "    _bOld_Ch%s : BOOL;\n", c); P(body, "bRise_Ch%s := _%s AND NOT _bOld_Ch%s;\nbFall_Ch%s := NOT _%s AND _bOld_Ch%s;\n_bOld_Ch%s := _%s;\n", c, v->name, c, c, v->name, c, c, v->name); }
-    if (enc) VARS(v, st.vars) { if (v->e->index != 0x6004) continue;
-        adds(&par, "    nCountsPerTurn : UDINT;   // from the type plate, for example 2 to the power 18 = 262144\n    nZero : UDINT;   // position value at 0 degrees\n    bReverse : BOOL;\n"); adds(&res, "    bValid : BOOL;   // FALSE while nCountsPerTurn is 0\n    fTurns : LREAL;\n    fDegrees : LREAL;   // over all turns\n");
-        P(body, "bValid := nCountsPerTurn > 0;\nIF bValid THEN\n    // put nZero so that the axis never passes the end of the encoder range\n    fTurns := (UDINT_TO_LREAL(_%s) - UDINT_TO_LREAL(nZero)) / UDINT_TO_LREAL(nCountsPerTurn);\n    IF bReverse THEN\n        fTurns := -fTurns;\n    END_IF\n    fDegrees := fTurns * 360.0;\nEND_IF\n", v->name); break; }
+    if (enc) {
+        Var *pos = NULL, *spd = NULL, *tim = NULL, *alm = NULL, *wrn = NULL, *tmp = NULL;
+        VARS(v, st.vars) switch (v->e->index) { case 0x6004: case 0x600C: case 0x2003: pos = v; break; case 0x2004: spd = v; break; case 0x2000: tim = v; break; case 0x6503: alm = v; break; case 0x6505: wrn = v; break; case 0x2120: tmp = v; break; }
+        P(par, ENC_PAR, id); P(res, ENC_RES, alm && tim ? "" : "; this process data has no alarms or no time, so look at WcState too");
+        if (spd) { adds(&par, "    nSpeedUnit : USINT := 3;           // as in 2002h:02: 3 = rpm, 0 = steps per 1000 ms, 1 = per 100 ms, 2 = per 10 ms\n"); adds(&res, "    fRpm : LREAL;         // in the mode SM3 the cycle time must be in 2201h, otherwise it is wrong\n"); }
+        if (tim) { adds(&res, "    bNew : BOOL;          // a new measured value came in this cycle\n"); adds(&loc, "    nTimeOld : UDINT;\n    tonOld : TON;\n"); }
+        if (alm) adds(&res, "    bAlarm : BOOL;        // the encoder reports an error\n    bPositionError : BOOL;    // the position is wrong\n    bDiagnosis : BOOL;        // wrong data inside the encoder\n");
+        if (wrn) adds(&res, "    bWarning : BOOL;\n    bTooFast : BOOL;      // faster than the encoder can measure\n    bLightLow : BOOL;     // light reserve used up: dirt or age; bValid becomes FALSE too\n    bBatteryLow : BOOL;\n");
+        if (tmp) adds(&res, "    nTemperature : DINT;  // degrees Celsius\n");
+        adds(&loc, ENC_LOC); adds(&body, "// 1. Can the value be trusted?\n");
+        if (tim) P(body, "bNew := _%s <> nTimeOld;\nnTimeOld := _%s;\ntonOld(IN := NOT bNew, PT := T#50MS);    // the time stands still: old values\n", tim->name, tim->name);
+        if (alm) P(body, "bAlarm         := _%s <> 0;\nbPositionError := _%s.0;\nbDiagnosis     := _%s.1;\n", alm->name, alm->name, alm->name);
+        if (wrn) P(body, "bWarning    := _%s <> 0;\nbTooFast    := _%s.0;\nbLightLow   := _%s.1;\nbBatteryLow := _%s.4;\n", wrn->name, wrn->name, wrn->name, wrn->name);
+        if (tmp) P(body, "nTemperature := _%s;\n", tmp->name);
+        P(body, "bValid := nStepsPerTurn > 0 AND nTotalSteps > 0%s%s;\n\n", tim ? " AND NOT tonOld.Q" : "", alm ? " AND NOT bAlarm" : "");
+        if (pos) {
+            P(body, "nRaw   := %s_TO_LINT(_%s);\nnRange := UDINT_TO_LINT(nTotalSteps);\n", pos->type, pos->name);
+            if (pos->e->index == 0x2003) adds(&body, "IF nRange > 65536 THEN       // only the lower 2 bytes of the position travel\n    nRange := 65536;\nEND_IF\n");
+            if (pos->e->index == 0x600C) adds(&body, "// this is the raw value: the scaling of the encoder (6001h, 6002h) has no effect on it, so give the steps as delivered\n");
+            adds(&body, ENC_BODY);
+        }
+        if (spd) P(body, "\n// 5. Speed\nfRpm := DINT_TO_LREAL(_%s);\nIF nSpeedUnit < 3 AND nSteps > 0 THEN\n    fRpm := fRpm * 60.0 / LINT_TO_LREAL(nSteps);\n    CASE nSpeedUnit OF\n        1: fRpm := fRpm * 10.0;\n        2: fRpm := fRpm * 100.0;\n    END_CASE\nEND_IF\nIF bReverse THEN\n    fRpm := -fRpm;\nEND_IF\n", spd->name);
+    }
     Str f = {0}, b = {0}; P(f, "// %s\nFUNCTION_BLOCK FB_%s\n", *d->item->name ? d->item->name : type, id);
     if ((cnt[0] && !ft) || par.n) { adds(&f, "VAR_INPUT\n"); if (cnt[0] && !ft) P(f, "    stOut : ST_%s_Out;   // to the device\n", id); adds(&f, par.s); adds(&f, "END_VAR\n"); }
     if (cnt[1] || res.n) { adds(&f, "VAR_OUTPUT\n"); if (cnt[1]) P(f, "    stIn : ST_%s_In;   // from the device\n", id); adds(&f, res.s); adds(&f, "END_VAR\n"); }
@@ -1056,6 +1079,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
         char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);
         fmt(q, FTS_SET_DECL, id, id, id, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)FTS_SET_BODY);
     }
+    if (enc && opt & 1) { char *q; fmt(q, ENC_SET_DECL, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)ENC_SET_BODY); }
     Str g = {0}; adds(&g, "{attribute 'qualified_only'}\nVAR_GLOBAL\n    {attribute 'TcLinkTo' := '"); int k = 0;
     VARS(v, st.vars) { if (k++) adds(&g, ";\n        "); P(g, "._%s := %s", v->name, v->link); }
     P(g, "'}\n    fb%s_1 : FB_%s;   // call it once in every cycle\nEND_VAR\n", id, id); fmt(n, "GVL_%s", id); unit(&G, "GVL", n, g.s, NULL);

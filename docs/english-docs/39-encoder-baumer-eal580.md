@@ -239,7 +239,7 @@ With 3600 steps, one step is 0.1 degree and the sum is easy to read. Two objects
 
 ```mermaid
 flowchart LR
-    A["Write 6001h<br/>steps per turn"] --> B["Write 6002h<br/>total steps"]
+    A["Write 6002h<br/>total steps"] --> B["Write 6001h<br/>steps per turn"]
     B --> C["Set the preset again"]
     C --> D["Read the position"]
 ```
@@ -264,16 +264,16 @@ CASE nStep OF
             bStart := FALSE;
             nStep  := 10;
         END_IF
-    10: // 6001h: steps per turn
-        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6001, nSubIndex := 0,
-            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := TRUE, tTimeout := T#2S);
+    10: // 6002h: total number of steps
+        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6002, nSubIndex := 0,
+            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := TRUE, tTimeout := T#2S);
         IF NOT fbWrite.bBusy THEN
             nStep := SEL(fbWrite.bError, 20, 99);
             fbWrite(bExecute := FALSE);
         END_IF
-    20: // 6002h: total number of steps
-        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6002, nSubIndex := 0,
-            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := TRUE, tTimeout := T#2S);
+    20: // 6001h: steps per turn
+        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6001, nSubIndex := 0,
+            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := TRUE, tTimeout := T#2S);
         IF NOT fbWrite.bBusy THEN
             nStep := SEL(fbWrite.bError, 30, 99);
             fbWrite(bExecute := FALSE);
@@ -283,6 +283,8 @@ CASE nStep OF
         fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition MOD nSteps) / 10.0;
 END_CASE
 ```
+
+The manual gives this order. The total must never be more than steps per turn times 65 536, otherwise the encoder refuses the value. So for more steps than before, write 6001h first. A new number of steps also deletes the preset. After a power-off the new values are only still there if you save them: write 16#65766173 (the word "save") to 1010h, subindex 1.
 
 A real encoder uses these two objects only when scaling is switched on in 6000h, bit 2. Bit 0 there turns the direction of counting around.
 

@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580","description":"Baumer EAL580-SC EtherCAT encoder with TwinCAT 3: ESI file, process data, preset, scaling, DC mode and tested ST programs.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580","description":"Baumer EAL580-SC EtherCAT encoder with TwinCAT 3: ESI file, process data, preset, scaling, DC mode and tested ST programs.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/39-encoder-baumer-eal580.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-27","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Absolute EtherCAT encoder in TwinCAT 3: Baumer EAL580"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/39-encoder-baumer-eal580.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -312,7 +312,7 @@ bBusy := fbWrite.bBusy;
 </blockquote>
 <h2 id="4-another-number-of-steps">4. Another number of steps</h2>
 <p>With 3600 steps, one step is 0.1 degree and the sum is easy to read. Two objects belong together: 6001h (steps per turn) and 6002h (total steps).</p>
-<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/832af1ff.svg" width="802" height="74" loading="lazy" alt="Write 6001h steps per turn; Write 6002h total steps; Set the preset again; Read the position"></p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/26e2509f.svg" width="802" height="74" loading="lazy" alt="Write 6002h total steps; Write 6001h steps per turn; Set the preset again; Read the position"></p>
 <pre><code><span class="k">PROGRAM</span> P_EncoderScale
 <span class="k">VAR</span>
     fbWrite : FB_EcCoESdoWrite;
@@ -332,16 +332,16 @@ nTotal := nSteps * <span class="n">65536</span>;
             bStart := <span class="n">FALSE</span>;
             nStep  := <span class="n">10</span>;
         <span class="k">END_IF</span>
-    <span class="n">10</span>: <span class="c">// 6001h: steps per turn</span>
-        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6001</span>, nSubIndex := <span class="n">0</span>,
-            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+    <span class="n">10</span>: <span class="c">// 6002h: total number of steps</span>
+        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6002</span>, nSubIndex := <span class="n">0</span>,
+            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
         <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
             nStep := SEL(fbWrite.bError, <span class="n">20</span>, <span class="n">99</span>);
             fbWrite(bExecute := <span class="n">FALSE</span>);
         <span class="k">END_IF</span>
-    <span class="n">20</span>: <span class="c">// 6002h: total number of steps</span>
-        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6002</span>, nSubIndex := <span class="n">0</span>,
-            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+    <span class="n">20</span>: <span class="c">// 6001h: steps per turn</span>
+        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6001</span>, nSubIndex := <span class="n">0</span>,
+            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
         <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
             nStep := SEL(fbWrite.bError, <span class="n">30</span>, <span class="n">99</span>);
             fbWrite(bExecute := <span class="n">FALSE</span>);
@@ -350,6 +350,7 @@ nTotal := nSteps * <span class="n">65536</span>;
         bOk    := <span class="n">TRUE</span>;
         fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition <span class="k">MOD</span> nSteps) / <span class="n">10.0</span>;
 <span class="k">END_CASE</span></code></pre>
+<p>The manual gives this order. The total must never be more than steps per turn times 65 536, otherwise the encoder refuses the value. So for more steps than before, write 6001h first. A new number of steps also deletes the preset. After a power-off the new values are only still there if you save them: write 16#65766173 (the word &quot;save&quot;) to 1010h, subindex 1.</p>
 <p>A real encoder uses these two objects only when scaling is switched on in 6000h, bit 2. Bit 0 there turns the direction of counting around.</p>
 <h2 id="5-electronic-cam">5. Electronic cam</h2>
 <p>Switch an output at an angle, for example a glue valve. The faster the shaft turns, the earlier the valve must switch.</p>

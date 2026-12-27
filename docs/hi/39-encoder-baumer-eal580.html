@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me absolute EtherCAT encoder: Baumer EAL580","description":"Baumer EAL580-SC EtherCAT encoder TwinCAT 3 ke saath: ESI file, process data, preset, scaling, DC mode aur ST programs.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/39-encoder-baumer-eal580.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-24","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me absolute EtherCAT encoder: Baumer EAL580"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TwinCAT 3 me absolute EtherCAT encoder: Baumer EAL580","description":"Baumer EAL580-SC EtherCAT encoder TwinCAT 3 ke saath: ESI file, process data, preset, scaling, DC mode aur ST programs.","inLanguage":"hi-Latn","url":"https://araham7.github.io/twincat3-structured-text-guide/hi/39-encoder-baumer-eal580.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-27","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saare chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/hi/"},{"@type":"ListItem","position":2,"name":"TwinCAT 3 me absolute EtherCAT encoder: Baumer EAL580"}]}]</script>
 </head>
 <body>
 <header><a href="../#hi">Structured Text for TwinCAT 3</a><nav><a href="./">Saare chapters</a><a href="../en/39-encoder-baumer-eal580.html" hreflang="en">English</a></nav></header>
@@ -312,7 +312,7 @@ bBusy := fbWrite.bBusy;
 </blockquote>
 <h2 id="4-steps-ki-ginti-badlo">4. Steps ki ginti badlo</h2>
 <p>3600 steps ho to ek step 0.1 degree hai aur number padhna aasan hai. Do objects saath chalte hain: 6001h (ek chakkar ke steps) aur 6002h (kul steps).</p>
-<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/d9a87109.svg" width="802" height="74" loading="lazy" alt="6001h likho steps per turn; 6002h likho kul steps; Preset dobara karo; Position padho"></p>
+<p class="fig"><img loading="lazy" width="640" height="320" src="../book/diagrams/93af81e5.svg" width="802" height="74" loading="lazy" alt="6002h likho kul steps; 6001h likho steps per turn; Preset dobara karo; Position padho"></p>
 <pre><code><span class="k">PROGRAM</span> P_EncoderScale
 <span class="k">VAR</span>
     fbWrite : FB_EcCoESdoWrite;
@@ -332,16 +332,16 @@ nTotal := nSteps * <span class="n">65536</span>;
             bStart := <span class="n">FALSE</span>;
             nStep  := <span class="n">10</span>;
         <span class="k">END_IF</span>
-    <span class="n">10</span>: <span class="c">// 6001h: ek chakkar ke steps</span>
-        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6001</span>, nSubIndex := <span class="n">0</span>,
-            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+    <span class="n">10</span>: <span class="c">// 6002h: kul steps</span>
+        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6002</span>, nSubIndex := <span class="n">0</span>,
+            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
         <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
             nStep := SEL(fbWrite.bError, <span class="n">20</span>, <span class="n">99</span>);
             fbWrite(bExecute := <span class="n">FALSE</span>);
         <span class="k">END_IF</span>
-    <span class="n">20</span>: <span class="c">// 6002h: kul steps</span>
-        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6002</span>, nSubIndex := <span class="n">0</span>,
-            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
+    <span class="n">20</span>: <span class="c">// 6001h: ek chakkar ke steps</span>
+        fbWrite(sNetId := <span class="s">'1.2.3.4.5.6'</span>, nSlaveAddr := <span class="n">1005</span>, nIndex := <span class="n">16#6001</span>, nSubIndex := <span class="n">0</span>,
+            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := <span class="n">TRUE</span>, tTimeout := <span class="n">T#2S</span>);
         <span class="k">IF</span> <span class="k">NOT</span> fbWrite.bBusy <span class="k">THEN</span>
             nStep := SEL(fbWrite.bError, <span class="n">30</span>, <span class="n">99</span>);
             fbWrite(bExecute := <span class="n">FALSE</span>);
@@ -350,6 +350,7 @@ nTotal := nSteps * <span class="n">65536</span>;
         bOk    := <span class="n">TRUE</span>;
         fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition <span class="k">MOD</span> nSteps) / <span class="n">10.0</span>;
 <span class="k">END_CASE</span></code></pre>
+<p>Ye order manual ka hai. Kul steps kabhi bhi ek chakkar ke steps x 65 536 se zyada nahi ho sakte, warna encoder value lene se mana kar deta hai. Isliye pehle se zyada steps chahiye to 6001h pehle likho. Steps badalne par preset bhi mit jata hai. Power band hone ke baad nayi values tabhi bachengi jab unhe save karo: 1010h, subindex 1 me 16#65766173 (yaani &quot;save&quot; shabd) likho.</p>
 <p>Asli encoder in do objects ko tabhi use karta hai jab 6000h me scaling on ho, bit 2. Wahin bit 0 ginti ki direction ulta karta hai.</p>
 <h2 id="5-electronic-cam">5. Electronic cam</h2>
 <p>Ek angle par output switch karo, jaise glue valve. Shaft jitna tez ghoome, valve ko utna pehle switch karna padta hai.</p>

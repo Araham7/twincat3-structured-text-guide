@@ -132,7 +132,9 @@ function scene(m) { view = window.STModel ? new window.STModel.View($('.d3'), m)
 function draw3() { if (!view) return; const d = view.draw(), t = $('.tags'); if (d && t && !t.hidden) for (const [p, k] of view.D.tags) { const e = t.querySelector(`[data-g=${k}]`), [x, y] = view.spot(p), W = view.cv.clientWidth; e.style.transform = `translate(${Math.max(2, Math.min(W - 26, x - 12))}px,${Math.max(2, y - 12)}px)`; } }
 const M = () => window.STModel;
 function io(k) {
-  const x = X(); list = chans(); const dev = DEV[k], L = dev ? list.filter(h => h.n.startsWith(dev)) : list; acts = {};
+  const lk = new Set(c.links().map(q => q.to.toLowerCase()));   // of the seven sets of the encoder: set 3, and what the program uses
+  const x = X(); list = chans(); const dev = DEV[k], sh = list.filter(h => !/\^TPDO [^3] /.test(h.n) || lk.has(h.n.toLowerCase())), L = dev ? sh.filter(h => h.n.startsWith(dev)) : sh;   // list stays whole: the rows find their value in it by number
+  acts = {};
   if (k === 'dev') {
     frame(head(T.dev) + `<p class="tpi">${esc(T.devh)}</p><div class="line">${Object.entries({ ek: 'EK1200', ...Object.fromEntries(Object.entries(DEV).map(([q, n]) => [q, n.match(/\(([^)]*)\)$/)[1]])) }).map(([q, n]) => q === 'ek' ? `<span class="mod mek"><b>EK1200</b><i></i><i></i></span>` : `<button class="mod m${q}" data-d="${q}"><b>${esc(n)}</b><span></span></button>`).join('')}</div>` + table(L, 1), 'io'); upd = values; return;
   }

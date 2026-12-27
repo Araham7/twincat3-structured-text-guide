@@ -7,20 +7,20 @@ typedef struct __attribute__((packed)) {   /* the process image: what travels ov
   uint8_t di[8], dq[8], pad0[16];
   uint16_t cw; int8_t mode; uint8_t p1; int32_t tpos, tvel; int16_t ttq; int8_t hm; uint8_t p2; uint32_t pvel, pacc, pdec, hv1, hv2, slope; uint8_t pad1[24];   /* 32: PLC to drive */
   uint16_t ec, sw; int8_t moded; uint8_t p3[3]; int32_t apos, avel; int16_t atq; uint8_t p4[2]; uint32_t din; uint8_t pad2[40];   /* 96: drive to PLC */
-  uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint8_t pad3[16];   /* 160: encoder */
+  uint32_t epos; int32_t espd; uint32_t etime; uint16_t ealm, ewrn; uint32_t eraw; int32_t etmp; uint16_t epos2; uint8_t pad3[6];   /* 160: encoder */
   uint32_t fst; uint16_t fcnt; int32_t ft[6]; uint8_t fres[4]; uint16_t fcw, ftool, ffil; uint8_t pad4[24];   /* 192: interface box of the force/torque sensor: 34 bytes to the PLC, then 6 bytes from the PLC */
 } Img;
 enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
 typedef struct {
   int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
-  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; double t;
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; double t;
 } Dev;
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
 #define INC 10000.0
 #define ERPM (1 / 60.0)
 static void devstep(int ms);
 static const double FLIM[6] = { 500, 500, 1200, 28, 28, 28 };   /* measuring range of the FTS 070-1200-28 */
-static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
+static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->espu[1] = 1; dv->espu[2] = 3; dv->espu[3] = 16; dv->espu[4] = 5; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
 static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
 static double dleft;   /* time that is left in this cycle */
@@ -88,18 +88,23 @@ static void devstep(int ms) {
   img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
   /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */
   double e0 = d->erev; if (d->coupled) d->erev += d->rev - r0; else d->erev += d->erpm / 60 * sec; double rpm = (d->erev - e0) / sec * 60; d->espdf += (rpm - d->espdf) * fmin(1, sec / .04); int64_t raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr) + d->eoff, z = d->etmr; raw %= z; if (raw < 0) raw += z;
-  img->epos = (uint32_t)raw; img->espd = (int32_t)lround(d->ecode ? -d->espdf : d->espdf); img->etime = (uint32_t)(int64_t)(d->t * 1e6); img->ewrn = fabs(rpm) > 6000 ? 1 : 0; img->ealm = 0;
+  img->epos = (uint32_t)raw; img->epos2 = (uint16_t)raw; { int64_t q = (int64_t)floor(d->erev * 8192) % 536870912; img->eraw = (uint32_t)(q < 0 ? q + 536870912 : q); } img->etmp = 34;
+  { static const double k[4] = { 1, .1, .01, 0 }; double s = d->ecode ? -d->espdf : d->espdf; img->espd = (int32_t)lround(d->espu[2] == 3 ? s : s / 60 * d->estr * k[d->espu[2]]); } img->etime = (uint32_t)(int64_t)(d->t * 1e6); img->ewrn = fabs(rpm) > 6000 ? 1 : 0; img->ealm = img->ewrn;   /* a speed violation is a warning and a position error */
   fts(ms);
 }
 static void devio(int out) { for (int i = 0; i < nlinks; i++) { Link *l = &links[i]; char *q = (char *)img + l->off; if (l->out != out) continue; if (out) memcpy(q, l->p, l->n); else memcpy(l->p, q, l->n); } }
 /* CoE: the parameters of the devices, read and written with FB_EcCoESdoRead and FB_EcCoESdoWrite. */
 static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the number of bytes, 0 = there is no such object */
-  Dev *d = dv; (void)sub;
+  Dev *d = dv;
 #define OBJ(i, n, x) if (ix == (i)) { if (wr) x = *v; else *v = (int64_t)(x); return n; }
   if (addr == 1004) { OBJ(0x6060, 1, img->mode) OBJ(0x6081, 4, img->pvel) OBJ(0x6083, 4, img->pacc) OBJ(0x6084, 4, img->pdec) OBJ(0x6087, 4, img->slope) OBJ(0x6098, 1, img->hm) if (ix == 0x6099 && sub == 2) { OBJ(0x6099, 4, img->hv2) } OBJ(0x6099, 4, img->hv1) if (!wr && ix == 0x603F) { *v = img->ec; return 2; } }
   if (addr == 1005) {
     if (ix == 0x6003) { if (wr) { int64_t z = d->etmr, raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr); if (*v < 0 || *v >= z) return 0; d->eoff = *v - raw; d->epre = (uint32_t)*v; } else *v = d->epre; return 4; }
-    if (ix == 0x6000) { if (wr) d->ecode = *v & 1; else *v = d->ecode | 4; return 2; } if (ix == 0x6001) { if (wr) { if (*v < 1 || *v > 8192) return 0; d->estr = (uint32_t)*v; d->etmr = d->estr * 65536u; } else *v = d->estr; return 4; } if (ix == 0x6002) { if (wr) { if (*v < 1 || *v > 536870912) return 0; d->etmr = (uint32_t)*v; } else *v = d->etmr; return 4; } if (!wr) { if (ix == 0x6004) { *v = img->epos; return 4; } if (ix == 0x6503) { *v = img->ealm; return 2; } if (ix == 0x6505) { *v = img->ewrn; return 2; } }
+    /* as in the manual: total steps not above steps per turn x 65536; a new scaling clears the preset */
+    if (ix == 0x6000) { if (wr) d->ecode = *v & 1; else *v = d->ecode | 4; return 2; } if (ix == 0x6001) { if (wr) { if (*v < 1 || *v > 8192 || d->etmr > *v * 65536) return 0; d->estr = (uint32_t)*v; d->eoff = 0; } else *v = d->estr; return 4; } if (ix == 0x6002) { if (wr) { if (*v < 2 || *v > d->estr * 65536ll) return 0; d->etmr = (uint32_t)*v; d->eoff = 0; } else *v = d->etmr; return 4; }
+    if (ix == 0x2002 && sub >= 1 && sub <= 4) { if (wr) { if (sub == 1 ? *v > 1 : sub == 2 ? *v > 3 : *v < 1) return 0; d->espu[sub] = (uint8_t)*v; } else *v = d->espu[sub]; return 1; } if (ix == 0x2005) { if (wr) { if (*v < 0 || *v >= d->etmr) return 0; d->ebtn = (uint32_t)*v; } else *v = d->ebtn; return 4; }
+    if ((ix == 0x1010 || ix == 0x1011) && sub == 1) { if (wr) return *v == (ix == 0x1010 ? 0x65766173 : 0x64616F6C) ? 4 : 0; *v = 1; return 4; }
+    if (!wr) { if (ix == 0x6501) { *v = 8192; return 4; } if (ix == 0x6502) { *v = 65536; return 4; } if (ix == 0x6500) { *v = d->ecode | 4; return 2; } if (ix == 0x6508) { *v = 1234; return 4; } if (ix == 0x2120) { *v = img->etmp; return 4; } if (ix == 0x600C) { *v = img->eraw; return 4; } if (ix == 0x6004) { *v = img->epos; return 4; } if (ix == 0x6503) { *v = img->ealm; return 2; } if (ix == 0x6505) { *v = img->ewrn; return 2; } }
   }
   if (addr == 1006) {   /* sensor 0x20.., interface box 0x30..; as in the ESI file, subindex 0 is the number of entries, the values start at 1; FLOAT values travel as their 4 bytes */
     static const struct { uint16_t ix; uint8_t n; } N[] = { { 0x2003, 3 }, { 0x2035, 1 }, { 0x2036, 1 }, { 0x2037, 1 }, { 0x2060, 1 }, { 0x2061, 6 }, { 0x2062, 12 }, { 0x2063, 6 }, { 0x2064, 12 }, { 0x2065, 6 }, { 0x2066, 12 }, { 0x2067, 6 }, { 0x2068, 12 }, { 0x3002, 4 }, { 0x3021, 1 }, { 0x3032, 1 } };
@@ -141,6 +146,7 @@ API(st_recdel) void st_recdel(int i) { rec[i].t = 0; } API(st_recbuf) double *st
 #define P_(f) offsetof(Img, f), sizeof(((Img *)0)->f)
 #define DRV "Drive 4 (EL7-EC400S)^"
 #define ENC "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO 3 mapping parameter^"
+#define EN_(n) "Box 5 (Baumer EAx580 EtherCAT Encoder)^TPDO " n " mapping parameter^"   /* the other sets of process data */
 #define FTS "Box 6 (SCHUNK FTS V2.3)^"
 static const struct { const char *n; int off, size, out; const char *type; } chan[] = {
 #define E1(i) { "Term 1 (EK1200)^Term 2 (EL1004)^Channel " #i "^Input", i - 1, 1, 0, "BOOL" },
@@ -150,6 +156,9 @@ static const struct { const char *n; int off, size, out; const char *type; } cha
   { DRV "Receive PDO 1^Control word", P_(cw), 1, "UINT" }, { DRV "Receive PDO 1^Modes of operation", P_(mode), 1, "SINT" }, { DRV "Receive PDO 1^Profile target position", P_(tpos), 1, "DINT" }, { DRV "Receive PDO 1^Target velocity", P_(tvel), 1, "DINT" }, { DRV "Receive PDO 1^Target Torque", P_(ttq), 1, "INT" }, { DRV "Receive PDO 4^Homing method", P_(hm), 1, "SINT" }, { DRV "Receive PDO 4^Homing velocity (fast)", P_(hv1), 1, "UDINT" }, { DRV "Receive PDO 4^Homing velocity (slow)", P_(hv2), 1, "UDINT" },
   { DRV "Receive PDO 1^Profile target velocity", P_(pvel), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target acceleration", P_(pacc), 1, "UDINT" }, { DRV "Receive PDO 1^Profile target deceleration", P_(pdec), 1, "UDINT" }, { DRV "Receive PDO 1^Torque slope", P_(slope), 1, "UDINT" },
   { ENC "Position value", P_(epos), 0, "UDINT" }, { ENC "Speed value 4 bytes", P_(espd), 0, "DINT" }, { ENC "System Time", P_(etime), 0, "UDINT" }, { ENC "Alarms", P_(ealm), 0, "UINT" }, { ENC "Warnings", P_(ewrn), 0, "UINT" },
+  { EN_("1") "Position value", P_(epos), 0, "UDINT" }, { EN_("2") "Position value", P_(epos), 0, "UDINT" }, { EN_("2") "Speed value 4 bytes", P_(espd), 0, "DINT" }, { EN_("4") "Position raw value", P_(eraw), 0, "UDINT" },
+  { EN_("5") "Position value", P_(epos), 0, "UDINT" }, { EN_("5") "Speed value 4 bytes", P_(espd), 0, "DINT" }, { EN_("5") "System Time", P_(etime), 0, "UDINT" }, { EN_("5") "Alarms", P_(ealm), 0, "UINT" }, { EN_("5") "Warnings", P_(ewrn), 0, "UINT" }, { EN_("5") "Sensor Temperature", P_(etmp), 0, "DINT" },
+  { EN_("6") "Position value", P_(epos), 0, "UDINT" }, { EN_("6") "Warnings", P_(ewrn), 0, "UINT" }, { EN_("6") "System Time", P_(etime), 0, "UDINT" }, { EN_("7") "Position value 2 bytes", P_(epos2), 0, "UINT" },
 #define F6(n, i) { FTS "TxPDO^" n, offsetof(Img, ft) + 4 * i, 4, 0, "DINT" },
   { FTS "TxPDO^Status Double Word", P_(fst), 0, "UDINT" }, { FTS "TxPDO^Sample Counter", P_(fcnt), 0, "UINT" }, F6("Fx", 0) F6("Fy", 1) F6("Fz", 2) F6("Tx", 3) F6("Ty", 4) F6("Tz", 5) { FTS "TxPDO^Debug", P_(fres), 0, "DINT" },
   { FTS "RxPDO^Command Word", P_(fcw), 1, "WORD" }, { FTS "RxPDO^Tool Settings Number", P_(ftool), 1, "UINT" }, { FTS "RxPDO^Noise Reduction Filter Number", P_(ffil), 1, "UINT" } };

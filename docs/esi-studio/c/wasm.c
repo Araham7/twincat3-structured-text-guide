@@ -80,7 +80,7 @@ void EXPORT(w_image)(Handle *d, const int *pairs, int n, const char *on) {
 void EXPORT(w_st)(Handle *d, const int *pairs, int n, const char *on, const char *box, const char *net, int bare) {
     begin(); List P = list(pairs, n); Image img = esi_image(d->dev, &P, on);
     St st = esi_st(d->dev, &img, *box ? box : NULL, *net ? net : NULL, bare);
-    open_(NULL, '{'); S("code", st.code); strs("notes", st.notes); I("count", st.count); S("know", esi_know(&st)); close_('}');
+    open_(NULL, '{'); S("code", st.code); strs("notes", st.notes); I("count", st.count); S("know", esi_know(d->dev, &st)); close_('}');
     free(P.v); drop();
 }
 void EXPORT(w_gen)(Handle *d, const int *pairs, int n, const char *on, const char *box, const char *net, int opt) {
