@@ -28,7 +28,7 @@ On Windows, use MinGW, or WSL with the same command.
 - `__TRY` `__CATCH` `__FINALLY`, `__NEW` and `__DELETE`, `__ISVALIDREF`, `__QUERYINTERFACE`, `F_RaiseException`
 - TON, TOF, TP, R_TRIG, F_TRIG, CTU, CTD, CTUD, SR, RS, FB_FormatString, FB_LocalSystemTime
 - a simulated NC axis: AXIS_REF, MC_Power, MC_Reset, MC_Home, MC_MoveAbsolute, MC_MoveRelative, MC_MoveAdditive, MC_MoveModulo, MC_MoveVelocity, MC_Halt, MC_Stop, MC_Jog, MC_SetPosition, MC_ReadActualPosition, MC_ReadActualVelocity, MC_ReadStatus
-- a simulated EtherCAT line, linked with `{attribute 'TcLinkTo' := '...'}`: EL1004, EL2008, a CiA 402 servo drive (PP, PV, PT, HM, CSP, CSV, CST; its STO plug can be pulled), an absolute encoder and a force/torque sensor; FB_EcCoESdoRead, FB_EcCoESdoWrite
+- a simulated EtherCAT line, linked with `{attribute 'TcLinkTo' := '...'}`: EL1004, EL2008, a CiA 402 servo drive (PP, PV, PT, HM, CSP, CSV, CST; its STO plug can be pulled; touch probe 1 with the Z signal or a sensor at 2 turns; the most important parameters over CoE), an absolute encoder and a force/torque sensor; FB_EcCoESdoRead, FB_EcCoESdoWrite
 
 Structures have the same size and layout as in TwinCAT 3 (8 byte alignment). Every pointer is checked before it is used.
 

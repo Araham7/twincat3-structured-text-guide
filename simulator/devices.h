@@ -13,14 +13,17 @@ typedef struct __attribute__((packed)) {   /* the process image: what travels ov
 enum { D_NRTSO, D_SOD, D_RTSO, D_SO, D_OE, D_QS, D_FAULT };
 typedef struct {
   int32_t st, lastcw, ack, reach, hst, setid, moving, blocked, estop, turns, coupled, esteps, tool; double rev, w, wref, pref, tq, tqref, integ, load, target, lagt, home;   /* rev in turns, w in turns/s */
-  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; double t, stot; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
+  double erev, erpm, espdf; int64_t eoff; uint32_t estr, etmr, ecode, epre, ebtn; uint8_t espu[5], efac; double f[6], tare[6], ring[16][6], acc[6]; int32_t noise, lastf, rpos, tcnt, ltool, lfil, unlock; uint32_t rnd, scale, fbits, fboot; float tcp[4][6], flim[4][12]; int32_t homed, prb, dpar[12]; double t, stot; int32_t sto, sto_;   /* sto: bit 0 = STO1 without 24 V, bit 1 = STO2; stot: time since it changed */
 } Dev;
 static Img *img; static Dev *dv; typedef struct { char *p; int off, n, out, b; } Link; static Link links[128]; static int nlinks;
 #define INC 10000.0
 #define ERPM (1 / 60.0)
 static void devstep(int ms);
 static const double FLIM[6] = { 500, 500, 1200, 28, 28, 28 };   /* measuring range of the FTS 070-1200-28 */
-static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dv->estr = 8192; dv->etmr = 536870912; dv->espu[1] = 1; dv->espu[2] = 3; dv->espu[3] = 16; dv->espu[4] = 5; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
+/* parameters of the drive that are only kept here: index, sub index, bytes, value as delivered */
+static const struct { uint16_t ix; uint8_t sub, n; int32_t v; } DPAR[12] = { { 0x609A, 0, 4, 1000000 }, { 0x607E, 0, 1, 0 }, { 0x6092, 1, 4, 10000 }, { 0x6072, 0, 2, 5000 }, { 0x6080, 0, 4, 10000 }, { 0x6065, 0, 4, 30000 }, { 0x6066, 0, 2, 0 }, { 0x605A, 0, 2, 2 }, { 0x6085, 0, 4, 2000000 }, { 0x607D, 1, 4, 0 }, { 0x607D, 2, 4, 0 }, { 0x2031, 7, 2, 1 } };
+static void dparreset(void) { for (int i = 0; i < 12; i++) dv->dpar[i] = DPAR[i].v; }
+static void devreset(void) { memset(img, 0, sizeof *img); memset(dv, 0, sizeof *dv); dv->st = D_SOD; dparreset(); dv->estr = 8192; dv->etmr = 536870912; dv->espu[1] = 1; dv->espu[2] = 3; dv->espu[3] = 16; dv->espu[4] = 5; dv->rnd = 12345; dv->coupled = 0; dv->rev = .37; dv->erev = 3.25; img->pvel = 100000; img->pacc = img->pdec = 1000000; img->slope = 1000; img->hv1 = 50000; img->hv2 = 10000; dv->scale = 1000; for (int b = 0; b < 4; b++) for (int i = 0; i < 6; i++) { dv->flim[b][2 * i] = (float)FLIM[i]; dv->flim[b][2 * i + 1] = (float)-FLIM[i]; } devstep(1); dv->t = 0; }
 static double ramp(double v, double to, double by) { return v < to ? fmin(to, v + by) : fmax(to, v - by); }
 static double toward2(double p, double v, double to, double vm, double a, double d, double dt) { double r = to - p, s = r < 0 ? -1 : 1, u = v * s, top = fmin(vm, sqrt(2 * d * fabs(r))); u = u < 0 ? fmin(0, u + d * dt) : u > top ? fmax(top, u - 1.3 * d * dt) : fmin(top, u + a * dt); if (u * dt >= fabs(r) && u <= 4 * d * dt + 1e-9) return r / dt; return u * s; }
 static double dleft;   /* time that is left in this cycle */
@@ -49,14 +52,14 @@ static void drive(double dt) {
     double v1 = img->hv1 / INC, v2 = img->hv2 / INC; int h = img->hm; if (!(c & 16)) { if (d->hst && d->hst < 9) d->hst = 0; } else if (up & 16) { d->hst = h == 35 || h == 37 ? 5 : h == 17 || h == 18 ? 1 : h == 33 || h == 34 ? 3 : 8; if (d->hst == 3) d->target = h == 33 ? ceil(d->rev - 1e-4) - 1 : floor(d->rev + 1e-4) + 1; }
     double v = 0; int lim = h == 17 ? d->rev <= -5 : d->rev >= 5; if (d->hst == 1) { v = h == 17 ? -v1 : v1; if (lim) d->hst = 2; } else if (d->hst == 2) { v = h == 17 ? v2 : -v2; if (!lim) d->hst = 5; }
     if (d->hst == 3) { v = toward2(d->pref, d->wref, d->target, v2, 200, 200, dt); d->wref = v; if (fabs(d->pref + v * dt - d->target) < 1e-9 && fabs(d->rev - d->target) < .003) d->hst = 5; } else d->wref = v = ramp(d->wref, v, 100 * dt);
-    d->pref += v * dt; ff = v; posm = 1; if (d->hst == 5) { d->home = d->rev; d->hst = 9; } d->reach = d->hst == 9 || !d->hst; break; }
+    d->pref += v * dt; ff = v; posm = 1; if (d->hst == 5) { d->home = d->rev; d->hst = 9; d->homed = 1; } d->reach = d->hst == 9 || !d->hst; break; }
   case 8: { double t = img->tpos / INC + d->home; ff = (t - d->pref) / (dleft > dt ? dleft : dt); if (fabs(ff) > 120) ff = ff > 0 ? 120 : -120; d->pref += ff * dt; posm = 1; ff = d->wref = d->wref * .97 + ff * .03; break; }   /* the way to the new target is spread over the whole cycle, as a real drive does */
   case 9: d->wref = img->tvel / INC; break;
   case 10: d->tqref = img->ttq / 10.; tqm = 1; break;
   default: d->wref = ramp(d->wref, 0, dec * dt); }
   double T = 0, wc = d->wref; if (d->st == D_QS) d->wref = wc = ramp(d->wref, 0, 200 * dt);
   /* the motor: torque in % of the rated torque, inertia so that 100 % gives 600 turns/s2 */
-  if (d->st == D_OE || d->st == D_QS) { if (posm) wc = ff + 60 * (d->pref - d->rev); if (wc > 60) wc = 60; if (wc < -60) wc = -60; if (tqm) { T = d->tqref; if (fabs(d->w) > 50 && T * d->w > 0) T *= fmax(0, 1 - (fabs(d->w) - 50) / 2); } else { double e = wc - d->w; if (fabs(e * 40 + d->integ) < 290 || e * d->integ < 0) d->integ += e * dt * 600; if (d->integ > 300) d->integ = 300; if (d->integ < -300) d->integ = -300; T = e * 40 + d->integ; } } else { d->integ = 0; d->wref = d->w; d->pref = d->rev; }
+  if (d->st == D_OE || d->st == D_QS) { if (posm) wc = ff + 60 * (d->pref - d->rev); if (wc > 60) wc = 60; if (wc < -60) wc = -60; if (tqm) { T = d->tqref; double top = fmin(50, d->dpar[4] / 60.); if (fabs(d->w) > top && T * d->w > 0) T *= fmax(0, 1 - (fabs(d->w) - top) / 2); } else { double e = wc - d->w; if (fabs(e * 40 + d->integ) < 290 || e * d->integ < 0) d->integ += e * dt * 600; if (d->integ > 300) d->integ = 300; if (d->integ < -300) d->integ = -300; T = e * 40 + d->integ; } } else { d->integ = 0; d->wref = d->w; d->pref = d->rev; }
   if (T > 300) T = 300; if (T < -300) T = -300; d->tq += (T - d->tq) * fmin(1, dt / .0005); double fr = d->w * .15 + (d->w > .01 ? 2 : d->w < -.01 ? -2 : d->w * 200); double A_ = (d->tq - fr - (fabs(d->w) > .005 ? (d->w > 0 ? d->load : -d->load) : fabs(d->tq) < d->load ? d->tq - fr : d->tq > 0 ? d->load : -d->load)) * 6;
   if (d->blocked || (d->st < D_OE && d->estop)) d->w = 0; else { double w1 = d->w + A_ * dt; if (d->st != D_OE && d->st != D_QS && d->w * w1 < 0) w1 = 0; d->w = w1; } d->rev += d->w * dt;
   if (posm && d->st == D_OE && fabs(d->pref - d->rev) > 3) { d->st = D_FAULT; img->ec = 0x8611; d->moving = 0; }   /* position deviation too large */
@@ -90,7 +93,10 @@ static void fts(int ms) {
 static void devstep(int ms) {
   if (ms <= 0) return; Dev *d = dv; int k = ms * 4; if (k > 400) k = 400; double dt = ms / 1000. / (k ? k : 1), r0 = d->rev; if (d->st == D_SOD && !(img->cw & 2) && !d->w && fabs(d->tq) < .01 && img->moded == img->mode && !d->sto) k = 0; for (int i = 0; i < k; i++) { dleft = (k - i) * dt; drive(dt); }; int m = img->moded, s = d->st; double sec = ms / 1000.; d->t += sec;
   uint16_t w = s == D_SOD ? 0x250 : s == D_RTSO ? 0x231 : s == D_SO ? 0x233 : s == D_OE ? 0x237 : s == D_QS ? 0x217 : 0x218; if (s == D_OE) { if (d->reach && m != 8 && m != 9 && m != 10) w |= 0x400; if (m == 1 && d->ack) w |= 0x1000; if (m == 3 && fabs(d->w) < .05) w |= 0x1000; if (m == 6 && d->hst == 9) w |= 0x1000; if (m == 6 && d->hst == 8) w |= 0x2000; if (m == 8 || m == 9 || m == 10) w |= 0x1000; }
-  img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->perr = s == D_OE && (m == 1 || m == 6 || m == 8) ? (int32_t)lround((d->pref - d->rev) * INC) : 0; img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0);
+  if (d->homed && s == D_OE && (m == 1 || m == 6 || m == 8)) w |= 0x8000;
+  /* touch probe 1: the Z signal comes once in every turn, EXT1 is a sensor at 2 turns */
+  { uint16_t f = img->tpf; int z = f & 4; if (!(f & 1)) img->tps = 0; else { if (!(d->prb & 1) || (d->prb ^ f) & 0x37) img->tps = 1; else if (f & 16 && (f & 2 || !(img->tps & 2))) { double e = z ? floor(fmax(r0, d->rev)) : 2; if (z ? floor(r0) != floor(d->rev) : r0 < 2 && d->rev >= 2) { img->tps |= 2; img->tpos1 = (int32_t)lround((e - d->home) * INC); } } } d->prb = f; }
+  img->sw = w; img->apos = (int32_t)lround((d->rev - d->home) * INC); img->avel = (int32_t)lround(d->w * INC); if (labs(img->avel) < 30) img->avel = 0; img->atq = (int16_t)lround(d->tq * 10); img->perr = s == D_OE && (m == 1 || m == 6 || m == 8) ? (int32_t)lround((d->pref - d->rev) * INC) : 0; img->din = (d->rev <= -5 ? 1u : 0) | (d->rev >= 5 ? 2u : 0) | (d->rev >= 2 ? 1u << 26 : 0);
   /* encoder: 8192 steps for one turn, 65536 turns; can be coupled to the motor */
   double e0 = d->erev; if (d->coupled) d->erev += d->rev - r0; else d->erev += d->erpm / 60 * sec; double rpm = (d->erev - e0) / sec * 60; d->espdf += (rpm - d->espdf) * fmin(1, sec / .04); int64_t raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr) + d->eoff, z = d->etmr; raw %= z; if (raw < 0) raw += z;
   img->epos = (uint32_t)raw; img->epos2 = (uint16_t)raw; { int64_t q = (int64_t)floor(d->erev * 8192) % 536870912; img->eraw = (uint32_t)(q < 0 ? q + 536870912 : q); } img->etmp = 34;
@@ -102,7 +108,10 @@ static void devio(int out) { for (int i = 0; i < nlinks; i++) { Link *l = &links
 static int sdo(int addr, int ix, int sub, int64_t *v, int wr) {   /* gives the number of bytes, 0 = there is no such object */
   Dev *d = dv;
 #define OBJ(i, n, x) if (ix == (i)) { if (wr) x = *v; else *v = (int64_t)(x); return n; }
-  if (addr == 1004) { OBJ(0x6060, 1, img->mode) OBJ(0x6081, 4, img->pvel) OBJ(0x6083, 4, img->pacc) OBJ(0x6084, 4, img->pdec) OBJ(0x6087, 4, img->slope) OBJ(0x6098, 1, img->hm) if (ix == 0x6099 && sub == 2) { OBJ(0x6099, 4, img->hv2) } OBJ(0x6099, 4, img->hv1) if (!wr && ix == 0x603F) { *v = img->ec; return 2; } }
+  if (addr == 1004) {
+    for (int i = 0; i < 12; i++) if (DPAR[i].ix == ix && DPAR[i].sub == sub) { if (wr) d->dpar[i] = (int32_t)*v; else *v = d->dpar[i]; return DPAR[i].n; }
+    if (sub == 1 && (ix == 0x1010 || ix == 0x1011)) { if (wr && *v != (ix == 0x1010 ? 0x65766173 : 0x64616F6C)) return 0; if (wr && ix == 0x1011) dparreset(); if (!wr) *v = 1; return 4; } if (!wr && ix == 0x6079) { *v = 325000; return 4; }
+    OBJ(0x6060, 1, img->mode) OBJ(0x6081, 4, img->pvel) OBJ(0x6083, 4, img->pacc) OBJ(0x6084, 4, img->pdec) OBJ(0x6087, 4, img->slope) OBJ(0x6098, 1, img->hm) if (ix == 0x6099 && sub == 2) { OBJ(0x6099, 4, img->hv2) } OBJ(0x6099, 4, img->hv1) if (!wr && ix == 0x603F) { *v = img->ec; return 2; } }
   if (addr == 1005) {
     if (ix == 0x6003) { if (wr) { int64_t z = d->etmr, raw = (int64_t)floor((d->ecode ? -d->erev : d->erev) * d->estr); if (*v < 0 || *v >= z) return 0; d->eoff = *v - raw; d->epre = (uint32_t)*v; } else *v = d->epre; return 4; }
     /* as in the manual: total steps not above steps per turn x 65536; a new scaling clears the preset */

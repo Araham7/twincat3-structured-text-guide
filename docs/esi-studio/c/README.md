@@ -31,9 +31,10 @@ inside one file; rare non-Latin-1 letters in a PLC name may be split differently
 - `enc.h`: the functions of the Baumer EAx580 encoder (EtherCAT), written after the manual 174.02.079, for TPDO 1 to 7. `FB_x_Settings` writes preset,
   direction, scaling, speed settings and factory settings (CoE).
 - `drv.h`: Leadshine EL7 servo drives (EtherCAT), written after the EL7-ECS manual V1.1. The code is put together from chosen parts:
-  position (PP), speed (PV) and jog; enable, stop, quick stop, fault reset and the text of a fault are always there.
+  position (PP), speed (PV), jog, torque (PT), homing (HM), touch probe 1 and the cyclic modes (CSP, CSV, CST) with a ramp made in the PLC;
+  enable, stop, quick stop, fault reset and the text of a fault are always there. A second block reads and writes the settings over CoE.
   As delivered, the drive sends too little process data for this. `ESI.full(device, true)` adds the missing entries to 1600h and 1A00h;
-  the page lists them, because the same entries must be added in TwinCAT. Torque, homing, touch probe and settings are not there yet.
+  the page lists them, because the same entries must be added in TwinCAT. Not there: touch probe 2 and falling edges (no room in the PDO), tuning.
 - Not tested in a real TwinCAT yet.
 
 ESI Studio is not an official Beckhoff tool. EtherCAT and TwinCAT are registered trademarks of Beckhoff Automation GmbH.

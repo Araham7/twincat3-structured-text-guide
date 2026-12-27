@@ -1039,7 +1039,17 @@ const char *esi_know(const Device *d, const St *st) {
 /* the chosen parts; @ becomes the name of the device, @D ends an old bDone */
 static void parts(Str *o, const Part *p, int opt, const char *id) {
     for (; p->part >= 0; p++) if (!p->part || p->part & opt) for (const char *c = p->text; *c; c++) {
-        if (*c != '@') add(o, c, 1); else if (c[1] == 'D') { c++; if (opt & DRV_POS) adds(o, " bDone := FALSE;"); } else adds(o, id);
+if (*c != '@') { add(o, c, 1); continue; }
+        /* @D ends an old bDone, @E the numbers of nErrorId, @T cycle time, @O the edge after too much speed, @H halt before homing, @N number of the chapter */
+        switch (c[1]) {
+        case 'D': c++; if (opt & DRV_POS) adds(o, " bDone := FALSE;"); break;
+        case 'E': c++; if (opt & (DRV_HOME | DRV_TORQUE | DRV_CYCLIC)) adds(o, "                            // 5 = homing failed, 6 = too fast during a torque order, 7 = homing values not written (nCoeError)\n"); break;
+        case 'T': c++; if (opt & (DRV_TORQUE | DRV_CYCLIC)) adds(o, "fDt := TIME_TO_LREAL(tCycle) / 1000.0;\n"); break;
+        case 'O': c++; if (opt & DRV_TORQUE) adds(o, " bTorqueOk := FALSE;"); if (opt & DRV_CYCLIC) adds(o, " bCyclicOk := FALSE;"); break;
+        case 'H': c++; break;
+        case 'N': c++; adds(o, opt & DRV_POS ? "7" : "6"); break;
+        default: adds(o, id);
+        }
     }
 }
 List esi_gen(const Device *d, const Image *img, const char *box, const char *net, int opt) {
@@ -1061,7 +1071,7 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     if (drv) {
         char *q; fmt(q, DRV_STATE, type, id); fmt(n, "E_%s_State", id); unit(&G, "DUT", n, q, NULL);
         P(res, "    eState : E_%s_State;\n", id); parts(&par, DRV_PAR, opt, id); parts(&res, DRV_RES, opt, id); parts(&loc, DRV_LOC, opt, id); parts(&body, DRV_BODY, opt, id);
-        P(body, "\n// %d. Text for the fault, only when the code changes\nIF _nLastErrorCode <> nCodeOld THEN\n    nCodeOld := _nLastErrorCode;\n    CASE _nLastErrorCode OF\n        0: sFault := '';\n", opt & DRV_POS ? 7 : 6);
+        P(body, "\n// %d. Text for the fault, only when the code changes\nIF _nLastErrorCode <> nCodeOld THEN\n    nCodeOld := _nLastErrorCode;\n    CASE _nLastErrorCode OF\n        0: sFault := '';\n", 6 + !!(opt & DRV_POS) + !!(opt & DRV_HOME));
         for (int i = 0; DRV_ERR[i].text; i++) P(body, "        16#%s: sFault := '%s';\n", hexs(DRV_ERR[i].code, 4), DRV_ERR[i].text);
         adds(&body, "    ELSE\n        sFault := 'look for stIn.nLastErrorCode in the manual of the drive (603Fh)';\n    END_CASE\nEND_IF\n");
     }
@@ -1106,6 +1116,9 @@ List esi_gen(const Device *d, const Image *img, const char *box, const char *net
     adds(&f, "VAR\n"); add(&b, "", 0);
     for (int in = 1; in >= 0; in--) VARS(v, st.vars) { if (v->in != in) continue; P(f, "    _%s AT %%%s* : %s;\n", v->name, in ? "I" : "Q", v->type); if (in) P(b, "stIn.%s := _%s;\n", v->name, v->name); else if (!own) P(b, "_%s := stOut.%s;\n", v->name, v->name); }
     adds(&f, loc.s); adds(&f, "END_VAR\n"); if (body.n) { adds(&b, "\n"); adds(&b, body.s); } fmt(n, "FB_%s", id); unit(&G, "POU", n, f.s, b.s);
+    if (drv && opt & 1) {
+        Part a[] = {{0, DRV_SET_DECL}, {-1, NULL}}; Str q = {0}; parts(&q, a, opt, id); adds(&q, ""); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q.s, (char *)DRV_SET_BODY);
+    }
     if (ft && opt & 1) {
         char *q; fmt(q, FTS_TOOL, type, id); fmt(n, "ST_%s_Tool", id); unit(&G, "DUT", n, q, NULL);
         fmt(q, FTS_SET_DECL, id, id, id, id, id); fmt(n, "FB_%s_Settings", id); unit(&G, "POU", n, q, (char *)FTS_SET_BODY);
