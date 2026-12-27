@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Analog scaling, low-pass filter and PID in Structured Text","description":"Scale a 0 to 10 V analog input in TwinCAT 3, smooth it with a filter and control it with a PID, with Structured Text code.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Analog scaling, low-pass filter and PID in Structured Text"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Analog scaling, low-pass filter and PID in Structured Text","description":"Scale a 0 to 10 V analog input in TwinCAT 3, smooth it with a filter and control it with a PID, with Structured Text code.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/19-analog-filter-pid.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-27","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"Analog scaling, low-pass filter and PID in Structured Text"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/19-analog-filter-pid.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -25,10 +25,36 @@
 <h1 id="19-analog-scaling-filtering-and-pid">19. Analog scaling, filtering and PID</h1>
 <aside><a class="go" href="../#en/19-analog-filter-pid">Open this chapter in the digital book</a><p>There you can run the code, change it and do the quiz. It is free.</p></aside>
 <h2 id="from-raw-value-to-engineering-value">From raw value to engineering value</h2>
-<p>On Beckhoff&#39;s standard 16-bit analog terminals, <code>0..32767</code> usually covers the full range (for example, 0 to 10 V). Always confirm this in the documentation for your terminal.</p>
+<p>The raw value that means 100 % depends on the terminal and its settings:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Terminal</th>
+<th>Setting</th>
+<th>Raw value at 10 V</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EL3002, EL3062</td>
+<td>as delivered</td>
+<td>32767</td>
+</tr>
+<tr>
+<td>EL3072, EL3074 (10 V range)</td>
+<td>Extended Range, as delivered</td>
+<td>30518 (<code>16#7736</code>)</td>
+</tr>
+<tr>
+<td>EL3072, EL3074 (10 V range)</td>
+<td>Legacy Range</td>
+<td>32767</td>
+</tr>
+</tbody></table></div>
+<p>With Extended Range the terminal can also measure about 7 % beyond the range, so 32767 means about 10.7 V there. The setting is the CoE object <code>80nD:12</code> (Scaler). Using 32767 with Extended Range makes every value about 7 % too small. Sources: Beckhoff on the <a href="https://infosys.beckhoff.com/content/1033/el30xx/1709009675.html">EL3002 and EL3062</a> and the <a href="https://infosys.beckhoff.com/content/1033/el30xx/11335311627.html">EL3072 and EL3074</a>. Always check the documentation for your own terminal.</p>
+<p>This example is for a terminal where 100 % is 32767:</p>
 <pre><code>fPressure := F_Scale(
     fIn     := INT_TO_LREAL(GVL_IO.nPressureRaw),
-    fInMin  := <span class="n">0.0</span>,  fInMax  := <span class="n">32767.0</span>,
+    fInMin  := <span class="n">0.0</span>,  fInMax  := <span class="n">32767.0</span>,  <span class="g"> </span><span class="c">// EL3072 as delivered: 30518.0</span>
     fOutMin := <span class="n">0.0</span>,  fOutMax := <span class="n">10.0</span>);  <span class="g">    </span><span class="c">// bar</span></code></pre>
 <h2 id="low-pass-filter-first-order">Low-pass filter (first order)</h2>
 <pre><code><span class="k">FUNCTION_BLOCK</span> FB_LowPass

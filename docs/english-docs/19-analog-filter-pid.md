@@ -4,12 +4,22 @@
 
 ## From raw value to engineering value
 
-On Beckhoff's standard 16-bit analog terminals, `0..32767` usually covers the full range (for example, 0 to 10 V). Always confirm this in the documentation for your terminal.
+The raw value that means 100 % depends on the terminal and its settings:
+
+| Terminal | Setting | Raw value at 10 V |
+|---|---|---|
+| EL3002, EL3062 | as delivered | 32767 |
+| EL3072, EL3074 (10 V range) | Extended Range, as delivered | 30518 (`16#7736`) |
+| EL3072, EL3074 (10 V range) | Legacy Range | 32767 |
+
+With Extended Range the terminal can also measure about 7 % beyond the range, so 32767 means about 10.7 V there. The setting is the CoE object `80nD:12` (Scaler). Using 32767 with Extended Range makes every value about 7 % too small. Sources: Beckhoff on the [EL3002 and EL3062](https://infosys.beckhoff.com/content/1033/el30xx/1709009675.html) and the [EL3072 and EL3074](https://infosys.beckhoff.com/content/1033/el30xx/11335311627.html). Always check the documentation for your own terminal.
+
+This example is for a terminal where 100 % is 32767:
 
 ```iecst
 fPressure := F_Scale(
     fIn     := INT_TO_LREAL(GVL_IO.nPressureRaw),
-    fInMin  := 0.0,  fInMax  := 32767.0,
+    fInMin  := 0.0,  fInMax  := 32767.0,   // EL3072 as delivered: 30518.0
     fOutMin := 0.0,  fOutMax := 10.0);      // bar
 ```
 

@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://araham7.github.io/twincat3-structured-text-guide/book/cover.png">
 <link rel="icon" href="../book/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/page.css?v=9a442476">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"100 Structured Text exercises with solutions","description":"100 PLC programming exercises with solutions in Structured Text, from the first IF to a batch mixer. Run and check them online.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/31-practice-exercises.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-23","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"100 Structured Text exercises with solutions"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"100 Structured Text exercises with solutions","description":"100 PLC programming exercises with solutions in Structured Text, from the first IF to a batch mixer. Run and check them online.","inLanguage":"en","url":"https://araham7.github.io/twincat3-structured-text-guide/en/31-practice-exercises.html","image":"https://araham7.github.io/twincat3-structured-text-guide/book/cover.png","author":{"@type":"Person","name":"Araham Abeddin","url":"https://github.com/Araham7"},"dateModified":"2026-12-27","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"proficiencyLevel":"Beginner"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All chapters","item":"https://araham7.github.io/twincat3-structured-text-guide/en/"},{"@type":"ListItem","position":2,"name":"100 Structured Text exercises with solutions"}]}]</script>
 </head>
 <body>
 <header><a href="../#en">Structured Text for TwinCAT 3</a><nav><a href="./">All chapters</a><a href="../hi/31-practice-exercises.html" hreflang="hi-Latn">Hinglish</a></nav></header>
@@ -373,7 +373,7 @@ fSpeed := F_SafeDiv(fTop := fDistance, fBottom := fTime, fDefault := <span class
 fRounded := DINT_TO_LREAL(LREAL_TO_DINT(fValue * <span class="n">100.0</span>)) / <span class="n">100.0</span>;</code></pre>
 <p><code>LREAL_TO_DINT</code> rounds, while <code>TRUNC</code> cuts off. This works up to about 21 million; use <code>LINT</code> for larger values.</p>
 </details><h3 id="22-raw-analog-value-to-volts">22. Raw analog value to volts</h3>
-<p>An EL3xxx terminal delivers 0 to 32767 for 0 to 10 V. Calculate the voltage.</p>
+<p>An EL3062 terminal delivers 0 to 32767 for 0 to 10 V. Calculate the voltage.</p>
 <details>
 <summary>Show solution</summary><pre><code><span class="k">PROGRAM</span> P_RawToVolt
 <span class="k">VAR</span>
@@ -383,6 +383,7 @@ fRounded := DINT_TO_LREAL(LREAL_TO_DINT(fValue * <span class="n">100.0</span>)) 
 <span class="c">// ---------- Implementation ----------</span>
 fVolt := INT_TO_REAL(nRaw) * <span class="n">10.0</span> / <span class="n">32767.0</span>;</code></pre>
 <p>Convert first, then calculate. <code>nRaw * 10 / 32767</code> in integers would lose everything after the decimal point.</p>
+<p>Other terminals can scale differently: an EL3072 as delivered gives 30518 at 10 V, so there you divide by 30518.0. See <a href="19-analog-filter-pid.html">Chapter 19</a>.</p>
 </details><h3 id="23-electricity-price-by-hour">23. Electricity price by hour</h3>
 <p>Price per unit: 5.0 from 22 to 5 o&#39;clock, 9.0 from 18 to 21, otherwise 7.0. Use <code>CASE</code> with ranges.</p>
 <details>

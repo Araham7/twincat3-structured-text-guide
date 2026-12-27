@@ -239,7 +239,7 @@ END_IF
 
 ```mermaid
 flowchart LR
-    A["6001h likho<br/>steps per turn"] --> B["6002h likho<br/>kul steps"]
+    A["6002h likho<br/>kul steps"] --> B["6001h likho<br/>steps per turn"]
     B --> C["Preset dobara karo"]
     C --> D["Position padho"]
 ```
@@ -264,16 +264,16 @@ CASE nStep OF
             bStart := FALSE;
             nStep  := 10;
         END_IF
-    10: // 6001h: ek chakkar ke steps
-        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6001, nSubIndex := 0,
-            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := TRUE, tTimeout := T#2S);
+    10: // 6002h: kul steps
+        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6002, nSubIndex := 0,
+            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := TRUE, tTimeout := T#2S);
         IF NOT fbWrite.bBusy THEN
             nStep := SEL(fbWrite.bError, 20, 99);
             fbWrite(bExecute := FALSE);
         END_IF
-    20: // 6002h: kul steps
-        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6002, nSubIndex := 0,
-            pSrcBuf := ADR(nTotal), cbBufLen := SIZEOF(nTotal), bExecute := TRUE, tTimeout := T#2S);
+    20: // 6001h: ek chakkar ke steps
+        fbWrite(sNetId := '1.2.3.4.5.6', nSlaveAddr := 1005, nIndex := 16#6001, nSubIndex := 0,
+            pSrcBuf := ADR(nSteps), cbBufLen := SIZEOF(nSteps), bExecute := TRUE, tTimeout := T#2S);
         IF NOT fbWrite.bBusy THEN
             nStep := SEL(fbWrite.bError, 30, 99);
             fbWrite(bExecute := FALSE);
@@ -283,6 +283,8 @@ CASE nStep OF
         fAngle := UDINT_TO_LREAL(GVL_Encoder.nPosition MOD nSteps) / 10.0;
 END_CASE
 ```
+
+Ye order manual ka hai. Kul steps kabhi bhi ek chakkar ke steps x 65 536 se zyada nahi ho sakte, warna encoder value lene se mana kar deta hai. Isliye pehle se zyada steps chahiye to 6001h pehle likho. Steps badalne par preset bhi mit jata hai. Power band hone ke baad nayi values tabhi bachengi jab unhe save karo: 1010h, subindex 1 me 16#65766173 (yaani "save" shabd) likho.
 
 Asli encoder in do objects ko tabhi use karta hai jab 6000h me scaling on ho, bit 2. Wahin bit 0 ginti ki direction ulta karta hai.
 

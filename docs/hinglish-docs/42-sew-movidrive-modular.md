@@ -84,7 +84,7 @@ Modules aapas me metal ki patti (bars) se jude hote hain. Power ke liye unke bee
 | X31 | SEW ke software ke liye service interface |
 | X6 | Safe Torque Off (STO), module ke upar |
 
-EtherCAT ek module ke **X30 OUT** se uske daayein wale module ke **X30 IN** me jaata hai. OUT ka plug laal hai, IN ka kaala.
+EtherCAT ek module ke **X30 OUT** se uske daayein wale module ke **X30 IN** me jaata hai. Cable me ek plug laal aur ek kaala hota hai, par IN me kaun sa lagta hai, is par SEW ke apne documents aapas me nahi milte: rang mat dekho, socket par likha **X30 IN** aur **X30 OUT** dekho. 3D model me OUT laal hai aur IN kaala.
 
 > **Khatra:** Mains off hone ke baad bhi DC link me charge rehta hai, aur isse jaan ja sakti hai. Cover tab tak mat kholo jab tak device par likha waiting time poora na ho aur electrician naap kar na bata de ki voltage nahi hai. 3D model me jab chaaho andar dekh lo.
 
