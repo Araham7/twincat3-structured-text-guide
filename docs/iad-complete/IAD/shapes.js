@@ -97,6 +97,5 @@ const mark = (m, P, r, t, a, b) => {
 };
 /* a long cable carries its code again and again */
 const marks = (m, P, r, t, step = 600) => { let T = 0; for (let i = 1; i < P.length; i++) T += Math.hypot(...P[i].map((v, k) => v - P[i - 1][k])); const n = Math.max(1, Math.round((T - 240) / step)); for (let i = 0; i <= n; i++) { const s = 90 + (T - 180) * i / n; mark(m, P, r, t, s - 45, s + 45); } };
-IAD.codeOf = c => { const L = IAD.WIRES.filter(w => w[5] === c).map(w => w[0]).sort(); return !L.length ? { a1: 'A1', a2: 'A2', supply: 'A0' }[c] || '' : L.length < 3 ? L.join('/') : L[0] + '\u2013' + L[L.length - 1]; };
 IAD.K = { mark, marks, Y, X, box, cyl, ring, screws, ringPts, plate, flat, pulley, phase, belt, wheel, keeper, limitSwitch, gland, skin, pushIn, clip, calm, line, part }; IAD.put = put;
 })();

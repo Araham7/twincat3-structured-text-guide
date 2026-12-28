@@ -2445,7 +2445,6 @@ const mark = (m, P, r, t, a, b) => {
 };
 /* a long cable carries its code again and again */
 const marks = (m, P, r, t, step = 600) => { let T = 0; for (let i = 1; i < P.length; i++) T += Math.hypot(...P[i].map((v, k) => v - P[i - 1][k])); const n = Math.max(1, Math.round((T - 240) / step)); for (let i = 0; i <= n; i++) { const s = 90 + (T - 180) * i / n; mark(m, P, r, t, s - 45, s + 45); } };
-IAD.codeOf = c => { const L = IAD.WIRES.filter(w => w[5] === c).map(w => w[0]).sort(); return !L.length ? { a1: 'A1', a2: 'A2', supply: 'A0' }[c] || '' : L.length < 3 ? L.join('/') : L[0] + '\u2013' + L[L.length - 1]; };
 IAD.K = { mark, marks, Y, X, box, cyl, ring, screws, ringPts, plate, flat, pulley, phase, belt, wheel, keeper, limitSwitch, gland, skin, pushIn, clip, calm, line, part }; IAD.put = put;
 })();
 
@@ -3664,6 +3663,23 @@ void main(){vec2 p=P.xz*.001;vec3 e=E*.001,d=normalize(P-E);float t=length(P-E)*
 
 </script>
 <script>
+/* IAD: names, colors and groups of the wires of wiring.js, for both pages. Load it after wiring.js. MIT License. */
+(() => {
+'use strict';
+const IAD = window.STModel.IAD;
+IAD.WIRE_INFO = {
+  COL: { L1: '#6d4426', L2: '#202124', L3: '#8b9196', N: '#6fb0dc', pe: '#6aa52a', v24: '#c3261d', v0: '#24408c', sto: '#7a4fa3', sig: '#17181a', br: '#7a4a26', out: '#e07b1c', red: '#d42a22', grn: '#1f9d4d', wht: '#f2f2ee', gry: '#8a9096', ec: '#2f9e4f', ft: '#8b9298', cable: '#26282b', motor: '#e8701a' },
+  NAME: { SUPPLY: 'Bijli ki line', X1: 'Terminal X1', X3: 'Terminal X3', X2: '0 V block X2', XPE: 'Earth block XPE', BAR: 'Earth bar', Q0: 'Main switch Q0', Q1: 'Breaker Q1', K1: 'Contactor K1', ND: 'Line choke', NF: 'Line filter', MDP: 'SEW supply MDP90A', BW: 'Braking resistor', AX1: 'SEW axis J1', AX2: 'SEW axis J2', AX3: 'SEW axis J3', AX4: 'SEW axis J4', F0: 'Breaker F0', F5: 'Breaker F5', F1: 'Breaker F1', F2: 'Breaker F2', F3: 'Breaker F3', F4: 'Breaker F4', F7: 'Breaker F7', F9: 'Fuse F9', PS1: '24 V supply 1', PS2: '24 V supply 2', UPS: 'UPS CU8130', PC: 'PC C6040', EL9550: 'EL9550', EK1100: 'EK1100', EK1110: 'EK1110', B1: 'Thermostat B1', FAN: 'Fan', KS: 'Safety relay PNOZ s4', S1: 'Emergency stop S1', S2: 'Reset S2', DI1: 'EL1859 no. 1', DI2: 'EL1859 no. 2', SI: 'EL1918', SO: 'EL2904 safe output', F8: 'Breaker F8', SITE: 'Building ki earth', DOORL: 'Baayan darwaza', DOORR: 'Daayan darwaza', BODY: 'Cabinet body', PLATE: 'Mounting plate', IAD: 'IAD ka column', AI: 'EL3072', P24A: 'EL9184 no. 1', P24B: 'EL9184 no. 2', S3: 'Handle ka button S3', S4: 'Enabling switch, baayan haath', S5: 'Enabling switch, daayan haath', B2: 'Pressure switch B2', B3: 'Magnetic switch, jaws khule', B4: 'Magnetic switch, jaws band', Y1: 'Valve Y1', TR: 'Transmitter DY510', WZ: 'Rope tension sensor', IFB: 'SCHUNK IFB-EC', FTS: 'Force sensor FTS-070', E1: 'Encoder J1', E2: 'Encoder J2', E3: 'Encoder J3', E4: 'Encoder J4', M1: 'Motor J1', M2: 'Motor J2', M3: 'Motor J3', M4: 'Motor J4', LS1: 'Limit J1 +', LS2: 'Limit J1 -', LS3: 'Limit J2 +', LS4: 'Limit J2 -', LS5: 'Limit J3', LS6: 'Limit Z upar', LS7: 'Limit Z neeche' },
+  GROUP: [['Sab', () => 1], ['400 / 230 V', n => n < '100'], ['24 V', n => n >= '100' && n < '200' || /^3[67]/.test(n)], ['Safety', n => n[0] === '2' || /^33/.test(n)], ['Sensors', n => n[0] === '3' && !/^3[67]/.test(n)], ['Earth', n => n[0] === '4'], ['EtherCAT', n => n[0] === '5'], ['Motors', n => n[0] === '6']],
+  /* air hoses: not in the list of the wires, but they can be chosen too */
+  AIR: { cable_a1: ['A1', 'air', 'Valve Y1, port 4', 'Gripper, jaws khule', 'Air hose 8 mm', 'a1'], cable_a2: ['A2', 'air', 'Valve Y1, port 2', 'Gripper, jaws band', 'Air hose 8 mm', 'a2'], air_supply: ['A0', 'air', 'Regulator', 'Air block', 'Supply hose 8 mm'] }
+};
+/* number on the mark of a cable */
+IAD.codeOf = c => { const L = IAD.WIRES.filter(w => w[5] === c).map(w => w[0]).sort(); return !L.length ? { a1: 'A1', a2: 'A2', supply: 'A0' }[c] || '' : L.length < 3 ? L.join('/') : L[0] + '\u2013' + L[L.length - 1]; };
+})();
+
+</script>
+<script>
 /* IAD: the words of the page in three languages. Key = the word used in the code; [Hindi, English, Hinglish], a missing entry = the key itself. MIT License. */
 window.STModel.IAD.WORDS = {
   // page
@@ -3852,9 +3868,7 @@ const VIEWS = [
   ['SEW drives', 'Choke, filter, supply aur 4 axis', cab(200, 620, -40), 430, .25, .12, 1],
   ['Hawa', 'Compressor, regulator, pressure switch, valve', cab(800, 520, -120), 560, -1.05, .12]
 ];
-const COL = { L1: '#6d4426', L2: '#202124', L3: '#8b9196', N: '#6fb0dc', pe: '#6aa52a', v24: '#c3261d', v0: '#24408c', sto: '#7a4fa3', sig: '#17181a', br: '#7a4a26', out: '#e07b1c', red: '#d42a22', grn: '#1f9d4d', wht: '#f2f2ee', gry: '#8a9096', ec: '#2f9e4f', ft: '#8b9298', cable: '#26282b', motor: '#e8701a' };
-const NAME = { SUPPLY: 'Bijli ki line', X1: 'Terminal X1', X3: 'Terminal X3', X2: '0 V block X2', XPE: 'Earth block XPE', BAR: 'Earth bar', Q0: 'Main switch Q0', Q1: 'Breaker Q1', K1: 'Contactor K1', ND: 'Line choke', NF: 'Line filter', MDP: 'SEW supply MDP90A', BW: 'Braking resistor', AX1: 'SEW axis J1', AX2: 'SEW axis J2', AX3: 'SEW axis J3', AX4: 'SEW axis J4', F0: 'Breaker F0', F5: 'Breaker F5', F1: 'Breaker F1', F2: 'Breaker F2', F3: 'Breaker F3', F4: 'Breaker F4', F7: 'Breaker F7', F9: 'Fuse F9', PS1: '24 V supply 1', PS2: '24 V supply 2', UPS: 'UPS CU8130', PC: 'PC C6040', EL9550: 'EL9550', EK1100: 'EK1100', EK1110: 'EK1110', B1: 'Thermostat B1', FAN: 'Fan', KS: 'Safety relay PNOZ s4', S1: 'Emergency stop S1', S2: 'Reset S2', DI1: 'EL1859 no. 1', DI2: 'EL1859 no. 2', SI: 'EL1918', SO: 'EL2904 safe output', F8: 'Breaker F8', SITE: 'Building ki earth', DOORL: 'Baayan darwaza', DOORR: 'Daayan darwaza', BODY: 'Cabinet body', PLATE: 'Mounting plate', IAD: 'IAD ka column', AI: 'EL3072', P24A: 'EL9184 no. 1', P24B: 'EL9184 no. 2', S3: 'Handle ka button S3', S4: 'Enabling switch, baayan haath', S5: 'Enabling switch, daayan haath', B2: 'Pressure switch B2', B3: 'Magnetic switch, jaws khule', B4: 'Magnetic switch, jaws band', Y1: 'Valve Y1', TR: 'Transmitter DY510', WZ: 'Rope tension sensor', IFB: 'SCHUNK IFB-EC', FTS: 'Force sensor FTS-070', E1: 'Encoder J1', E2: 'Encoder J2', E3: 'Encoder J3', E4: 'Encoder J4', M1: 'Motor J1', M2: 'Motor J2', M3: 'Motor J3', M4: 'Motor J4', LS1: 'Limit J1 +', LS2: 'Limit J1 -', LS3: 'Limit J2 +', LS4: 'Limit J2 -', LS5: 'Limit J3', LS6: 'Limit Z upar', LS7: 'Limit Z neeche' };
-const GROUP = [['Sab', () => 1], ['400 / 230 V', n => n < '100'], ['24 V', n => n >= '100' && n < '200' || /^3[67]/.test(n)], ['Safety', n => n[0] === '2' || /^33/.test(n)], ['Sensors', n => n[0] === '3' && !/^3[67]/.test(n)], ['Earth', n => n[0] === '4'], ['EtherCAT', n => n[0] === '5'], ['Motors', n => n[0] === '6']];
+const { COL, NAME, GROUP, AIR } = I.WIRE_INFO;
 const IO = window.STModel.IAD.IO;
 I.split = 1;   // every cable is a part of its own, so that it can be chosen
 const RANG = [['#2a7fd4', 'Hawa: A1, A0', 'A1 = jaws khule, A0 = compressor se supply'], ['#f0c61e', 'Hawa: A2', 'jaws band'], ['#e8761a', 'Motor power: 601 se 604', 'SEW hybrid cable: motor, brake, encoder'], ['#2f8f4a', 'EtherCAT: 501 se 507', 'network cable'], ['#8b9298', 'Force sensor: 508', 'SCHUNK, signal'], ['#e2e2dc', 'Rope tension: 351 se 354', 'signal'], ['#7a4fb5', 'Limit switch: 301 se 317', 'signal, 24 V'], ['#1d1f22', 'Kaali cables', 'encoder aur X40 box ki 24 V, handle, valve, pressure switch, 400 V supply'], ['#d62d20', 'Emergency stop: 211 se 214', 'safety'], ['linear-gradient(90deg,#3f9a35 50%,#ead12c 50%)', 'Earth: 4xx', 'earth wire'], ['#24408c', 'Cabinet ke andar patli neeli wire', '0 V ya neutral, hawa nahi']];
@@ -3874,8 +3888,6 @@ const field = c => { const L = I.wires.W[c]; if (!L) return null; const P = L.fi
 /* the way of a connection from its first to its last terminal */
 const path = w => { const o = [], c = I.WAYS.find(x => x.id === w[0]), C = w[5] && field(w[5]); if (c) o.push(c.L.map(p => S.kit.pt(PL, p).slice(0, 3))); if (C) { if (!o.length) o.push(C); else if (far(o[0][o[0].length - 1], C[0]) < far(o[0][0], C[0])) o.push(C); else o.unshift(C.reverse()); } return o; };
 const partsOf = w => v.D.parts.map(q => q.id || '').filter(i => i.startsWith('cab_w' + w[0]) || i.startsWith('cab_x' + w[0]) || (w[0] === '502' && i === 'cab_xec0') || (w[5] && (i === 'cable_' + w[5] || i === 'air_cable_' + w[5] || (w[5] === 'tc' && i === 'toolWires'))) || (w[0] === '246' && i === 'cab_x243'));
-/* air hoses: not in the list of the wires, but they can be chosen too */
-const AIR = { cable_a1: ['A1', 'air', 'Valve Y1, port 4', 'Gripper, jaws khule', 'Air hose 8 mm', 'a1'], cable_a2: ['A2', 'air', 'Valve Y1, port 2', 'Gripper, jaws band', 'Air hose 8 mm', 'a2'], air_supply: ['A0', 'air', 'Regulator', 'Air block', 'Supply hose 8 mm'] };
 const mark = (w, ids, P, set) => { again = () => mark(w, ids, P, set); pick = { w, P, set }; v.focus(ids); dress(); const s = el('span'), one = !set || set.length < 2; s.append(el('b', {}, el('i', { className: 'code', textContent: one ? w[0] : I.codeOf(w[5]) }), one ? (w[1] === 'air' ? t(w[2]) : label(w[2])) + '  \u2192  ' + (w[1] === 'air' ? t(w[3]) : label(w[3])) : t('onecable').replace('#', set.length))); s.append(one ? t(w[4] || '') : t('which')); const row = el('div', { className: 'row' });
   if (!one) set.forEach(x => row.append(el('button', { textContent: x[0], onclick: () => choose(x, 1) }))); else if (P.length) { const A = P[0], B = P[P.length - 1]; row.append(el('button', { textContent: t('Start'), onclick: () => near(A[0]) }), el('button', { textContent: t('End'), onclick: () => near(B[B.length - 1]) }), el('button', { textContent: t('Poora'), onclick: () => whole() })); } row.append(el('button', { textContent: t('Band karo'), onclick: drop })); s.append(row); $('#say').replaceChildren(s); nav(); list(); };
 const near = p => { v.D.mid = [...p]; v.D.r = 90; v.zoom = 1; v.pan = [0, 0]; v.dirty = true; };
