@@ -60,6 +60,12 @@ ELSE
             IF GVL_Iad.bAutoRuns THEN
                 GVL_Hmi.stStatus.sText := 'Chal raha hai: dono switch pakde raho';
             END_IF
+            IF GVL_Machine.bLimitJ1PlusHit OR GVL_Machine.bLimitJ1MinusHit OR GVL_Machine.bLimitJ2PlusHit OR GVL_Machine.bLimitJ2MinusHit
+                OR GVL_Machine.bLimitJ3Hit OR GVL_Machine.bLimitZTopHit OR GVL_Machine.bLimitZBottomHit THEN
+                GVL_Hmi.stStatus.sText := 'Limit switch daba: ab sirf ulti taraf jaega';
+            ELSIF GVL_Iad.bLimitTest THEN
+                GVL_Hmi.stStatus.sText := 'Limit switch test: soft limit band, dheere jao';
+            END_IF
     END_CASE
 END_IF]]></ST>
     </Implementation>

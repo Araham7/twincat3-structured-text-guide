@@ -27,14 +27,15 @@ class Operator {
     this.look = { y: 0, p: 0 }; this.reset(3.35, .95, -PI / 2); this.gap = [1000, 1000];
   }
   reset(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, w: 0, ph: 0, go: false, legYaw: 0, back: 1, low: 0, lean: 0, side: 0, t: 0, drop: .012, arm: [0, 0], elb: [.25, .25], amp: 0, duty: .62, fw: 1, pull: 0, yp: yaw, bow: 0, push: [0, 0, 0], reach: [0, 0], close: [0, 0], phi: [0, 0], shift: [0, 0], miss: [0, 0], mid: null, vm: [0, 0], stay: 0 });
+    Object.assign(this, { base: 0, x, z, yaw, vx: 0, vz: 0, w: 0, ph: 0, go: false, legYaw: 0, back: 1, low: 0, lean: 0, side: 0, t: 0, drop: .012, arm: [0, 0], elb: [.25, .25], amp: 0, duty: .62, fw: 1, pull: 0, yp: yaw, bow: 0, push: [0, 0, 0], reach: [0, 0], close: [0, 0], phi: [0, 0], shift: [0, 0], miss: [0, 0], mid: null, vm: [0, 0], stay: 0 });
     this.f = this.legs.map(l => { const q = this.home(l, yaw, .1); return { P: q, yaw: yaw + l.side * .14, S: null, air: false, u: 0, s: .5, pitch: 0, toe: 0, A: [q[0], this.AH, q[2]] }; });
   }
   home(l, yaw, w, x = this.x, z = this.z) { const c = Math.cos(yaw), s = Math.sin(yaw), a = l.side * w, b = -.015; return [x + c * a + s * b, 0, z - s * a + c * b]; }
+  /* place of the platform in mm: x, height, z, direction */ get stand() { return this.base > .004 ? [this.x * 1000, this.base * 1000, this.z * 1000, this.yaw] : null; }
   get near() { return this.close[0] > .97 && this.close[1] > .97; }
   /* slide = matrix of the slide (mm); want: true = take the handle, false = let go and stand back; push = force of the hands in the world, -1..1 */
   tick(dt, slide, want, push = [0, 0, 0]) {
-    dt = Math.min(dt, .05); const g = this.legs.map(l => pt(slide, [90, 8, 169 * l.side]).slice(0, 3).map(x => x / 1000)), out = unit([slide[0], 0, slide[2]]), mid = lerp3(g[0], g[1], .5), K = r => 1 - Math.exp(-r * dt); this.t += dt;
+    dt = Math.min(dt, .05); /* over 1.9 m he stands on a lift platform: everything here is seen from its top */ this.base = Math.max(0, (slide[13] + 8) / 1000 - 1.905); const g = this.legs.map(l => pt(slide, [90, 8, 169 * l.side]).slice(0, 3).map((x, i) => x / 1000 - (i === 1 ? this.base : 0))), out = unit([slide[0], 0, slide[2]]), mid = lerp3(g[0], g[1], .5), K = r => 1 - Math.exp(-r * dt); this.t += dt;
     /* the left hand takes the grip on his left: he looks against "out" */ const left = cross([0, 1, 0], out.map(x => -x)); if (dot(sub(g[0], g[1]), left) < 0) g.reverse(); this.g = g; this.out = out;
     if (this.mid) { this.vm[0] += ((mid[0] - this.mid[0]) / dt - this.vm[0]) * K(9); this.vm[1] += ((mid[2] - this.mid[2]) / dt - this.vm[1]) * K(9); } this.mid = mid; for (let i = 0; i < 3; i++) this.push[i] += (push[i] - this.push[i]) * K(6);
     const busy = this.reach[0] > .3 || this.reach[1] > .3, h = mid[1], stand = curve([[.5, .50], [1.05, .45], [1.45, .46], [1.7, .43], [1.9, .38]], h), goal = want || busy ? add(mid, out, stand) : add(add(mid, out, 1.28), left, .22), to = Math.hypot(goal[0] - this.x, goal[2] - this.z), home = Math.atan2(-out[0], -out[2]);
@@ -116,7 +117,7 @@ class Operator {
     F.forEach((f, i) => { const l = this.legs[i]; put(l.up); const y = ly + wrap(f.yaw - ly) * .55 + (.22 * this.low + .05) * l.side; this.leg(l, p[l.up], f.A, all(Y(f.yaw), X(f.pitch)), [Math.cos(y), 0, -Math.sin(y)]); put(l.toe); D[l.toe] = all(Y(f.yaw), X(f.toe)); });
   }
   /* 3 x 4 matrices from the figure as it was modelled to the picture, in mm */
-  write() { const o = this.bones; for (let i = 0; i < this.nb; i++) { const m = mul(this.D[i], this.A[i]), r = this.bind[i], p = this.p[i], k = i * 12; for (let j = 0; j < 3; j++) { const a = j * 3; o[k + j * 4] = m[a] * 1000; o[k + j * 4 + 1] = m[a + 1] * 1000; o[k + j * 4 + 2] = m[a + 2] * 1000; o[k + j * 4 + 3] = (p[j] - m[a] * r[0] - m[a + 1] * r[1] - m[a + 2] * r[2]) * 1000; } } }
+  write() { const o = this.bones; for (let i = 0; i < this.nb; i++) { const m = mul(this.D[i], this.A[i]), r = this.bind[i], p = this.p[i], k = i * 12; for (let j = 0; j < 3; j++) { const a = j * 3; o[k + j * 4] = m[a] * 1000; o[k + j * 4 + 1] = m[a + 1] * 1000; o[k + j * 4 + 2] = m[a + 2] * 1000; o[k + j * 4 + 3] = (p[j] + (j === 1 ? this.base : 0) - m[a] * r[0] - m[a + 1] * r[1] - m[a + 2] * r[2]) * 1000; } } }
 }
 IAD.Operator = Operator;
 })();

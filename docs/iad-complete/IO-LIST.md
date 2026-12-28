@@ -35,7 +35,7 @@ EL1859 ke 8 input = 8 bit, 8 output = 8 bit. Input filter 3 ms hai, isliye 3 ms 
 | no. 1 | 2 | 312 | LS2 | `bLimitJ1Minus_NC` | jagah khaali | J1 minus end par | FALSE, chaal rukti hai |
 | no. 1 | 3 | 313 | LS3 | `bLimitJ2Plus_NC` | jagah khaali | J2 plus end par | FALSE, chaal rukti hai |
 | no. 1 | 4 | 314 | LS4 | `bLimitJ2Minus_NC` | jagah khaali | J2 minus end par | FALSE, chaal rukti hai |
-| no. 1 | 5 | 315 | LS5 | `bLimitJ3_NC` | jagah khaali | J3 end par | FALSE, chaal rukti hai |
+| no. 1 | 5 | 315 | LS5 | `bLimitJ3_NC` | jagah khaali | J3 +164° ya −167° par | FALSE, chaal rukti hai |
 | no. 1 | 6 | 316 | LS6 | `bLimitZTop_NC` | jagah khaali | Z sabse upar | FALSE, chaal rukti hai |
 | no. 1 | 7 | 317 | LS7 | `bLimitZBottom_NC` | jagah khaali | Z sabse neeche | FALSE, chaal rukti hai |
 | no. 1 | 8 | - | - | khaali | - | - | - |

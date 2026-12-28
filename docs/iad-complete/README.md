@@ -70,6 +70,7 @@ The operator is a realistic worker made from open MakeHuman data (CC0). Walking,
 ## Checked
 
 - I/O list: page, code, document and wiring list agree. The code was compiled and run in the simulator of this guide (12 cases: terminal lost, switch pressed, broken wire, calibration, overload). Not yet tried in TwinCAT or on hardware.
+- The page has a tab for the limit switches: each of the seven is pressed by its cam, the lever turns and the input goes from TRUE to FALSE.
 - The program was run in the simulator with the model of the machine: every mode, limit and fault, 12 random operators, the page with every button in a browser. Not in TwinCAT and not on hardware.
 - 164 connections: every end in its terminal, right voltage at 75 points, no short, every switch operated one after the other.
 - Cables: bend radius, distance to metal, no loose end. Nothing hangs in the air.

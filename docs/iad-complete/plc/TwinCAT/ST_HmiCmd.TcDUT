@@ -13,6 +13,7 @@ STRUCT
     bGripOpen   : BOOL;                 // Manual: jaws kholo
     bGripClose  : BOOL;                 // Manual: jaws band
     bForceOpen  : BOOL;                 // Manual: 3 s dabaye rakho, load hawa mein ho tab bhi khule
+    bLimitTest  : BOOL;                 // Manual: soft limit chhodo, dheere chalkar asli limit switch tak jao
     bTare       : BOOL;                 // force sensor zero
     bTeachPick  : BOOL;                 // abhi ki jagah = uthane ki jagah
     bTeachPlace : BOOL;                 // abhi ki jagah = rakhne ki jagah

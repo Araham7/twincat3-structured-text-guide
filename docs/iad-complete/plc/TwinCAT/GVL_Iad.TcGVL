@@ -34,6 +34,7 @@ VAR_GLOBAL
     fTorque    : LREAL;                 // Nm, plus = counter-clockwise
     bForceOk   : BOOL;
     nAutoStep  : INT;
+    bLimitTest : BOOL;                  // Manual mein limit switch ka test
     bAutoRuns  : BOOL;                  // Auto ya Home abhi chal raha hai
 END_VAR]]></Declaration>
   </GVL>

@@ -17,14 +17,22 @@ IF F_LimitVelo > 0.0 THEN
         F_LimitVelo := 0.0;
     ELSIF GVL_Memory.aEncDone[nJoint] THEN
         fWay := MAX(GVL_Config.aJoint[nJoint].fMax - GVL_Iad.aPos[nJoint], 0.0);
-        F_LimitVelo := MIN(F_LimitVelo, MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay));
+        fWay := MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay);
+        IF GVL_Iad.bLimitTest THEN
+            fWay := MAX(fWay, 0.1 * GVL_Config.aJoint[nJoint].fMaxVelo);    // seema ke baad dheere, ab sirf switch rokega
+        END_IF
+        F_LimitVelo := MIN(F_LimitVelo, fWay);
     END_IF
 ELSIF F_LimitVelo < 0.0 THEN
     IF GVL_Iad.aHitMinus[nJoint] THEN
         F_LimitVelo := 0.0;
     ELSIF GVL_Memory.aEncDone[nJoint] THEN
         fWay := MAX(GVL_Iad.aPos[nJoint] - GVL_Config.aJoint[nJoint].fMin, 0.0);
-        F_LimitVelo := MAX(F_LimitVelo, MAX(-SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), -20.0 * fWay));
+        fWay := MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay);
+        IF GVL_Iad.bLimitTest THEN
+            fWay := MAX(fWay, 0.1 * GVL_Config.aJoint[nJoint].fMaxVelo);
+        END_IF
+        F_LimitVelo := MAX(F_LimitVelo, -fWay);
     END_IF
 END_IF]]></ST>
     </Implementation>

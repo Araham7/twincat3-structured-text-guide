@@ -6,7 +6,7 @@ VAR_GLOBAL
     aJoint : ARRAY[1..4] OF ST_JointConfig := [
         (fMin := -167.0, fMax := 167.0,  fMaxVelo := 30.0,  fMaxAcc := 40.0,  fEncTol := 2.0),
         (fMin := -117.0, fMax := 117.0,  fMaxVelo := 40.0,  fMaxAcc := 60.0,  fEncTol := 2.0),
-        (fMin := -174.0, fMax := 174.0,  fMaxVelo := 60.0,  fMaxAcc := 120.0, fEncTol := 3.0),
+        (fMin := -160.0, fMax := 160.0,  fMaxVelo := 60.0,  fMaxAcc := 120.0, fEncTol := 3.0),   // J3 ka ek hi switch +164 aur -167 par dabta hai
         (fMin := 512.0,  fMax := 1900.0, fMaxVelo := 250.0, fMaxAcc := 500.0, fEncTol := 15.0)];   // machine 2282 tak ja sakti hai; 1900 se upar handle tak haath nahi pahunchta
     aEncDir : ARRAY[1..4] OF LREAL := [1.0, 1.0, 1.0, 1.0];     // -1.0 agar encoder ulta ginta hai
     stAssist : ST_AssistConfig;

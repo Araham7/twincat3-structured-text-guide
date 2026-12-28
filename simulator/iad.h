@@ -42,7 +42,7 @@ static void iadfind(void) {
 }
 /* sensors -> inputs of the program */
 static void iadin(void) {
-  if (!io.ok) return; double *q = pl.q, w3 = fmod(fmod(q[2], 360) + 360, 360); int hit[7] = { q[0] >= 170 && q[0] < 176, q[0] <= -170 && q[0] > -176, q[1] >= 120, q[1] <= -120, fabs(w3 - 180) < 4, q[3] >= 2297, q[3] <= 497 };
+  if (!io.ok) return; double *q = pl.q, w3 = fmod(fmod(q[2], 360) + 360, 360); int hit[7] = { q[0] >= 170 && q[0] < 176, q[0] <= -170 && q[0] > -176, q[1] >= 120, q[1] <= -120, w3 >= 163.75 && w3 <= 192.75, q[3] >= 2297, q[3] <= 497 };
   for (int i = 0; i < 12; i++) if (io.diag[i]) { io.diag[i][0] = pl.lost[i] != 0; *(uint16_t *)(io.diag[i] + 2) = pl.lost[i] ? 0x0100 : 8; }
   if (!pl.lost[DLIM]) for (int i = 0; i < 7; i++) *io.lim[i] = !(hit[i] || pl.swbad == i + 1);
   if (!pl.lost[DGRP]) { *io.btn = pl.btn; *io.air = pl.air; *io.open = pl.jaw < .02; *io.closed = pl.jaw > .98; *io.relay = pl.relay; }

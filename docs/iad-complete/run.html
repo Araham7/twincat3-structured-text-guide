@@ -15,6 +15,7 @@ button,select,input{font:inherit;color:inherit}button{border:1px solid var(--lin
 #body{height:188px;overflow:auto}#body p{margin:0 0 6px;color:var(--soft);font-size:14px}.row{display:flex;gap:6px;flex-wrap:wrap}.row>button{flex:1 1 auto}
 #hand{display:grid;grid-template-columns:176px 1fr;gap:10px;height:100%}#joy{position:relative;width:176px;height:176px;border-radius:50%;background:#edf1f4;border:1px solid var(--line);touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:var(--blue);box-shadow:0 2px 5px #0005;pointer-events:none}#joy span{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12px;color:var(--soft);pointer-events:none}
 #keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}#keys button{min-height:54px;padding:4px;touch-action:none}#keys .w{grid-column:1/3}
+.tag.hot{background:#c4281c;font-weight:600}.lim{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.lim button{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 2px;font-size:13px;white-space:nowrap}.lim i{width:13px;height:13px;border-radius:50%;background:#2c9a5c;border:1px solid #0004;flex:none}.lim .hot i{background:#ff3b2b;box-shadow:0 0 0 3px #ff3b2b55}.lim .hot{border-color:#c4281c}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.two button{font-size:14px;line-height:1.2;padding:5px}
 .jog{display:grid;grid-template-columns:62px 1fr 76px 1fr;gap:6px;align-items:center;margin-bottom:6px}.jog output{text-align:center;font-variant-numeric:tabular-nums}.jog button{touch-action:none;font-size:18px}
 #code{display:none;position:fixed;inset:0;background:#fff;z-index:5;flex-direction:column}#code.on{display:flex}#code header{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);align-items:center}#code header b{flex:1;overflow-wrap:anywhere}#code pre{margin:0;padding:10px;overflow:auto;flex:1;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4}#code i{color:#4d7a4f;font-style:normal}
@@ -27,12 +28,12 @@ label.s{display:flex;align-items:center;gap:8px;margin:6px 0}label.s input{flex:
 <section id="code" role="dialog" aria-modal="true"><header><b></b><button id="cc"></button><button id="cx"></button></header><pre tabindex="0"></pre></section>
 <script src="../book/model/viewer.js?v=bb4341c9"></script>
 <script src="IAD/config.js?v=eea2cf18"></script>
-<script src="IAD/run-scene.js?v=2be6af9f"></script>
+<script src="IAD/run-scene.js?v=475b2f75"></script>
 <script src="IAD/run-view.js?v=3bc05718"></script>
 <script src="IAD/operator-data.js?v=a2712055"></script>
-<script src="IAD/run-operator.js?v=7c9064a8"></script>
+<script src="IAD/run-operator.js?v=64f56c20"></script>
 <script src="IAD/run-plc.js?v=6b5cb287"></script>
-<script src="IAD/run-words.js?v=6e2a3d1a"></script>
+<script src="IAD/run-words.js?v=0756af45"></script>
 <script>
 (() => {
 'use strict';
@@ -48,9 +49,9 @@ const joy = [0, 0], key = { z: 0, r: 0 }, down = new Set(), fault = {};
 const press = (k, f, p = {}) => { const b = el('button', { textContent: k, ...p }); let on = false; const go = v => { if (v === on) return; on = v; f(v); b.setAttribute('aria-pressed', v); }; b.onpointerdown = e => { e.preventDefault(); b.focus(); try { b.setPointerCapture(e.pointerId); } catch { /* old browser */ } go(true); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = b.onblur = () => go(false); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); go(true); } }; b.onkeyup = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(false); } }; return b; };
 const click = (k, f, on) => { const b = el('button', { textContent: k, onclick: f }); if (on !== undefined) b.setAttribute('aria-pressed', !!on); return b; }, cmd = k => v => plc && plc.cmd(k, v), row = (...b) => el('div', { className: 'row' }, ...b), P = k => el('p', { textContent: t(k) });
 const free = () => { for (const k of ['bStart', 'bPause', 'bGripOpen', 'bGripClose', 'bForceOpen', 'bTeachPick', 'bTeachPlace', 'aJogPlus[1]', 'aJogPlus[2]', 'aJogPlus[3]', 'aJogPlus[4]', 'aJogMinus[1]', 'aJogMinus[2]', 'aJogMinus[3]', 'aJogMinus[4]']) plc && plc.cmd(k, 0); joy[0] = joy[1] = key.z = key.r = 0; if (plc) plc.set(4, 0); };
-function mode(k) { free(); tab = k; const i = MODES.indexOf(k); if (i >= 0 && plc) plc.cmd('eMode', i); panel(); }
+function mode(k) { if (run) endTour(); if (plc) plc.cmd('bLimitTest', 0); free(); tab = k; const i = MODES.indexOf(k); if (i >= 0 && plc) plc.cmd('eMode', i); panel(); }
 function panel() {
-  $('#tabs').replaceChildren(...MODES.map(k => click(t(k), () => mode(k), tab === k)), ...['Faults', 'Code', 'More'].map(k => click(t(k), () => { tab = k; panel(); }, tab === k)));
+  $('#tabs').replaceChildren(...MODES.map(k => click(t(k), () => mode(k), tab === k)), ...['Limits', 'Faults', 'Code', 'More'].map(k => click(t(k), () => { tab = k; panel(); }, tab === k)));
   const B = $('#body'); let L = [];
   if (tab === 'Assist') {
     const j = el('div', { id: 'joy' }, el('span', { textContent: t('push') }), el('i')), k = j.lastChild, set = (x, y) => { joy[0] = x; joy[1] = y; k.style.transform = `translate(${x * 53}px,${y * 53}px)`; }, at = e => { const q = j.getBoundingClientRect(), x = (e.clientX - q.left - q.width / 2) / (q.width * .32), y = (e.clientY - q.top - q.height / 2) / (q.height * .32), l = Math.max(1, Math.hypot(x, y)); set(x / l, y / l); };
@@ -59,24 +60,41 @@ function panel() {
   }
   if (tab === 'Manual') L = [...[1, 2, 3, 4].map(i => el('div', { className: 'jog' }, el('b', { textContent: i < 4 ? 'J' + i : t('j4') }), press('\u2212', cmd(`aJogMinus[${i}]`), { ariaLabel: (i < 4 ? 'J' + i : t('j4')) + ' minus' }), el('output', { id: 'q' + i }), press('+', cmd(`aJogPlus[${i}]`), { ariaLabel: (i < 4 ? 'J' + i : t('j4')) + ' plus' }))), row(press(t('open'), cmd('bGripOpen')), press(t('close'), cmd('bGripClose')), press(t('tpick'), cmd('bTeachPick')), press(t('tplace'), cmd('bTeachPlace')))];
   if (tab === 'Auto' || tab === 'Home') { const r = el('input', { type: 'range', min: 5, max: 100, step: 5, value: plc ? plc.get('stCmd.fSpeed') : 100, oninput: () => { plc.cmd('fSpeed', r.value); o.textContent = r.value + ' %'; } }), o = el('output', { textContent: r.value + ' %' }); L = [P(tab === 'Auto' ? 'autohelp' : 'homehelp'), row(press(t('start'), cmd('bStart')), press(t('pause'), cmd('bPause')), ...(tab === 'Auto' ? [click(t('boxes'), boxesBack)] : [])), el('label', { className: 's' }, t('speed'), r, o), ...(tab === 'Auto' ? [el('p', {}, t('cycles') + ': ', el('b', { id: 'cyc' }))] : [])]; }
+  if (tab === 'Limits') L = [P('limhelp'), el('div', { className: 'lim' }, ...LIM.map((q, i) => { const b = click('', () => tour([i]), !!run && run.i === i); b.id = 'lim' + i; b.append(el('i'), el('span', { textContent: t(q.k) })); return b; })), row(click(t(run ? 'limstop' : 'limall'), () => { run ? endTour() : tour(LIM.map((_, i) => i)); }, !!run))];
   if (tab === 'Faults') L = [P('faulthelp'), row(click(t('reset'), () => { busy = ['bReset', performance.now()]; plc.cmd('bReset', 1); })), el('div', { className: 'two' }, ...[['f_drive', 26, 1], ['f_enc', 14, 1], ['f_ft', 18, 1], ['f_wire', 22, 1], ['f_air', 5, 0, 1], ['f_slip', 31, 6], ['f_sw', 25, 1], ['f_safe', 23, 2]].map(([k, n, v, o = 0]) => { const b = click(t(k), () => { fault[k] = !fault[k]; plc.set(n, fault[k] ? v : k === 'f_safe' ? 1 : o); b.setAttribute('aria-pressed', !!fault[k]); }, fault[k]); return b; }))];
   if (tab === 'Code') L = [P('codehelp'), ...FILES.map(f => el('div', { className: 'row', style: 'align-items:center;margin-bottom:6px' }, el('b', { textContent: f, style: 'flex:1 1 100%' }), click(t('show'), () => code(f)), window.IAD_ONE ? '' : click(t('save'), () => { const a = el('a', { href: URL.createObjectURL(new Blob([src[f]], { type: 'text/plain' })), download: f }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); })))];
   if (tab === 'More') L = [P('note'), row(click(t('again'), () => { boot(); })), ...(window.IAD_ONE ? [] : [el('p', { style: 'margin-top:8px' }, el('a', { href: 'index.html', textContent: t('full') }))]), P('keys')];
   B.replaceChildren(...L);
 }
+/* ---------- limit switches: the page presses the jog buttons like a person, the PLC program does the rest ---------- */
+/* word, id in the 3D model, input of the program, joint, direction, where the eye stands (seen from the link): angle, height */
+const LIM = [['LJ1p', 'limJ1_plus', 'bLimitJ1Plus_NC', 0, 1, 0.6, 0.35], ['LJ1m', 'limJ1_minus', 'bLimitJ1Minus_NC', 0, -1, 2.55, 0.35], ['LJ2p', 'limJ2_plus', 'bLimitJ2Plus_NC', 1, 1, 4.25, -0.05], ['LJ2m', 'limJ2_minus', 'bLimitJ2Minus_NC', 1, -1, 5.17, -0.05], ['LJ3', 'limJ3', 'bLimitJ3_NC', 2, 1, 4.1, 1.1], ['LZt', 'limZ_top', 'bLimitZTop_NC', 3, 1, 5.0, 0.25], ['LZb', 'limZ_bottom', 'bLimitZBottom_NC', 3, -1, 0.79, -0.1]].map(([k, id, v, j, d, yaw, pitch]) => ({ k, id, v, j, d, yaw, pitch, name: id === 'limJ3' ? 'J3+' : id }));
+let run = null; const jog = (j, d) => { for (let i = 0; i < 4; i++) { plc.cmd(`aJogMinus[${i + 1}]`, i === j && d < 0); plc.cmd(`aJogPlus[${i + 1}]`, i === j && d > 0); } };
+function tour(list) { if (run && run.i === list[0] && list.length === 1) { endTour(); return; } free(); plc.cmd('eMode', 1); want = true; const h = LIM.findIndex(L => !plc.get(L.v)); run = { list: [...list], i: list[0], step: h >= 0 && h !== list[0] ? 'off' : 'go', off: h, all: list.length > 1, t: 0 }; plc.cmd('bLimitTest', 1); look = 'v_sw'; views(); texts(); panel(); }
+function endTour() { run = null; jog(-1, 0); plc.cmd('bLimitTest', 0); look = 'v_tool'; go(look); views(); if (tab === 'Limits') panel(); }
+const aim = () => LIM[run.step === 'off' ? run.off : run.i], way = (L, q) => (scene.touch[L.name] - q[L.j]) * L.d / (L.j === 3 ? 10 : 1);
+function tourStep(dt) {
+  if (!run) return; const s = plc.get('stStatus.eState'), L = aim(); if (stop || s === 90) { endTour(); return; } if (s !== 40) { jog(-1, 0); return; }
+  if (run.step === 'off') { jog(L.j, -L.d); if (way(L, plc.state().q) > 9) { jog(-1, 0); run.step = 'go'; run.t = 0; } return; }
+  if (run.step === 'go') { jog(L.j, L.d); if (!plc.get(L.v)) { run.step = 'on'; run.t = 0; } return; }
+  run.t += dt; if (run.t > .7) jog(-1, 0); if (run.all && run.t > 2.6) { run.list.shift(); if (!run.list.length) { run.all = false; return; } run.off = run.i; run.i = run.list[0]; run.step = 'off'; if (tab === 'Limits') panel(); }
+}
+/* during the test the long way goes quickly, the last degrees at normal speed */
+const turbo = q => !run || !en || run.step === 'on' ? 1 : run.step === 'off' ? 3 : Math.max(1, Math.min(8, (way(aim(), q) - 1) / 1.6));
 const boxesBack = () => { if (plc.now(5) >= 0) return; plc.set(60, 1); };
 function code(f) { const box = $('#code'), n = $('#code pre'); $('#code b').textContent = f; n.replaceChildren(...src[f].split('\n').flatMap(l => { const i = l.indexOf('//'); return i < 0 ? [l + '\n'] : [l.slice(0, i), el('i', { textContent: l.slice(i) }), '\n']; })); n.scrollTop = 0; $('#cc').textContent = t('copy'); $('#cx').textContent = t('back'); $('#cc').onclick = async () => { try { await navigator.clipboard.writeText(src[f]); $('#cc').textContent = t('copied'); } catch { getSelection().selectAllChildren(n); } }; $('#cx').onclick = () => { box.classList.remove('on'); $('#tabs').querySelector('[aria-pressed=true]').focus(); }; box.classList.add('on'); $('#cx').focus(); }
 const tell = k => { note = k; noteAt = performance.now(); };
 /* ---------- safety buttons ---------- */
-$('#es').onclick = () => { stop = !stop; plc.set(0, stop); texts(); }; $('#s2').onclick = () => { plc.set(1, 1); setTimeout(() => plc.set(1, 0), 250); }; const grab = () => { want = !want; if (!want) free(); texts(); }; $('#en').onclick = grab;
+$('#es').onclick = () => { stop = !stop; plc.set(0, stop); texts(); }; $('#s2').onclick = () => { plc.set(1, 1); setTimeout(() => plc.set(1, 0), 250); }; const grab = () => { want = !want; if (!want) { if (run) endTour(); free(); } texts(); }; $('#en').onclick = grab;
 function texts() { document.documentElement.lang = ['hi', 'en', 'hi-Latn'][LG]; document.title = t('title'); $('#c').setAttribute('aria-label', t('canvas')); $('#es').textContent = t(stop ? 'unstop' : 'estop'); $('#es').setAttribute('aria-pressed', stop); $('#s2').textContent = t('s2'); $('#lang').setAttribute('aria-label', t('lang')); document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LN[LG])); grabbed(); pace(); }
 const grabbed = () => { const k = want ? en ? 'free' : 'going' : 'hold', b = $('#en'); if (b.dataset.k !== k + LG) { b.dataset.k = k + LG; b.textContent = t(k); b.setAttribute('aria-pressed', want); } };
 document.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { LG = LN.indexOf(b.dataset.l); try { localStorage.setItem('stn-lang', LN[LG]); } catch { /* page without a memory */ } texts(); panel(); views(); }; });
 /* ---------- views ---------- */
 const eye = () => { const F = scene.frames(...plc.state().q); return F; };
-function views() { const q = $('#view'), K = ['v_all', 'v_tool', 'v_eye', 'v_top']; q.setAttribute('aria-label', t('views')); q.replaceChildren(...K.map(k => el('option', { value: k, textContent: t(k) })), ...(look ? [] : [el('option', { value: '', textContent: t('v_own') })])); q.value = look; q.onchange = () => { look = q.value; go(look); views(); }; }
+function views() { const q = $('#view'), K = ['v_all', 'v_tool', 'v_eye', 'v_top']; q.setAttribute('aria-label', t('views')); q.replaceChildren(...K.map(k => el('option', { value: k, textContent: t(k) })), ...(look === 'v_sw' ? [el('option', { value: 'v_sw', textContent: t('v_sw') })] : look ? [] : [el('option', { value: '', textContent: t('v_own') })])); q.value = look; q.onchange = () => { look = q.value; go(look); views(); }; }
 function go(k) { if (k === 'v_all') { const wide = view.cv.clientWidth > view.cv.clientHeight * 1.2; view.mid = wide ? [500, 1500, 0] : [1350, 1550, 0]; view.yaw = -.5; view.pitch = .36; view.far = wide ? 8200 : 6900; } if (k === 'v_top') { view.mid = [900, 0, 0]; view.yaw = 0; view.pitch = 1.5; view.far = 9500; } if (k === 'v_tool') { view.far = 3000; view.pitch = .24; } if (k === 'v_eye') { view.far = 4300; view.pitch = .3; } }
 function follow(F, dt) {
+  if (look === 'v_sw' && run) { const L = aim(), [p, m] = scene.at(L.id, F), near = way(L, plc.state().q) < 14 && en, e = 1 - Math.exp(-(near ? 3 : 1.6) * dt), Y = L.yaw + Math.atan2(m[2], m[0]), d = Math.atan2(Math.sin(Y - view.yaw), Math.cos(Y - view.yaw)), T = near ? p : [900, 1450, 0]; view.mid = view.mid.map((x, i) => x + (T[i] - x) * e); if (near) view.yaw += d * e; view.pitch += ((near ? L.pitch : .36) - view.pitch) * e; view.far += ((near ? 470 : 7200) - view.far) * e; return; }
   if (look !== 'v_tool' && look !== 'v_eye') return; const p = pt(F.slide, [40, -60, 0]), e = 1 - Math.exp(-3 * dt); view.mid = view.mid.map((x, i) => x + (p[i] - x) * e); if (look === 'v_eye') { const o = [F.slide[0], F.slide[2]], y = Math.atan2(-o[0], o[1]) + .35, d = Math.atan2(Math.sin(y - view.yaw), Math.cos(y - view.yaw)); view.yaw += d * e; }
 }
 $('#fast').onclick = () => { fast = fast === 4 ? 1 : fast * 2; pace(); }; const pace = () => { const b = $('#fast'); b.textContent = fast + '\u00d7'; b.setAttribute('aria-label', t('pace') + ' ' + fast + '\u00d7'); b.setAttribute('aria-pressed', fast > 1); };
@@ -84,13 +102,13 @@ $('#fast').onclick = () => { fast = fast === 4 ? 1 : fast * 2; pace(); }; const 
 const KEY = { w: 1, a: 1, s: 1, d: 1, r: 1, f: 1, q: 1, e: 1 };
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName) || $('#code').classList.contains('on')) return; const k = e.key.toLowerCase(); if (KEY[k]) down.add(k); else if (k === 'h' && !e.repeat) grab(); else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (tab === 'Assist' && plc) plc.set(4, 1); } }); addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' && plc) plc.set(4, 0); }); addEventListener('blur', () => { down.clear(); if (plc) free(); });
 /* ---------- one picture ---------- */
-const push = [0, 0, 0, 0]; let slow = .02, calm = 0, said = '', tags = [];
+const push = [0, 0, 0, 0]; let slow = .02, calm = 0, said = '', tags = [], flags = [];
 function step(dt) {
   const k = (a, b) => (down.has(a) ? 1 : 0) - (down.has(b) ? 1 : 0), hand = tab === 'Assist' && en, x = joy[0] + k('d', 'a'), y = joy[1] + k('s', 'w'), c = Math.cos(view.yaw), s = Math.sin(view.yaw);
   /* right on the page and away from the eye, seen on the floor: model X, Z; plan Y = -Z */ const to = hand ? [(c * x - s * y) * 62, -(s * x + c * y) * 62, (key.z + k('r', 'f')) * 62, (key.r + k('q', 'e')) * 5] : [0, 0, 0, 0], e = 1 - Math.exp(-9 * dt); for (let i = 0; i < 4; i++) { push[i] += (to[i] - push[i]) * e; if (Math.abs(push[i]) < .02) push[i] = 0; plc.set(6 + i, push[i]); }
   plc.run(dt * 1000); if (busy && performance.now() - busy[1] > 200) { plc.cmd(busy[0], 0); busy = null; }
   const st = plc.state(), F = scene.frames(...st.q), gap = op.tick(dt, F.slide, want, [push[0] / 62, push[2] / 62, -push[1] / 62]), on = want && op.near && Math.max(...gap) < 60; if (on !== en) { en = on; plc.set(2, on); plc.set(3, on); grabbed(); }
-  follow(F, dt); return [st, F];
+  tourStep(dt); st.stand = op.stand; follow(F, dt); return [st, F];
 }
 const num = (v, n = 0) => (Math.abs(v) < .5 * 10 ** -n ? 0 : v).toFixed(n);
 function show(st) {
@@ -101,21 +119,23 @@ function show(st) {
 }
 const NEXT = document.hidden === undefined ? f => setTimeout(f, 33) : f => requestAnimationFrame(f); let every = 0;
 function frame(now) {
-  if (dead || !plc) return; const dt = Math.min(.12, Math.max(.001, (now - last) / 1000 || .016)); last = now; let q; try { const all = dt * fast, k = Math.ceil(all / .034); for (let i = 0; i < k; i++) q = step(all / k); } catch (e) { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + dead })); return; }
+  if (dead || !plc) return; const dt = Math.min(.12, Math.max(.001, (now - last) / 1000 || .016)); last = now; let q; try { const all = dt * Math.max(fast, turbo(plc.state().q)), k = Math.ceil(all / .034); for (let i = 0; i < k; i++) q = step(all / k); } catch (e) { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + dead })); return; }
   const [st, F] = q; view.draw(scene.list(st, F), op.bones);
   st.box.forEach((b, i) => { const p = view.spot([b[0], b[2] + 130, -b[1]]), g = tags[i]; if (!p || view.far > 5200 || p[1] < 0 || p[0] < 0 || p[0] > view.cv.clientWidth) { g.style.display = 'none'; return; } g.style.display = ''; g.style.left = p[0] + 'px'; g.style.top = p[1] + 'px'; g.textContent = b[4] + ' kg'; });
+  /* a switch that is pressed says so in the picture */ LIM.forEach((L, i) => { const g = flags[i], on = !plc.get(L.v), p = on || (run && run.i === i && look === 'v_sw') ? view.spot(scene.at(L.id, F)[0]) : null; if (!p || view.far > 4500 || p[0] < 0 || p[0] > view.cv.clientWidth) { g.style.display = 'none'; return; } g.style.display = ''; g.style.left = Math.max(110, Math.min(view.cv.clientWidth - 110, p[0])) + 'px'; g.style.top = Math.max(150, p[1] - Math.min(100, 50000 / view.far)) + 'px'; g.className = 'tag' + (on ? ' hot' : ''); const w = L.v + ' = ' + (on ? 'FALSE' : 'TRUE') + ' (' + t(on ? 'pressed' : 'freed') + ')'; if (g.textContent !== w) g.textContent = w; });
+  if (tab === 'Limits') LIM.forEach((L, i) => { const b = $('#lim' + i); if (b) b.classList.toggle('hot', !plc.get(L.v)); });
   if (++every % 6 === 0) show(st);
   /* a slow phone gets a picture with fewer pixels */ slow = slow * .9 + dt * .1; if (every % 20 === 0) { if (slow > .034 && view.scale > .45) view.scale = Math.max(.45, view.scale * .82); else if (slow < .019 && view.scale < 1 && ++calm > 6) { calm = 0; view.scale = Math.min(1, view.scale * 1.12); } }
   NEXT(frame);
 }
-function boot() { free(); stop = want = en = false; for (const k in fault) fault[k] = false; plc.boot(); plc.commission(PICK, PLACE); if (MODES.includes(tab)) plc.cmd('eMode', MODES.indexOf(tab)); else tab = 'Assist'; texts(); panel(); }
+function boot() { run = null; free(); stop = want = en = false; for (const k in fault) fault[k] = false; plc.boot(); plc.commission(PICK, PLACE); if (MODES.includes(tab)) plc.cmd('eMode', MODES.indexOf(tab)); else tab = 'Assist'; texts(); panel(); }
 /* ---------- start ---------- */
 async function start() {
   texts(); panel(); $('#say p').textContent = t('wait'); await new Promise(r => setTimeout(r, 60));
   const one = window.IAD_ONE; for (const f of FILES) src[f] = one ? one[f] : await (await fetch('plc/' + f, { cache: 'no-cache' })).text(); const wasm = one ? Uint8Array.from(atob(one.wasm), c => c.charCodeAt(0)) : await (await fetch('iad.wasm', { cache: 'no-cache' })).arrayBuffer();
-  view = new I.RunView($('#c'), [.894, .914, .925]); if (view.dead) { $('#say p').textContent = t('no3d'); return; } view.onlost = () => { dead = 'lost'; $('#say').replaceChildren(el('p', { textContent: t('lost') })); }; view.onmove = n => { if (look === 'v_eye' || (n === 2 && look !== 'v_tool')) { look = ''; views(); } };
+  view = new I.RunView($('#c'), [.894, .914, .925]); if (view.dead) { $('#say p').textContent = t('no3d'); return; } view.onlost = () => { dead = 'lost'; $('#say').replaceChildren(el('p', { textContent: t('lost') })); }; view.onmove = n => { if (look === 'v_eye' || look === 'v_sw' || (n === 2 && look !== 'v_tool')) { look = ''; views(); } };
   scene = I.scene(await I.unpack(one ? Uint8Array.from(atob(one.bin), c => c.charCodeAt(0)).buffer : await (await fetch('iad-run.bin', { cache: 'no-cache' })).arrayBuffer())); op = new I.Operator(); await new Promise(r => view.man(window.IAD_OPERATOR, r));
-  plc = await I.Plc.start(wasm, FILES.map(f => src[f]).join('\n')); tags = [0, 1, 2].map(() => el('span', { className: 'tag' })); $('#tags').replaceChildren(...tags); boot(); go('v_all'); views(); last = performance.now(); window.IADRun = { plc, view, scene, op, step, frame, show, state: () => ({ en, want, tab, stop }) }; NEXT(frame);
+  plc = await I.Plc.start(wasm, FILES.map(f => src[f]).join('\n')); tags = [0, 1, 2].map(() => el('span', { className: 'tag' })); flags = LIM.map(() => el('span', { className: 'tag', style: 'display:none' })); $('#tags').replaceChildren(...tags, ...flags); boot(); go('v_all'); views(); last = performance.now(); window.IADRun = { turbo, run: () => run, plc, view, scene, op, step, frame, show, state: () => ({ en, want, tab, stop }) }; NEXT(frame);
 }
 start().catch(e => { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + e.message })); });
 })();

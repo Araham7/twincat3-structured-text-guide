@@ -128,7 +128,7 @@ aCond[13] := GVL_In.stSafety.bGroupFbError OR GVL_In.stSafety.bGroupComError OR 
 IF GVL_Iad.bReference AND bAllDone THEN     // switch wahan daba jahan nahi dabna chahiye: 8 degree ya 60 mm se zyada door
     aCond[15] := (GVL_Machine.bLimitJ1PlusHit AND GVL_Iad.aEnc[1] < 162.0) OR (GVL_Machine.bLimitJ1MinusHit AND GVL_Iad.aEnc[1] > -162.0)
         OR (GVL_Machine.bLimitJ2PlusHit AND GVL_Iad.aEnc[2] < 112.0) OR (GVL_Machine.bLimitJ2MinusHit AND GVL_Iad.aEnc[2] > -112.0)
-        OR (GVL_Machine.bLimitJ3Hit AND ABS(GVL_Iad.aEnc[3]) < 165.0)
+        OR (GVL_Machine.bLimitJ3Hit AND ABS(GVL_Iad.aEnc[3]) < 156.0)
         OR (GVL_Machine.bLimitZTopHit AND GVL_Iad.aEnc[4] < 2230.0) OR (GVL_Machine.bLimitZBottomHit AND GVL_Iad.aEnc[4] > 565.0);
 END_IF
 bAnyStop := FALSE;
@@ -153,6 +153,7 @@ IF GVL_Iad.bAxesStill THEN                  // mode sirf khade hone par badlo
         GVL_Iad.eMode := E_IadMode.Manual;  // zero sikhaye bina sirf Manual
     END_IF
 END_IF
+GVL_Iad.bLimitTest := GVL_Hmi.stCmd.bLimitTest AND GVL_Iad.eMode = E_IadMode.Manual AND GVL_Iad.eState = E_IadState.Running;
 tonStart(IN := GVL_Iad.eState = E_IadState.Start AND GVL_Machine.bAllDevicesOk, PT := T#1S);
 tonEnable(IN := GVL_Iad.bEnabled, PT := T#100MS);
 tonPower(IN := GVL_Iad.eState = E_IadState.PowerOn, PT := T#3S);

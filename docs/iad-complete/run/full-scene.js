@@ -25,8 +25,10 @@ const YH = D.hc - D.h2, YC = YH - C.pose.z, linkOf = ([x, y, z]) => {
 IAD.fullScene = () => {
   IAD.split = 1; IAD.moving = 1; const parts = IAD.system(), W = IAD.wires.W, link = { column: [], arm1: [], arm2: [], mast: [], slide: [], chain: [] }, single = {}, c = C.chain;
   const back = l => move(-PLACE[l][12], -PLACE[l][13], -PLACE[l][14]), SPIN = { j1DriverPulley: 1, j2DriverPulley: 1, j3DriverPulley: 1, winchDrum: 1, tool_jaw_a: 1, tool_jaw_b: 1, tool_finger_a: 1, tool_finger_b: 1 };
+  /* limit switches and their cams keep their fine shape; levers and rollers move */ const fine = { column: [], arm1: [], arm2: [], mast: [], slide: [] }, sw = {};
   for (const p of parts) {
     if (p.off || p.thin || /^(cable_|rope_(drum|lead|mast)|tool_box)/.test(p.id)) continue; const l = p.link, m = on(back(l), p.base || ID()), v = p.mesh.v;
+    { const q = /^(lim.+)_(lever|roller)$/.exec(p.id); if (q) { sw[q[2]] = sw[q[2]] || pack([[v]]); if (q[2] === 'lever') (sw.at = sw.at || {})[q[1]] = { link: l, base: m }; continue; } if (/^lim(J|Z)|^j1Lug$/.test(p.id)) { fine[l].push([v, m]); continue; } }
     if (SPIN[p.id]) { single[p.id] = { link: l, base: m, ...pack([[v]]) }; continue; }
     if (p.id === 'harness') { const cut = {}; for (let i = 0; i < v.length; i += 33) { const x = v[i], y = v[i + 1], z = v[i + 2], j = Math.hypot(x - X3, z) < 200 ? 'arm2' : Math.hypot(x - X2, z) < 200 || x < -600 ? 'arm1' : 'column'; (cut[j] = cut[j] || []).push(...v.slice(i, i + 33)); } for (const j in cut) link[j].push([cut[j], back(j)]); continue; }
     link[l].push([v, m]);
@@ -50,10 +52,12 @@ IAD.fullScene = () => {
   const wood = mat('#b98a55', 0, .8), wood2 = mat('#a27546', 0, .85), top = mat('#8d99a3', .3, .5), leg = mat('#39434b', .3, .5);
   room.push([mesh(m => { for (let i = 0; i < 6; i++) K.box(m, 660, 22, 92, wood, 0, 139, -284 + i * 113.6); for (const x of [-290, 0, 290]) { K.box(m, 100, 22, 660, wood2, x, 11, 0); for (const z of [-280, 0, 280]) K.box(m, 98, 106, 98, wood2, x, 75, z); } }), move(2300, 0, -1250)],
     [mesh(m => { K.box(m, 660, 40, 660, top, 0, 680, 0); for (const x of [-290, 290]) for (const z of [-290, 290]) K.box(m, 60, 660, 60, leg, x, 330, z); for (const z of [-290, 290]) K.box(m, 520, 40, 30, leg, 0, 200, z); }), move(1500, 0, 2300)]);
+  /* lift platform for the operator, 1 mm high here */ const step = pack([[mesh(m => { for (const x of [-330, 330]) for (const z of [-260, 260]) K.box(m, 50, 1, 50, leg, x, .5, z); K.box(m, 700, 1, 30, top, 0, .5, 262); K.box(m, 700, 1, 30, top, 0, .5, -262); })]]), plate = pack([[mesh(m => { K.box(m, 780, 30, 640, mat('#e3b012', .1, .5), 0, -15, 0); K.box(m, 740, 4, 600, leg, 0, 0, 0); })]]);
   const box = k => pack([[mesh(m => { K.box(m, 119, 100, 119, mat(k, 0, .75), 0, 50, 0); K.box(m, 119.6, 101, 26, mat('#d9c08f', 0, .5), 0, 50, 0); K.box(m, 60, 40, 119.8, mat('#f3f1ea', 0, .7), 0, 52, 0); })]]);
   const boxes = [box('#c79a62'), box('#5f9f6d'), box('#c25a4a')];
   /* what is drawn for one pose: list of [buffer, matrix, corners] */
   const B = Object.fromEntries(Object.entries(link).filter(([, L]) => L.length).map(([k, L]) => [k, pack(L)])); B.room = pack(room);
-  return { B, single, helix, stick, one, boxes, links: n, U, seg, most };
+  for (const k in fine) if (fine[k].length) B['sw_' + k] = pack(fine[k]);
+  return { B, step, top: plate, parts, sw, single, helix, stick, one, boxes, links: n, U, seg, most };
 };
 })();

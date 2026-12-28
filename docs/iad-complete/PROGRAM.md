@@ -65,7 +65,7 @@ stateDiagram-v2
 Arm ke raaste se sab ko door rakho. Zero sikhaye bina sirf Manual chalta hai, bahut dheere, aur soft limit nahi hoti.
 
 1. Ek ek joint ko thoda chalao: disha sahi hai? Encoder ulta gine to `GVL_Config.aEncDir[i] := -1.0`.
-2. Har limit switch haath se dabao, `GVL_Machine.bLimit...Hit` dekho.
+2. Har limit switch haath se dabao, `GVL_Machine.bLimit...Hit` dekho. Zero sikhane ke baad asli test: neeche "Limit switches".
 3. Zero sikhao: joint ko naapi hui jagah par le jao, `aZeroAt[i]` mein asli angle (ya zameen se unchai, mm) likho, `aSetZero[i]` dabao. Chaaron ke liye.
 4. Rope: khaali tool par `bRopeZero`, phir 10 kg ka naapa hua wazan latkao aur `bRopeLoad`.
 5. Pick aur place par jao, `bTeachPick` aur `bTeachPlace` dabao.
@@ -79,13 +79,30 @@ Sab `GVL_Config` mein, har line ke saath comment hai. **Ye shuruaati values hain
 
 | Setting | Value |
 |---|---|
-| Soft limits J1, J2, J3 | ±167°, ±117°, ±174° |
+| Soft limits J1, J2, J3 | ±167°, ±117°, ±160° |
 | Unchai | 512 se 1900 mm. Machine 2282 tak ja sakti hai, par 1900 se upar handle tak haath nahi pahunchta |
 | Raftaar J1, J2, J3, Z | 30, 40, 60 degree/s, 250 mm/s |
 | Tool ki raftaar | 225 mm/s set. Jhatke ke saath simulator mein sabse zyada 254 naapi |
 | Haath ka bal | 6 N (upar neeche 8 N) se kam ho to kuch nahi hota |
 | Mass, damping | 35 kg, 140 Ns/m |
 | Wazan | 10 kg tak, 11 kg se upar uthana band |
+
+## Limit switches
+
+Lever 22.5° ghoomne par contact badalta hai. NC contact: khula `TRUE`, daba hua `FALSE`.
+
+| Switch | Soft limit | Contact badalta hai |
+|---|---|---|
+| J1 + aur − | ±167° | ±170° |
+| J2 + aur − | ±117° | ±120° |
+| J3, ek hi switch | ±160° | +164° aur −167° |
+| Z upar | 1900 mm | 2297 mm |
+| Z neeche | 512 mm | 497 mm |
+
+- J3 par ek hi switch dono taraf ka kaam karta hai. Is jagah par uska cam ±180° se pehle hi roller ko chhoo leta hai, isliye J3 ki seema ±160° hai.
+- Roz ke kaam mein soft limit pehle rokti hai, switch nahi dabta.
+- **Test:** Manual mein `stCmd.bLimitTest := TRUE`, phir jog. Soft limit ke baad axis 10 % raftaar se switch tak jata hai. Switch dabte hi us taraf rukta hai, ulti taraf ja sakta hai. Doosre mode mein ye test apne aap band.
+- Page par: tab "Limit switch". Lever, roller aur signal dabte hue dikhte hain. Z upar ke liye operator platform par khada hota hai, asli machine par bhi wahan haath nahi pahunchta.
 
 ## Alarms
 
@@ -110,5 +127,6 @@ Sab `GVL_Config` mein, har line ke saath comment hai. **Ye shuruaati values hain
 ## Kya test hua
 
 - Simulator mein, machine ke model ke saath: har mode, har joint ki seema, arm seedha hone par, 12 alag random operator, 10 kg aur 14 kg ka box, cycle ke beech mein switch chhodna, emergency stop, har device ka gayab hona, encoder, belt, taar, hawa, drive aur TwinSAFE ki kharabi.
+- Saaton limit switch (J3 dono taraf se): soft limit switch se pehle rokti hai, test mein switch dabta hai, axis rukta hai aur wapas aa sakta hai.
 - Tool ki raftaar 254 mm/s se upar nahi gayi. Poori raftaar par switch chhodne ke baad tool lagbhag 12 mm chala.
 - Model mein nahi hai: jhoolna, arm ka lachakna, friction, motor ka asli control loop. Isliye mass, damping aur acceleration machine par dheere dheere tune karo.

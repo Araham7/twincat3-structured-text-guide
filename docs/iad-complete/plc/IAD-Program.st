@@ -86,6 +86,7 @@ STRUCT
     bGripOpen   : BOOL;                 // Manual: jaws kholo
     bGripClose  : BOOL;                 // Manual: jaws band
     bForceOpen  : BOOL;                 // Manual: 3 s dabaye rakho, load hawa mein ho tab bhi khule
+    bLimitTest  : BOOL;                 // Manual: soft limit chhodo, dheere chalkar asli limit switch tak jao
     bTare       : BOOL;                 // force sensor zero
     bTeachPick  : BOOL;                 // abhi ki jagah = uthane ki jagah
     bTeachPlace : BOOL;                 // abhi ki jagah = rakhne ki jagah
@@ -161,7 +162,7 @@ VAR_GLOBAL  // GVL_Config
     aJoint : ARRAY[1..4] OF ST_JointConfig := [
         (fMin := -167.0, fMax := 167.0,  fMaxVelo := 30.0,  fMaxAcc := 40.0,  fEncTol := 2.0),
         (fMin := -117.0, fMax := 117.0,  fMaxVelo := 40.0,  fMaxAcc := 60.0,  fEncTol := 2.0),
-        (fMin := -174.0, fMax := 174.0,  fMaxVelo := 60.0,  fMaxAcc := 120.0, fEncTol := 3.0),
+        (fMin := -160.0, fMax := 160.0,  fMaxVelo := 60.0,  fMaxAcc := 120.0, fEncTol := 3.0),   // J3 ka ek hi switch +164 aur -167 par dabta hai
         (fMin := 512.0,  fMax := 1900.0, fMaxVelo := 250.0, fMaxAcc := 500.0, fEncTol := 15.0)];   // machine 2282 tak ja sakti hai; 1900 se upar handle tak haath nahi pahunchta
     aEncDir : ARRAY[1..4] OF LREAL := [1.0, 1.0, 1.0, 1.0];     // -1.0 agar encoder ulta ginta hai
     stAssist : ST_AssistConfig;
@@ -220,6 +221,7 @@ VAR_GLOBAL  // GVL_Iad
     fTorque    : LREAL;                 // Nm, plus = counter-clockwise
     bForceOk   : BOOL;
     nAutoStep  : INT;
+    bLimitTest : BOOL;                  // Manual mein limit switch ka test
     bAutoRuns  : BOOL;                  // Auto ya Home abhi chal raha hai
 END_VAR
 
@@ -262,14 +264,22 @@ IF F_LimitVelo > 0.0 THEN
         F_LimitVelo := 0.0;
     ELSIF GVL_Memory.aEncDone[nJoint] THEN
         fWay := MAX(GVL_Config.aJoint[nJoint].fMax - GVL_Iad.aPos[nJoint], 0.0);
-        F_LimitVelo := MIN(F_LimitVelo, MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay));
+        fWay := MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay);
+        IF GVL_Iad.bLimitTest THEN
+            fWay := MAX(fWay, 0.1 * GVL_Config.aJoint[nJoint].fMaxVelo);    // seema ke baad dheere, ab sirf switch rokega
+        END_IF
+        F_LimitVelo := MIN(F_LimitVelo, fWay);
     END_IF
 ELSIF F_LimitVelo < 0.0 THEN
     IF GVL_Iad.aHitMinus[nJoint] THEN
         F_LimitVelo := 0.0;
     ELSIF GVL_Memory.aEncDone[nJoint] THEN
         fWay := MAX(GVL_Iad.aPos[nJoint] - GVL_Config.aJoint[nJoint].fMin, 0.0);
-        F_LimitVelo := MAX(F_LimitVelo, MAX(-SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), -20.0 * fWay));
+        fWay := MIN(SQRT(1.6 * GVL_Config.aJoint[nJoint].fMaxAcc * fWay), 20.0 * fWay);
+        IF GVL_Iad.bLimitTest THEN
+            fWay := MAX(fWay, 0.1 * GVL_Config.aJoint[nJoint].fMaxVelo);
+        END_IF
+        F_LimitVelo := MAX(F_LimitVelo, -fWay);
     END_IF
 END_IF
 
@@ -729,7 +739,7 @@ aCond[13] := GVL_In.stSafety.bGroupFbError OR GVL_In.stSafety.bGroupComError OR 
 IF GVL_Iad.bReference AND bAllDone THEN     // switch wahan daba jahan nahi dabna chahiye: 8 degree ya 60 mm se zyada door
     aCond[15] := (GVL_Machine.bLimitJ1PlusHit AND GVL_Iad.aEnc[1] < 162.0) OR (GVL_Machine.bLimitJ1MinusHit AND GVL_Iad.aEnc[1] > -162.0)
         OR (GVL_Machine.bLimitJ2PlusHit AND GVL_Iad.aEnc[2] < 112.0) OR (GVL_Machine.bLimitJ2MinusHit AND GVL_Iad.aEnc[2] > -112.0)
-        OR (GVL_Machine.bLimitJ3Hit AND ABS(GVL_Iad.aEnc[3]) < 165.0)
+        OR (GVL_Machine.bLimitJ3Hit AND ABS(GVL_Iad.aEnc[3]) < 156.0)
         OR (GVL_Machine.bLimitZTopHit AND GVL_Iad.aEnc[4] < 2230.0) OR (GVL_Machine.bLimitZBottomHit AND GVL_Iad.aEnc[4] > 565.0);
 END_IF
 bAnyStop := FALSE;
@@ -754,6 +764,7 @@ IF GVL_Iad.bAxesStill THEN                  // mode sirf khade hone par badlo
         GVL_Iad.eMode := E_IadMode.Manual;  // zero sikhaye bina sirf Manual
     END_IF
 END_IF
+GVL_Iad.bLimitTest := GVL_Hmi.stCmd.bLimitTest AND GVL_Iad.eMode = E_IadMode.Manual AND GVL_Iad.eState = E_IadState.Running;
 tonStart(IN := GVL_Iad.eState = E_IadState.Start AND GVL_Machine.bAllDevicesOk, PT := T#1S);
 tonEnable(IN := GVL_Iad.bEnabled, PT := T#100MS);
 tonPower(IN := GVL_Iad.eState = E_IadState.PowerOn, PT := T#3S);
@@ -1143,6 +1154,12 @@ ELSE
             END_CASE
             IF GVL_Iad.bAutoRuns THEN
                 GVL_Hmi.stStatus.sText := 'Chal raha hai: dono switch pakde raho';
+            END_IF
+            IF GVL_Machine.bLimitJ1PlusHit OR GVL_Machine.bLimitJ1MinusHit OR GVL_Machine.bLimitJ2PlusHit OR GVL_Machine.bLimitJ2MinusHit
+                OR GVL_Machine.bLimitJ3Hit OR GVL_Machine.bLimitZTopHit OR GVL_Machine.bLimitZBottomHit THEN
+                GVL_Hmi.stStatus.sText := 'Limit switch daba: ab sirf ulti taraf jaega';
+            ELSIF GVL_Iad.bLimitTest THEN
+                GVL_Hmi.stStatus.sText := 'Limit switch test: soft limit band, dheere jao';
             END_IF
     END_CASE
 END_IF
