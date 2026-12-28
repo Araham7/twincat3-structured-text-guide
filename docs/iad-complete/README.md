@@ -12,6 +12,8 @@ The complete Intelligent Assist Device (IAD) on one page: column, two arms, mast
 - Turn, move and zoom without a limit. Views for every joint, the cabinet, the tool and the air.
 - **Move the picture on a computer:** left button turns; Ctrl, Shift or Cmd with the left button, the right or the middle button moves; the wheel zooms to the pointer. With fingers: one turns, two move and zoom. (`run.html`)
 - **Click a wire in the running machine** (`run.html`): its way from START to END lights up, also inside the cabinet and while the machine moves. The card shows code, both ends, job, color, cable, length in the model and the PLC variable with its value of this moment. The tab "Wiring" has the list of all.
+- **Click a device** (`run.html`): name, order code, job, its wires and its PLC value. The picture then turns, moves and zooms round it, also while the machine moves. A click beside it lets go, the picture stays where it is. The button "Names" shows the names of all devices.
+- **Zoom without an end** (`run.html`): down to 1.5 mm in front of a part. What is near is drawn with its full shape (1.5 million triangles in all), what is far with a light one.
 - **Open the doors** (`run.html`): one button for the doors of the control cabinet, one for the lid of box X40 with the interface box of the force sensor. They turn on their hinges, the wires to the door follow. A click on a door opens it, a click on a wire opens all of them. Signs, terminals and wire codes can be read.
 - **Click a wire:** it shines, all others turn pale, start and end are marked. Every connection has a code (001 to 604) that is also written on the wire: [WIRE-CODES.md](WIRE-CODES.md).
 - **Floor:** four floors to choose from, and a yellow safety line.
@@ -100,7 +102,10 @@ The operator is a realistic worker made from open MakeHuman data (CC0). Walking,
 | `IAD/operator-data.js` | body, clothes and pictures of the operator |
 | `IAD/run-*.js` | scene, viewer, operator, program runner and words of `run.html` |
 | `IAD/config.js` | all main sizes |
-| `iad-run.bin`, `iad-cabinet.bin` | light 3D model for `run.html` (210,000 triangles, inside of the cabinet 149,000), made by the scripts in `run/`; the second one is loaded when the cabinet is opened |
+| `IAD-Run-Complete.html` | `run.html` with program, simulator and 3D model in one file, 16 MB, works without internet, made by `build.js` |
+| `iad-run.bin`, `iad-cabinet.bin` | light 3D model for `run.html`; the second one is loaded when the cabinet is opened |
+| `iad-fine.bin`, `iad-cabinet-fine.bin` | the full shapes, loaded in the background. All four are made by `run/bake.js` |
+| `IAD/devices.js` | names, order codes and jobs of all devices, in three languages |
 | `IAD/wire-info.js` | names, colors and groups of the wires, for both pages |
 | `IAD/wiring.js` | list of all connections |
 | `IAD/cabinet.js` | control cabinet, its wires and the air plate |

@@ -11,7 +11,7 @@ IAD.WIRE_INFO = {
 };
 /* doors of the cabinet: a = angle in degrees. bend() moves a point of a wire that goes to a door: 0 at the plate, with the whole angle on the door. side -1 = left */
 const [CX, CZ] = IAD.CONFIG.cabinet.at, { move, on, rot, pt } = window.STModel.kit; IAD.DOORS = {
-  most: 118, turn: (side, a) => on(move(CX + side * 599, 0, CZ + 251), rot(1, side * a * Math.PI / 180), move(-CX - side * 599, 0, -CZ - 251)),
+  most: 118, poses: 6, turn: (side, a) => on(move(CX + side * 599, 0, CZ + 251), rot(1, side * a * Math.PI / 180), move(-CX - side * 599, 0, -CZ - 251)),
   part: p => { const u = Math.max(0, Math.min(1, (p[2] - CZ + 168.5 - 130) / 205)); return u * u * (3 - 2 * u); }, bend: (p, side, a) => { const u = IAD.DOORS.part(p), q = pt(IAD.DOORS.turn(side, a), p); return p.map((v, i) => v + (q[i] - v) * u); },
   side: w => /^DOORR:/.test(w[2]) || /^DOORR:/.test(w[3]) ? 1 : /^(Q0|S2|FAN|DOORL):/.test(w[2]) || /^(Q0|S2|FAN|DOORL):/.test(w[3]) ? -1 : 0,
   /* lid of the box X40 on the column, hinge at the left */ lid: a => on(move(-77, 0, 421), rot(1, -a * Math.PI / 180), move(77, 0, -421))
