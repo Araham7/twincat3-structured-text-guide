@@ -6,7 +6,7 @@ button,select,input{font:inherit;color:inherit}button{border:1px solid var(--lin
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #top{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;pointer-events:none}#top>*{pointer-events:auto}
 #lang{display:flex;gap:4px}#lang button{padding:4px 9px;font-size:13px}#say{pointer-events:none;background:#ffffffe8;border-radius:8px;padding:7px 10px;border-left:6px solid var(--soft)}#say b{margin-right:6px}#say p{margin:0}#say .al{color:var(--red);font-weight:600}#say.s40{border-color:var(--ok)}#say.s90{border-color:var(--red)}#say.s10,#say.s20,#say.s30,#say.s50{border-color:var(--warn)}
-#view{margin-left:auto;min-width:0;max-width:150px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:44px;padding:4px 6px;font-size:13px}
+#lang #fast{margin-left:auto;font-weight:600;min-width:44px}#view{min-width:0;max-width:118px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:44px;padding:4px 6px;font-size:13px}
 #num{position:absolute;left:8px;bottom:8px;margin:0;background:#ffffffe0;border-radius:8px;padding:6px 9px;font-size:12px;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:auto auto;gap:0 10px;pointer-events:none}#num dt{color:var(--soft)}#num dd{margin:0;text-align:right}
 .tag{position:absolute;transform:translate(-50%,-100%);background:#1a2228d9;color:#fff;border-radius:5px;padding:1px 6px;font-size:12px;pointer-events:none;white-space:nowrap}
 #hmi{background:var(--panel);border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:8px;flex:none}
@@ -22,100 +22,17 @@ label.s{display:flex;align-items:center;gap:8px;margin:6px 0}label.s input{flex:
 @media(min-width:900px){body{display:grid;grid-template-columns:1fr 390px}#hmi{border-top:0;border-left:1px solid var(--line);overflow:auto}#body{height:auto;overflow:visible}#hand{height:auto}#top{right:auto;width:440px}#num{font-size:15px}}
 @media(max-height:620px) and (max-width:899px){#body{height:150px}#joy{width:140px;height:140px}#hand{grid-template-columns:140px 1fr}#keys button{min-height:44px}}
 </style></head><body>
-<div id="stage"><canvas id="c" tabindex="0"></canvas><div id="tags"></div><div id="top"><div id="lang" role="group"><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button><button data-l="hl" lang="hi-Latn">Hinglish</button><select id="view"></select></div><div id="say" role="status"><p>3D aur PLC program taiyaar ho rahe hain</p></div></div><dl id="num"></dl></div>
+<div id="stage"><canvas id="c" tabindex="0"></canvas><div id="tags"></div><div id="top"><div id="lang" role="group"><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button><button data-l="hl" lang="hi-Latn">Hinglish</button><button id="fast"></button><select id="view"></select></div><div id="say" role="status"><p>3D aur PLC program taiyaar ho rahe hain</p></div></div><dl id="num"></dl></div>
 <section id="hmi"><div id="safe"><button id="es"></button><button id="s2"></button><button id="en"></button></div><div id="tabs" role="group"></div><div id="body"></div></section>
 <section id="code" role="dialog" aria-modal="true"><header><b></b><button id="cc"></button><button id="cx"></button></header><pre tabindex="0"></pre></section>
 <script src="../book/model/viewer.js?v=bb4341c9"></script>
-<script src="../book/model/Beckhoff/housing.js?v=0aa06b3d"></script>
-<script src="../book/model/Beckhoff/c6040-0090.js?v=11491732"></script>
-<script src="../book/model/Beckhoff/c9900-k903.js?v=e137b85b"></script>
-<script src="../book/model/Beckhoff/cu8130-0240.js?v=91efe3c1"></script>
-<script src="../book/model/Beckhoff/ek1100.js?v=e360b882"></script>
-<script src="../book/model/Beckhoff/ek1110.js?v=539a7f4c"></script>
-<script src="../book/model/Beckhoff/el1859.js?v=e080dd45"></script>
-<script src="../book/model/Beckhoff/el1918.js?v=643b0f58"></script>
-<script src="../book/model/Beckhoff/el3072.js?v=131ec32a"></script>
-<script src="../book/model/Beckhoff/el5102.js?v=387e11c7"></script>
-<script src="../book/model/Beckhoff/el6070.js?v=5d0bb0c5"></script>
-<script src="../book/model/Beckhoff/el9184.js?v=6e6f45cc"></script>
-<script src="../book/model/Beckhoff/el9550-0012.js?v=7079717d"></script>
-<script src="../book/model/Beckhoff/ps2001-2420-1001.js?v=c5894fb3"></script>
-<script src="../book/model/Beckhoff/zk1090-9191-1020.js?v=5c4088f7"></script>
-<script src="../book/model/Beckhoff/beckhoff-station.js?v=17a49261"></script>
-<script src="../book/model/Beckhoff/beckhoff-system.js?v=563291c0"></script>
-<script src="../book/model/SEW/mda90a.js?v=264d9228"></script>
-<script src="../book/model/SEW/mdp90a-0100.js?v=1b9902e9"></script>
-<script src="../book/model/SEW/nd0300-503.js?v=08ac29ac"></script>
-<script src="../book/model/SEW/nf0420-513.js?v=5bc28f7f"></script>
-<script src="../book/model/SEW/bw047-010-t.js?v=25ad79d8"></script>
-<script src="../book/model/SEW/p5cg42-cm3c71s.js?v=d8499eb7"></script>
-<script src="../book/model/SEW/p5cg32-cm3c63s.js?v=9aa5b627"></script>
-<script src="../book/model/SEW/p5cg22-cm3c63s.js?v=e16edb44"></script>
-<script src="../book/model/Baumer/eal580.js?v=f7657957"></script>
-<script src="../book/model/SCHUNK/fts-070.js?v=cd55da31"></script>
-<script src="../book/model/SCHUNK/cable-fts-c-m8-m12.js?v=33ed9a78"></script>
-<script src="../book/model/SCHUNK/ifb-ec.js?v=5e6a5335"></script>
-<script src="../book/model/SCHUNK/phl50.js?v=b9124396"></script>
-<script src="../book/model/CNTD/cls-191.js?v=802d7939"></script>
-<script src="../book/model/CNTD/cable-gland-m20.js?v=feb679e8"></script>
-<script src="../book/model/ATO/lc-zl107.js?v=21369caf"></script>
-<script src="../book/model/ATO/lctr-dy510.js?v=073b1b0b"></script>
-<script src="../book/model/ATO/tension-set.js?v=e46e8c77"></script>
-<script src="../book/model/IAD/tool.js?v=9d460e02"></script>
-<script src="../book/model/IAD-Parts-To-Buy/tools.js?v=a5c85993"></script>
-<script src="../book/model/IAD-Parts-To-Buy/festo-ms4-lfr.js?v=1cbc7d64"></script>
-<script src="../book/model/IAD-Parts-To-Buy/festo-vuvs-lk20.js?v=7a96d73a"></script>
-<script src="../book/model/IAD-Parts-To-Buy/ganter-gn352-50-30-m10.js?v=848b3d39"></script>
-<script src="../book/model/IAD-Parts-To-Buy/hilti-hst3-m20.js?v=f501a93e"></script>
-<script src="../book/model/IAD-Parts-To-Buy/hiwin-hgh20ca.js?v=0d3f3dbb"></script>
-<script src="../book/model/IAD-Parts-To-Buy/hiwin-hgr20r.js?v=5f3544dc"></script>
-<script src="../book/model/IAD-Parts-To-Buy/idec-he1b-m1n.js?v=889ad950"></script>
-<script src="../book/model/IAD-Parts-To-Buy/junair-of302-15b.js?v=c880af44"></script>
-<script src="../book/model/IAD-Parts-To-Buy/pilz-pnoz-s4.js?v=a298f414"></script>
-<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3110.js?v=4aa774dc"></script>
-<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3240-124.js?v=d5cf24cb"></script>
-<script src="../book/model/IAD-Parts-To-Buy/rittal-sk3240-200.js?v=b7a69bbf"></script>
-<script src="../book/model/IAD-Parts-To-Buy/rittal-vx8245.js?v=b21514a5"></script>
-<script src="../book/model/IAD-Parts-To-Buy/schaeffler-vlu200414.js?v=5004f985"></script>
-<script src="../book/model/IAD-Parts-To-Buy/schneider-xalk178g.js?v=8ca9e68e"></script>
-<script src="../book/model/IAD-Parts-To-Buy/schunk-mms22.js?v=d9db812d"></script>
-<script src="../book/model/IAD-Parts-To-Buy/siemens-3ld2103.js?v=5bc102dd"></script>
-<script src="../book/model/IAD-Parts-To-Buy/siemens-3rt2026.js?v=a1dbcc5a"></script>
-<script src="../book/model/IAD-Parts-To-Buy/siemens-5sy4325.js?v=2b122963"></script>
-<script src="../book/model/IAD-Parts-To-Buy/skf-51112.js?v=f3b88d36"></script>
-<script src="../book/model/IAD-Parts-To-Buy/skf-51114.js?v=94fd5f9e"></script>
-<script src="../book/model/IAD-Parts-To-Buy/skf-6012.js?v=6fc2b739"></script>
-<script src="../book/model/IAD-Parts-To-Buy/skf-6014.js?v=76150dfe"></script>
-<script src="../book/model/IAD-Parts-To-Buy/skf-6016.js?v=935aeb1c"></script>
-<script src="../book/model/IAD-Parts-To-Buy/skf-sy35tf.js?v=d90ea921"></script>
-<script src="../book/model/IAD-Parts-To-Buy/smc-ise20.js?v=2dd00946"></script>
-<script src="../book/model/IAD-Parts-To-Buy/tractel-csb012.js?v=1ffcd04e"></script>
-<script src="../book/model/IAD-Parts-To-Buy/rittal-vx8245-cooling.js?v=0afd66c7"></script>
 <script src="IAD/config.js?v=eea2cf18"></script>
-<script src="IAD/shapes.js?v=1276dc57"></script>
-<script src="IAD/column.js?v=2cc621a1"></script>
-<script src="IAD/arm-1.js?v=594722da"></script>
-<script src="IAD/arm-2.js?v=5945fbd7"></script>
-<script src="IAD/mast.js?v=c0843045"></script>
-<script src="IAD/winch-rope.js?v=7a27bb67"></script>
-<script src="IAD/gripper.js?v=3f803021"></script>
-<script src="IAD/floor.js?v=b8923e7b"></script>
-<script src="IAD/motors.js?v=17fe479f"></script>
-<script src="IAD/limit-switches.js?v=380c7f84"></script>
-<script src="IAD/encoders.js?v=e5f88f14"></script>
-<script src="IAD/lanes.js?v=a37ef9e8"></script>
-<script src="IAD/wiring.js?v=39483eeb"></script>
-<script src="IAD/el2904.js?v=bc5aa3ec"></script>
-<script src="IAD/cabinet.js?v=8fb2d2cc"></script>
-<script src="IAD/cable-lines.js?v=d6e4243e"></script>
-<script src="IAD/cables.js?v=cca08385"></script>
-<script src="IAD/iad-system.js?v=a13e02e2"></script>
-<script src="IAD/run-scene.js?v=b44f4ef0"></script>
-<script src="IAD/run-view.js?v=5506f26e"></script>
+<script src="IAD/run-scene.js?v=2be6af9f"></script>
+<script src="IAD/run-view.js?v=3bc05718"></script>
 <script src="IAD/operator-data.js?v=a2712055"></script>
 <script src="IAD/run-operator.js?v=7c9064a8"></script>
 <script src="IAD/run-plc.js?v=6b5cb287"></script>
-<script src="IAD/run-words.js?v=046a87ba"></script>
+<script src="IAD/run-words.js?v=6e2a3d1a"></script>
 <script>
 (() => {
 'use strict';
@@ -124,7 +41,7 @@ const LN = ['hi', 'en', 'hl']; let LG = 2; try { const i = LN.indexOf(localStora
 const t = k => { const w = I.RUN_WORDS[k]; return w && w[LG] || k; };
 /* places of the Auto cycle as joint values: box on the pallet, table */
 const PICK = [-6.667, 82.315, -75.647, 525], PLACE = [-88.56, 74.652, -76.092, 1083], MODES = ['Assist', 'Manual', 'Auto', 'Home'], FILES = ['IAD-IO.st', 'IAD-Program.st'];
-let plc, view, scene, op, tab = 'Assist', want = false, en = false, stop = false, dead = '', src = {}, look = 'v_all', last = 0, busy = null, note = '', noteAt = 0;
+let plc, view, scene, op, tab = 'Assist', want = false, en = false, stop = false, dead = '', src = {}, look = 'v_all', last = 0, busy = null, note = '', noteAt = 0, fast = 1;
 const joy = [0, 0], key = { z: 0, r: 0 }, down = new Set(), fault = {};
 /* ---------- buttons ---------- */
 /* a button that works as long as it is pressed, with a finger, the mouse or the keyboard */
@@ -152,7 +69,7 @@ function code(f) { const box = $('#code'), n = $('#code pre'); $('#code b').text
 const tell = k => { note = k; noteAt = performance.now(); };
 /* ---------- safety buttons ---------- */
 $('#es').onclick = () => { stop = !stop; plc.set(0, stop); texts(); }; $('#s2').onclick = () => { plc.set(1, 1); setTimeout(() => plc.set(1, 0), 250); }; const grab = () => { want = !want; if (!want) free(); texts(); }; $('#en').onclick = grab;
-function texts() { document.documentElement.lang = ['hi', 'en', 'hi-Latn'][LG]; document.title = t('title'); $('#c').setAttribute('aria-label', t('canvas')); $('#es').textContent = t(stop ? 'unstop' : 'estop'); $('#es').setAttribute('aria-pressed', stop); $('#s2').textContent = t('s2'); $('#lang').setAttribute('aria-label', t('lang')); document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LN[LG])); grabbed(); }
+function texts() { document.documentElement.lang = ['hi', 'en', 'hi-Latn'][LG]; document.title = t('title'); $('#c').setAttribute('aria-label', t('canvas')); $('#es').textContent = t(stop ? 'unstop' : 'estop'); $('#es').setAttribute('aria-pressed', stop); $('#s2').textContent = t('s2'); $('#lang').setAttribute('aria-label', t('lang')); document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LN[LG])); grabbed(); pace(); }
 const grabbed = () => { const k = want ? en ? 'free' : 'going' : 'hold', b = $('#en'); if (b.dataset.k !== k + LG) { b.dataset.k = k + LG; b.textContent = t(k); b.setAttribute('aria-pressed', want); } };
 document.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { LG = LN.indexOf(b.dataset.l); try { localStorage.setItem('stn-lang', LN[LG]); } catch { /* page without a memory */ } texts(); panel(); views(); }; });
 /* ---------- views ---------- */
@@ -162,11 +79,12 @@ function go(k) { if (k === 'v_all') { const wide = view.cv.clientWidth > view.cv
 function follow(F, dt) {
   if (look !== 'v_tool' && look !== 'v_eye') return; const p = pt(F.slide, [40, -60, 0]), e = 1 - Math.exp(-3 * dt); view.mid = view.mid.map((x, i) => x + (p[i] - x) * e); if (look === 'v_eye') { const o = [F.slide[0], F.slide[2]], y = Math.atan2(-o[0], o[1]) + .35, d = Math.atan2(Math.sin(y - view.yaw), Math.cos(y - view.yaw)); view.yaw += d * e; }
 }
+$('#fast').onclick = () => { fast = fast === 4 ? 1 : fast * 2; pace(); }; const pace = () => { const b = $('#fast'); b.textContent = fast + '\u00d7'; b.setAttribute('aria-label', t('pace') + ' ' + fast + '\u00d7'); b.setAttribute('aria-pressed', fast > 1); };
 /* ---------- keyboard ---------- */
 const KEY = { w: 1, a: 1, s: 1, d: 1, r: 1, f: 1, q: 1, e: 1 };
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName) || $('#code').classList.contains('on')) return; const k = e.key.toLowerCase(); if (KEY[k]) down.add(k); else if (k === 'h' && !e.repeat) grab(); else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (tab === 'Assist' && plc) plc.set(4, 1); } }); addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' && plc) plc.set(4, 0); }); addEventListener('blur', () => { down.clear(); if (plc) free(); });
 /* ---------- one picture ---------- */
-const push = [0, 0, 0, 0]; let slow = 0, said = '', tags = [];
+const push = [0, 0, 0, 0]; let slow = .02, calm = 0, said = '', tags = [];
 function step(dt) {
   const k = (a, b) => (down.has(a) ? 1 : 0) - (down.has(b) ? 1 : 0), hand = tab === 'Assist' && en, x = joy[0] + k('d', 'a'), y = joy[1] + k('s', 'w'), c = Math.cos(view.yaw), s = Math.sin(view.yaw);
   /* right on the page and away from the eye, seen on the floor: model X, Z; plan Y = -Z */ const to = hand ? [(c * x - s * y) * 62, -(s * x + c * y) * 62, (key.z + k('r', 'f')) * 62, (key.r + k('q', 'e')) * 5] : [0, 0, 0, 0], e = 1 - Math.exp(-9 * dt); for (let i = 0; i < 4; i++) { push[i] += (to[i] - push[i]) * e; if (Math.abs(push[i]) < .02) push[i] = 0; plc.set(6 + i, push[i]); }
@@ -183,11 +101,11 @@ function show(st) {
 }
 const NEXT = document.hidden === undefined ? f => setTimeout(f, 33) : f => requestAnimationFrame(f); let every = 0;
 function frame(now) {
-  if (dead || !plc) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000 || .016)); last = now; let q; try { q = step(dt); } catch (e) { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + dead })); return; }
+  if (dead || !plc) return; const dt = Math.min(.12, Math.max(.001, (now - last) / 1000 || .016)); last = now; let q; try { const all = dt * fast, k = Math.ceil(all / .034); for (let i = 0; i < k; i++) q = step(all / k); } catch (e) { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + dead })); return; }
   const [st, F] = q; view.draw(scene.list(st, F), op.bones);
   st.box.forEach((b, i) => { const p = view.spot([b[0], b[2] + 130, -b[1]]), g = tags[i]; if (!p || view.far > 5200 || p[1] < 0 || p[0] < 0 || p[0] > view.cv.clientWidth) { g.style.display = 'none'; return; } g.style.display = ''; g.style.left = p[0] + 'px'; g.style.top = p[1] + 'px'; g.textContent = b[4] + ' kg'; });
   if (++every % 6 === 0) show(st);
-  /* a slow phone gets a picture with fewer pixels */ slow = slow * .95 + dt * .05; if (every % 60 === 0) { if (slow > .045 && view.scale > .5) view.scale = Math.max(.5, view.scale * .8); else if (slow < .02 && view.scale < 1) view.scale = Math.min(1, view.scale * 1.1); }
+  /* a slow phone gets a picture with fewer pixels */ slow = slow * .9 + dt * .1; if (every % 20 === 0) { if (slow > .034 && view.scale > .45) view.scale = Math.max(.45, view.scale * .82); else if (slow < .019 && view.scale < 1 && ++calm > 6) { calm = 0; view.scale = Math.min(1, view.scale * 1.12); } }
   NEXT(frame);
 }
 function boot() { free(); stop = want = en = false; for (const k in fault) fault[k] = false; plc.boot(); plc.commission(PICK, PLACE); if (MODES.includes(tab)) plc.cmd('eMode', MODES.indexOf(tab)); else tab = 'Assist'; texts(); panel(); }
@@ -196,7 +114,7 @@ async function start() {
   texts(); panel(); $('#say p').textContent = t('wait'); await new Promise(r => setTimeout(r, 60));
   const one = window.IAD_ONE; for (const f of FILES) src[f] = one ? one[f] : await (await fetch('plc/' + f, { cache: 'no-cache' })).text(); const wasm = one ? Uint8Array.from(atob(one.wasm), c => c.charCodeAt(0)) : await (await fetch('iad.wasm', { cache: 'no-cache' })).arrayBuffer();
   view = new I.RunView($('#c'), [.894, .914, .925]); if (view.dead) { $('#say p').textContent = t('no3d'); return; } view.onlost = () => { dead = 'lost'; $('#say').replaceChildren(el('p', { textContent: t('lost') })); }; view.onmove = n => { if (look === 'v_eye' || (n === 2 && look !== 'v_tool')) { look = ''; views(); } };
-  scene = I.scene(); op = new I.Operator(); await new Promise(r => view.man(window.IAD_OPERATOR, r));
+  scene = I.scene(await I.unpack(one ? Uint8Array.from(atob(one.bin), c => c.charCodeAt(0)).buffer : await (await fetch('iad-run.bin', { cache: 'no-cache' })).arrayBuffer())); op = new I.Operator(); await new Promise(r => view.man(window.IAD_OPERATOR, r));
   plc = await I.Plc.start(wasm, FILES.map(f => src[f]).join('\n')); tags = [0, 1, 2].map(() => el('span', { className: 'tag' })); $('#tags').replaceChildren(...tags); boot(); go('v_all'); views(); last = performance.now(); window.IADRun = { plc, view, scene, op, step, frame, show, state: () => ({ en, want, tab, stop }) }; NEXT(frame);
 }
 start().catch(e => { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + e.message })); });

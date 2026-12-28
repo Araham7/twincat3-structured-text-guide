@@ -92,6 +92,7 @@ The operator is a realistic worker made from open MakeHuman data (CC0). Walking,
 | `run.html`, `iad.wasm` | the running machine; the simulator with the model of the machine (`simulator/build-iad.sh`) |
 | `PROGRAM.md` | how the program works and how to use it |
 | `plc/` | I/O and program as TwinCAT code; `make-twincat.py` makes one file per object |
+| `iad-run.bin`, `run/` | light 3D model for `run.html` (148,000 triangles, not 846,000) and the scripts that make it |
 | `operator/` | how the operator is made |
 | `IAD/operator-data.js` | body, clothes and pictures of the operator |
 | `IAD/run-*.js` | scene, viewer, operator, program runner and words of `run.html` |
@@ -104,4 +105,4 @@ The operator is a realistic worker made from open MakeHuman data (CC0). Walking,
 | `IAD/wire-view.js`, `floor-types.js` | viewer with clickable wires, floors |
 | other files in `IAD/` | one part of the machine each |
 
-After a change run `update-version.sh` in the main folder, then `node build.js` here. The parts that are not bought yet: [IAD-Parts-To-Buy](../book/model/IAD-Parts-To-Buy/README.md).
+After a change of the 3D parts make the light model again: `cd run && npm install meshoptimizer && node bake.js` (without adding `node_modules` to Git). After a change run `update-version.sh` in the main folder, then `node build.js` here. The parts that are not bought yet: [IAD-Parts-To-Buy](../book/model/IAD-Parts-To-Buy/README.md).
