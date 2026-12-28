@@ -111,10 +111,11 @@ label.s{display:flex;align-items:center;gap:8px;margin:6px 0}label.s input{flex:
 <script src="IAD/cables.js?v=cca08385"></script>
 <script src="IAD/iad-system.js?v=a13e02e2"></script>
 <script src="IAD/run-scene.js?v=b44f4ef0"></script>
-<script src="IAD/run-view.js?v=58c7da11"></script>
-<script src="IAD/run-operator.js?v=5e171533"></script>
+<script src="IAD/run-view.js?v=5506f26e"></script>
+<script src="IAD/operator-data.js?v=a2712055"></script>
+<script src="IAD/run-operator.js?v=7c9064a8"></script>
 <script src="IAD/run-plc.js?v=6b5cb287"></script>
-<script src="IAD/run-words.js?v=4a5c47c5"></script>
+<script src="IAD/run-words.js?v=046a87ba"></script>
 <script>
 (() => {
 'use strict';
@@ -143,14 +144,11 @@ function panel() {
   if (tab === 'Auto' || tab === 'Home') { const r = el('input', { type: 'range', min: 5, max: 100, step: 5, value: plc ? plc.get('stCmd.fSpeed') : 100, oninput: () => { plc.cmd('fSpeed', r.value); o.textContent = r.value + ' %'; } }), o = el('output', { textContent: r.value + ' %' }); L = [P(tab === 'Auto' ? 'autohelp' : 'homehelp'), row(press(t('start'), cmd('bStart')), press(t('pause'), cmd('bPause')), ...(tab === 'Auto' ? [click(t('boxes'), boxesBack)] : [])), el('label', { className: 's' }, t('speed'), r, o), ...(tab === 'Auto' ? [el('p', {}, t('cycles') + ': ', el('b', { id: 'cyc' }))] : [])]; }
   if (tab === 'Faults') L = [P('faulthelp'), row(click(t('reset'), () => { busy = ['bReset', performance.now()]; plc.cmd('bReset', 1); })), el('div', { className: 'two' }, ...[['f_drive', 26, 1], ['f_enc', 14, 1], ['f_ft', 18, 1], ['f_wire', 22, 1], ['f_air', 5, 0, 1], ['f_slip', 31, 6], ['f_sw', 25, 1], ['f_safe', 23, 2]].map(([k, n, v, o = 0]) => { const b = click(t(k), () => { fault[k] = !fault[k]; plc.set(n, fault[k] ? v : k === 'f_safe' ? 1 : o); b.setAttribute('aria-pressed', !!fault[k]); }, fault[k]); return b; }))];
   if (tab === 'Code') L = [P('codehelp'), ...FILES.map(f => el('div', { className: 'row', style: 'align-items:center;margin-bottom:6px' }, el('b', { textContent: f, style: 'flex:1 1 100%' }), click(t('show'), () => code(f)), window.IAD_ONE ? '' : click(t('save'), () => { const a = el('a', { href: URL.createObjectURL(new Blob([src[f]], { type: 'text/plain' })), download: f }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); })))];
-  if (tab === 'More') { const f = el('input', { type: 'file', accept: '.glb,.html,.htm', hidden: true, onchange: () => figure(f.files[0]) }); L = [P('note'), row(click(t('figure'), () => f.click()), ...(op && !op.own ? [click(t('figown'), () => { op.simple(); keep(null); panel(); })] : []), click(t('again'), () => { boot(); })), f, el('p', { style: 'margin-top:8px' }, el('a', { href: 'index.html', textContent: t('full') })), P('keys')]; if (window.IAD_ONE) L.splice(3, 1); }
+  if (tab === 'More') L = [P('note'), row(click(t('again'), () => { boot(); })), ...(window.IAD_ONE ? [] : [el('p', { style: 'margin-top:8px' }, el('a', { href: 'index.html', textContent: t('full') }))]), P('keys')];
   B.replaceChildren(...L);
 }
 const boxesBack = () => { if (plc.now(5) >= 0) return; plc.set(60, 1); };
 function code(f) { const box = $('#code'), n = $('#code pre'); $('#code b').textContent = f; n.replaceChildren(...src[f].split('\n').flatMap(l => { const i = l.indexOf('//'); return i < 0 ? [l + '\n'] : [l.slice(0, i), el('i', { textContent: l.slice(i) }), '\n']; })); n.scrollTop = 0; $('#cc').textContent = t('copy'); $('#cx').textContent = t('back'); $('#cc').onclick = async () => { try { await navigator.clipboard.writeText(src[f]); $('#cc').textContent = t('copied'); } catch { getSelection().selectAllChildren(n); } }; $('#cx').onclick = () => { box.classList.remove('on'); $('#tabs').querySelector('[aria-pressed=true]').focus(); }; box.classList.add('on'); $('#cx').focus(); }
-/* ---------- figure of the user: it is kept only in this browser ---------- */
-const store = (m, f) => new Promise(r => { try { const q = indexedDB.open('iad-operator', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = () => r(null); q.onsuccess = () => { const x = f(q.result.transaction('f', m).objectStore('f')); x.onsuccess = () => r(x.result); x.onerror = () => r(null); }; } catch { r(null); } }), keep = b => store('readwrite', s => b ? s.put(b, 'glb') : s.delete('glb'));
-async function figure(f) { if (!f) return; try { const b = op.load(await f.arrayBuffer()); tell('figok'); keep(b); } catch { op.simple(); tell('fignone'); } panel(); }
 const tell = k => { note = k; noteAt = performance.now(); };
 /* ---------- safety buttons ---------- */
 $('#es').onclick = () => { stop = !stop; plc.set(0, stop); texts(); }; $('#s2').onclick = () => { plc.set(1, 1); setTimeout(() => plc.set(1, 0), 250); }; const grab = () => { want = !want; if (!want) free(); texts(); }; $('#en').onclick = grab;
@@ -186,7 +184,7 @@ function show(st) {
 const NEXT = document.hidden === undefined ? f => setTimeout(f, 33) : f => requestAnimationFrame(f); let every = 0;
 function frame(now) {
   if (dead || !plc) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000 || .016)); last = now; let q; try { q = step(dt); } catch (e) { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + dead })); return; }
-  const [st, F] = q, L = scene.list(st, F); L.push([op.fig.buf, S.kit.ID()]); view.draw(L);
+  const [st, F] = q; view.draw(scene.list(st, F), op.bones);
   st.box.forEach((b, i) => { const p = view.spot([b[0], b[2] + 130, -b[1]]), g = tags[i]; if (!p || view.far > 5200 || p[1] < 0 || p[0] < 0 || p[0] > view.cv.clientWidth) { g.style.display = 'none'; return; } g.style.display = ''; g.style.left = p[0] + 'px'; g.style.top = p[1] + 'px'; g.textContent = b[4] + ' kg'; });
   if (++every % 6 === 0) show(st);
   /* a slow phone gets a picture with fewer pixels */ slow = slow * .95 + dt * .05; if (every % 60 === 0) { if (slow > .045 && view.scale > .5) view.scale = Math.max(.5, view.scale * .8); else if (slow < .02 && view.scale < 1) view.scale = Math.min(1, view.scale * 1.1); }
@@ -198,8 +196,7 @@ async function start() {
   texts(); panel(); $('#say p').textContent = t('wait'); await new Promise(r => setTimeout(r, 60));
   const one = window.IAD_ONE; for (const f of FILES) src[f] = one ? one[f] : await (await fetch('plc/' + f, { cache: 'no-cache' })).text(); const wasm = one ? Uint8Array.from(atob(one.wasm), c => c.charCodeAt(0)) : await (await fetch('iad.wasm', { cache: 'no-cache' })).arrayBuffer();
   view = new I.RunView($('#c'), [.894, .914, .925]); if (view.dead) { $('#say p').textContent = t('no3d'); return; } view.onlost = () => { dead = 'lost'; $('#say').replaceChildren(el('p', { textContent: t('lost') })); }; view.onmove = n => { if (look === 'v_eye' || (n === 2 && look !== 'v_tool')) { look = ''; views(); } };
-  scene = I.scene(); op = new I.Operator(); const b = await store('readonly', s => s.get('glb')); if (b) try { op.load(b); } catch { op.simple(); }
-  if (one && one.figure) try { op.load(Uint8Array.from(atob(one.figure), c => c.charCodeAt(0)).buffer); } catch { op.simple(); }
+  scene = I.scene(); op = new I.Operator(); await new Promise(r => view.man(window.IAD_OPERATOR, r));
   plc = await I.Plc.start(wasm, FILES.map(f => src[f]).join('\n')); tags = [0, 1, 2].map(() => el('span', { className: 'tag' })); $('#tags').replaceChildren(...tags); boot(); go('v_all'); views(); last = performance.now(); window.IADRun = { plc, view, scene, op, step, frame, show, state: () => ({ en, want, tab, stop }) }; NEXT(frame);
 }
 start().catch(e => { dead = e.message; $('#say').replaceChildren(el('p', { className: 'al', textContent: t('failed') + e.message })); });

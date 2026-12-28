@@ -65,7 +65,7 @@ flowchart LR
   M -->|joints, jaws, boxes| V[3D picture, run-scene.js and run-view.js]
 ```
 
-The operator is a simple figure of this project. With **More > Choose a file** the page takes your own rigged figure (`.glb`, usual bone names). It stays in your browser.
+The operator is a realistic worker made from open MakeHuman data (CC0). Walking, reaching and gripping are calculated, no recorded clips: [operator/README.md](operator/README.md).
 
 ## Checked
 
@@ -92,6 +92,8 @@ The operator is a simple figure of this project. With **More > Choose a file** t
 | `run.html`, `iad.wasm` | the running machine; the simulator with the model of the machine (`simulator/build-iad.sh`) |
 | `PROGRAM.md` | how the program works and how to use it |
 | `plc/` | I/O and program as TwinCAT code; `make-twincat.py` makes one file per object |
+| `operator/` | how the operator is made |
+| `IAD/operator-data.js` | body, clothes and pictures of the operator |
 | `IAD/run-*.js` | scene, viewer, operator, program runner and words of `run.html` |
 | `IAD/config.js` | all main sizes |
 | `IAD/wiring.js` | list of all connections |
